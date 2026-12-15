@@ -40,7 +40,7 @@ depends on the edition (`Edition.ceilingCredit`):
 
 ## Factors that are always zero here
 
-`F1`, `F2`, `HD`, `K3`, `K3P`, `K4P`, `K5P`, `L`, `LCF`, `LCP`, `Y`, and the
+`F1`, `F2`, `HD`, `K3`, `K3P`, `L`, `LCF`, `LCP`, `Y`, and the
 bonus factors `B`, `B1`. So `T1 = T3`.
 
 ## Not covered
@@ -200,9 +200,16 @@ def K1P (e : Edition) (x : Input) : Int := roundDiv (provLow e x * x.TCP) 10000
 def K2P (e : Edition) (x : Input) : Int :=
   roundDiv (provLow e x * cppCreditBase e x) 10000 + roundDiv (provLow e x * eiCreditBase e x) 10000
 
-/-- `T4 = (V × A) − KP − K1P − K2P`, never negative. -/
+/-- `K4P`: provincial Canada employment credit (Yukon). -/
+def K4P (e : Edition) (x : Input) : Int :=
+  (prov e x).rule.K4P (provLow e x) (x.P * x.I) e.fed.cea
+
+/-- `K5P`: provincial supplemental credit (Alberta). -/
+def K5P (e : Edition) (x : Input) : Int := (prov e x).rule.K5P (K1P e x + K2P e x)
+
+/-- `T4 = (V × A) − KP − K1P − K2P − K4P − K5P`, never negative. -/
 def T4 (e : Edition) (x : Input) : Int :=
-  max 0 ((prov e x).brackets.rateTax (A e x) - K1P e x - K2P e x)
+  max 0 ((prov e x).brackets.rateTax (A e x) - K1P e x - K2P e x - K4P e x - K5P e x)
 
 /-- `V1`: provincial surtax. -/
 def V1 (e : Edition) (x : Input) : Int := (prov e x).rule.V1 (T4 e x)
@@ -259,6 +266,8 @@ structure Breakdown where
   T1 : Int
   K1P : Int
   K2P : Int
+  K4P : Int
+  K5P : Int
   T4 : Int
   V1 : Int
   V2 : Int
@@ -274,7 +283,7 @@ structure Breakdown where
 def breakdown (e : Edition) (x : Input) : Breakdown :=
   { C := C e x, C2 := C2 e x, EI := EI e x, F5 := F5 e x, A := A e x,
     K1 := K1 e x, K2 := K2 e x, K4 := K4 e x, T3 := T3 e x, T1 := T1 e x,
-    K1P := K1P e x, K2P := K2P e x, T4 := T4 e x, V1 := V1 e x, V2 := V2 e x,
+    K1P := K1P e x, K2P := K2P e x, K4P := K4P e x, K5P := K5P e x, T4 := T4 e x, V1 := V1 e x, V2 := V2 e x,
     S := S e x, T2 := T2 e x, fedTax := fedTax e x, provTax := provTax e x,
     T := T e x, netPay := netPay e x }
 

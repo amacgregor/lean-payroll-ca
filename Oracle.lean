@@ -15,7 +15,7 @@ Input fields:
 
 * `edition`: `"2024-01"`, `"2026-01"` or `"2027-01"`. Or give `date` as
   `[year, month, day]` and the edition in force on that pay date is used.
-* `province`: `"ON"` or `"BC"`.
+* `province`: a two-letter code, any province or territory except `"QC"`.
 * `P`, `I`: pay periods in the year, and gross pay for the period.
 * Optional: `TC`, `TCP` (default: the basic amounts), `F`, `U1`, `PIYTD`,
   `D`, `D2`, `D1`, `IEYTD` (default 0).
@@ -32,8 +32,9 @@ def editionByName : String → Option Edition
   | _ => none
 
 def provinceByName : String → Option Province
-  | "ON" => some .ON
-  | "BC" => some .BC
+  | "AB" => some .AB | "BC" => some .BC | "MB" => some .MB | "NB" => some .NB
+  | "NL" => some .NL | "NS" => some .NS | "NT" => some .NT | "NU" => some .NU
+  | "ON" => some .ON | "PE" => some .PE | "SK" => some .SK | "YT" => some .YT
   | _ => none
 
 def field (j : Json) (k : String) : Except String Int :=
@@ -89,7 +90,7 @@ def run (line : String) : Except String Json := do
   pure <| Json.mkObj [
     ("C", toJson b.C), ("C2", toJson b.C2), ("EI", toJson b.EI), ("F5", toJson b.F5),
     ("A", toJson b.A), ("K1", toJson b.K1), ("K2", toJson b.K2), ("K4", toJson b.K4),
-    ("T3", toJson b.T3), ("T1", toJson b.T1), ("K1P", toJson b.K1P), ("K2P", toJson b.K2P),
+    ("T3", toJson b.T3), ("T1", toJson b.T1), ("K1P", toJson b.K1P), ("K2P", toJson b.K2P), ("K4P", toJson b.K4P), ("K5P", toJson b.K5P),
     ("T4", toJson b.T4), ("V1", toJson b.V1), ("V2", toJson b.V2), ("S", toJson b.S),
     ("T2", toJson b.T2), ("fedTax", toJson b.fedTax), ("provTax", toJson b.provTax),
     ("T", toJson b.T), ("netPay", toJson b.netPay)]
@@ -111,6 +112,10 @@ def bracketsJson (t : Table) : Json :=
     Json.mkObj [("threshold", toJson b.threshold), ("rate", toJson b.rate), ("k", toJson b.k)]).toArray
 
 def ruleJson : ProvRule → Json
+  | .plain => Json.mkObj [("kind", "plain")]
+  | .yukon => Json.mkObj [("kind", "yukon")]
+  | .alberta floor rate => Json.mkObj [("kind", "alberta"), ("creditFloor", toJson floor),
+      ("creditRate", toJson rate)]
   | .ontario s1 s2 rb => Json.mkObj [("kind", "ontario"), ("surtax1", toJson s1),
       ("surtax2", toJson s2), ("reductionBase", toJson rb)]
   | .bc rb lo hi rate => Json.mkObj [("kind", "bc"), ("reductionBase", toJson rb),
@@ -134,7 +139,10 @@ def editionJson (e : Edition) : Json :=
       ("yampe", toJson e.cpp.yampe), ("rate2", toJson e.cpp.rate2), ("max2", toJson e.cpp.max2)]),
     ("ei", Json.mkObj [("maxInsurable", toJson e.ei.maxInsurable), ("rate", toJson e.ei.rate),
       ("maxPremium", toJson e.ei.maxPremium)]),
-    ("provinces", Json.mkObj [("ON", provJson e.on), ("BC", provJson e.bc)])]
+    ("provinces", Json.mkObj [
+      ("AB", provJson e.ab), ("BC", provJson e.bc), ("MB", provJson e.mb), ("NB", provJson e.nb),
+      ("NL", provJson e.nl), ("NS", provJson e.ns), ("NT", provJson e.nt), ("NU", provJson e.nu),
+      ("ON", provJson e.on), ("PE", provJson e.pe), ("SK", provJson e.sk), ("YT", provJson e.yt)])]
 
 /-- `oracle` reads cases on standard input. `oracle amounts` prints every
 edition's amounts: cents, and rates in basis points. -/

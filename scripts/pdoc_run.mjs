@@ -3,7 +3,7 @@
 //   node pdoc_run.mjs <cases.json> <out.json> [delayMs] [year]
 //
 // <cases.json> is a list of objects in integer cents:
-//   P, I, and optionally province ("ON" or "BC", default "ON"),
+//   P, I, and optionally province (two-letter code, default "ON"),
 //   F, U1, TC, TCP, PIYTD, D, D2, IEYTD, D1
 // Any result fields already in a case (fed, prov, cpp, cpp2, ei) are ignored.
 // <out.json> gets each case with the five amounts PDOC reports, or "err".
@@ -22,7 +22,11 @@ if (!casesFile || !outFile) { console.error('usage: node pdoc_run.mjs <cases.jso
 const delay = Number(delayArg ?? 2000);
 const ENTRY = 'https://apps.cra-arc.gc.ca/ebci/rhpd/beta/entry';
 const FREQ = { 52: 'Weekly (52 pay periods a year)', 26: 'Biweekly (26 pay periods a year)', 24: 'Semi-monthly (24 pay periods a year)', 12: 'Monthly (12 pay periods a year)', 10: '(10 pay periods a year)', 13: '(13 pay periods a year)', 22: '(22 pay periods a year)', 53: 'Weekly (53 pay periods a year)', 27: 'Biweekly (27 pay periods a year)', 240: 'Daily (240 pay periods a year)' };
-const PROVINCES = { ON: 'Ontario', BC: 'British Columbia' };
+const PROVINCES = {
+  AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick',
+  NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', NT: 'Northwest Territories',
+  NU: 'Nunavut', ON: 'Ontario', PE: 'Prince Edward Island', SK: 'Saskatchewan', YT: 'Yukon',
+};
 const INPUTS = ['province', 'P', 'I', 'F', 'U1', 'TC', 'TCP', 'PIYTD', 'D', 'D2', 'IEYTD', 'D1'];
 const fmt = (c) => (c / 100).toFixed(2);
 

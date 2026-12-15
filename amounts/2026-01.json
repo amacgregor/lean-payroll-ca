@@ -1,0 +1,403 @@
+{
+ "name": "jan2026",
+ "effective": "2026-01-01",
+ "ceilingCredit": true,
+ "source": [
+  "Source: CRA T4127, 124th edition, Chapter 8, Tables 8.22 to 8.28, which",
+  "repeat the 2026 amounts (`spec/t4127-2027.txt`). Those tables show the",
+  "amounts at the end of 2026. Where CRA's calculator shows that a January",
+  "2026 pay date used other amounts, the January ones are here.",
+  "",
+  "Not in that text, so less certain:",
+  "",
+  "* `bpaMax` is the default claim amount that CRA's calculator shows for 2026.",
+  "* `bpaMin` is the 2025 amount indexed by 2.0%. Not confirmed.",
+  "* British Columbia. The 124th edition shows a lowest rate of 5.60% for 2026,",
+  "  but CRA's calculator for a January 2026 pay date uses 5.06%: the rate",
+  "  changed during 2026, after this edition took effect. The rates here are the",
+  "  January ones. Each `KP` is worked out from them, and `Verified` checks that",
+  "  they agree. The reduction thresholds are inferred: `$25,570`, and the",
+  "  income where a `$575` reduction shrinking at 3.56% reaches zero.",
+  "* Alberta's credit floor is inferred: 8% of the first threshold, as in 2027.",
+  "* The edition that took effect later in 2026 is not on file."
+ ],
+ "federal": {
+  "A": [
+   0,
+   58523,
+   117045,
+   181440,
+   258482
+  ],
+  "R": [
+   "0.1400",
+   "0.2050",
+   "0.2600",
+   "0.2900",
+   "0.3300"
+  ],
+  "K": [
+   0,
+   3804,
+   10241,
+   15685,
+   26024
+  ],
+  "bpaMax": "16452",
+  "bpaMin": "14829",
+  "bpaStart": "181440",
+  "bpaEnd": "258482",
+  "cea": "1501"
+ },
+ "cpp": {
+  "ympe": "74600",
+  "exemption": "3500",
+  "rate": "0.0595",
+  "baseRate": "0.0495",
+  "maxTotal": "4230.45",
+  "maxBase": "3519.45",
+  "yampe": "85000",
+  "rate2": "0.04",
+  "max2": "416.00"
+ },
+ "ei": {
+  "maxInsurable": "68900",
+  "rate": "0.0163",
+  "maxPremium": "1123.07"
+ },
+ "provinces": {
+  "AB": {
+   "A": [
+    0,
+    61200,
+    154259,
+    185111,
+    246813,
+    370220
+   ],
+   "V": [
+    "0.0800",
+    "0.1000",
+    "0.1200",
+    "0.1300",
+    "0.1400",
+    "0.1500"
+   ],
+   "KP": [
+    0,
+    1224,
+    4309,
+    6160,
+    8628,
+    12331
+   ],
+   "basic": "22769",
+   "rule": {
+    "kind": "alberta",
+    "floor": "4896.00",
+    "rate": "0.25"
+   }
+  },
+  "BC": {
+   "A": [
+    0,
+    50363,
+    100728,
+    115648,
+    140430,
+    190405,
+    265545
+   ],
+   "V": [
+    "0.0506",
+    "0.0770",
+    "0.1050",
+    "0.1229",
+    "0.1470",
+    "0.1680",
+    "0.2050"
+   ],
+   "KP": [
+    0,
+    1330,
+    4150,
+    6220,
+    9604,
+    13603,
+    23428
+   ],
+   "basic": "13216",
+   "rule": {
+    "kind": "bc",
+    "reductionBase": "575",
+    "reductionStart": "25570",
+    "reductionEnd": "41722",
+    "reductionRate": "0.0356"
+   }
+  },
+  "MB": {
+   "A": [
+    0,
+    47000,
+    100000
+   ],
+   "V": [
+    "0.1080",
+    "0.1275",
+    "0.1740"
+   ],
+   "KP": [
+    0,
+    917,
+    5567
+   ],
+   "basic": "15780",
+   "rule": {
+    "kind": "plain"
+   }
+  },
+  "NB": {
+   "A": [
+    0,
+    52333,
+    104666,
+    193861
+   ],
+   "V": [
+    "0.0940",
+    "0.1400",
+    "0.1600",
+    "0.1950"
+   ],
+   "KP": [
+    0,
+    2407,
+    4501,
+    11286
+   ],
+   "basic": "13664",
+   "rule": {
+    "kind": "plain"
+   }
+  },
+  "NL": {
+   "A": [
+    0,
+    44678,
+    89354,
+    159528,
+    223340,
+    285319,
+    570638,
+    1141275
+   ],
+   "V": [
+    "0.0870",
+    "0.1450",
+    "0.1580",
+    "0.1780",
+    "0.1980",
+    "0.2080",
+    "0.2130",
+    "0.2180"
+   ],
+   "KP": [
+    0,
+    2591,
+    3753,
+    6943,
+    11410,
+    14263,
+    17117,
+    22823
+   ],
+   "basic": "13094",
+   "rule": {
+    "kind": "plain"
+   }
+  },
+  "NS": {
+   "A": [
+    0,
+    30995,
+    61991,
+    97417,
+    157124
+   ],
+   "V": [
+    "0.0879",
+    "0.1495",
+    "0.1667",
+    "0.1750",
+    "0.2100"
+   ],
+   "KP": [
+    0,
+    1909,
+    2976,
+    3784,
+    9283
+   ],
+   "basic": "11932",
+   "rule": {
+    "kind": "plain"
+   }
+  },
+  "NT": {
+   "A": [
+    0,
+    53003,
+    106009,
+    172346
+   ],
+   "V": [
+    "0.0590",
+    "0.0860",
+    "0.1220",
+    "0.1405"
+   ],
+   "KP": [
+    0,
+    1431,
+    5247,
+    8436
+   ],
+   "basic": "18198",
+   "rule": {
+    "kind": "plain"
+   }
+  },
+  "NU": {
+   "A": [
+    0,
+    55801,
+    111602,
+    181439
+   ],
+   "V": [
+    "0.0400",
+    "0.0700",
+    "0.0900",
+    "0.1150"
+   ],
+   "KP": [
+    0,
+    1674,
+    3906,
+    8442
+   ],
+   "basic": "19659",
+   "rule": {
+    "kind": "plain"
+   }
+  },
+  "ON": {
+   "A": [
+    0,
+    53891,
+    107785,
+    150000,
+    220000
+   ],
+   "V": [
+    "0.0505",
+    "0.0915",
+    "0.1116",
+    "0.1216",
+    "0.1316"
+   ],
+   "KP": [
+    0,
+    2210,
+    4376,
+    5876,
+    8076
+   ],
+   "basic": "12989",
+   "rule": {
+    "kind": "ontario",
+    "surtax1": "5818",
+    "surtax2": "7446",
+    "reductionBase": "300"
+   }
+  },
+  "PE": {
+   "A": [
+    0,
+    33928,
+    65820,
+    106890,
+    142520,
+    200000
+   ],
+   "V": [
+    "0.0950",
+    "0.1347",
+    "0.1660",
+    "0.1762",
+    "0.1900",
+    "0.2000"
+   ],
+   "KP": [
+    0,
+    1347,
+    3407,
+    4497,
+    6464,
+    8464
+   ],
+   "basic": "15000",
+   "rule": {
+    "kind": "plain"
+   }
+  },
+  "SK": {
+   "A": [
+    0,
+    54532,
+    155805
+   ],
+   "V": [
+    "0.1050",
+    "0.1250",
+    "0.1450"
+   ],
+   "KP": [
+    0,
+    1091,
+    4207
+   ],
+   "basic": "20381",
+   "rule": {
+    "kind": "plain"
+   }
+  },
+  "YT": {
+   "A": [
+    0,
+    58523,
+    117045,
+    181440,
+    500000
+   ],
+   "V": [
+    "0.0640",
+    "0.0900",
+    "0.1090",
+    "0.1280",
+    "0.1500"
+   ],
+   "KP": [
+    0,
+    1522,
+    3745,
+    7193,
+    18193
+   ],
+   "basic": "16452",
+   "rule": {
+    "kind": "yukon"
+   }
+  }
+ }
+}

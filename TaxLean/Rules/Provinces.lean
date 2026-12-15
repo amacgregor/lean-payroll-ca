@@ -4,8 +4,9 @@ import TaxLean.Rules.Brackets
 # Provincial rules on top of `T4`
 
 Every province computes basic provincial tax `T4` the same way. They differ
-in what comes after: `T2 = T4 + V1 + V2 − S`. This file gives `V1`, `V2` and
-`S` for each province. A province with no such rule gets zero.
+in what comes after, `T2 = T4 + V1 + V2 − S`, and in two extra credits
+inside `T4`, `K4P` and `K5P`. This file gives each of these for each
+province. A province with no such rule gets zero.
 
 The Ontario Health Premium tiers and the surtax rates are fixed by statute
 and are not indexed, so they are written here and not in `Edition`.
@@ -33,13 +34,13 @@ def V1 (r : ProvRule) (t4 : Int) : Int :=
     if t4 ≤ s1 then 0
     else if t4 ≤ s2 then roundDiv (20 * (t4 - s1)) 100
     else roundDiv (20 * (t4 - s1)) 100 + roundDiv (36 * (t4 - s2)) 100
-  | .bc _ _ _ _ => 0
+  | _ => 0
 
 /-- `V2`, a premium on annual taxable income `A`. Cents. -/
 def V2 (r : ProvRule) (a : Int) : Int :=
   match r with
   | .ontario _ _ _ => healthPremium a
-  | .bc _ _ _ _ => 0
+  | _ => 0
 
 /-- `S`, the provincial tax reduction. `t` is `T4 + V1`. Cents.
 
@@ -56,6 +57,24 @@ def S (r : ProvRule) (t a : Int) : Int :=
     if a ≤ lo then lesser t s2
     else if a ≤ hi then lesser t (s2 - roundDiv (rate * (a - lo)) 10000)
     else 0
+  | _ => 0
+
+/-- `K4P`, a provincial credit inside `T4`. Cents.
+
+Yukon: the lowest territorial rate (`low`, basis points) on the lesser of
+annual employment income and the federal Canada employment amount. -/
+def K4P (r : ProvRule) (low income cea : Int) : Int :=
+  match r with
+  | .yukon => roundDiv (low * min income cea) 10000
+  | _ => 0
+
+/-- `K5P`, a provincial credit inside `T4`. `credits` is `K1P + K2P`. Cents.
+
+Alberta: a rate on the part of `K1P + K2P` above a floor, never negative. -/
+def K5P (r : ProvRule) (credits : Int) : Int :=
+  match r with
+  | .alberta floor rate => max 0 (roundDiv (rate * (credits - floor)) 10000)
+  | _ => 0
 
 /-! These hold for every edition, because they use no yearly amount. -/
 

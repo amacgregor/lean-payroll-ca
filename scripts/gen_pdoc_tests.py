@@ -7,7 +7,7 @@ Records that PDOC refused ("err") or that have no result are skipped.
 A record with no province is Ontario. A record with no TC / TCP gets the
 edition's basic claim amounts.
 """
-import json, pathlib, re
+import json, pathlib
 
 root = pathlib.Path(__file__).resolve().parent.parent
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -15,11 +15,11 @@ FIELDS = [("F", "F"), ("U1", "U1"), ("PIYTD", "PIYTD"), ("D_", "D"), ("D", "D"),
           ("D2", "D2"), ("D1", "D1"), ("IEYTD", "IEYTD")]
 OUT = ("fed", "prov", "cpp", "cpp2", "ei")
 
-def basic_amounts(folder):
-    """Read bpaMax and each province's basicAmount from the edition's Amounts.lean."""
-    text = (root / "TaxLean" / "Editions" / folder / "Amounts.lean").read_text()
-    basics = [int(x) for x in re.findall(r"basicAmount := (\d+)", text)]
-    return int(re.search(r"bpaMax := (\d+)", text).group(1)), {"ON": basics[0], "BC": basics[1]}
+def basic_amounts(name):
+    """The federal and provincial basic claim amounts, in cents, from amounts/<yyyy-mm>.json."""
+    e = json.loads((root / "amounts" / f"{name}.json").read_text())
+    c = lambda v: int(round(float(v) * 100))
+    return c(e["federal"]["bpaMax"]), {p: c(v["basic"]) for p, v in e["provinces"].items()}
 
 for ydir in sorted((root / "pdoc").iterdir()):
     if not ydir.is_dir():
@@ -27,7 +27,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
     year, month = ydir.name.split("-")
     folder = f"{MONTHS[int(month) - 1]}{year}"
     name = folder.lower()
-    tc0, basics = basic_amounts(folder)
+    tc0, basics = basic_amounts(ydir.name)
     out = ["import TaxLean.Rules.Deduction", f"import TaxLean.Editions.{folder}.Amounts", "",
            "/-!", f"# {folder}: PDOC reference results", "",
            "Each `example` is one run of CRA's Payroll Deductions Online Calculator",

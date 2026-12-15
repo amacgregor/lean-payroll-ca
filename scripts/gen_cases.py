@@ -1,25 +1,24 @@
 """Write random PDOC test cases for one edition and province.
 
-    python3 scripts/gen_cases.py <year> <ON|BC> <count> <seed> > cases.json
+    python3 scripts/gen_cases.py <year> <province> <count> <seed> > cases.json
 
 The mix: plain pay, unusual pay frequencies, claim amounts, RRSP and union
 dues, low incomes (where provincial reductions apply), consistent
 year-to-date amounts, and earnings one cent below, on and above the CPP and
 EI ceilings. Amounts are integer cents.
 """
-import json, math, random, sys
+import json, math, pathlib, random, sys
 
-# ympe, yampe, exemption, rate(bp), maxTotal, max2, maxInsurable, eiRate(bp), maxPremium, bpaMax, basic ON, basic BC
-AMOUNTS = {
-    2024: (6850000, 7320000, 350000, 595, 386750, 18800, 6320000, 166, 104912, 1570500, 1239900, 1258000),
-    2026: (7460000, 8500000, 350000, 595, 423045, 41600, 6890000, 163, 112307, 1645200, 1298900, 1321600),
-    2027: (7670000, 8740000, 350000, 575, 420900, 42800, 7080000, 164, 116112, 1687900, 1326100, 1321600),
-}
+root = pathlib.Path(__file__).resolve().parent.parent
 
 def main():
     year, prov, count, seed = int(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-    ympe, yampe, ex, rate, maxc, max2, mi, eir, maxei, bpa, on, bc = AMOUNTS[year]
-    basic = on if prov == "ON" else bc
+    e = json.loads((root / "amounts" / f"{year}-01.json").read_text())
+    c = lambda v: int(round(float(v) * 100))
+    ympe, yampe, ex, maxc, max2 = (c(e["cpp"][k]) for k in ("ympe", "yampe", "exemption", "maxTotal", "max2"))
+    rate = round(float(e["cpp"]["rate"]) * 10000)
+    mi, maxei, eir = c(e["ei"]["maxInsurable"]), c(e["ei"]["maxPremium"]), round(float(e["ei"]["rate"]) * 10000)
+    bpa, basic = c(e["federal"]["bpaMax"]), c(e["provinces"][prov]["basic"])
     rnd = random.Random(seed)
 
     def ytd(c, py):

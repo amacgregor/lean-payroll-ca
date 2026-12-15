@@ -3,8 +3,10 @@
 Canadian payroll deductions, written and checked in Lean 4.
 
 The rules follow CRA publication T4127, "Payroll Deductions Formulas". The
-project covers federal tax, Ontario and British Columbia tax, CPP, CPP2 and
-EI for salaried employees, for the January 2024, 2026 and 2027 editions.
+project covers federal tax, provincial and territorial tax, CPP, CPP2 and EI
+for salaried employees, for the January 2024, 2026 and 2027 editions. It
+covers every province and territory except Quebec, which has its own
+provincial formulas outside T4127.
 
 The purpose is to be the reference for payroll libraries in other languages
 (Ruby, Elixir, Rust, Go and so on). A library is correct when it gives the
@@ -33,10 +35,11 @@ same factors as the oracle on the conformance vectors.
 |---|---|
 | `TaxLean/Params.lean` | The `Edition` record: every amount CRA changes, keyed by effective date |
 | `TaxLean/Rules/Deduction.lean` | The calculation. One definition per T4127 factor, named with CRA's symbol |
-| `TaxLean/Rules/Provinces.lean` | What each province adds to `T4`: `V1`, `V2`, `S` |
+| `TaxLean/Rules/Provinces.lean` | What each province adds: `V1`, `V2`, `S`, `K4P`, `K5P` |
 | `TaxLean/Verified.lean` | The properties each edition must satisfy, and the tactic that proves them |
 | `TaxLean/Editions.lean` | The editions on file, and which one applies on a pay date |
-| `TaxLean/Editions/Jan2027/` | `Amounts`, `Verified`, `Findings`, `Pdoc` (generated), `Slow` |
+| `amounts/<yyyy-mm>.json` | Each edition's amounts as T4127 prints them: dollars and decimal rates |
+| `TaxLean/Editions/Jan2027/` | `Amounts` (generated), `Verified`, `Findings`, `Pdoc` (generated), `Slow` |
 | `Oracle.lean` | Command-line program that runs the rules on JSON input |
 | `vectors/` | Conformance vectors and amounts as JSON, for other languages |
 | `pdoc/<yyyy-mm>/` | Recorded PDOC results |
@@ -68,28 +71,33 @@ division. `TaxLean/Rules/Deduction.lean` is the specification to port.
 
 ## Add an edition
 
-1. Copy `TaxLean/Editions/Jan2027/` to a new folder, for example `Jul2027/`.
-   Rename `jan2027`, set `effective`, and enter the amounts from T4127
-   Chapter 8.
-2. Add it to `editions` in `TaxLean/Editions.lean`, to `editionByName` in
+1. Copy `amounts/2027-01.json` to a new file, for example
+   `amounts/2027-07.json`. Set `name` and `effective`, and enter the amounts
+   from T4127 Chapter 8.
+2. Run `python3 scripts/gen_amounts.py`. It writes the edition's
+   `Amounts.lean`.
+3. Copy `Verified.lean` from another edition and change the names. Add the
+   edition to `editions` in `TaxLean/Editions.lean`, to `editionByName` in
    `Oracle.lean`, and its files to `TaxLean.lean`.
-3. Run `lake build`. If an amount breaks a property, the build fails and
-   names the property.
-4. Record PDOC results for it (see `scripts/README.md`), then run
+4. Run `lake build`. If an amount breaks a property, the build fails and
+   names the property. This catches most typing errors in a rate table,
+   because each `K` must agree with the rates and thresholds.
+5. Record PDOC results for it, with year-to-date amounts and for every
+   province (see `scripts/README.md`). Then run
    `python3 scripts/gen_pdoc_tests.py` and build again. A failure here means
    the rules, not only the amounts, changed.
-5. Run `python3 scripts/export_vectors.py`.
+6. Run `python3 scripts/export_vectors.py`.
 
-## Add a province
+## Add a province rule
 
-1. Add the province to `Province` and a field for it to `Edition` in
-   `TaxLean/Params.lean`.
-2. If it has a surtax, premium or reduction of its own, add a case to
-   `ProvRule` and to `V1`, `V2` and `S` in `TaxLean/Rules/Provinces.lean`.
-3. Enter its table and amounts in each edition's `Amounts.lean`.
-4. Record PDOC results for it and build.
+All twelve provinces and territories that T4127 covers are in `Province`.
+When one gets a new surtax, premium, reduction or credit:
 
-British Columbia was added this way. The shared rules did not change.
+1. Add a case to `ProvRule` in `TaxLean/Params.lean`, and to the matching
+   function in `TaxLean/Rules/Provinces.lean`.
+2. Add the rule's `kind` to `scripts/gen_amounts.py` and to `ruleJson` in
+   `Oracle.lean`.
+3. Set the rule in the edition's `amounts/` file, regenerate, and build.
 
 ## Limits
 
@@ -106,4 +114,7 @@ British Columbia was added this way. The shared rules did not change.
   reduction thresholds are not confirmed against a CRA source.
 * Factors that are always zero: `F1`, `F2`, `HD`, `K3`, `K3P`, `L`, `LCF`,
   `LCP`, `Y`, and the bonus factors.
+* The basic personal amounts that depend on income (`BPAF`, Manitoba's
+  `BPAMB`, Yukon's `BPAYT`) are not computed. `TC` and `TCP` are inputs, as
+  they are in PDOC.
 * No commission pay, bonuses, Quebec, or pensionable months other than 12.

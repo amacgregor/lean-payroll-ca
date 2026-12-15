@@ -7,6 +7,12 @@ Writes `TaxLean/Editions/<Edition>/Pdoc.lean` from every file in
 
     python3 scripts/gen_pdoc_tests.py && lake build
 
+## `gen_amounts.py`
+
+Writes each edition's `Amounts.lean` from `amounts/<yyyy-mm>.json`:
+
+    python3 scripts/gen_amounts.py
+
 ## `export_vectors.py`
 
 Writes `vectors/`: the conformance vectors and the amounts, as JSON, for
@@ -31,7 +37,7 @@ browser. No window opens.
 
 `cases.json` is a list of inputs in integer cents (`P`, `I`, and optionally
 `province`, `F`, `U1`, `TC`, `TCP`, `PIYTD`, `D`, `D2`, `IEYTD`, `D1`).
-`province` is `"ON"` (the default) or `"BC"`. The third argument is the pause
+`province` is a two-letter code; the default is `"ON"`. The third argument is the pause
 between cases in milliseconds. The fourth is the tax year. The pay date is
 always January 15. To add the results to the Lean tests, save `out.json` in
 `pdoc/<yyyy-mm>/` under any name that does not start with `vectors`.

@@ -1,5 +1,30 @@
 [{"provinces":
-  {"ON":
+  {"YT":
+   {"rule": {"kind": "yukon"},
+    "brackets":
+    [{"threshold": 0, "rate": 640, "k": 0},
+     {"threshold": 5586700, "rate": 900, "k": 145300},
+     {"threshold": 11173300, "rate": 1090, "k": 357500},
+     {"threshold": 17320500, "rate": 1280, "k": 686600},
+     {"threshold": 50000000, "rate": 1500, "k": 1786600}],
+    "basicAmount": 1570500},
+   "SK":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 1050, "k": 0},
+     {"threshold": 5205700, "rate": 1250, "k": 104100},
+     {"threshold": 14873400, "rate": 1450, "k": 401600}],
+    "basicAmount": 1849100},
+   "PE":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 965, "k": 0},
+     {"threshold": 3265600, "rate": 1363, "k": 130000},
+     {"threshold": 6431300, "rate": 1665, "k": 324200},
+     {"threshold": 10500000, "rate": 1800, "k": 465900},
+     {"threshold": 14000000, "rate": 1875, "k": 570900}],
+    "basicAmount": 1350000},
+   "ON":
    {"rule":
     {"surtax2": 710800,
      "surtax1": 555400,
@@ -12,6 +37,58 @@
      {"threshold": 15000000, "rate": 1216, "k": 567700},
      {"threshold": 22000000, "rate": 1316, "k": 787700}],
     "basicAmount": 1239900},
+   "NU":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 400, "k": 0},
+     {"threshold": 5326800, "rate": 700, "k": 159800},
+     {"threshold": 10653700, "rate": 900, "k": 372900},
+     {"threshold": 17320500, "rate": 1150, "k": 805900}],
+    "basicAmount": 1876700},
+   "NT":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 590, "k": 0},
+     {"threshold": 5059700, "rate": 860, "k": 136600},
+     {"threshold": 10119800, "rate": 1220, "k": 500900},
+     {"threshold": 16452500, "rate": 1405, "k": 805300}],
+    "basicAmount": 1737300},
+   "NS":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 879, "k": 0},
+     {"threshold": 2959000, "rate": 1495, "k": 182300},
+     {"threshold": 5918000, "rate": 1667, "k": 284100},
+     {"threshold": 9300000, "rate": 1750, "k": 361300},
+     {"threshold": 15000000, "rate": 2100, "k": 886300}],
+    "basicAmount": 848100},
+   "NL":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 870, "k": 0},
+     {"threshold": 4319800, "rate": 1450, "k": 250500},
+     {"threshold": 8639500, "rate": 1580, "k": 362900},
+     {"threshold": 15424400, "rate": 1780, "k": 671300},
+     {"threshold": 21594300, "rate": 1980, "k": 1103200},
+     {"threshold": 27587000, "rate": 2080, "k": 1379100},
+     {"threshold": 55173900, "rate": 2130, "k": 1655000},
+     {"threshold": 110347800, "rate": 2180, "k": 2206700}],
+    "basicAmount": 1081800},
+   "NB":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 940, "k": 0},
+     {"threshold": 4995800, "rate": 1400, "k": 229800},
+     {"threshold": 9991600, "rate": 1600, "k": 429600},
+     {"threshold": 18506400, "rate": 1950, "k": 1077400}],
+    "basicAmount": 1304400},
+   "MB":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 1080, "k": 0},
+     {"threshold": 4700000, "rate": 1275, "k": 91700},
+     {"threshold": 10000000, "rate": 1740, "k": 556700}],
+    "basicAmount": 1578000},
    "BC":
    {"rule":
     {"reductionStart": 2433800,
@@ -27,7 +104,16 @@
      {"threshold": 13366400, "rate": 1470, "k": 914200},
      {"threshold": 18123200, "rate": 1680, "k": 1294800},
      {"threshold": 25275200, "rate": 2050, "k": 2229900}],
-    "basicAmount": 1258000}},
+    "basicAmount": 1258000},
+   "AB":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 1000, "k": 0},
+     {"threshold": 14826900, "rate": 1200, "k": 296500},
+     {"threshold": 17792200, "rate": 1300, "k": 474500},
+     {"threshold": 23723000, "rate": 1400, "k": 711700},
+     {"threshold": 35584500, "rate": 1500, "k": 1067500}],
+    "basicAmount": 2188500}},
   "fed":
   {"cea": 143300,
    "brackets":
@@ -53,7 +139,33 @@
    "exemption": 350000,
    "baseRate": 495}},
  {"provinces":
-  {"ON":
+  {"YT":
+   {"rule": {"kind": "yukon"},
+    "brackets":
+    [{"threshold": 0, "rate": 640, "k": 0},
+     {"threshold": 5852300, "rate": 900, "k": 152200},
+     {"threshold": 11704500, "rate": 1090, "k": 374500},
+     {"threshold": 18144000, "rate": 1280, "k": 719300},
+     {"threshold": 50000000, "rate": 1500, "k": 1819300}],
+    "basicAmount": 1645200},
+   "SK":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 1050, "k": 0},
+     {"threshold": 5453200, "rate": 1250, "k": 109100},
+     {"threshold": 15580500, "rate": 1450, "k": 420700}],
+    "basicAmount": 2038100},
+   "PE":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 950, "k": 0},
+     {"threshold": 3392800, "rate": 1347, "k": 134700},
+     {"threshold": 6582000, "rate": 1660, "k": 340700},
+     {"threshold": 10689000, "rate": 1762, "k": 449700},
+     {"threshold": 14252000, "rate": 1900, "k": 646400},
+     {"threshold": 20000000, "rate": 2000, "k": 846400}],
+    "basicAmount": 1500000},
+   "ON":
    {"rule":
     {"surtax2": 744600,
      "surtax1": 581800,
@@ -66,6 +178,58 @@
      {"threshold": 15000000, "rate": 1216, "k": 587600},
      {"threshold": 22000000, "rate": 1316, "k": 807600}],
     "basicAmount": 1298900},
+   "NU":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 400, "k": 0},
+     {"threshold": 5580100, "rate": 700, "k": 167400},
+     {"threshold": 11160200, "rate": 900, "k": 390600},
+     {"threshold": 18143900, "rate": 1150, "k": 844200}],
+    "basicAmount": 1965900},
+   "NT":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 590, "k": 0},
+     {"threshold": 5300300, "rate": 860, "k": 143100},
+     {"threshold": 10600900, "rate": 1220, "k": 524700},
+     {"threshold": 17234600, "rate": 1405, "k": 843600}],
+    "basicAmount": 1819800},
+   "NS":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 879, "k": 0},
+     {"threshold": 3099500, "rate": 1495, "k": 190900},
+     {"threshold": 6199100, "rate": 1667, "k": 297600},
+     {"threshold": 9741700, "rate": 1750, "k": 378400},
+     {"threshold": 15712400, "rate": 2100, "k": 928300}],
+    "basicAmount": 1193200},
+   "NL":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 870, "k": 0},
+     {"threshold": 4467800, "rate": 1450, "k": 259100},
+     {"threshold": 8935400, "rate": 1580, "k": 375300},
+     {"threshold": 15952800, "rate": 1780, "k": 694300},
+     {"threshold": 22334000, "rate": 1980, "k": 1141000},
+     {"threshold": 28531900, "rate": 2080, "k": 1426300},
+     {"threshold": 57063800, "rate": 2130, "k": 1711700},
+     {"threshold": 114127500, "rate": 2180, "k": 2282300}],
+    "basicAmount": 1309400},
+   "NB":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 940, "k": 0},
+     {"threshold": 5233300, "rate": 1400, "k": 240700},
+     {"threshold": 10466600, "rate": 1600, "k": 450100},
+     {"threshold": 19386100, "rate": 1950, "k": 1128600}],
+    "basicAmount": 1366400},
+   "MB":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 1080, "k": 0},
+     {"threshold": 4700000, "rate": 1275, "k": 91700},
+     {"threshold": 10000000, "rate": 1740, "k": 556700}],
+    "basicAmount": 1578000},
    "BC":
    {"rule":
     {"reductionStart": 2557000,
@@ -81,7 +245,17 @@
      {"threshold": 14043000, "rate": 1470, "k": 960400},
      {"threshold": 19040500, "rate": 1680, "k": 1360300},
      {"threshold": 26554500, "rate": 2050, "k": 2342800}],
-    "basicAmount": 1321600}},
+    "basicAmount": 1321600},
+   "AB":
+   {"rule": {"kind": "alberta", "creditRate": 2500, "creditFloor": 489600},
+    "brackets":
+    [{"threshold": 0, "rate": 800, "k": 0},
+     {"threshold": 6120000, "rate": 1000, "k": 122400},
+     {"threshold": 15425900, "rate": 1200, "k": 430900},
+     {"threshold": 18511100, "rate": 1300, "k": 616000},
+     {"threshold": 24681300, "rate": 1400, "k": 862800},
+     {"threshold": 37022000, "rate": 1500, "k": 1233100}],
+    "basicAmount": 2276900}},
   "fed":
   {"cea": 150100,
    "brackets":
@@ -107,7 +281,33 @@
    "exemption": 350000,
    "baseRate": 495}},
  {"provinces":
-  {"ON":
+  {"YT":
+   {"rule": {"kind": "yukon"},
+    "brackets":
+    [{"threshold": 0, "rate": 640, "k": 0},
+     {"threshold": 6004400, "rate": 900, "k": 156100},
+     {"threshold": 12008800, "rate": 1090, "k": 384300},
+     {"threshold": 18615700, "rate": 1280, "k": 738000},
+     {"threshold": 50000000, "rate": 1500, "k": 1838000}],
+    "basicAmount": 1687900},
+   "SK":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 1050, "k": 0},
+     {"threshold": 5595000, "rate": 1250, "k": 111900},
+     {"threshold": 15985600, "rate": 1450, "k": 431600}],
+    "basicAmount": 2141100},
+   "PE":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 950, "k": 0},
+     {"threshold": 3392800, "rate": 1347, "k": 134700},
+     {"threshold": 6582000, "rate": 1660, "k": 340700},
+     {"threshold": 10689000, "rate": 1762, "k": 449700},
+     {"threshold": 14252000, "rate": 1900, "k": 646400},
+     {"threshold": 20000000, "rate": 2000, "k": 846400}],
+    "basicAmount": 1500000},
+   "ON":
    {"rule":
     {"surtax2": 760300,
      "surtax1": 594000,
@@ -120,6 +320,58 @@
      {"threshold": 15000000, "rate": 1216, "k": 596800},
      {"threshold": 22000000, "rate": 1316, "k": 816800}],
     "basicAmount": 1326100},
+   "NU":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 400, "k": 0},
+     {"threshold": 5725200, "rate": 700, "k": 171800},
+     {"threshold": 11450300, "rate": 900, "k": 400800},
+     {"threshold": 18615600, "rate": 1150, "k": 866200}],
+    "basicAmount": 2017000},
+   "NT":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 590, "k": 0},
+     {"threshold": 5438100, "rate": 860, "k": 146800},
+     {"threshold": 10876500, "rate": 1220, "k": 538400},
+     {"threshold": 17682700, "rate": 1405, "k": 865500}],
+    "basicAmount": 1867200},
+   "NS":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 879, "k": 0},
+     {"threshold": 3208000, "rate": 1495, "k": 197600},
+     {"threshold": 6416000, "rate": 1667, "k": 308000},
+     {"threshold": 10082700, "rate": 1750, "k": 391700},
+     {"threshold": 16262400, "rate": 2100, "k": 960800}],
+    "basicAmount": 1235000},
+   "NL":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 870, "k": 0},
+     {"threshold": 4615200, "rate": 1450, "k": 267700},
+     {"threshold": 9230300, "rate": 1580, "k": 387700},
+     {"threshold": 16479200, "rate": 1780, "k": 717300},
+     {"threshold": 23071000, "rate": 1980, "k": 1178700},
+     {"threshold": 29473400, "rate": 2080, "k": 1473400},
+     {"threshold": 58946900, "rate": 2130, "k": 1768100},
+     {"threshold": 117893800, "rate": 2180, "k": 2357600}],
+    "basicAmount": 1549500},
+   "NB":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 940, "k": 0},
+     {"threshold": 5369300, "rate": 1400, "k": 247000},
+     {"threshold": 10738800, "rate": 1600, "k": 461800},
+     {"threshold": 19890200, "rate": 1950, "k": 1157900}],
+    "basicAmount": 1401900},
+   "MB":
+   {"rule": {"kind": "plain"},
+    "brackets":
+    [{"threshold": 0, "rate": 1080, "k": 0},
+     {"threshold": 4700000, "rate": 1275, "k": 91700},
+     {"threshold": 10000000, "rate": 1740, "k": 556700}],
+    "basicAmount": 1578000},
    "BC":
    {"rule":
     {"reductionStart": 2557000,
@@ -135,7 +387,17 @@
      {"threshold": 14043000, "rate": 1470, "k": 933200},
      {"threshold": 19040500, "rate": 1680, "k": 1333100},
      {"threshold": 26554500, "rate": 2050, "k": 2315600}],
-    "basicAmount": 1321600}},
+    "basicAmount": 1321600},
+   "AB":
+   {"rule": {"kind": "alberta", "creditRate": 2500, "creditFloor": 499392},
+    "brackets":
+    [{"threshold": 0, "rate": 800, "k": 0},
+     {"threshold": 6242400, "rate": 1000, "k": 124800},
+     {"threshold": 15734400, "rate": 1200, "k": 439500},
+     {"threshold": 18881300, "rate": 1300, "k": 628300},
+     {"threshold": 25175000, "rate": 1400, "k": 880100},
+     {"threshold": 37762500, "rate": 1500, "k": 1257700}],
+    "basicAmount": 2322500}},
   "fed":
   {"cea": 154000,
    "brackets":

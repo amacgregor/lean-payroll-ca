@@ -56,10 +56,10 @@ macro "unfold_edition " e:ident : tactic =>
       FederalParams.NetMarginal, FederalParams.bpaScaled, FederalParams.bpaSpan,
       FederalParams.net, CppParams.addRate,
       MaximumsConsistent, CMono, EIMono, C2ZeroBelowYmpe, NetPayNonneg,
-      basic, netPay, fedTax, provTax, T1, T3, T2, T4, V1, V2, S, K1, K2, K4, K1P, K2P,
+      basic, netPay, fedTax, provTax, T1, T3, T2, T4, V1, V2, S, K1, K2, K4, K1P, K2P, K4P, K5P,
       fedLow, provLow, Deduction.prov, cppCreditBase, eiCreditBase, cppRunning, eiRunning, EIuncapped, A, taxablePeriod, F5,
       C, C2, W, EI, cppExemption,
-      ProvRule.V1, ProvRule.V2, ProvRule.S, ProvRule.healthPremium,
+      ProvRule.V1, ProvRule.V2, ProvRule.S, ProvRule.K4P, ProvRule.K5P, ProvRule.healthPremium,
       over, lesser, roundDiv])
 
 /-- Proves one per-edition property. -/

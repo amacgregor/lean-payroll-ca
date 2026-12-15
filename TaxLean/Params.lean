@@ -11,7 +11,7 @@ The rules in `Rules/` take an `Edition` and contain no dollar amounts of
 their own, except where the statute fixes an amount that is not indexed (the
 Ontario Health Premium tiers and the Ontario surtax rates).
 
-To add an edition, add a folder in `Editions/`. See `Editions/Jan2027/`.
+To add an edition, add a file in `amounts/` and run `scripts/gen_amounts.py`.
 -/
 
 namespace TaxLean
@@ -27,10 +27,10 @@ structure Date where
 def Date.le (a b : Date) : Bool :=
   a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day ≤ b.day)))
 
-/-- Provinces the rules cover. -/
+/-- The provinces and territories the rules cover: all except Quebec, which
+has its own provincial tax formulas outside T4127. -/
 inductive Province where
-  | ON
-  | BC
+  | AB | BC | MB | NB | NL | NS | NT | NU | ON | PE | SK | YT
   deriving DecidableEq, Repr
 
 /-- One row of T4127 Table 8.1. -/
@@ -96,6 +96,14 @@ structure EiParams where
 that province's own amounts. A new province with its own surtax, premium or
 reduction gets a new case here and in `Rules/Provinces.lean`. -/
 inductive ProvRule where
+  /-- No surtax, premium, reduction or extra credit. -/
+  | plain
+  /-- Alberta: the supplemental tax credit `K5P`. The amount that `K1P + K2P`
+  must pass before the credit starts (cents), and the rate (basis points). -/
+  | alberta (creditFloor creditRate : Int)
+  /-- Yukon: the Canada employment credit `K4P`, at the lowest territorial
+  rate on the federal `CEA`. -/
+  | yukon
   /-- Ontario: surtax thresholds on `T4`, and the tax reduction base `S2`.
   The health premium has no yearly amounts. Cents. -/
   | ontario (surtax1 surtax2 reductionBase : Int)
@@ -123,13 +131,24 @@ structure Edition where
   fed : FederalParams
   cpp : CppParams
   ei : EiParams
-  on : ProvinceParams
+  ab : ProvinceParams
   bc : ProvinceParams
+  mb : ProvinceParams
+  nb : ProvinceParams
+  nl : ProvinceParams
+  ns : ProvinceParams
+  nt : ProvinceParams
+  nu : ProvinceParams
+  on : ProvinceParams
+  pe : ProvinceParams
+  sk : ProvinceParams
+  yt : ProvinceParams
 
 /-- A province's amounts in an edition. -/
 def Edition.prov (e : Edition) : Province → ProvinceParams
-  | .ON => e.on
-  | .BC => e.bc
+  | .AB => e.ab | .BC => e.bc | .MB => e.mb | .NB => e.nb
+  | .NL => e.nl | .NS => e.ns | .NT => e.nt | .NU => e.nu
+  | .ON => e.on | .PE => e.pe | .SK => e.sk | .YT => e.yt
 
 /-- First additional CPP rate: total less base. Basis points. -/
 def CppParams.addRate (c : CppParams) : Int := c.rate - c.baseRate
