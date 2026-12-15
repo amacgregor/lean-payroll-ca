@@ -6,8 +6,11 @@ The rules follow CRA publication T4127, "Payroll Deductions Formulas". The
 project covers federal tax, provincial and territorial tax, CPP, CPP2 and EI
 for salaried employees, pays with a bonus, and commission payments, with any
 number of pensionable months. It has every edition from January 2024 to
-January 2027. It covers every province and territory except Quebec, which has its own
-provincial formulas outside T4127.
+January 2027, for every province and territory.
+
+For Quebec, the federal side (federal tax, QPP, EI) follows T4127. Quebec
+income tax and the employee's QPIP premium follow Revenu Québec's guide
+TP-1015.F, "Formulas to Calculate Source Deductions and Contributions".
 
 The purpose is to be the reference for payroll libraries in other languages
 (Ruby, Elixir, Rust, Go and so on). A library is correct when it gives the
@@ -26,9 +29,15 @@ same factors as the oracle on the conformance vectors.
    and for each province's table. See `TaxLean/Verified.lean`.
 3. **Findings about one edition's amounts.** For example, the largest drop
    in computed tax when income rises. See `TaxLean/Editions/*/Findings.lean`.
-4. **Agreement with CRA's online calculator (PDOC).** 2,305 recorded PDOC
+4. **Agreement with CRA's online calculator (PDOC).** 2,793 recorded PDOC
    results are replayed against the rules, to the cent. See `pdoc/` and
    `TaxLean/Editions/*/Pdoc.lean`.
+5. **Agreement with Revenu Québec's worked examples.** The regular-pay and
+   retroactive-pay examples in the 2024 to 2027 guides are replayed to the
+   cent. See `TaxLean/Editions/QuebecTax.lean`.
+6. **Agreement with Revenu Québec's calculator (WebRAS).** 40 results entered
+   by hand, for January 2026 and January 2027, are replayed to the cent. See
+   `webras/` and `TaxLean/Editions/QuebecWebras.lean`.
 
 ## Layout
 
@@ -38,6 +47,8 @@ same factors as the oracle on the conformance vectors.
 | `TaxLean/Rules/Deduction.lean` | The calculation. One definition per T4127 factor, named with CRA's symbol |
 | `TaxLean/Rules/Bonus.lean` | A pay with a bonus |
 | `TaxLean/Rules/Commission.lean` | A commission payment (Form TD1X) |
+| `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
+| `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |
 | `TaxLean/Rules/Annual.lean` | Annual tax as a function of its inputs, shared by the three calculations |
 | `TaxLean/Rules/Claims.lean` | Basic personal amounts that fall as income rises, for employees with no TD1 |
 | `TaxLean/Rules/Provinces.lean` | What each province adds: `V1`, `V2`, `S`, `K4P`, `K5P` |
@@ -48,16 +59,16 @@ same factors as the oracle on the conformance vectors.
 | `Oracle.lean` | Command-line program that runs the rules on JSON input |
 | `vectors/` | Conformance vectors and amounts as JSON, for other languages |
 | `pdoc/<yyyy-mm>/` | Recorded PDOC results |
+| `webras/` | Cases entered by hand in Revenu Québec's calculator, and its results. The `rules` columns are from the guide's rounding, before WebRAS's was known |
 | `scripts/` | PDOC runner, case generator, test and vector generators |
-| `spec/` | The T4127 editions the amounts were taken from: 119th to 124th |
+| `spec/` | The T4127 editions (119th to 124th) and TP-1015.F guides (2024 to 2027) the amounts were taken from |
 
 ## Build
 
     lake build          # checks every proof and every PDOC result
     lake build oracle   # builds the oracle only
 
-A full build takes about six minutes. Almost all of that is the `Slow.lean`
-files.
+A full build takes a few minutes. Most of that is the `Verified.lean` files.
 
 ## For a library in another language
 
@@ -113,17 +124,22 @@ When one gets a new surtax, premium, reduction or credit:
 
 ## Limits
 
-* The rounding rules are not in T4127. They were inferred from PDOC results
-  and could be wrong for cases that were not sampled.
+* T4127 gives the rounding for the pay-period amounts and the exemption. The
+  rounding of the steps between was inferred from PDOC results and could be
+  wrong for cases that were not sampled.
+* PDOC deducts at least one cent when CPP or EI on regular pay is above zero.
+  T4127 does not say this; the rules follow PDOC. PDOC does not do it for
+  QPP or CPP2.
 * PDOC does not treat the CPP and EI tax credits the same way in every
   edition (`Edition.ceilingCredit` and `CalculatorRules`). The settings
   changed in January 2025, July 2025 and January 2026. A new edition needs
   PDOC results with year-to-date amounts, for salary, bonus and commission,
   before its results can be trusted.
-* Five PDOC results differ from the rules by one cent and are left out of the
+* Seven PDOC results differ from the rules by one cent and are left out of the
   tests, marked `knownDifference` in `pdoc/`: three in January 2026, where
   a bonus reaches the CPP maximum and PDOC deducts one cent more than it, and
-  two for tax on a 2024 bonus.
+  four for tax on a bonus (two in 2024, and two Quebec cases in January 2025
+  and January 2026).
 * One January 2026 amount is fitted to PDOC and differs from the T4127 text:
   Prince Edward Island's fifth threshold (see `amounts/2026-01.json`).
 * Factors that are always zero: `F1`, `F2`, `HD`, `K3`, `K3P`, `L`, `LCF`,
@@ -134,7 +150,18 @@ When one gets a new surtax, premium, reduction or credit:
   and does not apply them, so they are not checked against PDOC.
 * The take-home proofs in `Slow.lean` cover Ontario and British Columbia
   for some editions only.
-* Quebec is not covered.
+* The rounding of Quebec income tax (`QuebecTax.Webras`) was inferred from 40
+  WebRAS results, for 2026 and 2027, basic personal amount, first pay period.
+  It was not checked for 2024 and 2025, for a bonus later in the year, or with
+  additional deductions and credits. The guide's examples round more steps
+  (`QuebecTax.regular`) and can differ from WebRAS by a cent.
+* Quebec tax on pay that varies (section 2.2 of TP-1015.F) has no worked example
+  and was not compared with WebRAS.
+* TP-1015.F says a QPP or QPIP amount above zero but under one cent is one
+  cent. The QPIP rule does this. The QPP rule follows PDOC and WebRAS, which
+  round such an amount to zero.
+* For Quebec, the health services fund, employer amounts and employees who
+  move between Quebec and another province are not covered.
 * Retroactive pay increases are not covered. PDOC spreads them over the pay
   periods they apply to, and no rounding rule tried so far matches its
   results (`pdoc/2027-01/retro1.json`).

@@ -1,4 +1,23 @@
-[{"provinces":
+[{"quebec":
+  {"workersMax": 138000,
+   "qppRate": 640,
+   "qppMinCent": false,
+   "qppMaxTotal": 416000,
+   "qppMaxBase": 351000,
+   "qppBaseRate": 540,
+   "qpipRatePer100000": 494,
+   "qpipMaxPremium": 46436,
+   "qpipMaxInsurable": 9400000,
+   "eiRate": 132,
+   "eiMaxPremium": 83424,
+   "brackets":
+   [{"threshold": 0, "rate": 1400, "k": 0},
+    {"threshold": 5178000, "rate": 1900, "k": 258900},
+    {"threshold": 10354500, "rate": 2400, "k": 776600},
+    {"threshold": 12600000, "rate": 2575, "k": 997100}],
+   "basicAmount": 1805600,
+   "abatementPer1000": 165},
+  "provinces":
   {"YT":
    {"rule": {"kind": "yukon"},
     "claim": {"kind": "federal"},
@@ -146,6 +165,7 @@
    "yampe": 7320000,
    "rate2": 400,
    "rate": 595,
+   "minCent": true,
    "maxTotal": 386750,
    "maxBase": 321750,
    "max2": 18800,
@@ -157,7 +177,26 @@
    "bonusInCppCeiling": false,
    "bonusEiPerPeriod": true,
    "bonusCppFloor": "whole"}},
- {"provinces":
+ {"quebec":
+  {"workersMax": 142000,
+   "qppRate": 640,
+   "qppMinCent": false,
+   "qppMaxTotal": 433920,
+   "qppMaxBase": 366120,
+   "qppBaseRate": 540,
+   "qpipRatePer100000": 494,
+   "qpipMaxPremium": 48412,
+   "qpipMaxInsurable": 9800000,
+   "eiRate": 131,
+   "eiMaxPremium": 86067,
+   "brackets":
+   [{"threshold": 0, "rate": 1400, "k": 0},
+    {"threshold": 5325500, "rate": 1900, "k": 266200},
+    {"threshold": 10649500, "rate": 2400, "k": 798700},
+    {"threshold": 12959000, "rate": 2575, "k": 1025500}],
+   "basicAmount": 1857100,
+   "abatementPer1000": 165},
+  "provinces":
   {"YT":
    {"rule": {"kind": "yukon"},
     "claim": {"kind": "federal"},
@@ -305,6 +344,7 @@
    "yampe": 8120000,
    "rate2": 400,
    "rate": 595,
+   "minCent": true,
    "maxTotal": 403410,
    "maxBase": 335610,
    "max2": 39600,
@@ -316,7 +356,26 @@
    "bonusInCppCeiling": false,
    "bonusEiPerPeriod": true,
    "bonusCppFloor": "ignored"}},
- {"provinces":
+ {"quebec":
+  {"workersMax": 142000,
+   "qppRate": 640,
+   "qppMinCent": false,
+   "qppMaxTotal": 433920,
+   "qppMaxBase": 366120,
+   "qppBaseRate": 540,
+   "qpipRatePer100000": 494,
+   "qpipMaxPremium": 48412,
+   "qpipMaxInsurable": 9800000,
+   "eiRate": 131,
+   "eiMaxPremium": 86067,
+   "brackets":
+   [{"threshold": 0, "rate": 1400, "k": 0},
+    {"threshold": 5325500, "rate": 1900, "k": 266200},
+    {"threshold": 10649500, "rate": 2400, "k": 798700},
+    {"threshold": 12959000, "rate": 2575, "k": 1025500}],
+   "basicAmount": 1857100,
+   "abatementPer1000": 165},
+  "provinces":
   {"YT":
    {"rule": {"kind": "yukon"},
     "claim": {"kind": "federal"},
@@ -468,6 +527,7 @@
    "yampe": 8120000,
    "rate2": 400,
    "rate": 595,
+   "minCent": true,
    "maxTotal": 403410,
    "maxBase": 335610,
    "max2": 39600,
@@ -479,7 +539,26 @@
    "bonusInCppCeiling": true,
    "bonusEiPerPeriod": true,
    "bonusCppFloor": "ignored"}},
- {"provinces":
+ {"quebec":
+  {"workersMax": 145000,
+   "qppRate": 630,
+   "qppMinCent": false,
+   "qppMaxTotal": 447930,
+   "qppMaxBase": 376830,
+   "qppBaseRate": 530,
+   "qpipRatePer100000": 430,
+   "qpipMaxPremium": 44290,
+   "qpipMaxInsurable": 10300000,
+   "eiRate": 130,
+   "eiMaxPremium": 89570,
+   "brackets":
+   [{"threshold": 0, "rate": 1400, "k": 0},
+    {"threshold": 5434500, "rate": 1900, "k": 271700},
+    {"threshold": 10868000, "rate": 2400, "k": 815100},
+    {"threshold": 13224500, "rate": 2575, "k": 1046500}],
+   "basicAmount": 1895200,
+   "abatementPer1000": 165},
+  "provinces":
   {"YT":
    {"rule": {"kind": "yukon"},
     "claim": {"kind": "federal"},
@@ -631,6 +710,7 @@
    "yampe": 8500000,
    "rate2": 400,
    "rate": 595,
+   "minCent": true,
    "maxTotal": 423045,
    "maxBase": 351945,
    "max2": 41600,
@@ -642,7 +722,26 @@
    "bonusInCppCeiling": true,
    "bonusEiPerPeriod": false,
    "bonusCppFloor": "baseShare"}},
- {"provinces":
+ {"quebec":
+  {"workersMax": 145000,
+   "qppRate": 630,
+   "qppMinCent": false,
+   "qppMaxTotal": 447930,
+   "qppMaxBase": 376830,
+   "qppBaseRate": 530,
+   "qpipRatePer100000": 430,
+   "qpipMaxPremium": 44290,
+   "qpipMaxInsurable": 10300000,
+   "eiRate": 130,
+   "eiMaxPremium": 89570,
+   "brackets":
+   [{"threshold": 0, "rate": 1400, "k": 0},
+    {"threshold": 5434500, "rate": 1900, "k": 271700},
+    {"threshold": 10868000, "rate": 2400, "k": 815100},
+    {"threshold": 13224500, "rate": 2575, "k": 1046500}],
+   "basicAmount": 1895200,
+   "abatementPer1000": 165},
+  "provinces":
   {"YT":
    {"rule": {"kind": "yukon"},
     "claim": {"kind": "federal"},
@@ -795,6 +894,7 @@
    "yampe": 8500000,
    "rate2": 400,
    "rate": 595,
+   "minCent": true,
    "maxTotal": 423045,
    "maxBase": 351945,
    "max2": 41600,
@@ -806,7 +906,26 @@
    "bonusInCppCeiling": true,
    "bonusEiPerPeriod": false,
    "bonusCppFloor": "baseShare"}},
- {"provinces":
+ {"quebec":
+  {"workersMax": 149500,
+   "qppRate": 630,
+   "qppMinCent": false,
+   "qppMaxTotal": 461160,
+   "qppMaxBase": 387960,
+   "qppBaseRate": 530,
+   "qpipRatePer100000": 430,
+   "qpipMaxPremium": 45580,
+   "qpipMaxInsurable": 10600000,
+   "eiRate": 129,
+   "eiMaxPremium": 91332,
+   "brackets":
+   [{"threshold": 0, "rate": 1400, "k": 0},
+    {"threshold": 5605500, "rate": 1900, "k": 280200},
+    {"threshold": 11210500, "rate": 2400, "k": 840800},
+    {"threshold": 13641000, "rate": 2575, "k": 1079500}],
+   "basicAmount": 1954900,
+   "abatementPer1000": 165},
+  "provinces":
   {"YT":
    {"rule": {"kind": "yukon"},
     "claim": {"kind": "federal"},
@@ -959,6 +1078,7 @@
    "yampe": 8740000,
    "rate2": 400,
    "rate": 575,
+   "minCent": true,
    "maxTotal": 420900,
    "maxBase": 347700,
    "max2": 42800,

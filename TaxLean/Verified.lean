@@ -72,14 +72,14 @@ macro "unfold_edition " e:ident : tactic =>
       fedLow, provLow, Deduction.prov, cppCreditBase, eiCreditBase, cppRunning, eiRunning, EIuncapped, A, taxablePeriod, F5,
       C, C2, W, EI, cppExemption, cppMaxTotal, cppMaxBase, cppMax2, cppYmpe, prorate,
       ProvRule.V1, ProvRule.V2, ProvRule.S, ProvRule.K4P, ProvRule.K5P, ProvRule.healthPremium,
-      over, lesser, roundDiv])
+      over, lesser, cppRegular, ↓reduceIte, roundDiv])
 
 /-- Proves one per-edition property. -/
 macro "edition_arith " e:ident : tactic =>
   `(tactic| first
       | decide
-      | (unfold_edition $e; intros; tax_arith)
-      | (intro p; cases p <;> first | decide | (unfold_edition $e; intros; tax_arith)))
+      | (unfold_edition $e; (try simp only [centUp_eq, roundDiv]); intros; tax_arith)
+      | (intro p; cases p <;> first | decide | (unfold_edition $e; (try simp only [centUp_eq, roundDiv]); intros; tax_arith)))
 
 /-- Proves `Verified e`. -/
 macro "verify_edition " e:ident : tactic =>

@@ -8,6 +8,11 @@ import TaxLean.Rules.Claims
 import TaxLean.Rules.Annual
 import TaxLean.Rules.Bonus
 import TaxLean.Rules.Commission
+import TaxLean.Rules.Quebec
+import TaxLean.Editions.Quebec
+import TaxLean.Rules.QuebecTax
+import TaxLean.Editions.QuebecTax
+import TaxLean.Editions.QuebecWebras
 import TaxLean.Verified
 import TaxLean.Editions
 import TaxLean.Editions.Jan2024.Verified

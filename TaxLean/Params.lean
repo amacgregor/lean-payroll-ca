@@ -82,6 +82,10 @@ structure CppParams where
   rate2 : Int
   /-- Maximum CPP2 contribution. Cents. -/
   max2 : Int
+  /-- Whether a positive contribution on regular pay is at least one cent.
+  CRA's calculator does this for CPP and not for QPP, in every edition.
+  T4127 does not say it. -/
+  minCent : Bool := true
 
 /-- Employment Insurance amounts. -/
 structure EiParams where
@@ -91,6 +95,37 @@ structure EiParams where
   rate : Int
   /-- Maximum employee premium. Cents. -/
   maxPremium : Int
+
+/-- What differs for an employee in Quebec: the federal side from T4127, and
+Quebec income tax from Revenu Québec's TP-1015.F. The other QPP and EI
+amounts are the CPP and EI ones. -/
+structure QuebecParams where
+  /-- QPP total employee rate (base plus first additional). Basis points. -/
+  qppRate : Int
+  /-- QPP base rate. Basis points. -/
+  qppBaseRate : Int
+  /-- Maximum total QPP contribution. Cents. -/
+  qppMaxTotal : Int
+  /-- Maximum base QPP contribution. Cents. -/
+  qppMaxBase : Int
+  /-- EI employee rate in Quebec. Basis points. -/
+  eiRate : Int
+  /-- Maximum EI premium in Quebec. Cents. -/
+  eiMaxPremium : Int
+  /-- QPIP maximum insurable earnings. Cents. -/
+  qpipMaxInsurable : Int
+  /-- QPIP employee rate, in parts per 100,000: `0.00430` is 430. -/
+  qpipRate : Int
+  /-- Maximum QPIP employee premium. Cents. -/
+  qpipMaxPremium : Int
+  /-- Federal tax abatement for Quebec, in parts per 1,000. -/
+  abatement : Int
+  /-- Quebec income tax: thresholds, rates `T` and constants `K`. -/
+  brackets : Table
+  /-- Basic personal amount, for an employee with no TP-1015.3-V. Cents. -/
+  basicAmount : Int
+  /-- Maximum deduction for workers for the year. Cents. -/
+  workersMax : Int
 
 /-- What a province adds on top of the shared `T4` formula. Each case holds
 that province's own amounts. A new province with its own surtax, premium or
@@ -172,6 +207,7 @@ structure Edition where
   fed : FederalParams
   cpp : CppParams
   ei : EiParams
+  quebec : QuebecParams
   ab : ProvinceParams
   bc : ProvinceParams
   mb : ProvinceParams

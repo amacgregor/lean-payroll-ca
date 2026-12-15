@@ -41,6 +41,7 @@ const PROVINCES = {
   AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick',
   NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', NT: 'Northwest Territories',
   NU: 'Nunavut', ON: 'Ontario', PE: 'Prince Edward Island', SK: 'Saskatchewan', YT: 'Yukon',
+  QC: 'Quebec',
 };
 const INPUTS = ['province', 'P', 'I', 'F', 'U1', 'TC', 'TCP', 'PIYTD', 'D', 'D2', 'IEYTD', 'D1', 'PM',
   'B', 'F3', 'B1', 'F4', 'F5BYTD', 'RETRO', 'RETRON', 'I1', 'E', 'G', 'N', 'FA'];
@@ -94,14 +95,14 @@ async function runCase(page, c) {
     if (c.F3) await fillBy('deduction amounts from current bonus', fmt(c.F3));
     if (c.B1) await fillBy('^Previous bonus', fmt(c.B1));
     if (c.F4) await fillBy('deductions amounts from previous bonus', fmt(c.F4));
-    if (c.F5BYTD) await fillBy('^Deductions for Canada Pension Plan additional contributions deducted from previous', fmt(c.F5BYTD));
+    if (c.F5BYTD) await fillBy('^Deductions for (Canada|Quebec|[CQ]PP).*additional contributions? deducted from previous', fmt(c.F5BYTD));
   }
   if (c.RETRO !== undefined) {
     await radio('#WITH_RETROACTIVE_PAY_ID'); await page.waitForTimeout(500);
     await fillBy('^Total retroactive pay increase', fmt(c.RETRO));
     await fillBy('^Number of pay periods applied', String(c.RETRON));
     if (c.F3) await fillBy('deduction amounts from retroactive pay', fmt(c.F3));
-    if (c.F5BYTD) await fillBy('^Deductions for Canada Pension Plan additional contributions deducted from previous', fmt(c.F5BYTD));
+    if (c.F5BYTD) await fillBy('^Deductions for (Canada|Quebec|[CQ]PP).*additional contributions? deducted from previous', fmt(c.F5BYTD));
   }
   if (c.F) { await tick("Employee's contributions to RRSPs"); await page.waitForTimeout(400); await fillBy('^(?!.*(bonus|retroactive)).*(RRSP|RPP)', fmt(c.F)); }
   if (c.U1) { await tick('^\\s*Union dues'); await page.waitForTimeout(400); await fillBy('^Union dues', fmt(c.U1)); }
@@ -113,16 +114,16 @@ async function runCase(page, c) {
   const TCP = await readBy("^Total claim amount from employee's provincial");
   if (c.PM !== undefined) await fillBy('^Number of pensionable months', String(c.PM));
   if (c.PIYTD) await fillBy('^Pensionable earnings year-to-date', fmt(c.PIYTD));
-  if (c.D) await fillBy('^CPP contributions deducted year-to-date', fmt(c.D));
-  if (c.D2) await fillBy('^Second additional CPP contributions deducted', fmt(c.D2));
+  if (c.D) await fillBy('^[CQ]PP contributions deducted year-to-date', fmt(c.D));
+  if (c.D2) await fillBy('^Second additional [CQ]PP contributions deducted', fmt(c.D2));
   if (c.IEYTD) await fillBy('^Insurable earnings year-to-date', fmt(c.IEYTD));
   if (c.D1) await fillBy('^EI premiums deducted year-to-date', fmt(c.D1));
   await page.getByRole('button', { name: 'Calculate' }).click();
   await page.waitForURL(/results/, { timeout: 12000 }); await page.waitForTimeout(500);
   const t = await page.evaluate(() => document.querySelector('main').innerText);
   const g = (re) => { const m = t.match(re); return m ? Math.round(parseFloat(m[1].replace(/,/g, '')) * 100) : null; };
-  const r = { TC, TCP, fed: g(/Federal tax deduction\s+([\d,.]+)/), prov: g(/(?:Provincial|Territorial) tax deduction\s+([\d,.]+)/), cpp: g(/CPP deductions?\s+([\d,.]+)/), cpp2: g(/CPP2 deductions\s+([\d,.]+)/), ei: g(/EI deductions?\s+([\d,.]+)/) };
-  const extra = { fedB: g(/Federal tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), provB: g(/(?:Provincial|Territorial) tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), f5: g(/Deductions for CPP additional contribution\s+([\d,.]+)/), taxable: g(/Taxable income for the pay period\s+([\d,.]+)/), f5b: g(/previous bonus\(es\) and retroactive payment\(s\) \*\s+[\d,.]+\s+([\d,.]+)/) };
+  const r = { TC, TCP, fed: g(/Federal tax deduction\s+([\d,.]+)/), prov: g(/(?:Provincial|Territorial) tax deduction\s+([\d,.]+)/), cpp: g(/[CQ]PP deductions?(?: \(1\))?\s+([\d,.]+)/), cpp2: g(/[CQ]PP2 deductions(?: \(1\))?\s+([\d,.]+)/), ei: g(/EI deductions?\s+([\d,.]+)/) };
+  const extra = { fedB: g(/Federal tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), provB: g(/(?:Provincial|Territorial) tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), f5: g(/Deductions for [CQ]PP additional contribution\s+([\d,.]+)/), taxable: g(/Taxable income for the pay period\s+([\d,.]+)/), f5b: g(/previous bonus\(es\) and retroactive payment\(s\) \*\s+[\d,.]+\s+([\d,.]+)/) };
   for (const [k, v] of Object.entries(extra)) if (v !== null) r[k] = v;
   if (process.env.PDOC_DEBUG) r.text = t.replace(/\n\s*\n/g, '\n').slice(0, 2500);
   return r;

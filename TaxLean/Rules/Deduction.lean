@@ -119,10 +119,15 @@ def cppMax2 (e : Edition) (x : Input) : Int := prorate e.cpp.max2 x.PM
 /-- The YMPE for the employee's pensionable months. -/
 def cppYmpe (e : Edition) (x : Input) : Int := prorate e.cpp.ympe x.PM
 
+/-- CPP at the full rate on regular pay less the exemption. See
+`CppParams.minCent`. -/
+def cppRegular (e : Edition) (amount : Int) : Int :=
+  if e.cpp.minCent then centUp (e.cpp.rate * amount) 10000 else roundDiv (e.cpp.rate * amount) 10000
+
 /-- `C`: lesser of (i) the annual maximum less `D` and (ii) the rate times
 `(PI − exemption)`, never negative. -/
 def C (e : Edition) (x : Input) : Int :=
-  max 0 (min (cppMaxTotal e x - x.D) (roundDiv (e.cpp.rate * (x.I - cppExemption e x.P)) 10000))
+  max 0 (min (cppMaxTotal e x - x.D) (cppRegular e (x.I - cppExemption e x.P)))
 
 /-- `W`: the greater of `PIYTD` and the YMPE. -/
 def W (e : Edition) (x : Input) : Int := max x.PIYTD (cppYmpe e x)
@@ -135,9 +140,10 @@ def C2 (e : Edition) (x : Input) : Int :=
 /-! ## Chapter 7: EI -/
 
 /-- `EI`: lesser of (i) the annual maximum less `D1` and (ii) the rate times
-insurable earnings. -/
+insurable earnings. A positive premium is at least one cent: CRA's calculator
+does this and T4127 does not say it. -/
 def EI (e : Edition) (x : Input) : Int :=
-  max 0 (min (e.ei.maxPremium - x.D1) (roundDiv (e.ei.rate * x.I) 10000))
+  max 0 (min (e.ei.maxPremium - x.D1) (centUp (e.ei.rate * x.I) 10000))
 
 /-! ## Step 1: annual taxable income -/
 

@@ -34,6 +34,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
     name = folder.lower()
     tc0, basics = basic_amounts(ydir.name)
     out = ["import TaxLean.Rules.Deduction", "import TaxLean.Rules.Bonus", "import TaxLean.Rules.Commission",
+           "import TaxLean.Rules.Quebec",
            f"import TaxLean.Editions.{folder}.Amounts", "",
            "/-!", f"# {folder}: PDOC reference results", "",
            "Each `example` is one run of CRA's Payroll Deductions Online Calculator",
@@ -54,14 +55,18 @@ for ydir in sorted((root / "pdoc").iterdir()):
             prov = v.get("province", "ON")
             amount = lambda k: v[k] if k in COUNTS else cents(v[k])
             claims = [f"TC := {cents(v['TC']) if v.get('TC') is not None else tc0}",
-                      f"TCP := {cents(v['TCP']) if v.get('TCP') is not None else basics[prov]}"]
-            res = ", ".join(f"{k} := {cents(v[k])}" for k in OUT)
+                      f"TCP := {cents(v['TCP']) if v.get('TCP') is not None else basics.get(prov, 0)}"]
+            qc = prov == "QC"  # the Quebec rules ignore province and TCP
+            outs = [k for k in OUT if not (qc and k == "prov")]
+            if qc:
+                prov = "ON"
+            res = ", ".join(f"{k} := {cents(v[k])}" for k in outs)
             if "G" in v:
                 args = [f"province := .{prov}"] + claims
                 args += [f"{k} := {amount(k)}" for k in COMMISSION if v.get(k) is not None]
                 if v.get("N") is not None:
                     args.append(f"N := some {v['N']}")
-                out += [f"example : Commission.deductions {name} {{ {', '.join(args)} }} =",
+                out += [f"example : {"Quebec.commission" if qc else "Commission.deductions"} {name} {{ {', '.join(args)} }} =",
                         f"    {{ {res} }} := by decide", ""]
                 n += 1
                 continue
@@ -69,11 +74,11 @@ for ydir in sorted((root / "pdoc").iterdir()):
             args += [f"{lean} := {amount(k)}" for k, lean in FIELDS if k in v]
             if "B" in v:
                 bonus = ", ".join(f"{k} := {cents(v[k])}" for k in BONUS if v.get(k) is not None)
-                res = ", ".join(f"{k} := {cents(v[k])}" for k in ("fed", "prov", "fedB", "provB", "cpp", "cpp2", "ei"))
-                out += [f"example : Bonus.deductions {name} {{ pay := {{ {', '.join(args)} }}, {bonus} }} =",
+                res = ", ".join(f"{k} := {cents(v[k])}" for k in (("fed", "fedB") if qc else ("fed", "prov", "fedB", "provB")) + ("cpp", "cpp2", "ei"))
+                out += [f"example : {"Quebec.bonus" if qc else "Bonus.deductions"} {name} {{ pay := {{ {', '.join(args)} }}, {bonus} }} =",
                         f"    {{ {res} }} := by decide", ""]
             else:
-                out += [f"example : deductions {name} {{ {', '.join(args)} }} =",
+                out += [f"example : {"Quebec.deductions" if qc else "deductions"} {name} {{ {', '.join(args)} }} =",
                         f"    {{ {res} }} := by decide", ""]
             n += 1
     out += [f"end TaxLean.{folder}.Pdoc", ""]

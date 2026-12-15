@@ -39,6 +39,25 @@ def jan2024 : Edition where
     rate2 := 400
     max2 := 18800 }
   ei := { maxInsurable := 6320000, rate := 166, maxPremium := 104912 }
+  quebec := {
+    qppRate := 640
+    qppBaseRate := 540
+    qppMaxTotal := 416000
+    qppMaxBase := 351000
+    eiRate := 132
+    eiMaxPremium := 83424
+    qpipMaxInsurable := 9400000
+    qpipRate := 494
+    qpipMaxPremium := 46436
+    abatement := 165
+    brackets := {
+      first := { threshold := 0, rate := 1400, k := 0 }
+      rest := [
+        { threshold := 5178000, rate := 1900, k := 258900 },
+        { threshold := 10354500, rate := 2400, k := 776600 },
+        { threshold := 12600000, rate := 2575, k := 997100 }] }
+    basicAmount := 1805600
+    workersMax := 138000 }
   ab := {
     brackets := {
       first := { threshold := 0, rate := 1000, k := 0 }

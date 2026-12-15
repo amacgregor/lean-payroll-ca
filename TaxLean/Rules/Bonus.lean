@@ -74,9 +74,9 @@ def baseShare (e : Edition) (c : Int) : Int := roundDiv (e.cpp.baseRate * c) e.c
 
 /-- `C`: CPP for the period, on regular pay and bonus. -/
 def C (e : Edition) (y : Input) : Int :=
-  if cppOn e (y.pay.I - cppExemption e y.pay.P) ≤ 0 then 0
+  if cppRegular e (y.pay.I - cppExemption e y.pay.P) ≤ 0 then 0
   else max 0 (min (cppMaxTotal e y.pay - y.pay.D)
-    (cppOn e (y.pay.I - cppExemption e y.pay.P) + cppOn e y.B))
+    (cppRegular e (y.pay.I - cppExemption e y.pay.P) + cppOn e y.B))
 
 /-- `C2`: CPP2 for the period, on regular pay and bonus. -/
 def C2 (e : Edition) (y : Input) : Int :=
@@ -85,7 +85,7 @@ def C2 (e : Edition) (y : Input) : Int :=
 
 /-- `EI`: the premium for the period, on regular pay and bonus. -/
 def EI (e : Edition) (y : Input) : Int :=
-  max 0 (min (e.ei.maxPremium - y.pay.D1) (eiOn e y.pay.I + eiOn e y.B))
+  max 0 (min (e.ei.maxPremium - y.pay.D1) (max 0 (centUp (e.ei.rate * y.pay.I) 10000) + eiOn e y.B))
 
 /-- `F5`: the CPP additional contributions, deductible from income. -/
 def F5 (e : Edition) (y : Input) : Int := roundDiv (e.cpp.addRate * C e y) e.cpp.rate + C2 e y

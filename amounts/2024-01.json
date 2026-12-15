@@ -56,6 +56,47 @@
   "rate": "0.0166",
   "maxPremium": "1049.12"
  },
+ "quebec": {
+  "qpp": {
+   "rate": "0.0640",
+   "baseRate": "0.0540",
+   "maxTotal": "4160.00",
+   "maxBase": "3510.00"
+  },
+  "ei": {
+   "rate": "0.0132",
+   "maxPremium": "834.24"
+  },
+  "qpip": {
+   "maxInsurable": "94000",
+   "rate": "0.00494",
+   "maxPremium": "464.36"
+  },
+  "abatement": "0.165",
+  "tax": {
+   "source": "Revenu Québec TP-1015.F-V (2024-01)",
+   "A": [
+    0,
+    51780,
+    103545,
+    126000
+   ],
+   "T": [
+    "0.14",
+    "0.19",
+    "0.24",
+    "0.2575"
+   ],
+   "K": [
+    0,
+    2589,
+    7766,
+    9971
+   ],
+   "basic": "18056",
+   "workersMax": "1380"
+  }
+ },
  "provinces": {
   "AB": {
    "A": [

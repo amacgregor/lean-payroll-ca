@@ -49,7 +49,8 @@ for ydir in sorted((root / "pdoc").iterdir()):
             x.update({name: cents(v[k]) for k, name in KEYS if v.get(k) is not None})
             x.update({k: v[k] for k in COUNTS if v.get(k) is not None})
             inputs.append(x)
-            pdoc.append({k: cents(v[k]) for k, _ in PAIRS + (BONUS_PAIRS if "B" in v else [])})
+            pdoc.append({k: cents(v[k]) for k, _ in PAIRS + (BONUS_PAIRS if "B" in v else [])
+                         if not (v.get("province") == "QC" and k in ("prov", "provB"))})
     if not inputs:
         continue
     res = subprocess.run([oracle], input="\n".join(json.dumps(x) for x in inputs) + "\n",

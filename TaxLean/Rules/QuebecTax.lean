@@ -1,0 +1,288 @@
+import TaxLean.Rules.Quebec
+
+/-!
+# Quebec income tax and the QPIP premium
+
+From Revenu Québec's guide TP-1015.F, "Formulas to Calculate Source
+Deductions and Contributions". Names follow the guide: `I`, `Y`, `A`, `H`,
+`CSA`, `CSB`.
+
+* `regular`: section 2.1.1, fixed pay.
+* `lumpSum1`, `lumpSum2`: section 2.1.2, methods 1 and 2, for a gratuity, a
+  retroactive payment or a similar lump sum.
+* `cumulative`, `cumulative2`: section 2.2, methods 1 and 2, for pay that
+  varies, such as commission.
+* `qpip`: section 4.1, the employee premium.
+
+* `Webras.regular`, `Webras.lumpSum`: the same as `regular` and `lumpSum1`,
+  with the rounding of Revenu Québec's calculator, WebRAS.
+
+The guide states the rounding for QPIP. For income tax it gives worked
+examples, which round each product and quotient to the cent;
+`Editions/QuebecTax.lean` replays them. WebRAS rounds only the additional
+QPP contributions, and then the tax, so it can differ from the guide by a
+cent. `Editions/QuebecWebras.lean` replays 40 WebRAS results.
+
+The 2024 guide prints two things in section 2.2 that the 2025 guide changed
+"to be more precise": the maximum deduction for workers without `÷ S1`, and
+`I4` less `CSB`. The rules here use the 2025 text for every year.
+
+Not covered: the health services fund, employer amounts, and employees
+transferred between Quebec and another province.
+-/
+
+namespace TaxLean.QuebecTax
+
+open Deduction (F5)
+
+/-- What Quebec's calculation needs besides the pay itself. Money is in
+cents. -/
+structure Claims where
+  /-- `E`: personal tax credits from form TP-1015.3-V, a whole number of
+  dollars. -/
+  E : Int
+  /-- `Q + Q1`: amounts withheld this period for labour-sponsored fund
+  shares (Fonds de solidarité FTQ and Fondaction). -/
+  Q : Int := 0
+  /-- `L`: additional tax the employee asked for. -/
+  L : Int := 0
+  /-- `J + J1`: annual deductions. -/
+  J : Int := 0
+  /-- `K1`: annual non-refundable credits that Revenu Québec authorized. -/
+  K1 : Int := 0
+
+/-- `Y`: annual Quebec tax on taxable income `i`. `fund` is the year's
+purchase of fund shares. -/
+def annualTax (e : Edition) (c : Claims) (i fund : Int) : Int :=
+  max 0 (e.quebec.brackets.rateTax i - c.K1 - roundDiv (14 * c.E) 100 - roundDiv (15 * fund) 100)
+
+/-- `CS`: the QPP additional contributions for the period, deductible from
+income. `s3` is pensionable pay including any lump sum. -/
+def CS (e : Edition) (x : Deduction.Input) (s3 : Int) : Int := F5 e.forQuebec { x with I := s3 }
+
+/-- `H`: the deduction for workers for the period: 6% of pay, at most the
+annual maximum divided by `P`. -/
+def H (e : Edition) (p pay : Int) : Int :=
+  min (roundDiv (6 * pay) 100) (roundDiv e.quebec.workersMax p)
+
+/-! ## Regular payments -/
+
+/-- `I`: annual taxable income. `csa` is the part of `CS` on regular pay. -/
+def taxable (e : Edition) (c : Claims) (x : Deduction.Input) (csa : Int) : Int :=
+  max 0 (x.P * (x.I - x.F - H e x.P x.I - csa) - c.J)
+
+/-- `A`: Quebec tax on a regular payment. -/
+def regular (e : Edition) (c : Claims) (x : Deduction.Input) : Int :=
+  max 0 (roundDiv (annualTax e c (taxable e c x (CS e x x.I)) (x.P * c.Q)) x.P + c.L)
+
+/-! ## Lump sums -/
+
+/-- `CSA`: the part of `CS` on the regular pay when a lump sum is paid. -/
+def CSA (e : Edition) (y : Bonus.Input) : Int :=
+  roundDiv (CS e y.pay (y.pay.I + y.B) * y.pay.I) (y.pay.I + y.B)
+
+/-- `CSB`: the part of `CS` on the lump sum. -/
+def CSB (e : Edition) (y : Bonus.Input) : Int :=
+  roundDiv (CS e y.pay (y.pay.I + y.B) * y.B) (y.pay.I + y.B)
+
+/-- The rate for taxable income `i`. Basis points. -/
+def rateAt (t : Table) (i : Int) : Int :=
+  t.rest.foldl (fun r b => if i > b.threshold then b.rate else r) t.first.rate
+
+/-- Tax on a small lump sum: 7%. -/
+def flat (y : Bonus.Input) : Int := roundDiv (7 * y.B) 100
+
+/-- Method 2: annual taxable income with the lump sums. -/
+def lump2Income (e : Edition) (c : Claims) (y : Bonus.Input) : Int :=
+  max 0 (y.pay.P * (y.pay.I - y.pay.F - H e y.pay.P y.pay.I - CSA e y)
+    + (y.B1 - y.F4) + (y.B - y.F3) - y.F5BYTD - CSB e y - c.J)
+
+/-- Method 2: the rate for the annual income times the lump sum, less its
+share of `CS`. If annual pay and lump sums do not pass the basic personal
+amount, 7%. -/
+def lumpSum2 (e : Edition) (c : Claims) (y : Bonus.Input) : Int :=
+  if y.pay.P * y.pay.I + y.B1 + y.B ≤ e.quebec.basicAmount then flat y
+  else roundDiv (rateAt e.quebec.brackets (lump2Income e c y) * (y.B - y.F3 - CSB e y)) 10000
+
+/-- Year-to-date figures that method 1 needs. -/
+structure Accrued where
+  /-- `PR`: pay periods left in the year, with this one. -/
+  PR : Int
+  /-- `G1`: pay accrued before this period. -/
+  G1 : Int := 0
+  /-- `F1`: deductions accrued. -/
+  F1 : Int := 0
+  /-- `H1`: deduction for workers accrued. -/
+  H1 : Int := 0
+  /-- `CSA1`: `CSA` accrued. -/
+  CSA1 : Int := 0
+
+/-- Method 1: `H2`, the deduction for workers for the period. -/
+def H2 (e : Edition) (y : Bonus.Input) (g : Accrued) : Int :=
+  min (roundDiv (6 * (y.B1 + y.B + g.G1 + y.pay.I)) 100) (roundDiv (e.quebec.workersMax - g.H1) g.PR)
+
+/-- Method 1: `I1`, annual taxable income without lump sums. -/
+def lump1Income (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
+  max 0 ((g.G1 - g.F1 - g.H1 - g.CSA1)
+    + g.PR * (y.pay.I - y.pay.F - H2 e y g - CSA e y) - c.J)
+
+/-- Method 1: the annual tax with the lump sum less the tax without it. If
+annual pay and lump sums do not pass the basic personal amount, 7%. -/
+def lumpSum1 (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
+  if g.G1 + g.PR * y.pay.I + y.B1 + y.B ≤ e.quebec.basicAmount then flat y
+  else
+    let before := lump1Income e c y g + (y.B1 - y.F4) - y.F5BYTD
+    annualTax e c (before + (y.B - y.F3) - CSB e y) (y.pay.P * c.Q)
+      - annualTax e c before (y.pay.P * c.Q)
+
+/-! ## Pay that varies -/
+
+/-- Section 2.2. Totals run from the start of the year and include
+this period. The annualization factor `S1` is `P / n`. -/
+structure Cumulative where
+  /-- Pay periods in the year. -/
+  P : Int
+  /-- The number of this pay period, from 1. -/
+  n : Int
+  /-- `G`: total pay, without lump sums. -/
+  G : Int
+  /-- `F`: total deductions. -/
+  F : Int := 0
+  /-- `CSA1 + CSA`: total additional QPP on regular pay. -/
+  CSA : Int := 0
+  /-- `B`: total lump sums. -/
+  B : Int := 0
+  /-- `CSB1 + CSB`: total additional QPP on lump sums. -/
+  CSB : Int := 0
+  /-- `M`: Quebec tax already withheld, without `L`. -/
+  M : Int := 0
+
+/-- `H` on a cumulative average, for total pay `pay`. -/
+def cumulativeH (e : Edition) (u : Cumulative) (pay : Int) : Int :=
+  min (roundDiv (6 * pay) 100) (roundDiv (e.quebec.workersMax * u.n) u.P)
+
+/-- `I` on a cumulative average. -/
+def cumulativeIncome (e : Edition) (c : Claims) (u : Cumulative) : Int :=
+  max 0 (roundDiv (u.P * (u.G - u.F - cumulativeH e u (u.G + u.B) - u.CSA)) u.n
+    + u.B - u.CSB - c.J)
+
+/-- `Y` on a cumulative average. -/
+def cumulativeYear (e : Edition) (c : Claims) (u : Cumulative) : Int :=
+  annualTax e c (cumulativeIncome e c u) (roundDiv (u.P * c.Q) u.n)
+
+/-- `A` on a cumulative average, for the regular pay and any lump sum
+together. -/
+def cumulative (e : Edition) (c : Claims) (u : Cumulative) : Int :=
+  max 0 (roundDiv (cumulativeYear e c u * u.n) u.P - u.M + c.L)
+
+/-- The same totals without this period's lump sum `b` and its share `csb`
+of the additional QPP. -/
+def Cumulative.without (u : Cumulative) (b csb : Int) : Cumulative :=
+  { u with B := u.B - b, CSB := u.CSB - csb }
+
+/-- Method 2, `A3`: tax on this period's lump sum `b`. -/
+def cumulative2Lump (e : Edition) (c : Claims) (u : Cumulative) (b csb : Int) : Int :=
+  cumulativeYear e c u - cumulativeYear e c (u.without b csb)
+
+/-- Method 2, `A`: tax on the rest of the pay. `m1` is the tax withheld on
+earlier lump sums this year, and `u.M` the tax withheld on other pay. -/
+def cumulative2 (e : Edition) (c : Claims) (u : Cumulative) (b csb m1 : Int) : Int :=
+  max 0 (roundDiv ((cumulativeYear e c u - (m1 + cumulative2Lump e c u b csb)) * u.n) u.P - u.M + c.L)
+
+/-! ## As WebRAS calculates
+
+WebRAS keeps fractions of a cent in the deduction for workers, the annual
+income and the annual tax. It rounds `CS`, `CSA` and `CSB` to the cent, and
+the tax with `roundTwice`. On a lump sum it uses method 1, and it does not use
+the flat 7% on small totals. This was inferred from 40 results for January
+2026 and January 2027; none had `L`, `J`, `K1`, fund shares, earlier lump sums
+or a lump sum after the first pay period. -/
+
+namespace Webras
+
+/-- Annual tax in millionths of a cent, on `i` hundredths of a cent. -/
+def annualTax (e : Edition) (c : Claims) (i fund : Int) : Int :=
+  let i := max 0 i
+  let b := e.quebec.brackets.rest.foldl (fun r b => if i > 100 * b.threshold then b else r)
+    e.quebec.brackets.first
+  max 0 (b.rate * i - 1000000 * (b.k + c.K1) - 10000 * (14 * c.E + 15 * fund))
+
+/-- Annual taxable income from regular pay, in hundredths of a cent. -/
+def taxable (e : Edition) (c : Claims) (y : Bonus.Input) : Int :=
+  let x := y.pay
+  100 * (x.P * (x.I - x.F - CSA e y) - c.J) - min (6 * x.P * x.I) (100 * e.quebec.workersMax)
+
+/-- Quebec tax on the regular pay. With no lump sum, `y.B` is 0. -/
+def regular (e : Edition) (c : Claims) (y : Bonus.Input) : Int :=
+  max 0 (roundTwice (annualTax e c (taxable e c y) (y.pay.P * c.Q)) (1000000 * y.pay.P) + c.L)
+
+/-- Method 1: annual income without lump sums, in hundredths of a cent. -/
+def lumpIncome (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
+  max 0 (100 * ((g.G1 - g.F1 - g.H1 - g.CSA1) + g.PR * (y.pay.I - y.pay.F - CSA e y) - c.J)
+    - min (6 * g.PR * (y.B1 + y.B + g.G1 + y.pay.I)) (100 * (e.quebec.workersMax - g.H1)))
+
+/-- Quebec tax on the lump sum, by method 1. -/
+def lumpSum (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
+  let before := lumpIncome e c y g + 100 * ((y.B1 - y.F4) - y.F5BYTD)
+  let fund := y.pay.P * c.Q
+  roundTwice (annualTax e c (before + 100 * ((y.B - y.F3) - CSB e y)) fund
+    - annualTax e c before fund) 1000000
+
+end Webras
+
+/-! ## QPIP -/
+
+/-- `Ap`: the employee's QPIP premium. The guide says a positive premium under
+one cent is one cent. `eligible` is the period's eligible
+pay and `ytd` the premiums already withheld this year. -/
+def qpip (e : Edition) (eligible ytd : Int) : Int :=
+  max 0 (min (e.quebec.qpipMaxPremium - ytd) (centUp (e.quebec.qpipRate * eligible) 100000))
+
+/-! ## Theorems for every edition -/
+
+/-- One pay cannot push QPIP premiums past the annual maximum. -/
+theorem qpip_cap (e : Edition) (eligible ytd : Int) (h : ytd ≤ e.quebec.qpipMaxPremium) :
+    0 ≤ qpip e eligible ytd ∧ ytd + qpip e eligible ytd ≤ e.quebec.qpipMaxPremium := by
+  unfold qpip
+  omega
+
+/-- QPIP year-to-date after a list of pays. -/
+def qpipYear (e : Edition) : Int → List Int → Int
+  | d, [] => d
+  | d, s :: rest => qpipYear e (d + qpip e s d) rest
+
+/-- Over any sequence of pays, total QPIP stays between zero and the annual
+maximum. -/
+theorem qpipYear_bounded (e : Edition) (pays : List Int) (d : Int)
+    (h0 : 0 ≤ d) (h1 : d ≤ e.quebec.qpipMaxPremium) :
+    0 ≤ qpipYear e d pays ∧ qpipYear e d pays ≤ e.quebec.qpipMaxPremium := by
+  induction pays generalizing d with
+  | nil => exact ⟨h0, h1⟩
+  | cons s rest ih =>
+    have h := qpip_cap e s d h1
+    exact ih _ (by omega) (by omega)
+
+/-- Quebec tax for a period is never negative. -/
+theorem regular_nonneg (e : Edition) (c : Claims) (x : Deduction.Input) : 0 ≤ regular e c x := by
+  unfold regular
+  omega
+
+/-- Nor is it with WebRAS's rounding. -/
+theorem webras_regular_nonneg (e : Edition) (c : Claims) (y : Bonus.Input) :
+    0 ≤ Webras.regular e c y := by
+  unfold Webras.regular
+  omega
+
+/-- Quebec tax on a cumulative average is never negative. -/
+theorem cumulative_nonneg (e : Edition) (c : Claims) (u : Cumulative) : 0 ≤ cumulative e c u := by
+  unfold cumulative
+  omega
+
+/-- With no lump sums, methods 1 and 2 for pay that varies agree. -/
+theorem cumulative_methods_agree (e : Edition) (c : Claims) (u : Cumulative) :
+    cumulative2 e c u 0 0 0 = cumulative e c u := by
+  have h : u.without 0 0 = u := by
+    cases u; simp [Cumulative.without]
+  simp [cumulative2, cumulative2Lump, cumulative, h]
+
+end TaxLean.QuebecTax

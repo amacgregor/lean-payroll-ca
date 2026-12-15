@@ -79,6 +79,14 @@ for path in sorted((root / "amounts").glob("*.json")):
     s += f"    rate2 := {bp(c['rate2'])}\n    max2 := {cents(c['max2'])} }}\n"
     s += (f"  ei := {{ maxInsurable := {cents(ei['maxInsurable'])}, rate := {bp(ei['rate'])}, "
           f"maxPremium := {cents(ei['maxPremium'])} }}\n")
+    q = e["quebec"]
+    s += (f"  quebec := {{\n    qppRate := {bp(q['qpp']['rate'])}\n    qppBaseRate := {bp(q['qpp']['baseRate'])}\n    "
+          f"qppMaxTotal := {cents(q['qpp']['maxTotal'])}\n    qppMaxBase := {cents(q['qpp']['maxBase'])}\n    "
+          f"eiRate := {bp(q['ei']['rate'])}\n    eiMaxPremium := {cents(q['ei']['maxPremium'])}\n    "
+          f"qpipMaxInsurable := {cents(q['qpip']['maxInsurable'])}\n    qpipRate := {exact(q['qpip']['rate'], 100000)}\n    "
+          f"qpipMaxPremium := {cents(q['qpip']['maxPremium'])}\n    abatement := {exact(q['abatement'], 1000)}\n")
+    s += table(q["tax"]["A"], q["tax"]["T"], q["tax"]["K"], "    ")
+    s += f"    basicAmount := {cents(q['tax']['basic'])}\n    workersMax := {cents(q['tax']['workersMax'])} }}\n"
     assert sorted(e["provinces"]) == PROVINCES
     for p in PROVINCES:
         v = e["provinces"][p]

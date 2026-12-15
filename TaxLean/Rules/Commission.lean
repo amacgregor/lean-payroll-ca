@@ -22,7 +22,7 @@ rules, and match results from CRA's calculator (`pdoc/*/commission*.json`).
 
 namespace TaxLean.Commission
 
-open Deduction (prorate)
+open Deduction (prorate cppRegular)
 
 /-- A commission payment. Money is in cents. -/
 structure Input where
@@ -63,7 +63,7 @@ def exemption (e : Edition) (x : Input) : Int :=
 /-- `C`: CPP on the payment. -/
 def C (e : Edition) (x : Input) : Int :=
   max 0 (min (prorate e.cpp.maxTotal x.PM - x.D)
-    (roundDiv (e.cpp.rate * (x.G - exemption e x)) 10000))
+    (cppRegular e (x.G - exemption e x)))
 
 /-- `C2`: CPP2 on the payment. -/
 def C2 (e : Edition) (x : Input) : Int :=
@@ -72,7 +72,7 @@ def C2 (e : Edition) (x : Input) : Int :=
 
 /-- `EI`: the premium on the payment. -/
 def EI (e : Edition) (x : Input) : Int :=
-  max 0 (min (e.ei.maxPremium - x.D1) (roundDiv (e.ei.rate * x.G) 10000))
+  max 0 (min (e.ei.maxPremium - x.D1) (centUp (e.ei.rate * x.G) 10000))
 
 /-- `F5`: the CPP additional contributions for the year, estimated from
 `I1`: the first additional contribution up to its maximum, plus CPP2. -/

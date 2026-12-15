@@ -27,6 +27,28 @@ Writes random cases for one year and province:
 
     python3 scripts/gen_cases.py 2027 BC 60 11 > cases.json
 
+## `gen_quebec_cases.py`
+
+Writes PDOC cases for Quebec employees: salary, bonus and commission.
+
+    python3 scripts/gen_quebec_cases.py 2027-01 60 32 15 21 > cases.json
+
+## `gen_webras_cases.py`
+
+Writes `webras/cases-<yyyy-mm>.csv`: 20 cases to enter by hand in Revenu
+Québec's WebRAS, with the results the rules give. The site does not allow
+automated access, so do not script it.
+
+    python3 scripts/gen_webras_cases.py 2027-01
+
+It does not replace a file that has results in it.
+
+## `gen_webras_tests.py`
+
+Writes `TaxLean/Editions/QuebecWebras.lean` from the results in `webras/`:
+
+    python3 scripts/gen_webras_tests.py
+
 ## `pdoc_run.mjs`
 
 Runs cases through CRA's Payroll Deductions Online Calculator in a headless
@@ -106,6 +128,8 @@ Every other file was run headless with `pdoc_run.mjs`, pay date January 15
 | `2025-01/kinds1.json` | 48 | Bonus, commission and pensionable months |
 | `2025-07/kinds1.json` | 42 | The same for July 2025 |
 | `2024-01/kinds1.json` | 96 | The same for 2024. Two known differences |
+| `<every edition>/quebec1.json` | 410 | Quebec: salary, bonus, commission and pensionable months, from `gen_quebec_cases.py`. Two known differences; two result pages could not be read |
+| `<every edition>/cent1.json` | 83 | CPP, CPP2, QPP and EI of less than one cent. One result page could not be read |
 
 A record with a `knownDifference` note does not match the rules. The
 generators skip it.
