@@ -80,6 +80,14 @@ A full build takes a few minutes. Most of that is the `Verified.lean` files.
 * `vectors/<yyyy-mm>.jsonl` has one case per line: `input`, `expected`
   (every T4127 factor from the verified rules) and `pdoc` (the five amounts
   CRA's calculator returned, plus `fedB` and `provB` for a bonus).
+* `vectors/quebec-webras.jsonl` has the results from Revenu Québec's
+  calculator: `input`, `expected`, and `webras`, the amounts WebRAS returned.
+  Pay that varies takes two lines, one for QPP and QPIP and one for the tax.
+* `vectors/quebec-rules.jsonl` has random Quebec cases for every edition: pay
+  that varies, and extra credits and deductions, with and without a bonus.
+  These have `expected` and no calculator result.
+* In both, `qcTax` and `qcBonus` are the results to match. `qcTaxGuide` and
+  `qcBonusGuide` follow the TP-1015.F text and can differ.
 * `vectors/formula-claims.jsonl` has cases with `"formulaClaims": true`: the
   claim amounts `TC` and `TCP` are not given, and come from the T4127
   formulas for an employee with no TD1 (`BPAF`, `BPAMB`, `BPAYT`). PDOC does
