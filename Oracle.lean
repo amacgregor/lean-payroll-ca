@@ -44,7 +44,9 @@ Input fields:
   of the guide's examples, and `qcBonusGuide` is by method 2.
 * For pay that varies in Quebec, give `n`, `P` and `GYTD`, and optionally
   `FYTD`, `CSAYTD`, `BYTD`, `CSBYTD` and `M`: section 2.2, method 1. The
-  output has only `qcTax`. Totals include this period.
+  output has only `qcTax`, as WebRAS calculates it, and `qcTaxGuide`. They
+  differ by more than rounding: see `QuebecTax.Webras`. Totals include this
+  period.
 * Optional: `formulaClaims`. When `true`, a `TC` or `TCP` that is not given
   is set by the T4127 formula for an employee with no TD1 (`BPAF`, `BPAMB`,
   `BPAYT`), which depends on income.
@@ -168,7 +170,9 @@ def runCumulative (j : Json) (e : Edition) : Except String Json := do
     B := ← fieldOr j "BYTD" 0
     CSB := ← fieldOr j "CSBYTD" 0
     M := ← fieldOr j "M" 0 }
-  pure <| Json.mkObj [("qcTax", toJson (QuebecTax.cumulative e (← quebecClaims j e) u))]
+  let c ← quebecClaims j e
+  pure <| Json.mkObj [("qcTax", toJson (QuebecTax.Webras.cumulative e c u)),
+    ("qcTaxGuide", toJson (QuebecTax.cumulative e c u))]
 
 def withFields (a b : Json) : Json := a.mergeObj b
 

@@ -43,6 +43,13 @@ automated access, so do not script it.
 
 It does not replace a file that has results in it.
 
+## `gen_webras_more.py`
+
+Writes `webras/more-1.csv`: 26 more WebRAS cases, for 2024 and 2025, bonuses
+later in the year, extra credits and deductions, and pay that varies.
+
+    python3 scripts/gen_webras_more.py
+
 ## `gen_webras_tests.py`
 
 Writes `TaxLean/Editions/QuebecWebras.lean` from the results in `webras/`:

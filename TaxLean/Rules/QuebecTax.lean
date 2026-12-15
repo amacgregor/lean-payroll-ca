@@ -14,14 +14,15 @@ Deductions and Contributions". Names follow the guide: `I`, `Y`, `A`, `H`,
   varies, such as commission.
 * `qpip`: section 4.1, the employee premium.
 
-* `Webras.regular`, `Webras.lumpSum`: the same as `regular` and `lumpSum1`,
-  with the rounding of Revenu Québec's calculator, WebRAS.
+* `Webras.regular`, `Webras.lumpSum`, `Webras.cumulative`: the same as
+  `regular`, `lumpSum1` and `cumulative`, as Revenu Québec's calculator, WebRAS,
+  calculates them.
 
 The guide states the rounding for QPIP. For income tax it gives worked
 examples, which round each product and quotient to the cent;
 `Editions/QuebecTax.lean` replays them. WebRAS rounds only the additional
 QPP contributions, and then the tax, so it can differ from the guide by a
-cent. `Editions/QuebecWebras.lean` replays 40 WebRAS results.
+cent. `Editions/QuebecWebras.lean` replays 56 WebRAS results.
 
 The 2024 guide prints two things in section 2.2 that the 2025 guide changed
 "to be more precise": the maximum deduction for workers without `÷ S1`, and
@@ -194,18 +195,31 @@ def cumulative2 (e : Edition) (c : Claims) (u : Cumulative) (b csb m1 : Int) : I
 WebRAS keeps fractions of a cent in the deduction for workers, the annual
 income and the annual tax. It rounds `CS`, `CSA` and `CSB` to the cent, and
 the tax with `roundTwice`. On a lump sum it uses method 1, and it does not use
-the flat 7% on small totals. This was inferred from 40 results for January
-2026 and January 2027; none had `L`, `J`, `K1`, fund shares, earlier lump sums
-or a lump sum after the first pay period. -/
+the flat 7% on small totals. It calculates the accrued `CSA1` and `CSB1` from
+the QPP totals for the year, not by adding the rounded amounts of each pay.
+
+For pay that varies it differs from the guide by more than rounding. The
+guide, from 2025, limits the deduction for workers to the maximum `÷ S1`, the
+year's share so far. WebRAS allows the full annual maximum from the first pay,
+as the 2024 guide reads, so it withholds less early in the year. The two agree
+in the last period.
+
+This was inferred from 56 results for 2026 and 2027. -/
 
 namespace Webras
 
+/-- Annual tax with no rounding. `i` is income and `fund` the year's fund
+shares, in parts of a cent: `s` parts to the cent. The result has
+`10000 * s` parts to the cent. -/
+def annualScaled (e : Edition) (c : Claims) (s i fund : Int) : Int :=
+  let i := max 0 i
+  let b := e.quebec.brackets.rest.foldl (fun r b => if i > s * b.threshold then b else r)
+    e.quebec.brackets.first
+  max 0 (b.rate * i - 10000 * s * (b.k + c.K1) - 100 * (14 * c.E * s + 15 * fund))
+
 /-- Annual tax in millionths of a cent, on `i` hundredths of a cent. -/
 def annualTax (e : Edition) (c : Claims) (i fund : Int) : Int :=
-  let i := max 0 i
-  let b := e.quebec.brackets.rest.foldl (fun r b => if i > 100 * b.threshold then b else r)
-    e.quebec.brackets.first
-  max 0 (b.rate * i - 1000000 * (b.k + c.K1) - 10000 * (14 * c.E + 15 * fund))
+  annualScaled e c 100 i (100 * fund)
 
 /-- Annual taxable income from regular pay, in hundredths of a cent. -/
 def taxable (e : Edition) (c : Claims) (y : Bonus.Input) : Int :=
@@ -227,6 +241,12 @@ def lumpSum (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
   let fund := y.pay.P * c.Q
   roundTwice (annualTax e c (before + 100 * ((y.B - y.F3) - CSB e y)) fund
     - annualTax e c before fund) 1000000
+
+/-- Section 2.2, method 1, with WebRAS's limit on the deduction for workers. -/
+def cumulative (e : Edition) (c : Claims) (u : Cumulative) : Int :=
+  let i := u.P * (100 * (u.G - u.F - u.CSA) - min (6 * (u.G + u.B)) (100 * e.quebec.workersMax))
+    + 100 * u.n * (u.B - u.CSB - c.J)
+  max 0 (roundTwice (annualScaled e c (100 * u.n) i (100 * u.P * c.Q)) (1000000 * u.P) - u.M + c.L)
 
 end Webras
 

@@ -35,9 +35,10 @@ same factors as the oracle on the conformance vectors.
 5. **Agreement with Revenu Québec's worked examples.** The regular-pay and
    retroactive-pay examples in the 2024 to 2027 guides are replayed to the
    cent. See `TaxLean/Editions/QuebecTax.lean`.
-6. **Agreement with Revenu Québec's calculator (WebRAS).** 40 results entered
-   by hand, for January 2026 and January 2027, are replayed to the cent. See
-   `webras/` and `TaxLean/Editions/QuebecWebras.lean`.
+6. **Agreement with Revenu Québec's calculator (WebRAS).** 56 results entered
+   by hand, for 2026 and 2027, are replayed to the cent: regular pay, bonuses,
+   pay that varies, and extra credits and deductions. See `webras/` and
+   `TaxLean/Editions/QuebecWebras.lean`.
 
 ## Layout
 
@@ -150,13 +151,15 @@ When one gets a new surtax, premium, reduction or credit:
   and does not apply them, so they are not checked against PDOC.
 * The take-home proofs in `Slow.lean` cover Ontario and British Columbia
   for some editions only.
-* The rounding of Quebec income tax (`QuebecTax.Webras`) was inferred from 40
-  WebRAS results, for 2026 and 2027, basic personal amount, first pay period.
-  It was not checked for 2024 and 2025, for a bonus later in the year, or with
-  additional deductions and credits. The guide's examples round more steps
+* How WebRAS rounds (`QuebecTax.Webras`) was inferred from 56 results for 2026
+  and 2027. WebRAS no longer offers 2024 or 2025, so those years are checked
+  against the guides' examples only. The examples round more steps
   (`QuebecTax.regular`) and can differ from WebRAS by a cent.
-* Quebec tax on pay that varies (section 2.2 of TP-1015.F) has no worked example
-  and was not compared with WebRAS.
+* For pay that varies, WebRAS and the guide disagree by more than rounding.
+  The guide, from 2025, limits the deduction for workers to the year's share so
+  far; WebRAS allows the full annual maximum from the first pay. Early in the
+  year WebRAS withholds less, by up to about $385 in all for 2027, and the two agree
+  in the last period. The oracle gives both: `qcTax` and `qcTaxGuide`.
 * TP-1015.F says a QPP or QPIP amount above zero but under one cent is one
   cent. The QPIP rule does this. The QPP rule follows PDOC and WebRAS, which
   round such an amount to zero.
