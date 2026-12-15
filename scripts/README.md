@@ -7,6 +7,19 @@ add or change a results file:
 
     python3 scripts/gen_pdoc_tests.py && lake build
 
+## `pdoc_run.mjs`
+
+Runs cases through CRA's Payroll Deductions Online Calculator in a headless
+browser. No window opens.
+
+    cd scripts && npm install
+    node pdoc_run.mjs cases.json out.json 2000
+
+`cases.json` is a list of inputs in integer cents (`P`, `I`, and optionally
+`F`, `U1`, `TC`, `TCP`, `PIYTD`, `D`, `D2`, `IEYTD`, `D1`). The last argument
+is the pause between cases in milliseconds. To add the results to the Lean
+tests, save `out.json` in `pdoc/` with a name that starts with `stress`.
+
 ## Where the PDOC results came from
 
 Each record in `pdoc/` is one run of CRA's Payroll Deductions Online
