@@ -1,6 +1,7 @@
 import Lean.Data.Json
 import TaxLean.Editions
 import TaxLean.Rules.Deduction
+import TaxLean.Rules.Claims
 
 /-!
 # Oracle
@@ -13,12 +14,16 @@ object per line on standard output. All money is in integer cents.
 
 Input fields:
 
-* `edition`: `"2024-01"`, `"2026-01"` or `"2027-01"`. Or give `date` as
+* `edition`: `"2024-01"`, `"2026-01"`, `"2026-07"` or `"2027-01"`. Or give `date` as
   `[year, month, day]` and the edition in force on that pay date is used.
 * `province`: a two-letter code, any province or territory except `"QC"`.
 * `P`, `I`: pay periods in the year, and gross pay for the period.
-* Optional: `TC`, `TCP` (default: the basic amounts), `F`, `U1`, `PIYTD`,
-  `D`, `D2`, `D1`, `IEYTD` (default 0).
+* Optional: `TC`, `TCP` (default: the full basic amounts, as CRA's
+  calculator shows them), `F`, `U1`, `PIYTD`, `D`, `D2`, `D1`, `IEYTD`
+  (default 0).
+* Optional: `formulaClaims`. When `true`, a `TC` or `TCP` that is not given
+  is set by the T4127 formula for an employee with no TD1 (`BPAF`, `BPAMB`,
+  `BPAYT`), which depends on income.
 
 Output: every T4127 factor of the calculation, or `{"error": "..."}`.
 -/
@@ -28,6 +33,7 @@ open Lean TaxLean TaxLean.Deduction
 def editionByName : String → Option Edition
   | "2024-01" => some jan2024
   | "2026-01" => some jan2026
+  | "2026-07" => some jul2026
   | "2027-01" => some jan2027
   | _ => none
 
@@ -46,6 +52,13 @@ def fieldOr (j : Json) (k : String) (dflt : Int) : Except String Int :=
   match j.getObjVal? k with
   | .ok v => v.getInt?
   | .error _ => pure dflt
+
+def has (j : Json) (k : String) : Bool := (j.getObjVal? k).isOk
+
+def flag (j : Json) (k : String) : Bool :=
+  match j.getObjVal? k with
+  | .ok (.bool b) => b
+  | _ => false
 
 def pickEdition (j : Json) : Except String Edition := do
   match j.getObjVal? "edition" with
@@ -86,8 +99,14 @@ def run (line : String) : Except String Json := do
     D2 := ← fieldOr j "D2" 0
     D1 := ← fieldOr j "D1" 0
     IEYTD := ← fieldOr j "IEYTD" 0 }
+  let x : Input :=
+    if flag j "formulaClaims" then
+      { x with TC := if has j "TC" then x.TC else formulaTC e x,
+               TCP := if has j "TCP" then x.TCP else formulaTCP e x }
+    else x
   let b := breakdown e x
   pure <| Json.mkObj [
+    ("TC", toJson x.TC), ("TCP", toJson x.TCP),
     ("C", toJson b.C), ("C2", toJson b.C2), ("EI", toJson b.EI), ("F5", toJson b.F5),
     ("A", toJson b.A), ("K1", toJson b.K1), ("K2", toJson b.K2), ("K4", toJson b.K4),
     ("T3", toJson b.T3), ("T1", toJson b.T1), ("K1P", toJson b.K1P), ("K2P", toJson b.K2P), ("K4P", toJson b.K4P), ("K5P", toJson b.K5P),
@@ -121,9 +140,15 @@ def ruleJson : ProvRule → Json
   | .bc rb lo hi rate => Json.mkObj [("kind", "bc"), ("reductionBase", toJson rb),
       ("reductionStart", toJson lo), ("reductionEnd", toJson hi), ("reductionRate", toJson rate)]
 
+def claimJson : ClaimRule → Json
+  | .fixed => Json.mkObj [("kind", "fixed")]
+  | .federal => Json.mkObj [("kind", "federal")]
+  | .slide floor start stop => Json.mkObj [("kind", "slide"), ("floor", toJson floor),
+      ("start", toJson start), ("stop", toJson stop)]
+
 def provJson (p : ProvinceParams) : Json :=
   Json.mkObj [("brackets", bracketsJson p.brackets), ("basicAmount", toJson p.basicAmount),
-    ("rule", ruleJson p.rule)]
+    ("rule", ruleJson p.rule), ("claim", claimJson p.claim)]
 
 def pad2 (n : Nat) : String := if n < 10 then s!"0{n}" else s!"{n}"
 

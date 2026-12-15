@@ -46,6 +46,14 @@ def rule(r):
         return f".alberta {cents(r['floor'])} {bp(r['rate'])}"
     raise ValueError(kind)
 
+def claim(c):
+    kind = c["kind"]
+    if kind in ("fixed", "federal"):
+        return "." + kind
+    if kind == "slide":
+        return f".slide {cents(c['floor'])} {cents(c['start'])} {cents(c['stop'])}"
+    raise ValueError(kind)
+
 for path in sorted((root / "amounts").glob("*.json")):
     e = json.loads(path.read_text())
     year, month, day = (int(x) for x in e["effective"].split("-"))
@@ -71,7 +79,7 @@ for path in sorted((root / "amounts").glob("*.json")):
     for p in PROVINCES:
         v = e["provinces"][p]
         s += f"  {p.lower()} := {{\n" + table(v["A"], v["V"], v["KP"], "    ")
-        s += f"    basicAmount := {cents(v['basic'])}\n    rule := {rule(v['rule'])} }}\n"
+        s += f"    basicAmount := {cents(v['basic'])}\n    rule := {rule(v['rule'])}\n    claim := {claim(v['claim'])} }}\n"
     s += "\nend TaxLean\n"
     out = root / "TaxLean" / "Editions" / folder
     out.mkdir(exist_ok=True)

@@ -1,6 +1,6 @@
 """Write random PDOC test cases for one edition and province.
 
-    python3 scripts/gen_cases.py <year> <province> <count> <seed> > cases.json
+    python3 scripts/gen_cases.py <year or yyyy-mm> <province> <count> <seed> > cases.json
 
 The mix: plain pay, unusual pay frequencies, claim amounts, RRSP and union
 dues, low incomes (where provincial reductions apply), consistent
@@ -12,8 +12,10 @@ import json, math, pathlib, random, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 
 def main():
-    year, prov, count, seed = int(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
-    e = json.loads((root / "amounts" / f"{year}-01.json").read_text())
+    edition, prov, count, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+    if "-" not in edition:
+        edition += "-01"
+    e = json.loads((root / "amounts" / f"{edition}.json").read_text())
     c = lambda v: int(round(float(v) * 100))
     ympe, yampe, ex, maxc, max2 = (c(e["cpp"][k]) for k in ("ympe", "yampe", "exemption", "maxTotal", "max2"))
     rate = round(float(e["cpp"]["rate"]) * 10000)

@@ -1,5 +1,6 @@
 import TaxLean.Rules.Federal
 import TaxLean.Rules.Deduction
+import TaxLean.Rules.Claims
 
 /-!
 # What "verified" means for an edition
@@ -40,6 +41,15 @@ structure Verified (e : Edition) : Prop where
   bpaBounds : e.fed.BpaBounds
   netMono : e.fed.NetMono
   netMarginal : e.fed.NetMarginal
+  /-- `BPAF`, rounded to the cent, is within half a cent of the exact amount. -/
+  bpafRounded : e.fed.BpafRounded
+  bpafBounds : e.fed.BpafBounds
+  bpafAntitone : e.fed.BpafAntitone
+  /-- Each province's basic personal amount stays between zero and its full
+  amount, at every income. -/
+  claimBounds : ClaimBounds e
+  /-- No province's basic personal amount rises with income. -/
+  claimAntitone : ClaimAntitone e
   maximumsConsistent : MaximumsConsistent e
   cMono : CMono e
   eiMono : EIMono e
@@ -55,6 +65,8 @@ macro "unfold_edition " e:ident : tactic =>
       FederalParams.BpaAntitone, FederalParams.BpaBounds, FederalParams.NetMono,
       FederalParams.NetMarginal, FederalParams.bpaScaled, FederalParams.bpaSpan,
       FederalParams.net, CppParams.addRate,
+      FederalParams.BpafRounded, FederalParams.BpafBounds, FederalParams.BpafAntitone,
+      FederalParams.BPAF, ClaimBounds, ClaimAntitone, ProvinceParams.claimAmount, slideAmount,
       MaximumsConsistent, CMono, EIMono, C2ZeroBelowYmpe, NetPayNonneg,
       basic, netPay, fedTax, provTax, T1, T3, T2, T4, V1, V2, S, K1, K2, K4, K1P, K2P, K4P, K5P,
       fedLow, provLow, Deduction.prov, cppCreditBase, eiCreditBase, cppRunning, eiRunning, EIuncapped, A, taxablePeriod, F5,

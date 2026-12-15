@@ -51,7 +51,8 @@ def jan2027 : Edition where
         { threshold := 25175000, rate := 1400, k := 880100 },
         { threshold := 37762500, rate := 1500, k := 1257700 }] }
     basicAmount := 2322500
-    rule := .alberta 499392 2500 }
+    rule := .alberta 499392 2500
+    claim := .fixed }
   bc := {
     brackets := {
       first := { threshold := 0, rate := 560, k := 0 }
@@ -63,7 +64,8 @@ def jan2027 : Edition where
         { threshold := 19040500, rate := 1680, k := 1333100 },
         { threshold := 26554500, rate := 2050, k := 2315600 }] }
     basicAmount := 1321600
-    rule := .bc 69000 2557000 4495200 356 }
+    rule := .bc 69000 2557000 4495200 356
+    claim := .fixed }
   mb := {
     brackets := {
       first := { threshold := 0, rate := 1080, k := 0 }
@@ -71,7 +73,8 @@ def jan2027 : Edition where
         { threshold := 4700000, rate := 1275, k := 91700 },
         { threshold := 10000000, rate := 1740, k := 556700 }] }
     basicAmount := 1578000
-    rule := .plain }
+    rule := .plain
+    claim := .slide 0 20000000 40000000 }
   nb := {
     brackets := {
       first := { threshold := 0, rate := 940, k := 0 }
@@ -80,7 +83,8 @@ def jan2027 : Edition where
         { threshold := 10738800, rate := 1600, k := 461800 },
         { threshold := 19890200, rate := 1950, k := 1157900 }] }
     basicAmount := 1401900
-    rule := .plain }
+    rule := .plain
+    claim := .fixed }
   nl := {
     brackets := {
       first := { threshold := 0, rate := 870, k := 0 }
@@ -93,7 +97,8 @@ def jan2027 : Edition where
         { threshold := 58946900, rate := 2130, k := 1768100 },
         { threshold := 117893800, rate := 2180, k := 2357600 }] }
     basicAmount := 1549500
-    rule := .plain }
+    rule := .plain
+    claim := .fixed }
   ns := {
     brackets := {
       first := { threshold := 0, rate := 879, k := 0 }
@@ -103,7 +108,8 @@ def jan2027 : Edition where
         { threshold := 10082700, rate := 1750, k := 391700 },
         { threshold := 16262400, rate := 2100, k := 960800 }] }
     basicAmount := 1235000
-    rule := .plain }
+    rule := .plain
+    claim := .fixed }
   nt := {
     brackets := {
       first := { threshold := 0, rate := 590, k := 0 }
@@ -112,7 +118,8 @@ def jan2027 : Edition where
         { threshold := 10876500, rate := 1220, k := 538400 },
         { threshold := 17682700, rate := 1405, k := 865500 }] }
     basicAmount := 1867200
-    rule := .plain }
+    rule := .plain
+    claim := .fixed }
   nu := {
     brackets := {
       first := { threshold := 0, rate := 400, k := 0 }
@@ -121,7 +128,8 @@ def jan2027 : Edition where
         { threshold := 11450300, rate := 900, k := 400800 },
         { threshold := 18615600, rate := 1150, k := 866200 }] }
     basicAmount := 2017000
-    rule := .plain }
+    rule := .plain
+    claim := .fixed }
   on := {
     brackets := {
       first := { threshold := 0, rate := 505, k := 0 }
@@ -131,7 +139,8 @@ def jan2027 : Edition where
         { threshold := 15000000, rate := 1216, k := 596800 },
         { threshold := 22000000, rate := 1316, k := 816800 }] }
     basicAmount := 1326100
-    rule := .ontario 594000 760300 30600 }
+    rule := .ontario 594000 760300 30600
+    claim := .fixed }
   pe := {
     brackets := {
       first := { threshold := 0, rate := 950, k := 0 }
@@ -142,7 +151,8 @@ def jan2027 : Edition where
         { threshold := 14252000, rate := 1900, k := 646400 },
         { threshold := 20000000, rate := 2000, k := 846400 }] }
     basicAmount := 1500000
-    rule := .plain }
+    rule := .plain
+    claim := .fixed }
   sk := {
     brackets := {
       first := { threshold := 0, rate := 1050, k := 0 }
@@ -150,7 +160,8 @@ def jan2027 : Edition where
         { threshold := 5595000, rate := 1250, k := 111900 },
         { threshold := 15985600, rate := 1450, k := 431600 }] }
     basicAmount := 2141100
-    rule := .plain }
+    rule := .plain
+    claim := .fixed }
   yt := {
     brackets := {
       first := { threshold := 0, rate := 640, k := 0 }
@@ -160,6 +171,7 @@ def jan2027 : Edition where
         { threshold := 18615700, rate := 1280, k := 738000 },
         { threshold := 50000000, rate := 1500, k := 1838000 }] }
     basicAmount := 1687900
-    rule := .yukon }
+    rule := .yukon
+    claim := .federal }
 
 end TaxLean

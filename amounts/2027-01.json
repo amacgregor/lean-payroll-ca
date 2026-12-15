@@ -84,6 +84,9 @@
     "kind": "alberta",
     "floor": "4993.92",
     "rate": "0.25"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "BC": {
@@ -121,6 +124,9 @@
     "reductionStart": "25570",
     "reductionEnd": "44952",
     "reductionRate": "0.0356"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "MB": {
@@ -142,6 +148,12 @@
    "basic": "15780",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "slide",
+    "floor": "0",
+    "start": "200000",
+    "stop": "400000"
    }
   },
   "NB": {
@@ -166,6 +178,9 @@
    "basic": "14019",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NL": {
@@ -202,6 +217,9 @@
    "basic": "15495",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NS": {
@@ -229,6 +247,9 @@
    "basic": "12350",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NT": {
@@ -253,6 +274,9 @@
    "basic": "18672",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NU": {
@@ -277,6 +301,9 @@
    "basic": "20170",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "ON": {
@@ -307,6 +334,9 @@
     "surtax1": "5940",
     "surtax2": "7603",
     "reductionBase": "306"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "PE": {
@@ -337,6 +367,9 @@
    "basic": "15000",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "SK": {
@@ -358,6 +391,9 @@
    "basic": "21411",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "YT": {
@@ -385,6 +421,9 @@
    "basic": "16879",
    "rule": {
     "kind": "yukon"
+   },
+   "claim": {
+    "kind": "federal"
    }
   }
  }

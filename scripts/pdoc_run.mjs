@@ -1,6 +1,6 @@
 // Run cases through CRA's Payroll Deductions Online Calculator, headless.
 //
-//   node pdoc_run.mjs <cases.json> <out.json> [delayMs] [year]
+//   node pdoc_run.mjs <cases.json> <out.json> [delayMs] [year or yyyy-mm-dd]
 //
 // <cases.json> is a list of objects in integer cents:
 //   P, I, and optionally province (two-letter code, default "ON"),
@@ -8,8 +8,8 @@
 // Any result fields already in a case (fed, prov, cpp, cpp2, ei) are ignored.
 // <out.json> gets each case with the five amounts PDOC reports, or "err".
 // TC and TCP are always written out: when a case does not give them, they are
-// the defaults PDOC shows for that year. The pay date is January 15 of [year]
-// (default 2027).
+// the defaults PDOC shows for that pay date. The pay date is the date given, or
+// January 15 of the year given (default 2027).
 // No window opens. Set PDOC_CHROMIUM to use a specific browser binary.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -17,8 +17,11 @@ import os from 'node:os';
 import path from 'node:path';
 
 const [casesFile, outFile, delayArg, yearArg] = process.argv.slice(2);
-const year = String(yearArg ?? 2027);
-if (!casesFile || !outFile) { console.error('usage: node pdoc_run.mjs <cases.json> <out.json> [delayMs] [year]'); process.exit(2); }
+const [year, monthNo, dayNo] = String(yearArg ?? 2027).split('-');
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const month = MONTHS[Number(monthNo ?? 1) - 1];
+const day = String(Number(dayNo ?? 15));
+if (!casesFile || !outFile) { console.error('usage: node pdoc_run.mjs <cases.json> <out.json> [delayMs] [year or yyyy-mm-dd]'); process.exit(2); }
 const delay = Number(delayArg ?? 2000);
 const ENTRY = 'https://apps.cra-arc.gc.ca/ebci/rhpd/beta/entry';
 const FREQ = { 52: 'Weekly (52 pay periods a year)', 26: 'Biweekly (26 pay periods a year)', 24: 'Semi-monthly (24 pay periods a year)', 12: 'Monthly (12 pay periods a year)', 10: '(10 pay periods a year)', 13: '(13 pay periods a year)', 22: '(22 pay periods a year)', 53: 'Weekly (53 pay periods a year)', 27: 'Biweekly (27 pay periods a year)', 240: 'Daily (240 pay periods a year)' };
@@ -57,7 +60,7 @@ async function runCase(page, c) {
   await page.getByLabel(/Pay period frequency/).selectOption({ label: FREQ[c.P] });
   await page.locator('#datePaidYear').selectOption({ label: year });
   const sels = page.locator('main select');
-  await sels.nth(3).selectOption({ label: 'January' }); await sels.nth(4).selectOption({ label: '15' });
+  await sels.nth(3).selectOption({ label: month }); await sels.nth(4).selectOption({ label: day });
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step2/);
   await fillBy('^Salary or wages income per pay period', fmt(c.I));
   if (c.F) { await tick("Employee's contributions to RRSPs"); await page.waitForTimeout(400); await fillBy('RRSP|RPP', fmt(c.F)); }

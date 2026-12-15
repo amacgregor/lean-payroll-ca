@@ -79,6 +79,9 @@
    "basic": "21885",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "BC": {
@@ -116,6 +119,9 @@
     "reductionStart": "24338",
     "reductionEnd": "39703",
     "reductionRate": "0.0356"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "MB": {
@@ -137,6 +143,9 @@
    "basic": "15780",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NB": {
@@ -161,6 +170,9 @@
    "basic": "13044",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NL": {
@@ -197,6 +209,9 @@
    "basic": "10818",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NS": {
@@ -221,9 +236,15 @@
     3613,
     8863
    ],
-   "basic": "8481",
+   "basic": "11481",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "slide",
+    "floor": "8481",
+    "start": "25000",
+    "stop": "75000"
    }
   },
   "NT": {
@@ -248,6 +269,9 @@
    "basic": "17373",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NU": {
@@ -272,6 +296,9 @@
    "basic": "18767",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "ON": {
@@ -302,6 +329,9 @@
     "surtax1": "5554",
     "surtax2": "7108",
     "reductionBase": "286"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "PE": {
@@ -329,6 +359,9 @@
    "basic": "13500",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "SK": {
@@ -350,6 +383,9 @@
    "basic": "18491",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "YT": {
@@ -377,6 +413,9 @@
    "basic": "15705",
    "rule": {
     "kind": "yukon"
+   },
+   "claim": {
+    "kind": "federal"
    }
   }
  }

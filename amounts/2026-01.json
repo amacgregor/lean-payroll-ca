@@ -3,28 +3,17 @@
  "effective": "2026-01-01",
  "ceilingCredit": true,
  "source": [
-  "Source: CRA T4127, 124th edition, Chapter 8, Tables 8.22 to 8.28, which",
-  "repeat the 2026 amounts (`spec/t4127-2027.txt`). Those tables show the",
-  "amounts at the end of 2026. Where CRA's calculator shows that a January",
-  "2026 pay date used other amounts, the January ones are here.",
+  "Source: CRA T4127, 122nd edition, effective January 1, 2026",
+  "(`spec/t4127-2026-01.txt`), Chapter 8, Tables 8.1 to 8.3, and the formulas",
+  "in Chapters 4 and 6 for the British Columbia reduction and the Alberta",
+  "credit.",
   "",
-  "Not in that text, so less certain:",
+  "One amount is not the one in that text:",
   "",
-  "* `bpaMax` is the default claim amount that CRA's calculator shows for 2026.",
-  "* `bpaMin` is the 2025 amount indexed by 2.0%. Not confirmed.",
-  "* British Columbia. The 124th edition shows a lowest rate of 5.60% for 2026,",
-  "  but CRA's calculator for a January 2026 pay date uses 5.06%: the rate",
-  "  changed during 2026, after this edition took effect. The rates here are the",
-  "  January ones. Each `KP` is worked out from them, and `Verified` checks that",
-  "  they agree. The reduction thresholds are inferred: `$25,570`, and the",
-  "  income where a `$575` reduction shrinking at 3.56% reaches zero.",
-  "* Prince Edward Island. The 124th edition shows a fifth threshold of",
-  "  `$142,520` and a 20% rate above `$200,000` for 2026. CRA's calculator for",
-  "  a January 2026 pay date fits a fifth threshold of `$142,250` (constant",
-  "  `$6,460`) and no 20% rate. Inferred from four calculator cases, one of",
-  "  them above `$200,000`.",
-  "* Alberta's credit floor is inferred: 8% of the first threshold, as in 2027.",
-  "* The edition that took effect later in 2026 is not on file."
+  "* Prince Edward Island's fifth threshold. The text shows `$142,520` and a",
+  "  constant of `$6,464`, both marked \"Updated May 2026\". CRA's calculator,",
+  "  for pay dates up to June 30, 2026, fits `$142,250` and `$6,460`, which",
+  "  are the amounts here. It uses `$142,520` from July 1 (`amounts/2026-07.json`)."
  ],
  "federal": {
   "A": [
@@ -101,6 +90,9 @@
     "kind": "alberta",
     "floor": "4896.00",
     "rate": "0.25"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "BC": {
@@ -138,6 +130,9 @@
     "reductionStart": "25570",
     "reductionEnd": "41722",
     "reductionRate": "0.0356"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "MB": {
@@ -159,6 +154,12 @@
    "basic": "15780",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "slide",
+    "floor": "0",
+    "start": "200000",
+    "stop": "400000"
    }
   },
   "NB": {
@@ -183,6 +184,9 @@
    "basic": "13664",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NL": {
@@ -216,9 +220,12 @@
     17117,
     22823
    ],
-   "basic": "13094",
+   "basic": "11188",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NS": {
@@ -246,6 +253,9 @@
    "basic": "11932",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NT": {
@@ -270,6 +280,9 @@
    "basic": "18198",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "NU": {
@@ -294,6 +307,9 @@
    "basic": "19659",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "ON": {
@@ -324,6 +340,9 @@
     "surtax1": "5818",
     "surtax2": "7446",
     "reductionBase": "300"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "PE": {
@@ -351,6 +370,9 @@
    "basic": "15000",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "SK": {
@@ -372,6 +394,9 @@
    "basic": "20381",
    "rule": {
     "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
    }
   },
   "YT": {
@@ -399,6 +424,9 @@
    "basic": "16452",
    "rule": {
     "kind": "yukon"
+   },
+   "claim": {
+    "kind": "federal"
    }
   }
  }

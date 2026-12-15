@@ -4,7 +4,8 @@ Canadian payroll deductions, written and checked in Lean 4.
 
 The rules follow CRA publication T4127, "Payroll Deductions Formulas". The
 project covers federal tax, provincial and territorial tax, CPP, CPP2 and EI
-for salaried employees, for the January 2024, 2026 and 2027 editions. It
+for salaried employees, for the January 2024, January 2026, July 2026 and
+January 2027 editions. It
 covers every province and territory except Quebec, which has its own
 provincial formulas outside T4127.
 
@@ -25,7 +26,7 @@ same factors as the oracle on the conformance vectors.
    and for each province's table. See `TaxLean/Verified.lean`.
 3. **Findings about one edition's amounts.** For example, the largest drop
    in computed tax when income rises. See `TaxLean/Editions/*/Findings.lean`.
-4. **Agreement with CRA's online calculator (PDOC).** 1,304 recorded PDOC
+4. **Agreement with CRA's online calculator (PDOC).** 1,425 recorded PDOC
    results are replayed against the rules, to the cent. See `pdoc/` and
    `TaxLean/Editions/*/Pdoc.lean`.
 
@@ -35,6 +36,7 @@ same factors as the oracle on the conformance vectors.
 |---|---|
 | `TaxLean/Params.lean` | The `Edition` record: every amount CRA changes, keyed by effective date |
 | `TaxLean/Rules/Deduction.lean` | The calculation. One definition per T4127 factor, named with CRA's symbol |
+| `TaxLean/Rules/Claims.lean` | Basic personal amounts that fall as income rises, for employees with no TD1 |
 | `TaxLean/Rules/Provinces.lean` | What each province adds: `V1`, `V2`, `S`, `K4P`, `K5P` |
 | `TaxLean/Verified.lean` | The properties each edition must satisfy, and the tactic that proves them |
 | `TaxLean/Editions.lean` | The editions on file, and which one applies on a pay date |
@@ -44,7 +46,7 @@ same factors as the oracle on the conformance vectors.
 | `vectors/` | Conformance vectors and amounts as JSON, for other languages |
 | `pdoc/<yyyy-mm>/` | Recorded PDOC results |
 | `scripts/` | PDOC runner, case generator, test and vector generators |
-| `spec/` | The T4127 text the 2026 and 2027 amounts were taken from |
+| `spec/` | The T4127 editions the 2026 and 2027 amounts were taken from: 122nd, 123rd and 124th |
 
 ## Build
 
@@ -61,6 +63,10 @@ files.
 * `vectors/<yyyy-mm>.jsonl` has one case per line: `input`, `expected`
   (every T4127 factor from the verified rules) and `pdoc` (the five amounts
   CRA's calculator returned).
+* `vectors/formula-claims.jsonl` has cases with `"formulaClaims": true`: the
+  claim amounts `TC` and `TCP` are not given, and come from the T4127
+  formulas for an employee with no TD1 (`BPAF`, `BPAMB`, `BPAYT`). PDOC does
+  not use those formulas, so these lines have `expected` and no `pdoc`.
 * For more cases, run the oracle. It reads one JSON object per line:
 
       echo '{"edition":"2027-01","province":"BC","P":26,"I":250000}' | .lake/build/bin/oracle
@@ -106,17 +112,19 @@ When one gets a new surtax, premium, reduction or credit:
 * PDOC does not treat the CPP and EI tax credits the same way in every
   edition (`Edition.ceilingCredit`). A new edition needs PDOC results with
   year-to-date amounts before its results can be trusted.
-* Editions on file: January 2024, 2026 and 2027. No 2025. British Columbia
-  changed its lowest rate
-  and Prince Edward Island its top brackets during 2026; that later edition
-  is not on file. The January 2026 amounts for both are fitted to PDOC.
+* Editions on file: January 2024, January 2026, July 2026 and January 2027.
+  No 2025, and no July 2024.
+* One January 2026 amount is fitted to PDOC and differs from the T4127 text:
+  Prince Edward Island's fifth threshold (see `amounts/2026-01.json`).
 * The 2024 amounts were not taken from the T4127 text.
   PDOC results test them, but only for the amounts those cases reach.
-* The 2026 minimum basic personal amount and the 2026 British Columbia
-  reduction thresholds are not confirmed against a CRA source.
 * Factors that are always zero: `F1`, `F2`, `HD`, `K3`, `K3P`, `L`, `LCF`,
   `LCP`, `Y`, and the bonus factors.
 * The basic personal amounts that depend on income (`BPAF`, Manitoba's
-  `BPAMB`, Yukon's `BPAYT`) are not computed. `TC` and `TCP` are inputs, as
-  they are in PDOC.
+  `BPAMB`, Yukon's `BPAYT`, Nova Scotia's in 2024) follow the T4127 text
+  only (`TaxLean/Rules/Claims.lean`). PDOC uses the claim amount typed in
+  and does not apply them, so they are not checked against PDOC. Nova
+  Scotia's 2024 formula was not taken from the T4127 text.
+* The take-home proofs in `Slow.lean` cover Ontario and British Columbia
+  for some editions only.
 * No commission pay, bonuses, Quebec, or pensionable months other than 12.

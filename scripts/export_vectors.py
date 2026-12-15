@@ -10,7 +10,10 @@ input, and writes vectors/<yyyy-mm>.jsonl. Each line has:
   pdoc      the five amounts CRA's calculator returned
 
 It stops if the oracle and PDOC disagree. Also writes vectors/amounts.json,
-every edition's amounts.
+every edition's amounts, and vectors/formula-claims.jsonl: cases with
+`formulaClaims` set, where TC and TCP come from the T4127 formulas for an
+employee with no TD1. PDOC does not use those formulas, so these lines have
+no `pdoc` field; `expected` includes the TC and TCP the formulas give.
 """
 import json, pathlib, subprocess, sys
 
@@ -49,3 +52,27 @@ for ydir in sorted((root / "pdoc").iterdir()):
         for x, e, p in zip(inputs, expected, pdoc):
             fh.write(json.dumps({"input": x, "expected": e, "pdoc": p}) + "\n")
     print(ydir.name, len(inputs), "vectors")
+
+# Formula claims: incomes around each point where a basic personal amount changes.
+amounts = json.loads((out / "amounts.json").read_text())
+cases = []
+for e in amounts:
+    edition = e["effective"][:7]
+    points = {"ON": [e["fed"]["bpaStart"], e["fed"]["bpaEnd"]], "YT": [e["fed"]["bpaStart"], e["fed"]["bpaEnd"]]}
+    for prov, v in e["provinces"].items():
+        if v["claim"]["kind"] == "slide":
+            points[prov] = [v["claim"]["start"], v["claim"]["stop"]]
+    for prov, (start, stop) in sorted(points.items()):
+        mid = (start + stop) // 2
+        for annual in (start // 2, start - 120000, start + 120000, mid, mid + 333300, stop - 120000, stop + 120000, 2 * stop):
+            for P in (12, 26):
+                cases.append({"edition": edition, "province": prov, "P": P, "I": annual // P + 250000 // P,
+                              "formulaClaims": True})
+res = subprocess.run([oracle], input="\n".join(json.dumps(x) for x in cases) + "\n",
+                     capture_output=True, text=True, check=True)
+with open(out / "formula-claims.jsonl", "w") as fh:
+    for x, line in zip(cases, res.stdout.splitlines()):
+        e = json.loads(line)
+        assert "error" not in e, (x, e)
+        fh.write(json.dumps({"input": x, "expected": e}) + "\n")
+print("formula-claims", len(cases), "vectors")

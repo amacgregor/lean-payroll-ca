@@ -55,7 +55,7 @@ def S (r : ProvRule) (t a : Int) : Int :=
   | .ontario _ _ s2 => max 0 (min t (2 * s2 - t))
   | .bc s2 lo hi rate =>
     if a ≤ lo then lesser t s2
-    else if a ≤ hi then lesser t (s2 - roundDiv (rate * (a - lo)) 10000)
+    else if a ≤ hi then max 0 (lesser t (s2 - roundDiv (rate * (a - lo)) 10000))
     else 0
   | _ => 0
 

@@ -38,9 +38,19 @@ browser. No window opens.
 `cases.json` is a list of inputs in integer cents (`P`, `I`, and optionally
 `province`, `F`, `U1`, `TC`, `TCP`, `PIYTD`, `D`, `D2`, `IEYTD`, `D1`).
 `province` is a two-letter code; the default is `"ON"`. The third argument is the pause
-between cases in milliseconds. The fourth is the tax year. The pay date is
-always January 15. To add the results to the Lean tests, save `out.json` in
+between cases in milliseconds. The fourth is the tax year, for a pay date of
+January 15, or a full pay date such as `2026-07-15`. To add the results to the Lean tests, save `out.json` in
 `pdoc/<yyyy-mm>/` under any name that does not start with `vectors`.
+
+## `fetch_text.mjs`
+
+Saves the main text of a web page, headless. Used to keep a copy of a T4127
+edition in `spec/`:
+
+    node fetch_text.mjs <url> ../spec/t4127-2026-07.txt
+
+CRA lists earlier editions under "Previous-year T4127 Payroll Deductions
+Formulas". With a third argument `links`, the file gets the page's links.
 
 ## Where the PDOC results came from
 
@@ -64,7 +74,8 @@ The generator skips both kinds.
 
 `vectors*.json` hold dollar strings. `stress*.json` hold integer cents.
 
-Every other file was run headless with `pdoc_run.mjs`, pay date January 15:
+Every other file was run headless with `pdoc_run.mjs`, pay date January 15
+(July 15, 2026 for `2026-07/`):
 
 | File | Cases | Contents |
 |---|---|---|
@@ -81,3 +92,5 @@ Every other file was run headless with `pdoc_run.mjs`, pay date January 15:
 | `2024-01/provinces1.json` | 200 | 20 cases for each of the same ten |
 | `2027-01/alberta1.json` | 12 | Alberta with provincial claim amounts large enough for the supplemental credit (`K5P`) |
 | `2026-01/alberta1.json` | 12 | The same for 2026 |
+| `2026-07/cliff1.json` | 7 | British Columbia: pay one cent below and above the income where the prorated reduction stops |
+| `2026-07/july1.json` | 115 | July 2026 edition: BC (50, ten of them around the reduction thresholds), NL (20), PE (27, seven above `$142,520`), two for each other province. One result page could not be read |

@@ -112,12 +112,25 @@ inductive ProvRule where
   shrinks (basis points). -/
   | bc (reductionBase reductionStart reductionEnd reductionRate : Int)
 
+/-- How a province's basic personal amount depends on net income. T4127 uses
+it for `TCP` when the employee has filed no provincial TD1. -/
+inductive ClaimRule where
+  /-- The same amount at every income. -/
+  | fixed
+  /-- Yukon: `BPAYT` is the federal `BPAF`. -/
+  | federal
+  /-- The amount falls in a straight line from `basicAmount` to `floor` as
+  net income goes from `start` to `stop` (Manitoba's `BPAMB`). Cents. -/
+  | slide (floor start stop : Int)
+
 /-- One province's amounts. -/
 structure ProvinceParams where
   brackets : Table
-  /-- Basic personal amount. Cents. -/
+  /-- Basic personal amount: the full amount, before any reduction for
+  income. Cents. -/
   basicAmount : Int
   rule : ProvRule
+  claim : ClaimRule
 
 /-- Everything in one edition of T4127. -/
 structure Edition where
