@@ -11,7 +11,7 @@ add or change a results file:
 
 Each record in `pdoc/` is one run of CRA's Payroll Deductions Online
 Calculator, 2027 edition (version 2026-12-03), Ontario, salary, pay date
-2027-01-15, 12 pensionable months. A headless browser filled in the form and
+2027-01-15, 12 pensionable months. A Playwright-driven browser filled in the form and
 read the result page.
 
 | File | Cases | How the inputs were chosen |
