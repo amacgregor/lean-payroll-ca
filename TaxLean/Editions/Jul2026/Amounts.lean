@@ -24,6 +24,7 @@ namespace TaxLean
 def jul2026 : Edition where
   effective := { year := 2026, month := 7, day := 1 }
   ceilingCredit := true
+  pdoc := { bonusCppFloor := .baseShare, bonusInCppCeiling := true, bonusEiPerPeriod := false, commissionCppFloor := true }
   fed := {
     brackets := {
       first := { threshold := 0, rate := 1400, k := 0 }
@@ -58,7 +59,7 @@ def jul2026 : Edition where
         { threshold := 24681300, rate := 1400, k := 862800 },
         { threshold := 37022000, rate := 1500, k := 1233100 }] }
     basicAmount := 2276900
-    rule := .alberta 489600 2500
+    rule := .alberta 489600 2 8
     claim := .fixed }
   bc := {
     brackets := {

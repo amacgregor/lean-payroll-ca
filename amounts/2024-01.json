@@ -2,12 +2,15 @@
  "name": "jan2024",
  "effective": "2024-01-01",
  "ceilingCredit": false,
+ "calculator": {
+  "bonusCppFloor": "whole",
+  "bonusInCppCeiling": false,
+  "bonusEiPerPeriod": true,
+  "commissionCppFloor": false
+ },
  "source": [
-  "Source: constants that were not taken from the T4127 text itself. `Verified`",
-  "and the PDOC results for 2024 test them.",
-  "",
-  "Nova Scotia's basic amount in 2024 depends on income. The amount here is",
-  "the lowest one."
+  "Source: CRA T4127, 119th edition, effective January 1, 2024",
+  "(`spec/t4127-2024-01.txt`), Tables 8.1 to 8.7 and Chapters 2 and 4."
  ],
  "federal": {
   "A": [

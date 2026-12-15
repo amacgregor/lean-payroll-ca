@@ -5,8 +5,20 @@
 // <cases.json> is a list of objects in integer cents:
 //   P, I, and optionally province (two-letter code, default "ON"),
 //   F, U1, TC, TCP, PIYTD, D, D2, IEYTD, D1
+//   PM         pensionable months (a count, not cents; default 12)
+//   B, F3, B1, F4, F5BYTD   a bonus payable now, deductions from it, earlier
+//              bonuses, deductions from them, and the CPP additional
+//              contributions already deducted from them
+//   RETRO, RETRON, F3       a retroactive pay increase, the pay periods it
+//              applies to (a count), and deductions from it
+// A commission case has no P and I. It has:
+//   I1, E      total remuneration and commission expenses for the year (TD1X)
+//   G, N       the commission payment, and days since the last payment (a count)
+//   FA         estimated RRSP contributions for the year
 // Any result fields already in a case (fed, prov, cpp, cpp2, ei) are ignored.
 // <out.json> gets each case with the five amounts PDOC reports, or "err".
+// A bonus or retroactive case also gets fedB and provB, the tax on that payment.
+// f5 and taxable are two more amounts PDOC shows, when it shows them.
 // TC and TCP are always written out: when a case does not give them, they are
 // the defaults PDOC shows for that pay date. The pay date is the date given, or
 // January 15 of the year given (default 2027).
@@ -30,7 +42,8 @@ const PROVINCES = {
   NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', NT: 'Northwest Territories',
   NU: 'Nunavut', ON: 'Ontario', PE: 'Prince Edward Island', SK: 'Saskatchewan', YT: 'Yukon',
 };
-const INPUTS = ['province', 'P', 'I', 'F', 'U1', 'TC', 'TCP', 'PIYTD', 'D', 'D2', 'IEYTD', 'D1'];
+const INPUTS = ['province', 'P', 'I', 'F', 'U1', 'TC', 'TCP', 'PIYTD', 'D', 'D2', 'IEYTD', 'D1', 'PM',
+  'B', 'F3', 'B1', 'F4', 'F5BYTD', 'RETRO', 'RETRON', 'I1', 'E', 'G', 'N', 'FA'];
 const fmt = (c) => (c / 100).toFixed(2);
 
 function findBrowser() {
@@ -54,16 +67,43 @@ async function runCase(page, c) {
   };
   const tick = (re) => page.evaluate((src) => { const r = new RegExp(src); const cb = [...document.querySelectorAll('main input[type=checkbox]')].find((e) => e.labels && e.labels[0] && r.test(e.labels[0].innerText.replace(/\s+/g, ' '))); if (cb && !cb.checked) cb.labels[0].click(); }, re);
 
+  const commission = c.G !== undefined;
+  const radio = (sel) => page.evaluate((q) => document.querySelector(q).labels[0].click(), sel);
   await page.goto(ENTRY); await page.waitForTimeout(700);
+  if (commission) await radio('main input[type=radio][value=COMMISSION]');
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step1/);
   await page.getByLabel(/Province or territory/).selectOption({ label: PROVINCES[c.province] });
-  await page.getByLabel(/Pay period frequency/).selectOption({ label: FREQ[c.P] });
+  if (!commission) await page.getByLabel(/Pay period frequency/).selectOption({ label: FREQ[c.P] });
   await page.locator('#datePaidYear').selectOption({ label: year });
   const sels = page.locator('main select');
-  await sels.nth(3).selectOption({ label: month }); await sels.nth(4).selectOption({ label: day });
+  const nsel = await sels.count();
+  await sels.nth(nsel - 2).selectOption({ label: month }); await sels.nth(nsel - 1).selectOption({ label: day });
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step2/);
-  await fillBy('^Salary or wages income per pay period', fmt(c.I));
-  if (c.F) { await tick("Employee's contributions to RRSPs"); await page.waitForTimeout(400); await fillBy('RRSP|RPP', fmt(c.F)); }
+  if (commission) {
+    await fillBy('^Enter total annual remuneration', fmt(c.I1));
+    await fillBy('^Enter total annual commission expenses', fmt(c.E ?? 0));
+    if (c.FA) await fillBy('^Annual estimated contributions', fmt(c.FA));
+    await fillBy('^Commission income for this pay period', fmt(c.G));
+    if (c.N !== undefined) await fillBy('^Number of days since last payment', String(c.N));
+  } else {
+    await fillBy('^Salary or wages income per pay period', fmt(c.I));
+  }
+  if (c.B !== undefined) {
+    await radio('#WITH_BONUS_ID'); await page.waitForTimeout(500);
+    await fillBy('^Total current bonus payable', fmt(c.B));
+    if (c.F3) await fillBy('deduction amounts from current bonus', fmt(c.F3));
+    if (c.B1) await fillBy('^Previous bonus', fmt(c.B1));
+    if (c.F4) await fillBy('deductions amounts from previous bonus', fmt(c.F4));
+    if (c.F5BYTD) await fillBy('^Deductions for Canada Pension Plan additional contributions deducted from previous', fmt(c.F5BYTD));
+  }
+  if (c.RETRO !== undefined) {
+    await radio('#WITH_RETROACTIVE_PAY_ID'); await page.waitForTimeout(500);
+    await fillBy('^Total retroactive pay increase', fmt(c.RETRO));
+    await fillBy('^Number of pay periods applied', String(c.RETRON));
+    if (c.F3) await fillBy('deduction amounts from retroactive pay', fmt(c.F3));
+    if (c.F5BYTD) await fillBy('^Deductions for Canada Pension Plan additional contributions deducted from previous', fmt(c.F5BYTD));
+  }
+  if (c.F) { await tick("Employee's contributions to RRSPs"); await page.waitForTimeout(400); await fillBy('^(?!.*(bonus|retroactive)).*(RRSP|RPP)', fmt(c.F)); }
   if (c.U1) { await tick('^\\s*Union dues'); await page.waitForTimeout(400); await fillBy('^Union dues', fmt(c.U1)); }
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step3/);
   if (c.TC !== undefined) await fillBy("^Total claim amount from employee's federal", fmt(c.TC));
@@ -71,6 +111,7 @@ async function runCase(page, c) {
   const readBy = async (re) => page.evaluate((src) => { const r = new RegExp(src); const e = [...document.querySelectorAll('main input[type=text]')].find((x) => x.labels && x.labels[0] && r.test(x.labels[0].innerText.replace(/\s+/g, ' ').trim())); return e ? Math.round(parseFloat(e.value.replace(/,/g, '')) * 100) : null; }, re);
   const TC = await readBy("^Total claim amount from employee's federal");
   const TCP = await readBy("^Total claim amount from employee's provincial");
+  if (c.PM !== undefined) await fillBy('^Number of pensionable months', String(c.PM));
   if (c.PIYTD) await fillBy('^Pensionable earnings year-to-date', fmt(c.PIYTD));
   if (c.D) await fillBy('^CPP contributions deducted year-to-date', fmt(c.D));
   if (c.D2) await fillBy('^Second additional CPP contributions deducted', fmt(c.D2));
@@ -80,7 +121,11 @@ async function runCase(page, c) {
   await page.waitForURL(/results/, { timeout: 12000 }); await page.waitForTimeout(500);
   const t = await page.evaluate(() => document.querySelector('main').innerText);
   const g = (re) => { const m = t.match(re); return m ? Math.round(parseFloat(m[1].replace(/,/g, '')) * 100) : null; };
-  return { TC, TCP, fed: g(/Federal tax deduction\s+([\d,.]+)/), prov: g(/Provincial tax deduction\s+([\d,.]+)/), cpp: g(/CPP deductions\s+([\d,.]+)/), cpp2: g(/CPP2 deductions\s+([\d,.]+)/), ei: g(/EI deductions\s+([\d,.]+)/) };
+  const r = { TC, TCP, fed: g(/Federal tax deduction\s+([\d,.]+)/), prov: g(/(?:Provincial|Territorial) tax deduction\s+([\d,.]+)/), cpp: g(/CPP deductions?\s+([\d,.]+)/), cpp2: g(/CPP2 deductions\s+([\d,.]+)/), ei: g(/EI deductions?\s+([\d,.]+)/) };
+  const extra = { fedB: g(/Federal tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), provB: g(/(?:Provincial|Territorial) tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), f5: g(/Deductions for CPP additional contribution\s+([\d,.]+)/), taxable: g(/Taxable income for the pay period\s+([\d,.]+)/), f5b: g(/previous bonus\(es\) and retroactive payment\(s\) \*\s+[\d,.]+\s+([\d,.]+)/) };
+  for (const [k, v] of Object.entries(extra)) if (v !== null) r[k] = v;
+  if (process.env.PDOC_DEBUG) r.text = t.replace(/\n\s*\n/g, '\n').slice(0, 2500);
+  return r;
 }
 
 const cases = JSON.parse(fs.readFileSync(casesFile, 'utf8'));

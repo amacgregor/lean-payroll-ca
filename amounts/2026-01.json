@@ -2,6 +2,12 @@
  "name": "jan2026",
  "effective": "2026-01-01",
  "ceilingCredit": true,
+ "calculator": {
+  "bonusCppFloor": "baseShare",
+  "bonusInCppCeiling": true,
+  "bonusEiPerPeriod": false,
+  "commissionCppFloor": true
+ },
  "source": [
   "Source: CRA T4127, 122nd edition, effective January 1, 2026",
   "(`spec/t4127-2026-01.txt`), Chapter 8, Tables 8.1 to 8.3, and the formulas",
@@ -89,7 +95,8 @@
    "rule": {
     "kind": "alberta",
     "floor": "4896.00",
-    "rate": "0.25"
+    "rateNum": 2,
+    "rateDen": 8
    },
    "claim": {
     "kind": "fixed"

@@ -75,7 +75,7 @@ The generator skips both kinds.
 `vectors*.json` hold dollar strings. `stress*.json` hold integer cents.
 
 Every other file was run headless with `pdoc_run.mjs`, pay date January 15
-(July 15, 2026 for `2026-07/`):
+(July 15 for `2025-07/` and `2026-07/`):
 
 | File | Cases | Contents |
 |---|---|---|
@@ -94,3 +94,18 @@ Every other file was run headless with `pdoc_run.mjs`, pay date January 15
 | `2026-01/alberta1.json` | 12 | The same for 2026 |
 | `2026-07/cliff1.json` | 7 | British Columbia: pay one cent below and above the income where the prorated reduction stops |
 | `2026-07/july1.json` | 115 | July 2026 edition: BC (50, ten of them around the reduction thresholds), NL (20), PE (27, seven above `$142,520`), two for each other province. One result page could not be read |
+| `2025-01/jan1.json` | 168 | January 2025 edition, every province, from `gen_cases.py`. Three result pages could not be read |
+| `2025-07/jul1.json` | 162 | July 2025 edition, every province, ten with the Alberta supplemental credit. One result page could not be read |
+| `2027-01/months1.json` | 42 | Pensionable months from 1 to 11 |
+| `2027-01/bonus1.json` | 82 | Pay with a bonus. In ten, a runner fault typed `F` into the `F3` field; the records show what was submitted |
+| `2027-01/commission1.json` | 61 | Commission payments. PDOC refused 28, mostly for zero expenses |
+| `2027-01/retro1.json` | 50 | Retroactive pay increases. Not used: the rules do not cover them. Records with `F` have the same runner fault |
+| `2027-01/kinds2.json` | 114 | Bonus and commission, many at the CPP and EI ceilings |
+| `2026-01/kinds1.json` | 88 | Bonus, commission and pensionable months. Three known differences |
+| `2026-07/kinds1.json` | 18 | Bonus and commission |
+| `2025-01/kinds1.json` | 48 | Bonus, commission and pensionable months |
+| `2025-07/kinds1.json` | 42 | The same for July 2025 |
+| `2024-01/kinds1.json` | 96 | The same for 2024. Two known differences |
+
+A record with a `knownDifference` note does not match the rules. The
+generators skip it.

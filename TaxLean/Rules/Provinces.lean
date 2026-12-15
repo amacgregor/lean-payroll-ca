@@ -73,7 +73,7 @@ def K4P (r : ProvRule) (low income cea : Int) : Int :=
 Alberta: a rate on the part of `K1P + K2P` above a floor, never negative. -/
 def K5P (r : ProvRule) (credits : Int) : Int :=
   match r with
-  | .alberta floor rate => max 0 (roundDiv (rate * (credits - floor)) 10000)
+  | .alberta floor num den => max 0 (roundDiv (num * (credits - floor)) den)
   | _ => 0
 
 /-! These hold for every edition, because they use no yearly amount. -/

@@ -150,7 +150,335 @@
    "maxBase": 321750,
    "max2": 18800,
    "exemption": 350000,
-   "baseRate": 495}},
+   "baseRate": 495},
+  "calculator":
+  {"commissionCppFloor": false,
+   "ceilingCredit": false,
+   "bonusInCppCeiling": false,
+   "bonusEiPerPeriod": true,
+   "bonusCppFloor": "whole"}},
+ {"provinces":
+  {"YT":
+   {"rule": {"kind": "yukon"},
+    "claim": {"kind": "federal"},
+    "brackets":
+    [{"threshold": 0, "rate": 640, "k": 0},
+     {"threshold": 5737500, "rate": 900, "k": 149200},
+     {"threshold": 11475000, "rate": 1090, "k": 367200},
+     {"threshold": 17788200, "rate": 1280, "k": 705200},
+     {"threshold": 50000000, "rate": 1500, "k": 1805200}],
+    "basicAmount": 1612900},
+   "SK":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 1050, "k": 0},
+     {"threshold": 5346300, "rate": 1250, "k": 106900},
+     {"threshold": 15275000, "rate": 1450, "k": 412400}],
+    "basicAmount": 1899100},
+   "PE":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 950, "k": 0},
+     {"threshold": 3332800, "rate": 1347, "k": 132300},
+     {"threshold": 6465600, "rate": 1660, "k": 334700},
+     {"threshold": 10500000, "rate": 1762, "k": 441800},
+     {"threshold": 14000000, "rate": 1900, "k": 635000}],
+    "basicAmount": 1425000},
+   "ON":
+   {"rule":
+    {"surtax2": 730700,
+     "surtax1": 571000,
+     "reductionBase": 29400,
+     "kind": "ontario"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 505, "k": 0},
+     {"threshold": 5288600, "rate": 915, "k": 216800},
+     {"threshold": 10577500, "rate": 1116, "k": 429400},
+     {"threshold": 15000000, "rate": 1216, "k": 579400},
+     {"threshold": 22000000, "rate": 1316, "k": 799400}],
+    "basicAmount": 1274700},
+   "NU":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 400, "k": 0},
+     {"threshold": 5470700, "rate": 700, "k": 164100},
+     {"threshold": 10941300, "rate": 900, "k": 382900},
+     {"threshold": 17788100, "rate": 1150, "k": 827600}],
+    "basicAmount": 1927400},
+   "NT":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 590, "k": 0},
+     {"threshold": 5196400, "rate": 860, "k": 140300},
+     {"threshold": 10393000, "rate": 1220, "k": 514500},
+     {"threshold": 16896700, "rate": 1405, "k": 827000}],
+    "basicAmount": 1784200},
+   "NS":
+   {"rule": {"kind": "plain"},
+    "claim":
+    {"stop": 7500000, "start": 2500000, "kind": "slide", "floor": 874400},
+    "brackets":
+    [{"threshold": 0, "rate": 879, "k": 0},
+     {"threshold": 3050700, "rate": 1495, "k": 187900},
+     {"threshold": 6101500, "rate": 1667, "k": 292900},
+     {"threshold": 9588300, "rate": 1750, "k": 372500},
+     {"threshold": 15465000, "rate": 2100, "k": 913700}],
+    "basicAmount": 1174400},
+   "NL":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 870, "k": 0},
+     {"threshold": 4419200, "rate": 1450, "k": 256300},
+     {"threshold": 8838200, "rate": 1580, "k": 371200},
+     {"threshold": 15779200, "rate": 1780, "k": 686800},
+     {"threshold": 22091000, "rate": 1980, "k": 1128600},
+     {"threshold": 28221400, "rate": 2080, "k": 1410800},
+     {"threshold": 56442900, "rate": 2130, "k": 1693000},
+     {"threshold": 112885800, "rate": 2180, "k": 2257500}],
+    "basicAmount": 1106700},
+   "NB":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 940, "k": 0},
+     {"threshold": 5130600, "rate": 1400, "k": 236000},
+     {"threshold": 10261400, "rate": 1600, "k": 441200},
+     {"threshold": 19006000, "rate": 1950, "k": 1106400}],
+    "basicAmount": 1339600},
+   "MB":
+   {"rule": {"kind": "plain"},
+    "claim": {"stop": 40000000, "start": 20000000, "kind": "slide", "floor": 0},
+    "brackets":
+    [{"threshold": 0, "rate": 1080, "k": 0},
+     {"threshold": 4756400, "rate": 1275, "k": 92700},
+     {"threshold": 10120000, "rate": 1740, "k": 563300}],
+    "basicAmount": 1596900},
+   "BC":
+   {"rule":
+    {"reductionStart": 2502000,
+     "reductionRate": 356,
+     "reductionEnd": 4080700,
+     "reductionBase": 56200,
+     "kind": "bc"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 506, "k": 0},
+     {"threshold": 4927900, "rate": 770, "k": 130100},
+     {"threshold": 9856000, "rate": 1050, "k": 406100},
+     {"threshold": 11315800, "rate": 1229, "k": 608600},
+     {"threshold": 13740700, "rate": 1470, "k": 939800},
+     {"threshold": 18630600, "rate": 1680, "k": 1331000},
+     {"threshold": 25982900, "rate": 2050, "k": 2292400}],
+    "basicAmount": 1293200},
+   "AB":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 1000, "k": 0},
+     {"threshold": 15123400, "rate": 1200, "k": 302500},
+     {"threshold": 18148100, "rate": 1300, "k": 483900},
+     {"threshold": 24197400, "rate": 1400, "k": 725900},
+     {"threshold": 36296100, "rate": 1500, "k": 1088900}],
+    "basicAmount": 2232300}},
+  "fed":
+  {"cea": 147100,
+   "brackets":
+   [{"threshold": 0, "rate": 1500, "k": 0},
+    {"threshold": 5737500, "rate": 2050, "k": 315600},
+    {"threshold": 11475000, "rate": 2600, "k": 946700},
+    {"threshold": 17788200, "rate": 2900, "k": 1480300},
+    {"threshold": 25341400, "rate": 3300, "k": 2494000}],
+   "bpaStart": 17788200,
+   "bpaMin": 1453800,
+   "bpaMax": 1612900,
+   "bpaEnd": 25341400},
+  "ei": {"rate": 164, "maxPremium": 107748, "maxInsurable": 6570000},
+  "effective": "2025-01-01",
+  "cpp":
+  {"ympe": 7130000,
+   "yampe": 8120000,
+   "rate2": 400,
+   "rate": 595,
+   "maxTotal": 403410,
+   "maxBase": 335610,
+   "max2": 39600,
+   "exemption": 350000,
+   "baseRate": 495},
+  "calculator":
+  {"commissionCppFloor": false,
+   "ceilingCredit": true,
+   "bonusInCppCeiling": false,
+   "bonusEiPerPeriod": true,
+   "bonusCppFloor": "ignored"}},
+ {"provinces":
+  {"YT":
+   {"rule": {"kind": "yukon"},
+    "claim": {"kind": "federal"},
+    "brackets":
+    [{"threshold": 0, "rate": 640, "k": 0},
+     {"threshold": 5737500, "rate": 900, "k": 149200},
+     {"threshold": 11475000, "rate": 1090, "k": 367200},
+     {"threshold": 17788200, "rate": 1280, "k": 705200},
+     {"threshold": 50000000, "rate": 1500, "k": 1805200}],
+    "basicAmount": 1612900},
+   "SK":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 1050, "k": 0},
+     {"threshold": 5346300, "rate": 1250, "k": 106900},
+     {"threshold": 15275000, "rate": 1450, "k": 412400}],
+    "basicAmount": 1999100},
+   "PE":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 950, "k": 0},
+     {"threshold": 3332800, "rate": 1347, "k": 132300},
+     {"threshold": 6465600, "rate": 1660, "k": 334700},
+     {"threshold": 10500000, "rate": 1762, "k": 441800},
+     {"threshold": 14000000, "rate": 1900, "k": 635000}],
+    "basicAmount": 1505000},
+   "ON":
+   {"rule":
+    {"surtax2": 730700,
+     "surtax1": 571000,
+     "reductionBase": 29400,
+     "kind": "ontario"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 505, "k": 0},
+     {"threshold": 5288600, "rate": 915, "k": 216800},
+     {"threshold": 10577500, "rate": 1116, "k": 429400},
+     {"threshold": 15000000, "rate": 1216, "k": 579400},
+     {"threshold": 22000000, "rate": 1316, "k": 799400}],
+    "basicAmount": 1274700},
+   "NU":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 400, "k": 0},
+     {"threshold": 5470700, "rate": 700, "k": 164100},
+     {"threshold": 10941300, "rate": 900, "k": 382900},
+     {"threshold": 17788100, "rate": 1150, "k": 827600}],
+    "basicAmount": 1927400},
+   "NT":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 590, "k": 0},
+     {"threshold": 5196400, "rate": 860, "k": 140300},
+     {"threshold": 10393000, "rate": 1220, "k": 514500},
+     {"threshold": 16896700, "rate": 1405, "k": 827000}],
+    "basicAmount": 1784200},
+   "NS":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 879, "k": 0},
+     {"threshold": 3050700, "rate": 1495, "k": 187900},
+     {"threshold": 6101500, "rate": 1667, "k": 292900},
+     {"threshold": 9588300, "rate": 1750, "k": 372500},
+     {"threshold": 15465000, "rate": 2100, "k": 913700}],
+    "basicAmount": 1174400},
+   "NL":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 870, "k": 0},
+     {"threshold": 4419200, "rate": 1450, "k": 256300},
+     {"threshold": 8838200, "rate": 1580, "k": 371200},
+     {"threshold": 15779200, "rate": 1780, "k": 686800},
+     {"threshold": 22091000, "rate": 1980, "k": 1128600},
+     {"threshold": 28221400, "rate": 2080, "k": 1410800},
+     {"threshold": 56442900, "rate": 2130, "k": 1693000},
+     {"threshold": 112885800, "rate": 2180, "k": 2257500}],
+    "basicAmount": 1106700},
+   "NB":
+   {"rule": {"kind": "plain"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 940, "k": 0},
+     {"threshold": 5130600, "rate": 1400, "k": 236000},
+     {"threshold": 10261400, "rate": 1600, "k": 441200},
+     {"threshold": 19006000, "rate": 1950, "k": 1106400}],
+    "basicAmount": 1339600},
+   "MB":
+   {"rule": {"kind": "plain"},
+    "claim": {"stop": 40000000, "start": 20000000, "kind": "slide", "floor": 0},
+    "brackets":
+    [{"threshold": 0, "rate": 1080, "k": 0},
+     {"threshold": 4651300, "rate": 1275, "k": 90700},
+     {"threshold": 9879600, "rate": 1740, "k": 550100}],
+    "basicAmount": 1559100},
+   "BC":
+   {"rule":
+    {"reductionStart": 2502000,
+     "reductionRate": 356,
+     "reductionEnd": 4080700,
+     "reductionBase": 56200,
+     "kind": "bc"},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 506, "k": 0},
+     {"threshold": 4927900, "rate": 770, "k": 130100},
+     {"threshold": 9856000, "rate": 1050, "k": 406100},
+     {"threshold": 11315800, "rate": 1229, "k": 608600},
+     {"threshold": 13740700, "rate": 1470, "k": 939800},
+     {"threshold": 18630600, "rate": 1680, "k": 1331000},
+     {"threshold": 25982900, "rate": 2050, "k": 2292400}],
+    "basicAmount": 1293200},
+   "AB":
+   {"rule":
+    {"kind": "alberta",
+     "creditRateNum": 4,
+     "creditRateDen": 6,
+     "creditFloor": 360000},
+    "claim": {"kind": "fixed"},
+    "brackets":
+    [{"threshold": 0, "rate": 600, "k": 0},
+     {"threshold": 6000000, "rate": 1000, "k": 240000},
+     {"threshold": 15123400, "rate": 1200, "k": 542500},
+     {"threshold": 18148100, "rate": 1300, "k": 723900},
+     {"threshold": 24197400, "rate": 1400, "k": 965900},
+     {"threshold": 36296100, "rate": 1500, "k": 1328900}],
+    "basicAmount": 2232300}},
+  "fed":
+  {"cea": 147100,
+   "brackets":
+   [{"threshold": 0, "rate": 1400, "k": 0},
+    {"threshold": 5737500, "rate": 2050, "k": 372900},
+    {"threshold": 11475000, "rate": 2600, "k": 1004100},
+    {"threshold": 17788200, "rate": 2900, "k": 1537700},
+    {"threshold": 25341400, "rate": 3300, "k": 2551400}],
+   "bpaStart": 17788200,
+   "bpaMin": 1453800,
+   "bpaMax": 1612900,
+   "bpaEnd": 25341400},
+  "ei": {"rate": 164, "maxPremium": 107748, "maxInsurable": 6570000},
+  "effective": "2025-07-01",
+  "cpp":
+  {"ympe": 7130000,
+   "yampe": 8120000,
+   "rate2": 400,
+   "rate": 595,
+   "maxTotal": 403410,
+   "maxBase": 335610,
+   "max2": 39600,
+   "exemption": 350000,
+   "baseRate": 495},
+  "calculator":
+  {"commissionCppFloor": true,
+   "ceilingCredit": true,
+   "bonusInCppCeiling": true,
+   "bonusEiPerPeriod": true,
+   "bonusCppFloor": "ignored"}},
  {"provinces":
   {"YT":
    {"rule": {"kind": "yukon"},
@@ -270,7 +598,11 @@
      {"threshold": 26554500, "rate": 2050, "k": 2342800}],
     "basicAmount": 1321600},
    "AB":
-   {"rule": {"kind": "alberta", "creditRate": 2500, "creditFloor": 489600},
+   {"rule":
+    {"kind": "alberta",
+     "creditRateNum": 2,
+     "creditRateDen": 8,
+     "creditFloor": 489600},
     "claim": {"kind": "fixed"},
     "brackets":
     [{"threshold": 0, "rate": 800, "k": 0},
@@ -303,7 +635,13 @@
    "maxBase": 351945,
    "max2": 41600,
    "exemption": 350000,
-   "baseRate": 495}},
+   "baseRate": 495},
+  "calculator":
+  {"commissionCppFloor": true,
+   "ceilingCredit": true,
+   "bonusInCppCeiling": true,
+   "bonusEiPerPeriod": false,
+   "bonusCppFloor": "baseShare"}},
  {"provinces":
   {"YT":
    {"rule": {"kind": "yukon"},
@@ -424,7 +762,11 @@
      {"threshold": 26554500, "rate": 2050, "k": 2288400}],
     "basicAmount": 1321600},
    "AB":
-   {"rule": {"kind": "alberta", "creditRate": 2500, "creditFloor": 489600},
+   {"rule":
+    {"kind": "alberta",
+     "creditRateNum": 2,
+     "creditRateDen": 8,
+     "creditFloor": 489600},
     "claim": {"kind": "fixed"},
     "brackets":
     [{"threshold": 0, "rate": 800, "k": 0},
@@ -457,7 +799,13 @@
    "maxBase": 351945,
    "max2": 41600,
    "exemption": 350000,
-   "baseRate": 495}},
+   "baseRate": 495},
+  "calculator":
+  {"commissionCppFloor": true,
+   "ceilingCredit": true,
+   "bonusInCppCeiling": true,
+   "bonusEiPerPeriod": false,
+   "bonusCppFloor": "baseShare"}},
  {"provinces":
   {"YT":
    {"rule": {"kind": "yukon"},
@@ -578,7 +926,11 @@
      {"threshold": 26554500, "rate": 2050, "k": 2315600}],
     "basicAmount": 1321600},
    "AB":
-   {"rule": {"kind": "alberta", "creditRate": 2500, "creditFloor": 499392},
+   {"rule":
+    {"kind": "alberta",
+     "creditRateNum": 2,
+     "creditRateDen": 8,
+     "creditFloor": 499392},
     "claim": {"kind": "fixed"},
     "brackets":
     [{"threshold": 0, "rate": 800, "k": 0},
@@ -611,4 +963,10 @@
    "maxBase": 347700,
    "max2": 42800,
    "exemption": 350000,
-   "baseRate": 475}}]
+   "baseRate": 475},
+  "calculator":
+  {"commissionCppFloor": true,
+   "ceilingCredit": true,
+   "bonusInCppCeiling": true,
+   "bonusEiPerPeriod": false,
+   "bonusCppFloor": "baseShare"}}]

@@ -70,7 +70,7 @@ macro "unfold_edition " e:ident : tactic =>
       MaximumsConsistent, CMono, EIMono, C2ZeroBelowYmpe, NetPayNonneg,
       basic, netPay, fedTax, provTax, T1, T3, T2, T4, V1, V2, S, K1, K2, K4, K1P, K2P, K4P, K5P,
       fedLow, provLow, Deduction.prov, cppCreditBase, eiCreditBase, cppRunning, eiRunning, EIuncapped, A, taxablePeriod, F5,
-      C, C2, W, EI, cppExemption,
+      C, C2, W, EI, cppExemption, cppMaxTotal, cppMaxBase, cppMax2, cppYmpe, prorate,
       ProvRule.V1, ProvRule.V2, ProvRule.S, ProvRule.K4P, ProvRule.K5P, ProvRule.healthPremium,
       over, lesser, roundDiv])
 

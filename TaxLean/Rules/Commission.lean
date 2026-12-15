@@ -1,0 +1,138 @@
+import TaxLean.Rules.Annual
+
+/-!
+# Commission pay
+
+For an employee paid by commission who has filed Form TD1X. T4127 works
+from the year's figures on that form, not from the pay period:
+
+* annual taxable income is the total remuneration `I1` less the estimated
+  deductions, the CPP additional contributions on `I1`, and the commission
+  expenses `E`;
+* the CPP and EI credits are worked out on `I1`;
+* the tax on a commission payment `G` is the annual tax times `G / I1`.
+
+CPP and EI are deducted from the payment itself. The CPP basic exemption is
+the annual exemption times `N / 365`, where `N` is the number of days since
+the last payment, and never less than the weekly exemption.
+
+These rules follow the T4127 text with the same rounding as the salaried
+rules, and match results from CRA's calculator (`pdoc/*/commission*.json`).
+-/
+
+namespace TaxLean.Commission
+
+open Deduction (prorate)
+
+/-- A commission payment. Money is in cents. -/
+structure Input where
+  province : Province
+  /-- `I1`: total remuneration for the year, from Form TD1X. -/
+  I1 : Int
+  /-- `E`: commission expenses for the year, from Form TD1X. -/
+  E : Int
+  /-- `G`: the commission payment. -/
+  G : Int
+  /-- `N`: days since the last commission payment, if known. -/
+  N : Option Int := none
+  /-- Estimated RRSP and RPP contributions for the year. -/
+  FA : Int := 0
+  /-- `TC`: federal total claim amount. -/
+  TC : Int
+  /-- `TCP`: provincial total claim amount. -/
+  TCP : Int
+  /-- Pensionable earnings, year to date. -/
+  PIYTD : Int := 0
+  /-- `D`: CPP contributions, year to date. -/
+  D : Int := 0
+  /-- `D2`: CPP2 contributions, year to date. -/
+  D2 : Int := 0
+  /-- `D1`: EI premiums, year to date. -/
+  D1 : Int := 0
+  /-- `PM`: pensionable months. -/
+  PM : Int := 12
+
+/-- The CPP basic exemption for this payment: the annual exemption times
+`N / 365`, third decimal dropped, and at least the weekly exemption. With no
+`N` it is the weekly exemption. -/
+def exemption (e : Edition) (x : Input) : Int :=
+  match x.N with
+  | some n => max (e.cpp.exemption * n / 365) (e.cpp.exemption / 52)
+  | none => e.cpp.exemption / 52
+
+/-- `C`: CPP on the payment. -/
+def C (e : Edition) (x : Input) : Int :=
+  max 0 (min (prorate e.cpp.maxTotal x.PM - x.D)
+    (roundDiv (e.cpp.rate * (x.G - exemption e x)) 10000))
+
+/-- `C2`: CPP2 on the payment. -/
+def C2 (e : Edition) (x : Input) : Int :=
+  max 0 (min (prorate e.cpp.max2 x.PM - x.D2)
+    (roundDiv (e.cpp.rate2 * (x.PIYTD + x.G - max x.PIYTD (prorate e.cpp.ympe x.PM))) 10000))
+
+/-- `EI`: the premium on the payment. -/
+def EI (e : Edition) (x : Input) : Int :=
+  max 0 (min (e.ei.maxPremium - x.D1) (roundDiv (e.ei.rate * x.G) 10000))
+
+/-- `F5`: the CPP additional contributions for the year, estimated from
+`I1`: the first additional contribution up to its maximum, plus CPP2. -/
+def F5 (e : Edition) (x : Input) : Int :=
+  min (prorate e.cpp.maxTotal x.PM - prorate e.cpp.maxBase x.PM)
+      (max 0 (roundDiv (e.cpp.addRate * (x.I1 - e.cpp.exemption)) 10000))
+  + min (prorate e.cpp.max2 x.PM)
+      (max 0 (roundDiv (e.cpp.rate2 * (x.I1 - prorate e.cpp.ympe x.PM)) 10000))
+
+/-- `A = I1 − F − F5 − E`. -/
+def A (e : Edition) (x : Input) : Int := x.I1 - x.FA - F5 e x - x.E
+
+/-- Annual base CPP contribution on `I1`, for the credit. From July 2025 the
+calculator takes year-to-date contributions if they are more. -/
+def cppBase (e : Edition) (x : Input) : Int :=
+  min (prorate e.cpp.maxBase x.PM)
+    (max (if e.pdoc.commissionCppFloor then x.D else 0)
+      (max 0 (roundDiv (e.cpp.baseRate * (x.I1 - e.cpp.exemption)) 10000)))
+
+/-- Annual EI premium on `I1`, for the credit, or the year-to-date premiums
+if they are more. -/
+def eiBase (e : Edition) (x : Input) : Int :=
+  min e.ei.maxPremium (max x.D1 (roundDiv (e.ei.rate * x.I1) 10000))
+
+/-- `T1`: annual federal tax. -/
+def T1 (e : Edition) (x : Input) : Int :=
+  Annual.fedTax e x.TC (A e x) (cppBase e x) (eiBase e x) x.I1
+
+/-- `T2`: annual provincial tax. -/
+def T2 (e : Edition) (x : Input) : Int :=
+  Annual.provTax e x.province x.TCP (A e x) (cppBase e x) (eiBase e x) x.I1
+
+/-- Federal tax on the payment: `T1 / (I1 / G)`. -/
+def fedTax (e : Edition) (x : Input) : Int := roundDiv (T1 e x * x.G) x.I1
+
+/-- Provincial tax on the payment: `T2 / (I1 / G)`. -/
+def provTax (e : Edition) (x : Input) : Int := roundDiv (T2 e x * x.G) x.I1
+
+/-- The whole calculation. -/
+def deductions (e : Edition) (x : Input) : Deduction.Output :=
+  { fed := fedTax e x, prov := provTax e x, cpp := C e x, cpp2 := C2 e x, ei := EI e x }
+
+/-! ## Theorems for every edition -/
+
+/-- A commission payment cannot push CPP contributions past the annual
+maximum. -/
+theorem C_cap (e : Edition) (x : Input) (h1 : x.D ≤ prorate e.cpp.maxTotal x.PM) :
+    0 ≤ C e x ∧ x.D + C e x ≤ prorate e.cpp.maxTotal x.PM := by
+  unfold C
+  omega
+
+/-- A commission payment cannot push EI premiums past the annual maximum. -/
+theorem EI_cap (e : Edition) (x : Input) (h1 : x.D1 ≤ e.ei.maxPremium) :
+    0 ≤ EI e x ∧ x.D1 + EI e x ≤ e.ei.maxPremium := by
+  unfold EI
+  omega
+
+/-- The exemption for a payment is never less than the weekly exemption. -/
+theorem exemption_min (e : Edition) (x : Input) : e.cpp.exemption / 52 ≤ exemption e x := by
+  unfold exemption
+  split <;> omega
+
+end TaxLean.Commission

@@ -38,6 +38,12 @@ depends on the edition (`Edition.ceilingCredit`):
   the earnings, not the contributions. For CPP the test is "at or above" the
   ceiling. For EI it is "above".
 
+## Pensionable months
+
+`PM` is the number of months in the year for which CPP is required. The CPP
+maximums and the YMPE are multiplied by `PM / 12` and rounded to the cent.
+PDOC results for `PM` from 1 to 11 confirm the rounding.
+
 ## Factors that are always zero here
 
 `F1`, `F2`, `HD`, `K3`, `K3P`, `L`, `LCF`, `LCP`, `Y`, and the
@@ -45,7 +51,8 @@ bonus factors `B`, `B1`. So `T1 = T3`.
 
 ## Not covered
 
-Commission pay, Quebec, bonuses, and pensionable months other than 12.
+Quebec. Bonuses are in `Rules/Bonus.lean` and commission pay in
+`Rules/Commission.lean`. Retroactive pay increases are not covered.
 -/
 
 namespace TaxLean.Deduction
@@ -77,6 +84,8 @@ structure Input where
   D1 : Int := 0
   /-- Insurable earnings, year to date. -/
   IEYTD : Int := 0
+  /-- `PM`: months in the year for which CPP contributions are required. -/
+  PM : Int := 12
 
 /-- An employee with the basic claim amounts and nothing else. -/
 def basic (e : Edition) (province : Province) (P I : Int) : Input :=
@@ -89,18 +98,39 @@ def basic (e : Edition) (province : Province) (P I : Int) : Input :=
 decimal dropped. -/
 def cppExemption (e : Edition) (P : Int) : Int := e.cpp.exemption / P
 
+/-- An annual CPP amount for `pm` pensionable months: the amount times
+`pm / 12`, rounded to the cent. -/
+def prorate (amount pm : Int) : Int := roundDiv (amount * pm) 12
+
+/-- With twelve pensionable months nothing changes. -/
+theorem prorate_full (amount : Int) : prorate amount 12 = amount := by
+  unfold prorate roundDiv
+  omega
+
+/-- Maximum total CPP contribution for the employee's pensionable months. -/
+def cppMaxTotal (e : Edition) (x : Input) : Int := prorate e.cpp.maxTotal x.PM
+
+/-- Maximum base CPP contribution for the employee's pensionable months. -/
+def cppMaxBase (e : Edition) (x : Input) : Int := prorate e.cpp.maxBase x.PM
+
+/-- Maximum CPP2 contribution for the employee's pensionable months. -/
+def cppMax2 (e : Edition) (x : Input) : Int := prorate e.cpp.max2 x.PM
+
+/-- The YMPE for the employee's pensionable months. -/
+def cppYmpe (e : Edition) (x : Input) : Int := prorate e.cpp.ympe x.PM
+
 /-- `C`: lesser of (i) the annual maximum less `D` and (ii) the rate times
 `(PI − exemption)`, never negative. -/
 def C (e : Edition) (x : Input) : Int :=
-  max 0 (min (e.cpp.maxTotal - x.D) (roundDiv (e.cpp.rate * (x.I - cppExemption e x.P)) 10000))
+  max 0 (min (cppMaxTotal e x - x.D) (roundDiv (e.cpp.rate * (x.I - cppExemption e x.P)) 10000))
 
 /-- `W`: the greater of `PIYTD` and the YMPE. -/
-def W (e : Edition) (x : Input) : Int := max x.PIYTD e.cpp.ympe
+def W (e : Edition) (x : Input) : Int := max x.PIYTD (cppYmpe e x)
 
 /-- `C2`: lesser of (i) the annual maximum less `D2` and (ii) the CPP2 rate
 times `(PIYTD + PI − W)`, never negative. -/
 def C2 (e : Edition) (x : Input) : Int :=
-  max 0 (min (e.cpp.max2 - x.D2) (roundDiv (e.cpp.rate2 * (x.PIYTD + x.I - W e x)) 10000))
+  max 0 (min (cppMax2 e x - x.D2) (roundDiv (e.cpp.rate2 * (x.PIYTD + x.I - W e x)) 10000))
 
 /-! ## Chapter 7: EI -/
 
@@ -129,7 +159,7 @@ def EIuncapped (e : Edition) (x : Input) : Int := max 0 (roundDiv (e.ei.rate * x
 greater of the annualised contribution and the year-to-date contribution, up
 to the maximum base contribution. -/
 def cppRunning (e : Edition) (x : Input) : Int :=
-  min e.cpp.maxBase (roundDiv (e.cpp.baseRate * max (x.P * C e x) x.D) e.cpp.rate)
+  min (cppMaxBase e x) (roundDiv (e.cpp.baseRate * max (x.P * C e x) x.D) e.cpp.rate)
 
 /-- The EI credit base without the ceiling rule: the greater of the
 annualised premium and the year-to-date premium, up to the maximum. The
@@ -141,7 +171,7 @@ def eiRunning (e : Edition) (x : Input) : Int :=
 maximum is used once pensionable earnings reach the YMPE. -/
 def cppCreditBase (e : Edition) (x : Input) : Int :=
   match e.ceilingCredit with
-  | true => if x.PIYTD + x.I ≥ e.cpp.ympe then e.cpp.maxBase else cppRunning e x
+  | true => if x.PIYTD + x.I ≥ cppYmpe e x then cppMaxBase e x else cppRunning e x
   | false => cppRunning e x
 
 /-- Annual EI premium for the credit. With the ceiling rule, the maximum is
@@ -294,14 +324,14 @@ value at all, including editions that do not exist yet, and for every
 province. -/
 
 /-- One pay period cannot push CPP contributions past the annual maximum. -/
-theorem C_cap (e : Edition) (x : Input) (h1 : x.D ≤ e.cpp.maxTotal) :
-    0 ≤ C e x ∧ x.D + C e x ≤ e.cpp.maxTotal := by
+theorem C_cap (e : Edition) (x : Input) (h1 : x.D ≤ cppMaxTotal e x) :
+    0 ≤ C e x ∧ x.D + C e x ≤ cppMaxTotal e x := by
   unfold C
   omega
 
 /-- One pay period cannot push CPP2 contributions past the annual maximum. -/
-theorem C2_cap (e : Edition) (x : Input) (h1 : x.D2 ≤ e.cpp.max2) :
-    0 ≤ C2 e x ∧ x.D2 + C2 e x ≤ e.cpp.max2 := by
+theorem C2_cap (e : Edition) (x : Input) (h1 : x.D2 ≤ cppMax2 e x) :
+    0 ≤ C2 e x ∧ x.D2 + C2 e x ≤ cppMax2 e x := by
   unfold C2
   omega
 
@@ -323,14 +353,15 @@ def eiYear (e : Edition) (x : Input) : Int → List Int → Int
   | d, i :: rest => eiYear e x (d + EI e { x with I := i, D1 := d }) rest
 
 /-- Over any sequence of pay cheques, of any amounts and any length, total
-CPP deducted stays between zero and the annual maximum. -/
+CPP deducted stays between zero and the annual maximum for the employee's
+pensionable months. -/
 theorem cppYear_bounded (e : Edition) (x : Input) (pays : List Int) (d : Int)
-    (h0 : 0 ≤ d) (h1 : d ≤ e.cpp.maxTotal) :
-    0 ≤ cppYear e x d pays ∧ cppYear e x d pays ≤ e.cpp.maxTotal := by
+    (h0 : 0 ≤ d) (h1 : d ≤ cppMaxTotal e x) :
+    0 ≤ cppYear e x d pays ∧ cppYear e x d pays ≤ cppMaxTotal e x := by
   induction pays generalizing d with
   | nil => exact ⟨h0, h1⟩
   | cons i rest ih =>
-    have h : 0 ≤ C e { x with I := i, D := d } ∧ d + C e { x with I := i, D := d } ≤ e.cpp.maxTotal :=
+    have h : 0 ≤ C e { x with I := i, D := d } ∧ d + C e { x with I := i, D := d } ≤ cppMaxTotal e x :=
       C_cap e { x with I := i, D := d } h1
     exact ih _ (by omega) (by omega)
 
@@ -368,7 +399,7 @@ def EIMono (e : Edition) : Prop :=
 
 /-- No CPP2 is due until year-to-date pensionable earnings pass the YMPE. -/
 def C2ZeroBelowYmpe (e : Edition) : Prop :=
-  ∀ x : Input, x.PIYTD + x.I ≤ e.cpp.ympe → C2 e x = 0
+  ∀ x : Input, x.PIYTD + x.I ≤ cppYmpe e x → C2 e x = 0
 
 /-- The published maximums are what the published ceilings and rates give. -/
 def MaximumsConsistent (e : Edition) : Prop :=

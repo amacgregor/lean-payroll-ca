@@ -43,7 +43,7 @@ def rule(r):
         return (f".bc {cents(r['reductionBase'])} {cents(r['reductionStart'])} "
                 f"{cents(r['reductionEnd'])} {bp(r['reductionRate'])}")
     if kind == "alberta":
-        return f".alberta {cents(r['floor'])} {bp(r['rate'])}"
+        return f".alberta {cents(r['floor'])} {int(r['rateNum'])} {int(r['rateDen'])}"
     raise ValueError(kind)
 
 def claim(c):
@@ -65,6 +65,10 @@ for path in sorted((root / "amounts").glob("*.json")):
     s += f"namespace TaxLean\n\ndef {e['name']} : Edition where\n"
     s += f"  effective := {{ year := {year}, month := {month}, day := {day} }}\n"
     s += f"  ceilingCredit := {'true' if e['ceilingCredit'] else 'false'}\n"
+    k = e["calculator"]
+    flag = lambda name: f"{name} := {'true' if k[name] else 'false'}"
+    s += f"  pdoc := {{ bonusCppFloor := .{k['bonusCppFloor']}, {flag('bonusInCppCeiling')}, "
+    s += f"{flag('bonusEiPerPeriod')}, {flag('commissionCppFloor')} }}\n"
     s += "  fed := {\n" + table(f["A"], f["R"], f["K"], "    ")
     s += "".join(f"    {k} := {cents(f[k])}\n" for k in ("bpaMax", "bpaMin", "bpaStart", "bpaEnd"))
     s += f"    cea := {cents(f['cea'])} }}\n"

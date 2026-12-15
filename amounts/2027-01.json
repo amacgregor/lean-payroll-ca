@@ -2,6 +2,12 @@
  "name": "jan2027",
  "effective": "2027-01-01",
  "ceilingCredit": true,
+ "calculator": {
+  "bonusCppFloor": "baseShare",
+  "bonusInCppCeiling": true,
+  "bonusEiPerPeriod": false,
+  "commissionCppFloor": true
+ },
  "source": [
   "Source: CRA T4127, 124th edition, effective January 1, 2027, Chapter 8",
   "(`spec/t4127-2027.txt`). `BPAF` amounts are from the formula in Chapter 2.",
@@ -83,7 +89,8 @@
    "rule": {
     "kind": "alberta",
     "floor": "4993.92",
-    "rate": "0.25"
+    "rateNum": 2,
+    "rateDen": 8
    },
    "claim": {
     "kind": "fixed"

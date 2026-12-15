@@ -99,8 +99,10 @@ inductive ProvRule where
   /-- No surtax, premium, reduction or extra credit. -/
   | plain
   /-- Alberta: the supplemental tax credit `K5P`. The amount that `K1P + K2P`
-  must pass before the credit starts (cents), and the rate (basis points). -/
-  | alberta (creditFloor creditRate : Int)
+  must pass before the credit starts (cents), and the rate as a fraction:
+  T4127 prints it as one, `0.02/0.08` or, prorated for July 2025,
+  `0.04/0.06`. -/
+  | alberta (creditFloor rateNum rateDen : Int)
   /-- Yukon: the Canada employment credit `K4P`, at the lowest territorial
   rate on the federal `CEA`. -/
   | yukon
@@ -132,15 +134,41 @@ structure ProvinceParams where
   rule : ProvRule
   claim : ClaimRule
 
+/-- What the CPP credit on a bonus uses as its lower limit. -/
+inductive BonusCppFloor where
+  /-- No limit: year-to-date contributions are ignored. -/
+  | ignored
+  /-- Year-to-date contributions as they are, base and additional together. -/
+  | whole
+  /-- The base share of year-to-date contributions. -/
+  | baseShare
+
+/-- Details of CRA's calculator that T4127 does not give and that differ
+between editions. All are inferred from calculator results. -/
+structure CalculatorRules where
+  /-- The lower limit on the CPP credit base in the two bonus steps. -/
+  bonusCppFloor : BonusCppFloor
+  /-- Whether the bonus counts in the CPP ceiling test for the tax on the
+  regular pay. No effect when `ceilingCredit` is off. -/
+  bonusInCppCeiling : Bool
+  /-- Whether the bonus steps round the EI premium for the period and then
+  multiply by `P`. If not, they round once, on annual pay. -/
+  bonusEiPerPeriod : Bool
+  /-- Whether the CPP credit on commission pay is at least the year-to-date
+  contributions. The EI credit always is. -/
+  commissionCppFloor : Bool
+
 /-- Everything in one edition of T4127. -/
 structure Edition where
   /-- The date the edition takes effect. -/
   effective : Date
   /-- Whether CRA's calculator, for this edition, switches the CPP and EI
   tax credits to the annual maximum when year-to-date earnings reach the
-  ceiling. T4127 only recommends this. The calculator does it for 2026 and
-  2027 and does not for 2024. See `Rules/Deduction.lean`. -/
+  ceiling. T4127 only recommends this. The calculator does it from 2025 on
+  and does not for 2024. See `Rules/Deduction.lean`. -/
   ceilingCredit : Bool
+  /-- How the calculator treats bonuses and commission for this edition. -/
+  pdoc : CalculatorRules
   fed : FederalParams
   cpp : CppParams
   ei : EiParams

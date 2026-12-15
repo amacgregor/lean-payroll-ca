@@ -1,0 +1,444 @@
+{
+ "name": "jul2025",
+ "effective": "2025-07-01",
+ "ceilingCredit": true,
+ "calculator": {
+  "bonusCppFloor": "ignored",
+  "bonusInCppCeiling": true,
+  "bonusEiPerPeriod": true,
+  "commissionCppFloor": true
+ },
+ "source": [
+  "Source: CRA T4127, 121st edition, effective July 1, 2025",
+  "(`spec/t4127-2025-07.txt`), Tables 8.1 and 8.2. That edition prints only",
+  "what changed; everything else is the 120th edition's (`amounts/2025-01.json`).",
+  "",
+  "The changed amounts are prorated: they collect a full year's change in the",
+  "last six months, so they are not the legislated annual amounts.",
+  "",
+  "* Federal: lowest rate 14% (annual 14.5%).",
+  "* Alberta: a new first bracket to `$60,000` at 6% (annual 8%), and the",
+  "  supplemental credit `K5P` at `0.04/0.06` above `$3,600`.",
+  "* Manitoba: thresholds `$46,513` and `$98,796`, basic amount `$15,591`.",
+  "* Nova Scotia: basic amount `$11,744` for everyone. The optional prorated",
+  "  formula for employers who had used the January formula is not modelled.",
+  "* Prince Edward Island: basic amount `$15,050` (annual `$14,650`).",
+  "* Saskatchewan: basic amount `$19,991`."
+ ],
+ "federal": {
+  "A": [
+   0,
+   57375,
+   114750,
+   177882,
+   253414
+  ],
+  "R": [
+   "0.1400",
+   "0.2050",
+   "0.2600",
+   "0.2900",
+   "0.3300"
+  ],
+  "K": [
+   0,
+   3729,
+   10041,
+   15377,
+   25514
+  ],
+  "bpaMax": "16129",
+  "bpaMin": "14538",
+  "bpaStart": "177882",
+  "bpaEnd": "253414",
+  "cea": "1471"
+ },
+ "cpp": {
+  "ympe": "71300",
+  "exemption": "3500",
+  "rate": "0.0595",
+  "baseRate": "0.0495",
+  "maxTotal": "4034.10",
+  "maxBase": "3356.10",
+  "yampe": "81200",
+  "rate2": "0.04",
+  "max2": "396.00"
+ },
+ "ei": {
+  "maxInsurable": "65700",
+  "rate": "0.0164",
+  "maxPremium": "1077.48"
+ },
+ "provinces": {
+  "AB": {
+   "A": [
+    0,
+    60000,
+    151234,
+    181481,
+    241974,
+    362961
+   ],
+   "V": [
+    "0.0600",
+    "0.1000",
+    "0.1200",
+    "0.1300",
+    "0.1400",
+    "0.1500"
+   ],
+   "KP": [
+    0,
+    2400,
+    5425,
+    7239,
+    9659,
+    13289
+   ],
+   "basic": "22323",
+   "rule": {
+    "kind": "alberta",
+    "floor": "3600.00",
+    "rateNum": 4,
+    "rateDen": 6
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "BC": {
+   "A": [
+    0,
+    49279,
+    98560,
+    113158,
+    137407,
+    186306,
+    259829
+   ],
+   "V": [
+    "0.0506",
+    "0.0770",
+    "0.1050",
+    "0.1229",
+    "0.1470",
+    "0.1680",
+    "0.2050"
+   ],
+   "KP": [
+    0,
+    1301,
+    4061,
+    6086,
+    9398,
+    13310,
+    22924
+   ],
+   "basic": "12932",
+   "rule": {
+    "kind": "bc",
+    "reductionBase": "562",
+    "reductionStart": "25020",
+    "reductionEnd": "40807",
+    "reductionRate": "0.0356"
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "MB": {
+   "A": [
+    0,
+    46513,
+    98796
+   ],
+   "V": [
+    "0.1080",
+    "0.1275",
+    "0.1740"
+   ],
+   "KP": [
+    0,
+    907,
+    5501
+   ],
+   "basic": "15591",
+   "rule": {
+    "kind": "plain"
+   },
+   "claim": {
+    "kind": "slide",
+    "floor": "0",
+    "start": "200000",
+    "stop": "400000"
+   }
+  },
+  "NB": {
+   "A": [
+    0,
+    51306,
+    102614,
+    190060
+   ],
+   "V": [
+    "0.0940",
+    "0.1400",
+    "0.1600",
+    "0.1950"
+   ],
+   "KP": [
+    0,
+    2360,
+    4412,
+    11064
+   ],
+   "basic": "13396",
+   "rule": {
+    "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "NL": {
+   "A": [
+    0,
+    44192,
+    88382,
+    157792,
+    220910,
+    282214,
+    564429,
+    1128858
+   ],
+   "V": [
+    "0.0870",
+    "0.1450",
+    "0.1580",
+    "0.1780",
+    "0.1980",
+    "0.2080",
+    "0.2130",
+    "0.2180"
+   ],
+   "KP": [
+    0,
+    2563,
+    3712,
+    6868,
+    11286,
+    14108,
+    16930,
+    22575
+   ],
+   "basic": "11067",
+   "rule": {
+    "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "NS": {
+   "A": [
+    0,
+    30507,
+    61015,
+    95883,
+    154650
+   ],
+   "V": [
+    "0.0879",
+    "0.1495",
+    "0.1667",
+    "0.1750",
+    "0.2100"
+   ],
+   "KP": [
+    0,
+    1879,
+    2929,
+    3725,
+    9137
+   ],
+   "basic": "11744",
+   "rule": {
+    "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "NT": {
+   "A": [
+    0,
+    51964,
+    103930,
+    168967
+   ],
+   "V": [
+    "0.0590",
+    "0.0860",
+    "0.1220",
+    "0.1405"
+   ],
+   "KP": [
+    0,
+    1403,
+    5145,
+    8270
+   ],
+   "basic": "17842",
+   "rule": {
+    "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "NU": {
+   "A": [
+    0,
+    54707,
+    109413,
+    177881
+   ],
+   "V": [
+    "0.0400",
+    "0.0700",
+    "0.0900",
+    "0.1150"
+   ],
+   "KP": [
+    0,
+    1641,
+    3829,
+    8276
+   ],
+   "basic": "19274",
+   "rule": {
+    "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "ON": {
+   "A": [
+    0,
+    52886,
+    105775,
+    150000,
+    220000
+   ],
+   "V": [
+    "0.0505",
+    "0.0915",
+    "0.1116",
+    "0.1216",
+    "0.1316"
+   ],
+   "KP": [
+    0,
+    2168,
+    4294,
+    5794,
+    7994
+   ],
+   "basic": "12747",
+   "rule": {
+    "kind": "ontario",
+    "surtax1": "5710",
+    "surtax2": "7307",
+    "reductionBase": "294"
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "PE": {
+   "A": [
+    0,
+    33328,
+    64656,
+    105000,
+    140000
+   ],
+   "V": [
+    "0.0950",
+    "0.1347",
+    "0.1660",
+    "0.1762",
+    "0.1900"
+   ],
+   "KP": [
+    0,
+    1323,
+    3347,
+    4418,
+    6350
+   ],
+   "basic": "15050",
+   "rule": {
+    "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "SK": {
+   "A": [
+    0,
+    53463,
+    152750
+   ],
+   "V": [
+    "0.1050",
+    "0.1250",
+    "0.1450"
+   ],
+   "KP": [
+    0,
+    1069,
+    4124
+   ],
+   "basic": "19991",
+   "rule": {
+    "kind": "plain"
+   },
+   "claim": {
+    "kind": "fixed"
+   }
+  },
+  "YT": {
+   "A": [
+    0,
+    57375,
+    114750,
+    177882,
+    500000
+   ],
+   "V": [
+    "0.0640",
+    "0.0900",
+    "0.1090",
+    "0.1280",
+    "0.1500"
+   ],
+   "KP": [
+    0,
+    1492,
+    3672,
+    7052,
+    18052
+   ],
+   "basic": "16129",
+   "rule": {
+    "kind": "yukon"
+   },
+   "claim": {
+    "kind": "federal"
+   }
+  }
+ }
+}
