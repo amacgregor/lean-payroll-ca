@@ -290,6 +290,608 @@ example : deductions jan2024 { province := .ON, P := 26, I := 138476, TC := 1570
 example : deductions jan2024 { province := .ON, P := 26, I := 144146, TC := 1570500, TCP := 1239900 } =
     { fed := 10209, prov := 5774, cpp := 7776, cpp2 := 0, ei := 2393 } := by decide
 
+/-! ## provinces1.json -/
+
+example : deductions jan2024 { province := .AB, P := 26, I := 296150, TC := 1570500, TCP := 2188500 } =
+    { fed := 35963, prov := 19274, cpp := 16820, cpp2 := 0, ei := 4916 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 12, I := 652189, TC := 1570500, TCP := 2188500 } =
+    { fed := 80057, prov := 42803, cpp := 37070, cpp2 := 0, ei := 10826 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 52, I := 80705, TC := 1570500, TCP := 2188500 } =
+    { fed := 6301, prov := 3288, cpp := 4402, cpp2 := 0, ei := 1340 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 27, I := 268676, TC := 1570500, TCP := 2188500 } =
+    { fed := 31281, prov := 16926, cpp := 15215, cpp2 := 0, ei := 4460 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 26, I := 186890, TC := 0, TCP := 0 } =
+    { fed := 25194, prov := 17347, cpp := 10319, cpp2 := 0, ei := 3102 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 24, I := 404474, TC := 1570500, TCP := 2188500, F := 107016, U1 := 102 } =
+    { fed := 33977, prov := 18449, cpp := 23199, cpp2 := 0, ei := 6714 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 52, I := 45380, TC := 1570500, TCP := 2188500 } =
+    { fed := 1405, prov := 24, cpp := 2300, cpp2 := 0, ei := 753 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 52, I := 661840, TC := 1570500, TCP := 2188500, PIYTD := 1836046, D := 88420, D1 := 30478, IEYTD := 1836046 } =
+    { fed := 163371, prov := 73025, cpp := 38979, cpp2 := 0, ei := 10987 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 12, I := 705710, TC := 1570500, TCP := 2188500, PIYTD := 6144291, D := 344760, D1 := 101995, IEYTD := 6144291 } =
+    { fed := 90920, prov := 48102, cpp := 40254, cpp2 := 0, ei := 2917 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 12, I := 419484, TC := 1570500, TCP := 2188500 } =
+    { fed := 36972, prov := 20692, cpp := 23224, cpp2 := 0, ei := 6963 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 12, I := 85104, TC := 1570500, TCP := 2188500 } =
+    { fed := 0, prov := 0, cpp := 3328, cpp2 := 0, ei := 1413 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 12, I := 166974, TC := 1570500, TCP := 2188500 } =
+    { fed := 1978, prov := 0, cpp := 8200, cpp2 := 0, ei := 2772 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 24, I := 304481, TC := 1570500, TCP := 2188500 } =
+    { fed := 35642, prov := 19262, cpp := 17249, cpp2 := 0, ei := 5054 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 10, I := 973282, TC := 1570500, TCP := 2188500 } =
+    { fed := 134762, prov := 70238, cpp := 55828, cpp2 := 0, ei := 16156 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 26, I := 156377, TC := 0, TCP := 2425197 } =
+    { fed := 20965, prov := 5200, cpp := 8504, cpp2 := 0, ei := 2596 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 26, I := 1260068, TC := 1570500, TCP := 2188500, F := 201175, U1 := 18167 } =
+    { fed := 233577, prov := 106525, cpp := 74173, cpp2 := 0, ei := 20917 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 52, I := 40413, TC := 1570500, TCP := 2188500 } =
+    { fed := 717, prov := 0, cpp := 2004, cpp2 := 0, ei := 671 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 26, I := 265895, TC := 1570500, TCP := 2188500, PIYTD := 5883777, D := 329260, D1 := 97671, IEYTD := 5883777 } =
+    { fed := 29823, prov := 16279, cpp := 15020, cpp2 := 0, ei := 4414 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 26, I := 213266, TC := 1570500, TCP := 2188500, PIYTD := 6106735, D := 342526, D1 := 101372, IEYTD := 6106735 } =
+    { fed := 19574, prov := 11224, cpp := 11888, cpp2 := 0, ei := 3540 } := by decide
+
+example : deductions jan2024 { province := .AB, P := 12, I := 143233, TC := 1570500, TCP := 2188500 } =
+    { fed := 0, prov := 0, cpp := 6787, cpp2 := 0, ei := 2378 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 52, I := 23143, TC := 1570500, TCP := 1578000 } =
+    { fed := 0, prov := 0, cpp := 977, cpp2 := 0, ei := 384 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 26, I := 756711, TC := 1570500, TCP := 1578000 } =
+    { fed := 149504, prov := 100636, cpp := 44223, cpp2 := 0, ei := 12561 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 52, I := 107316, TC := 1570500, TCP := 1578000 } =
+    { fed := 9989, prov := 7784, cpp := 5985, cpp2 := 0, ei := 1781 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 22, I := 77352, TC := 1570500, TCP := 1578000 } =
+    { fed := 0, prov := 74, cpp := 3656, cpp2 := 0, ei := 1284 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 52, I := 32746, TC := 1880325, TCP := 0 } =
+    { fed := 0, prov := 3311, cpp := 1548, cpp2 := 0, ei := 544 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 12, I := 1876879, TC := 1570500, TCP := 1578000, F := 517563, U1 := 48972 } =
+    { fed := 232313, prov := 160351, cpp := 109939, cpp2 := 0, ei := 31156 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 12, I := 349683, TC := 1570500, TCP := 1578000 } =
+    { fed := 27299, prov := 20877, cpp := 19071, cpp2 := 0, ei := 5805 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 12, I := 125908, TC := 1570500, TCP := 1578000, PIYTD := 4388830, D := 240310, D1 := 72855, IEYTD := 4388830 } =
+    { fed := 0, prov := 0, cpp := 5756, cpp2 := 0, ei := 2090 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 24, I := 406141, TC := 1570500, TCP := 1578000, PIYTD := 6443859, D := 362585, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 56274, prov := 38442, cpp := 23298, cpp2 := 0, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 26, I := 96926, TC := 1570500, TCP := 1578000 } =
+    { fed := 3665, prov := 3203, cpp := 4966, cpp2 := 0, ei := 1609 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 12, I := 2274959, TC := 1570500, TCP := 1578000 } =
+    { fed := 514203, prov := 327502, cpp := 133625, cpp2 := 0, ei := 37764 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 24, I := 366790, TC := 1570500, TCP := 1578000 } =
+    { fed := 48288, prov := 33475, cpp := 20956, cpp2 := 0, ei := 6089 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 24, I := 402890, TC := 1570500, TCP := 1578000 } =
+    { fed := 55614, prov := 38032, cpp := 23104, cpp2 := 0, ei := 6688 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 27, I := 80349, TC := 1570500, TCP := 1578000 } =
+    { fed := 1730, prov := 1789, cpp := 4010, cpp2 := 0, ei := 1334 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 26, I := 1120227, TC := 2821501, TCP := 3270517 } =
+    { fed := 253056, prov := 156225, cpp := 65853, cpp2 := 0, ei := 18596 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 26, I := 1700463, TC := 1570500, TCP := 1578000, F := 289129, U1 := 48384 } =
+    { fed := 338458, prov := 204479, cpp := 100377, cpp2 := 0, ei := 28228 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 12, I := 154298, TC := 1570500, TCP := 1578000 } =
+    { fed := 221, prov := 1382, cpp := 7445, cpp2 := 0, ei := 2561 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 12, I := 973362, TC := 1570500, TCP := 1578000, PIYTD := 3624469, D := 194831, D1 := 60166, IEYTD := 3624469 } =
+    { fed := 147047, prov := 103289, cpp := 56180, cpp2 := 0, ei := 16158 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 24, I := 523235, TC := 1570500, TCP := 1578000, PIYTD := 5796766, D := 324083, D1 := 96226, IEYTD := 5796766 } =
+    { fed := 82932, prov := 57941, cpp := 30265, cpp2 := 0, ei := 8686 } := by decide
+
+example : deductions jan2024 { province := .MB, P := 12, I := 117266, TC := 1570500, TCP := 1578000 } =
+    { fed := 0, prov := 0, cpp := 5242, cpp2 := 0, ei := 1947 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 52, I := 22772, TC := 1570500, TCP := 1304400 } =
+    { fed := 0, prov := 0, cpp := 954, cpp2 := 0, ei := 378 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 52, I := 78885, TC := 1570500, TCP := 1304400 } =
+    { fed := 6049, prov := 4531, cpp := 4293, cpp2 := 0, ei := 1309 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 52, I := 79988, TC := 1570500, TCP := 1304400 } =
+    { fed := 6201, prov := 4626, cpp := 4359, cpp2 := 0, ei := 1328 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 27, I := 375486, TC := 1570500, TCP := 1304400 } =
+    { fed := 52959, prov := 37560, cpp := 21570, cpp2 := 0, ei := 6233 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 24, I := 34159, TC := 3566778, TCP := 0 } =
+    { fed := 0, prov := 3048, cpp := 1165, cpp2 := 0, ei := 567 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 26, I := 217879, TC := 1570500, TCP := 1304400, F := 53998, U1 := 1232 } =
+    { fed := 12143, prov := 9090, cpp := 12163, cpp2 := 0, ei := 3617 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 52, I := 77658, TC := 1570500, TCP := 1304400 } =
+    { fed := 5879, prov := 4424, cpp := 4220, cpp2 := 0, ei := 1289 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 26, I := 183590, TC := 1570500, TCP := 1304400, PIYTD := 5698690, D := 318247, D1 := 94598, IEYTD := 5698690 } =
+    { fed := 15323, prov := 11082, cpp := 10123, cpp2 := 0, ei := 3048 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 26, I := 493425, TC := 1570500, TCP := 1304400, PIYTD := 6356576, D := 357391, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 79240, prov := 55398, cpp := 28558, cpp2 := 0, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 12, I := 215273, TC := 1570500, TCP := 1304400 } =
+    { fed := 8671, prov := 8641, cpp := 11073, cpp2 := 0, ei := 3574 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 26, I := 292060, TC := 1570500, TCP := 1304400 } =
+    { fed := 35133, prov := 25401, cpp := 16577, cpp2 := 0, ei := 4848 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 26, I := 425759, TC := 1570500, TCP := 1304400 } =
+    { fed := 62267, prov := 44680, cpp := 24532, cpp2 := 0, ei := 7068 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 24, I := 767183, TC := 1570500, TCP := 1304400 } =
+    { fed := 146864, prov := 96865, cpp := 44780, cpp2 := 0, ei := 12735 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 27, I := 589610, TC := 1570500, TCP := 1304400 } =
+    { fed := 105767, prov := 71477, cpp := 34311, cpp2 := 0, ei := 9788 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 24, I := 908893, TC := 0, TCP := 0 } =
+    { fed := 197365, prov := 128927, cpp := 53211, cpp2 := 0, ei := 15088 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 24, I := 147860, TC := 1570500, TCP := 1304400, F := 15290, U1 := 1092 } =
+    { fed := 7453, prov := 6274, cpp := 7930, cpp2 := 0, ei := 2454 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 52, I := 85902, TC := 1570500, TCP := 1304400 } =
+    { fed := 7021, prov := 5140, cpp := 4711, cpp2 := 0, ei := 1426 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 24, I := 1003073, TC := 1570500, TCP := 1304400, PIYTD := 3898762, D := 211151, D1 := 64719, IEYTD := 3898762 } =
+    { fed := 214588, prov := 142000, cpp := 58815, cpp2 := 0, ei := 16651 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 24, I := 249475, TC := 1570500, TCP := 1304400, PIYTD := 6600524, D := 371906, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 24556, prov := 18291, cpp := 13976, cpp2 := 0, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .NB, P := 52, I := 67948, TC := 1570500, TCP := 1304400 } =
+    { fed := 4533, prov := 3581, cpp := 3642, cpp2 := 0, ei := 1128 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 24, I := 412221, TC := 1570500, TCP := 1081800 } =
+    { fed := 57508, prov := 43914, cpp := 23659, cpp2 := 0, ei := 6843 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 12, I := 1572963, TC := 1570500, TCP := 1081800 } =
+    { fed := 304810, prov := 210361, cpp := 91856, cpp2 := 0, ei := 26111 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 26, I := 1666757, TC := 1570500, TCP := 1081800 } =
+    { fed := 438825, prov := 285157, cpp := 98371, cpp2 := 0, ei := 27668 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 27, I := 54158, TC := 1570500, TCP := 1081800 } =
+    { fed := 0, prov := 934, cpp := 2451, cpp2 := 0, ei := 899 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 52, I := 309027, TC := 3107109, TCP := 0 } =
+    { fed := 51227, prov := 40845, cpp := 17987, cpp2 := 0, ei := 5130 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 26, I := 1066845, TC := 1570500, TCP := 1081800, F := 76063, U1 := 4890 } =
+    { fed := 216119, prov := 145643, cpp := 62676, cpp2 := 0, ei := 17710 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 52, I := 87890, TC := 1570500, TCP := 1081800 } =
+    { fed := 7297, prov := 5523, cpp := 4829, cpp2 := 0, ei := 1459 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 52, I := 99621, TC := 1570500, TCP := 1081800, PIYTD := 6817876, D := 384839, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 8320, prov := 6669, cpp := 1911, cpp2 := 2700, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 52, I := 195433, TC := 1570500, TCP := 1081800, PIYTD := 6654566, D := 375122, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 27593, prov := 21078, cpp := 11228, cpp2 := 0, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 24, I := 185600, TC := 1570500, TCP := 1081800 } =
+    { fed := 15140, prov := 11300, cpp := 10176, cpp2 := 0, ei := 3081 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 26, I := 99391, TC := 1570500, TCP := 1081800 } =
+    { fed := 4007, prov := 4439, cpp := 5113, cpp2 := 0, ei := 1650 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 26, I := 274347, TC := 1570500, TCP := 1081800 } =
+    { fed := 31538, prov := 24720, cpp := 15523, cpp2 := 0, ei := 4554 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 12, I := 265124, TC := 1570500, TCP := 1081800 } =
+    { fed := 15580, prov := 13618, cpp := 14040, cpp2 := 0, ei := 4401 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 27, I := 30638, TC := 1570500, TCP := 1081800 } =
+    { fed := 0, prov := 0, cpp := 1052, cpp2 := 0, ei := 509 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 52, I := 107387, TC := 0, TCP := 0 } =
+    { fed := 14529, prov := 10019, cpp := 5989, cpp2 := 0, ei := 1783 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 12, I := 87759, TC := 1570500, TCP := 1081800, F := 13104, U1 := 313 } =
+    { fed := 0, prov := 0, cpp := 3486, cpp2 := 0, ei := 1457 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 24, I := 186938, TC := 1570500, TCP := 1081800 } =
+    { fed := 15326, prov := 11485, cpp := 10255, cpp2 := 0, ei := 3103 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 26, I := 562981, TC := 1570500, TCP := 1081800, PIYTD := 4334259, D := 237063, D1 := 71949, IEYTD := 4334259 } =
+    { fed := 97144, prov := 69078, cpp := 32696, cpp2 := 0, ei := 9345 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 52, I := 205387, TC := 1570500, TCP := 1081800, PIYTD := 6644614, D := 374530, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 29613, prov := 22635, cpp := 11820, cpp2 := 0, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .NL, P := 26, I := 86336, TC := 1570500, TCP := 1081800 } =
+    { fed := 2198, prov := 3389, cpp := 4336, cpp2 := 0, ei := 1433 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 12, I := 2844804, TC := 1570500, TCP := 1148100 } =
+    { fed := 700371, prov := 506103, cpp := 167530, cpp2 := 0, ei := 47224 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 12, I := 537182, TC := 1570500, TCP := 1148100 } =
+    { fed := 56967, prov := 53638, cpp := 30227, cpp2 := 0, ei := 8917 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 12, I := 254824, TC := 1570500, TCP := 1148100 } =
+    { fed := 14153, prov := 12804, cpp := 13427, cpp2 := 0, ei := 4230 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 27, I := 1444730, TC := 1570500, TCP := 1148100 } =
+    { fed := 370204, prov := 262434, cpp := 85190, cpp2 := 0, ei := 23983 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 12, I := 2335474, TC := 0, TCP := 0 } =
+    { fed := 553604, prov := 408623, cpp := 137225, cpp2 := 0, ei := 38769 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 24, I := 475464, TC := 1570500, TCP := 1148100, F := 48158, U1 := 3123 } =
+    { fed := 59831, prov := 52604, cpp := 27422, cpp2 := 0, ei := 7893 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 24, I := 186033, TC := 1570500, TCP := 1148100 } =
+    { fed := 15200, prov := 14738, cpp := 10201, cpp2 := 0, ei := 3088 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 24, I := 112652, TC := 1570500, TCP := 1148100, PIYTD := 6246433, D := 350838, D1 := 103691, IEYTD := 6246433 } =
+    { fed := 3567, prov := 4162, cpp := 5835, cpp2 := 0, ei := 1221 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 26, I := 294255, TC := 1570500, TCP := 1148100, PIYTD := 6025746, D := 337707, D1 := 100027, IEYTD := 6025746 } =
+    { fed := 35579, prov := 32333, cpp := 16707, cpp2 := 0, ei := 4885 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 24, I := 105911, TC := 1570500, TCP := 1148100 } =
+    { fed := 4097, prov := 4473, cpp := 5434, cpp2 := 0, ei := 1758 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 12, I := 369697, TC := 1570500, TCP := 1148100 } =
+    { fed := 30072, prov := 29138, cpp := 20262, cpp2 := 0, ei := 6137 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 52, I := 331674, TC := 1570500, TCP := 1148100 } =
+    { fed := 61489, prov := 49263, cpp := 19334, cpp2 := 0, ei := 5506 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 24, I := 302320, TC := 1570500, TCP := 1148100 } =
+    { fed := 35204, prov := 32312, cpp := 17120, cpp2 := 0, ei := 5019 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 27, I := 46221, TC := 1570500, TCP := 1148100 } =
+    { fed := 0, prov := 84, cpp := 1979, cpp2 := 0, ei := 767 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 24, I := 944220, TC := 0, TCP := 2380220 } =
+    { fed := 207507, prov := 149125, cpp := 55313, cpp2 := 0, ei := 15674 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 26, I := 445167, TC := 1570500, TCP := 1148100, F := 65990, U1 := 11236 } =
+    { fed := 50375, prov := 44414, cpp := 25687, cpp2 := 0, ei := 7390 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 24, I := 199538, TC := 1570500, TCP := 1148100 } =
+    { fed := 17072, prov := 16658, cpp := 11005, cpp2 := 0, ei := 3312 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 24, I := 216928, TC := 1570500, TCP := 1148100, PIYTD := 3665372, D := 197265, D1 := 60845, IEYTD := 3665372 } =
+    { fed := 19482, prov := 19130, cpp := 12040, cpp2 := 0, ei := 3601 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 26, I := 313836, TC := 1570500, TCP := 1148100, PIYTD := 6536165, D := 368077, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 39553, prov := 35565, cpp := 17872, cpp2 := 0, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .NS, P := 12, I := 142553, TC := 1570500, TCP := 1148100 } =
+    { fed := 0, prov := 3320, cpp := 6747, cpp2 := 0, ei := 2366 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 12, I := 140262, TC := 1570500, TCP := 1737300 } =
+    { fed := 0, prov := 0, cpp := 6610, cpp2 := 0, ei := 2328 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 52, I := 440673, TC := 1570500, TCP := 1737300 } =
+    { fed := 92643, prov := 43363, cpp := 25820, cpp2 := 0, ei := 7315 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 12, I := 1011484, TC := 1570500, TCP := 1737300 } =
+    { fed := 156859, prov := 69822, cpp := 58448, cpp2 := 0, ei := 16791 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 53, I := 50911, TC := 1570500, TCP := 1737300 } =
+    { fed := 2264, prov := 864, cpp := 2636, cpp2 := 0, ei := 845 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 24, I := 261298, TC := 1633305, TCP := 2839766 } =
+    { fed := 26670, prov := 8610, cpp := 14680, cpp2 := 0, ei := 4338 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 26, I := 98586, TC := 1570500, TCP := 1737300, F := 5321, U1 := 1974 } =
+    { fed := 2801, prov := 1048, cpp := 5065, cpp2 := 0, ei := 1637 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 26, I := 56473, TC := 1570500, TCP := 1737300 } =
+    { fed := 0, prov := 0, cpp := 2559, cpp2 := 0, ei := 937 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 52, I := 19440, TC := 1570500, TCP := 1737300, PIYTD := 1878418, D := 90941, D1 := 31182, IEYTD := 1878418 } =
+    { fed := 0, prov := 0, cpp := 756, cpp2 := 0, ei := 323 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 52, I := 82941, TC := 1570500, TCP := 1737300, PIYTD := 6237059, D := 350280, D1 := 103535, IEYTD := 6237059 } =
+    { fed := 6244, prov := 2429, cpp := 4535, cpp2 := 0, ei := 1377 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 52, I := 45185, TC := 1570500, TCP := 1737300 } =
+    { fed := 1378, prov := 515, cpp := 2288, cpp2 := 0, ei := 750 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 52, I := 601763, TC := 1570500, TCP := 1737300 } =
+    { fed := 143744, prov := 65770, cpp := 35404, cpp2 := 0, ei := 9989 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 26, I := 115166, TC := 1570500, TCP := 1737300 } =
+    { fed := 6193, prov := 2383, cpp := 6051, cpp2 := 0, ei := 1912 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 12, I := 93563, TC := 1570500, TCP := 1737300 } =
+    { fed := 0, prov := 0, cpp := 3832, cpp2 := 0, ei := 1553 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 53, I := 29926, TC := 1570500, TCP := 1737300 } =
+    { fed := 0, prov := 0, cpp := 1388, cpp2 := 0, ei := 497 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 26, I := 36905, TC := 2397502, TCP := 0 } =
+    { fed := 0, prov := 2059, cpp := 1395, cpp2 := 0, ei := 613 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 52, I := 191042, TC := 1570500, TCP := 1737300, F := 9885, U1 := 382 } =
+    { fed := 24597, prov := 10306, cpp := 10967, cpp2 := 0, ei := 3171 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 12, I := 147024, TC := 1570500, TCP := 1737300 } =
+    { fed := 0, prov := 0, cpp := 7013, cpp2 := 0, ei := 2441 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 26, I := 171450, TC := 1570500, TCP := 1737300, PIYTD := 1275541, D := 55070, D1 := 21174, IEYTD := 1275541 } =
+    { fed := 13993, prov := 5451, cpp := 9400, cpp2 := 0, ei := 2846 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 52, I := 223598, TC := 1570500, TCP := 1737300, PIYTD := 6626401, D := 373446, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 33670, prov := 14926, cpp := 12904, cpp2 := 0, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .NT, P := 24, I := 143067, TC := 1570500, TCP := 1737300 } =
+    { fed := 9246, prov := 3579, cpp := 7645, cpp2 := 0, ei := 2375 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 52, I := 648669, TC := 1570500, TCP := 1876700 } =
+    { fed := 159068, prov := 56589, cpp := 38195, cpp2 := 0, ei := 10768 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 52, I := 156829, TC := 1570500, TCP := 1876700 } =
+    { fed := 19758, prov := 6028, cpp := 8931, cpp2 := 0, ei := 2603 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 12, I := 118827, TC := 1570500, TCP := 1876700 } =
+    { fed := 0, prov := 0, cpp := 5335, cpp2 := 0, ei := 1973 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 10, I := 135758, TC := 1570500, TCP := 1876700 } =
+    { fed := 0, prov := 0, cpp := 5995, cpp2 := 0, ei := 2254 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 26, I := 43088, TC := 0, TCP := 3160122 } =
+    { fed := 5265, prov := 0, cpp := 1763, cpp2 := 0, ei := 715 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 52, I := 20066, TC := 1570500, TCP := 1876700, F := 5777, U1 := 178 } =
+    { fed := 0, prov := 0, cpp := 793, cpp2 := 0, ei := 333 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 24, I := 73676, TC := 1570500, TCP := 1876700 } =
+    { fed := 0, prov := 0, cpp := 3516, cpp2 := 0, ei := 1223 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 52, I := 111768, TC := 1570500, TCP := 1876700, PIYTD := 2443487, D := 124562, D1 := 40562, IEYTD := 2443487 } =
+    { fed := 10786, prov := 2951, cpp := 6250, cpp2 := 0, ei := 1855 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 24, I := 164957, TC := 1570500, TCP := 1876700, PIYTD := 6155043, D := 345400, D1 := 102174, IEYTD := 6155043 } =
+    { fed := 11372, prov := 2761, cpp := 8947, cpp2 := 0, ei := 2738 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 52, I := 82220, TC := 1570500, TCP := 1876700 } =
+    { fed := 6511, prov := 1611, cpp := 4492, cpp2 := 0, ei := 1365 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 52, I := 27043, TC := 1570500, TCP := 1876700 } =
+    { fed := 0, prov := 0, cpp := 1209, cpp2 := 0, ei := 449 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 52, I := 38693, TC := 1570500, TCP := 1876700 } =
+    { fed := 479, prov := 2, cpp := 1902, cpp2 := 0, ei := 642 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 26, I := 426612, TC := 1570500, TCP := 1876700 } =
+    { fed := 62441, prov := 20137, cpp := 24582, cpp2 := 0, ei := 7082 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 10, I := 2732915, TC := 1570500, TCP := 1876700 } =
+    { fed := 618012, prov := 221379, cpp := 160526, cpp2 := 0, ei := 45366 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 12, I := 323701, TC := 0, TCP := 0 } =
+    { fed := 43329, prov := 12032, cpp := 17525, cpp2 := 0, ei := 5373 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 26, I := 191363, TC := 1570500, TCP := 1876700, F := 19131, U1 := 1384 } =
+    { fed := 13676, prov := 3396, cpp := 10585, cpp2 := 0, ei := 3177 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 52, I := 34346, TC := 1570500, TCP := 1876700 } =
+    { fed := 0, prov := 0, cpp := 1643, cpp2 := 0, ei := 570 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 52, I := 36402, TC := 1570500, TCP := 1876700, PIYTD := 4927239, D := 272346, D1 := 81792, IEYTD := 4927239 } =
+    { fed := 0, prov := 0, cpp := 1765, cpp2 := 0, ei := 604 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 12, I := 432365, TC := 1570500, TCP := 1876700, PIYTD := 6417636, D := 361024, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 37762, prov := 9527, cpp := 23990, cpp2 := 0, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .NU, P := 12, I := 393760, TC := 1570500, TCP := 1876700 } =
+    { fed := 33407, prov := 8366, cpp := 21693, cpp2 := 0, ei := 6536 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 12, I := 1885552, TC := 1570500, TCP := 1350000 } =
+    { fed := 394554, prov := 288198, cpp := 110455, cpp2 := 0, ei := 31300 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 26, I := 273580, TC := 1570500, TCP := 1350000 } =
+    { fed := 31383, prov := 26055, cpp := 15477, cpp2 := 0, ei := 4541 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 26, I := 381445, TC := 1570500, TCP := 1350000 } =
+    { fed := 53274, prov := 43835, cpp := 21895, cpp2 := 0, ei := 6332 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 27, I := 461520, TC := 1570500, TCP := 1350000 } =
+    { fed := 72797, prov := 58661, cpp := 26689, cpp2 := 0, ei := 7661 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 52, I := 20437, TC := 3992803, TCP := 0 } =
+    { fed := 0, prov := 1861, cpp := 816, cpp2 := 0, ei := 339 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 12, I := 425971, TC := 1570500, TCP := 1350000, F := 28258, U1 := 8189 } =
+    { fed := 32404, prov := 28284, cpp := 23610, cpp2 := 0, ei := 7071 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 24, I := 68893, TC := 1570500, TCP := 1350000 } =
+    { fed := 0, prov := 798, cpp := 3231, cpp2 := 0, ei := 1144 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 24, I := 71668, TC := 1570500, TCP := 1350000, PIYTD := 5946296, D := 332980, D1 := 98709, IEYTD := 5946296 } =
+    { fed := 0, prov := 0, cpp := 3397, cpp2 := 0, ei := 1190 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 24, I := 573588, TC := 1570500, TCP := 1350000, PIYTD := 5746413, D := 321087, D1 := 95390, IEYTD := 5746413 } =
+    { fed := 95893, prov := 75683, cpp := 33261, cpp2 := 0, ei := 9522 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 12, I := 327636, TC := 1570500, TCP := 1350000 } =
+    { fed := 24243, prov := 20610, cpp := 17759, cpp2 := 0, ei := 5439 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 52, I := 32518, TC := 1570500, TCP := 1350000 } =
+    { fed := 0, prov := 433, cpp := 1534, cpp2 := 0, ei := 540 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 26, I := 370578, TC := 1570500, TCP := 1350000 } =
+    { fed := 51068, prov := 42043, cpp := 21248, cpp2 := 0, ei := 6152 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 12, I := 126237, TC := 1570500, TCP := 1350000 } =
+    { fed := 0, prov := 566, cpp := 5776, cpp2 := 0, ei := 2096 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 13, I := 1354955, TC := 1570500, TCP := 1350000 } =
+    { fed := 253511, prov := 194460, cpp := 79018, cpp2 := 0, ei := 22492 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 24, I := 741964, TC := 4047984, TCP := 0 } =
+    { fed := 124140, prov := 112251, cpp := 43279, cpp2 := 0, ei := 12317 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 12, I := 3523315, TC := 1570500, TCP := 1350000, F := 811930, U1 := 69575 } =
+    { fed := 631144, prov := 426925, cpp := 207902, cpp2 := 0, ei := 58487 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 24, I := 85660, TC := 1570500, TCP := 1350000 } =
+    { fed := 1290, prov := 2293, cpp := 4229, cpp2 := 0, ei := 1422 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 26, I := 51797, TC := 1570500, TCP := 1350000, PIYTD := 4501638, D := 247022, D1 := 74727, IEYTD := 4501638 } =
+    { fed := 0, prov := 0, cpp := 2281, cpp2 := 0, ei := 860 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 12, I := 776377, TC := 1570500, TCP := 1350000, PIYTD := 5543622, D := 309021, D1 := 92024, IEYTD := 5543622 } =
+    { fed := 105261, prov := 86719, cpp := 44459, cpp2 := 0, ei := 12888 } := by decide
+
+example : deductions jan2024 { province := .PE, P := 52, I := 49497, TC := 1570500, TCP := 1350000 } =
+    { fed := 1976, prov := 1946, cpp := 2545, cpp2 := 0, ei := 822 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 52, I := 44759, TC := 1570500, TCP := 1849100 } =
+    { fed := 1319, prov := 650, cpp := 2263, cpp2 := 0, ei := 743 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 24, I := 347695, TC := 1570500, TCP := 1849100 } =
+    { fed := 44413, prov := 28752, cpp := 19820, cpp2 := 0, ei := 5772 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 12, I := 385385, TC := 1570500, TCP := 1849100 } =
+    { fed := 32246, prov := 21389, cpp := 21195, cpp2 := 0, ei := 6397 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 22, I := 1782812, TC := 1570500, TCP := 1849100 } =
+    { fed := 457521, prov := 226830, cpp := 105131, cpp2 := 0, ei := 29595 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 52, I := 130587, TC := 0, TCP := 3438939 } =
+    { fed := 18971, prov := 6367, cpp := 7369, cpp2 := 0, ei := 2168 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 26, I := 519111, TC := 1570500, TCP := 1849100, F := 40468, U1 := 970 } =
+    { fed := 75078, prov := 45883, cpp := 30086, cpp2 := 0, ei := 8617 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 24, I := 78828, TC := 1570500, TCP := 1849100 } =
+    { fed := 343, prov := 0, cpp := 3823, cpp2 := 0, ei := 1309 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 52, I := 18912, TC := 1570500, TCP := 1849100, PIYTD := 1853985, D := 89487, D1 := 30776, IEYTD := 1853985 } =
+    { fed := 0, prov := 0, cpp := 725, cpp2 := 0, ei := 314 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 26, I := 379284, TC := 1570500, TCP := 1849100, PIYTD := 5940715, D := 332648, D1 := 98616, IEYTD := 5940715 } =
+    { fed := 52835, prov := 33759, cpp := 21766, cpp2 := 0, ei := 6296 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 12, I := 209417, TC := 1570500, TCP := 1849100 } =
+    { fed := 7860, prov := 4318, cpp := 10725, cpp2 := 0, ei := 3476 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 12, I := 1230634, TC := 1570500, TCP := 1849100 } =
+    { fed := 213268, prov := 123739, cpp := 71487, cpp2 := 0, ei := 20429 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 26, I := 718989, TC := 1570500, TCP := 1849100 } =
+    { fed := 138674, prov := 78594, cpp := 41979, cpp2 := 0, ei := 11935 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 26, I := 47832, TC := 1570500, TCP := 1849100 } =
+    { fed := 0, prov := 0, cpp := 2045, cpp2 := 0, ei := 794 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 53, I := 40445, TC := 1570500, TCP := 1849100 } =
+    { fed := 814, prov := 302, cpp := 2014, cpp2 := 0, ei := 671 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 12, I := 805372, TC := 3898340, TCP := 0 } =
+    { fed := 82048, prov := 87293, cpp := 46184, cpp2 := 0, ei := 13369 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 26, I := 393585, TC := 1570500, TCP := 1849100, F := 92010, U1 := 387 } =
+    { fed := 36796, prov := 23979, cpp := 22617, cpp2 := 0, ei := 6534 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 26, I := 181749, TC := 1570500, TCP := 1849100 } =
+    { fed := 15421, prov := 10248, cpp := 10013, cpp2 := 0, ei := 3017 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 24, I := 47411, TC := 1570500, TCP := 1849100, PIYTD := 770017, D := 24991, D1 := 12782, IEYTD := 770017 } =
+    { fed := 0, prov := 0, cpp := 1953, cpp2 := 0, ei := 787 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 24, I := 348182, TC := 1570500, TCP := 1849100, PIYTD := 6501818, D := 366033, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 44511, prov := 28812, cpp := 19849, cpp2 := 0, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .SK, P := 52, I := 104046, TC := 1570500, TCP := 1849100 } =
+    { fed := 9536, prov := 6461, cpp := 5790, cpp2 := 0, ei := 1727 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 52, I := 28168, TC := 1570500, TCP := 1570500 } =
+    { fed := 0, prov := 0, cpp := 1276, cpp2 := 0, ei := 468 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 52, I := 198151, TC := 1570500, TCP := 1570500 } =
+    { fed := 28145, prov := 12233, cpp := 11390, cpp2 := 0, ei := 3289 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 52, I := 520900, TC := 1570500, TCP := 1570500 } =
+    { fed := 117326, prov := 50179, cpp := 30593, cpp2 := 0, ei := 8647 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 13, I := 507892, TC := 1570500, TCP := 1570500 } =
+    { fed := 54937, prov := 23623, cpp := 28618, cpp2 := 0, ei := 8431 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 52, I := 33218, TC := 0, TCP := 0 } =
+    { fed := 4250, prov := 1813, cpp := 1576, cpp2 := 0, ei := 551 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 24, I := 320880, TC := 1570500, TCP := 1570500, F := 61504, U1 := 695 } =
+    { fed := 26220, prov := 11244, cpp := 18225, cpp2 := 0, ei := 5327 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 24, I := 162091, TC := 1570500, TCP := 1570500 } =
+    { fed := 11882, prov := 5070, cpp := 8777, cpp2 := 0, ei := 2691 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 12, I := 274945, TC := 1570500, TCP := 1570500, PIYTD := 6851795, D := 386750, D2 := 72, D1 := 104912, IEYTD := 6320000 } =
+    { fed := 12836, prov := 5477, cpp := 0, cpp2 := 10998, ei := 0 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 24, I := 152799, TC := 1570500, TCP := 1570500, PIYTD := 6167201, D := 346123, D1 := 102376, IEYTD := 6167201 } =
+    { fed := 9562, prov := 4080, cpp := 8224, cpp2 := 0, ei := 2536 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 24, I := 120088, TC := 1570500, TCP := 1570500 } =
+    { fed := 6061, prov := 2586, cpp := 6278, cpp2 := 0, ei := 1993 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 26, I := 242091, TC := 1570500, TCP := 1570500 } =
+    { fed := 25153, prov := 10794, cpp := 13603, cpp2 := 0, ei := 4019 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 24, I := 106242, TC := 1570500, TCP := 1570500 } =
+    { fed := 4142, prov := 1767, cpp := 5454, cpp2 := 0, ei := 1764 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 26, I := 188550, TC := 1570500, TCP := 1570500 } =
+    { fed := 16363, prov := 6982, cpp := 10418, cpp2 := 0, ei := 3130 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 27, I := 61875, TC := 1570500, TCP := 1570500 } =
+    { fed := 0, prov := 0, cpp := 2910, cpp2 := 0, ei := 1027 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 24, I := 85204, TC := 0, TCP := 2124485 } =
+    { fed := 11043, prov := 0, cpp := 4202, cpp2 := 0, ei := 1414 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 12, I := 980050, TC := 1570500, TCP := 1570500, F := 203861, U1 := 28870 } =
+    { fed := 98887, prov := 42879, cpp := 56578, cpp2 := 0, ei := 16269 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 26, I := 123268, TC := 1570500, TCP := 1570500 } =
+    { fed := 7316, prov := 3121, cpp := 6534, cpp2 := 0, ei := 2046 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 12, I := 1714988, TC := 1570500, TCP := 1570500, PIYTD := 6139543, D := 344478, D1 := 101916, IEYTD := 6139543 } =
+    { fed := 342962, prov := 147570, cpp := 42272, cpp2 := 18800, ei := 2996 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 24, I := 492944, TC := 1570500, TCP := 1570500, PIYTD := 5827057, D := 325885, D1 := 96729, IEYTD := 5827057 } =
+    { fed := 75135, prov := 32606, cpp := 28462, cpp2 := 0, ei := 8183 } := by decide
+
+example : deductions jan2024 { province := .YT, P := 52, I := 103336, TC := 1570500, TCP := 1570500 } =
+    { fed := 9437, prov := 4027, cpp := 5748, cpp2 := 0, ei := 1715 } := by decide
+
 /-! ## targeted1.json -/
 
 example : deductions jan2024 { province := .BC, P := 12, I := 82654, TC := 1570500, TCP := 1258000 } =

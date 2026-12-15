@@ -162,8 +162,7 @@
      {"threshold": 3392800, "rate": 1347, "k": 134700},
      {"threshold": 6582000, "rate": 1660, "k": 340700},
      {"threshold": 10689000, "rate": 1762, "k": 449700},
-     {"threshold": 14252000, "rate": 1900, "k": 646400},
-     {"threshold": 20000000, "rate": 2000, "k": 846400}],
+     {"threshold": 14225000, "rate": 1900, "k": 646000}],
     "basicAmount": 1500000},
    "ON":
    {"rule":

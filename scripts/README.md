@@ -75,3 +75,9 @@ Every other file was run headless with `pdoc_run.mjs`, pay date January 15:
 | `2024-01/bc1.json` | 30 | British Columbia, from `gen_cases.py` |
 | `2024-01/ceilings1.json` | 24 | Earnings one cent below, on, and above the CPP and EI ceilings |
 | `2024-01/targeted1.json` | 44 | Ontario and British Columbia: CPP exemption rounding, one-cent tax rounding, and year-to-date credits |
+| `2027-01/probe1.json` | 20 | Two cases for each of the ten other provinces and territories |
+| `2027-01/provinces1.json` | 300 | 30 cases for each of AB, MB, NB, NL, NS, NT, NU, PE, SK, YT, from `gen_cases.py`. Five result pages could not be read |
+| `2026-01/provinces1.json` | 200 | 20 cases for each of the same ten. One result page could not be read |
+| `2024-01/provinces1.json` | 200 | 20 cases for each of the same ten |
+| `2027-01/alberta1.json` | 12 | Alberta with provincial claim amounts large enough for the supplemental credit (`K5P`) |
+| `2026-01/alberta1.json` | 12 | The same for 2026 |

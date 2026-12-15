@@ -25,7 +25,7 @@ same factors as the oracle on the conformance vectors.
    and for each province's table. See `TaxLean/Verified.lean`.
 3. **Findings about one edition's amounts.** For example, the largest drop
    in computed tax when income rises. See `TaxLean/Editions/*/Findings.lean`.
-4. **Agreement with CRA's online calculator (PDOC).** 566 recorded PDOC
+4. **Agreement with CRA's online calculator (PDOC).** 1,304 recorded PDOC
    results are replayed against the rules, to the cent. See `pdoc/` and
    `TaxLean/Editions/*/Pdoc.lean`.
 
@@ -107,7 +107,9 @@ When one gets a new surtax, premium, reduction or credit:
   edition (`Edition.ceilingCredit`). A new edition needs PDOC results with
   year-to-date amounts before its results can be trusted.
 * Editions on file: January 2024, 2026 and 2027. No 2025. British Columbia
-  changed its lowest rate during 2026; that later edition is not on file.
+  changed its lowest rate
+  and Prince Edward Island its top brackets during 2026; that later edition
+  is not on file. The January 2026 amounts for both are fitted to PDOC.
 * The 2024 amounts were not taken from the T4127 text.
   PDOC results test them, but only for the amounts those cases reach.
 * The 2026 minimum basic personal amount and the 2026 British Columbia

@@ -18,6 +18,11 @@
   "  January ones. Each `KP` is worked out from them, and `Verified` checks that",
   "  they agree. The reduction thresholds are inferred: `$25,570`, and the",
   "  income where a `$575` reduction shrinking at 3.56% reaches zero.",
+  "* Prince Edward Island. The 124th edition shows a fifth threshold of",
+  "  `$142,520` and a 20% rate above `$200,000` for 2026. CRA's calculator for",
+  "  a January 2026 pay date fits a fifth threshold of `$142,250` (constant",
+  "  `$6,460`) and no 20% rate. Inferred from four calculator cases, one of",
+  "  them above `$200,000`.",
   "* Alberta's credit floor is inferred: 8% of the first threshold, as in 2027.",
   "* The edition that took effect later in 2026 is not on file."
  ],
@@ -327,24 +332,21 @@
     33928,
     65820,
     106890,
-    142520,
-    200000
+    142250
    ],
    "V": [
     "0.0950",
     "0.1347",
     "0.1660",
     "0.1762",
-    "0.1900",
-    "0.2000"
+    "0.1900"
    ],
    "KP": [
     0,
     1347,
     3407,
     4497,
-    6464,
-    8464
+    6460
    ],
    "basic": "15000",
    "rule": {
