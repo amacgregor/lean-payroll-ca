@@ -1,0 +1,5 @@
+name = "TaxLean"
+defaultTargets = ["TaxLean"]
+
+[[lean_lib]]
+name = "TaxLean"
