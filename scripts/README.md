@@ -2,10 +2,24 @@
 
 ## `gen_pdoc_tests.py`
 
-Writes `TaxLean/Years/Y<year>/Pdoc.lean` from every file in `pdoc/<year>/`. Run it after you
-add or change a results file:
+Writes `TaxLean/Editions/<Edition>/Pdoc.lean` from every file in
+`pdoc/<yyyy-mm>/`. Run it after you add or change a results file:
 
     python3 scripts/gen_pdoc_tests.py && lake build
+
+## `export_vectors.py`
+
+Writes `vectors/`: the conformance vectors and the amounts, as JSON, for
+libraries in other languages. It stops if the oracle and a PDOC result
+disagree.
+
+    lake build oracle && python3 scripts/export_vectors.py
+
+## `gen_cases.py`
+
+Writes random cases for one year and province:
+
+    python3 scripts/gen_cases.py 2027 BC 60 11 > cases.json
 
 ## `pdoc_run.mjs`
 
@@ -16,14 +30,15 @@ browser. No window opens.
     node pdoc_run.mjs cases.json out.json 2000 2027
 
 `cases.json` is a list of inputs in integer cents (`P`, `I`, and optionally
-`F`, `U1`, `TC`, `TCP`, `PIYTD`, `D`, `D2`, `IEYTD`, `D1`).
-The third argument is the pause between cases in milliseconds. The fourth
-is the tax year. To add the results to the Lean tests, save `out.json` in
-`pdoc/<year>/` under any name that does not start with `vectors`.
+`province`, `F`, `U1`, `TC`, `TCP`, `PIYTD`, `D`, `D2`, `IEYTD`, `D1`).
+`province` is `"ON"` (the default) or `"BC"`. The third argument is the pause
+between cases in milliseconds. The fourth is the tax year. The pay date is
+always January 15. To add the results to the Lean tests, save `out.json` in
+`pdoc/<yyyy-mm>/` under any name that does not start with `vectors`.
 
 ## Where the PDOC results came from
 
-Each record in `pdoc/2027/` is one run of CRA's Payroll Deductions Online
+Each record in `pdoc/2027-01/` is one run of CRA's Payroll Deductions Online
 Calculator, 2027 edition (version 2026-12-03), Ontario, salary, pay date
 2027-01-15, 12 pensionable months. A Playwright-driven browser filled in the form and
 read the result page.
@@ -43,6 +58,14 @@ The generator skips both kinds.
 
 `vectors*.json` hold dollar strings. `stress*.json` hold integer cents.
 
-`pdoc/2026/random1.json` holds 45 cases for 2026, run headless with
-`pdoc_run.mjs`: random pay, claim amounts, deductions, and earnings on and
-around the CPP and EI ceilings.
+Every other file was run headless with `pdoc_run.mjs`, pay date January 15:
+
+| File | Cases | Contents |
+|---|---|---|
+| `2027-01/bc1.json` | 60 | British Columbia, from `gen_cases.py`. One result page could not be read |
+| `2026-01/random1.json` | 45 | Ontario: random pay, claim amounts, deductions, earnings around the ceilings |
+| `2026-01/bc1.json` | 30 | British Columbia, from `gen_cases.py` |
+| `2024-01/on1.json` | 40 | Ontario, from `gen_cases.py`. Four result pages could not be read |
+| `2024-01/bc1.json` | 30 | British Columbia, from `gen_cases.py` |
+| `2024-01/ceilings1.json` | 24 | Earnings one cent below, on, and above the CPP and EI ceilings |
+| `2024-01/targeted1.json` | 44 | Ontario and British Columbia: CPP exemption rounding, one-cent tax rounding, and year-to-date credits |

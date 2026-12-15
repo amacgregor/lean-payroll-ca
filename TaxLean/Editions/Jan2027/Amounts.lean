@@ -1,15 +1,18 @@
 import TaxLean.Params
 
 /-!
-# 2027 amounts
+# January 2027 amounts
 
 Source: CRA T4127, 124th edition, effective January 1, 2027, Chapter 8
 (`spec/t4127-2027.txt`). `BPAF` amounts are from the formula in Chapter 2.
+The British Columbia tax reduction amounts are from Chapter 4.
 -/
 
 namespace TaxLean
 
-def y2027 : Year where
+def jan2027 : Edition where
+  effective := { year := 2027, month := 1, day := 1 }
+  ceilingCredit := true
   fed := {
     brackets := {
       first := { threshold := 0, rate := 1400, k := 0 }
@@ -43,8 +46,18 @@ def y2027 : Year where
         { threshold := 15000000, rate := 1216, k := 596800 },
         { threshold := 22000000, rate := 1316, k := 816800 }] }
     basicAmount := 1326100
-    surtax1 := 594000
-    surtax2 := 760300
-    reductionBase := 30600 }
+    rule := .ontario 594000 760300 30600 }
+  bc := {
+    brackets := {
+      first := { threshold := 0, rate := 560, k := 0 }
+      rest := [
+        { threshold := 5036300, rate := 770, k := 105800 },
+        { threshold := 10072800, rate := 1050, k := 387800 },
+        { threshold := 11564800, rate := 1229, k := 594800 },
+        { threshold := 14043000, rate := 1470, k := 933200 },
+        { threshold := 19040500, rate := 1680, k := 1333100 },
+        { threshold := 26554500, rate := 2050, k := 2315600 }] }
+    basicAmount := 1321600
+    rule := .bc 69000 2557000 4495200 356 }
 
 end TaxLean

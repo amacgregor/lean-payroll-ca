@@ -1,0 +1,162 @@
+[{"provinces":
+  {"ON":
+   {"rule":
+    {"surtax2": 710800,
+     "surtax1": 555400,
+     "reductionBase": 28600,
+     "kind": "ontario"},
+    "brackets":
+    [{"threshold": 0, "rate": 505, "k": 0},
+     {"threshold": 5144600, "rate": 915, "k": 210900},
+     {"threshold": 10289400, "rate": 1116, "k": 417700},
+     {"threshold": 15000000, "rate": 1216, "k": 567700},
+     {"threshold": 22000000, "rate": 1316, "k": 787700}],
+    "basicAmount": 1239900},
+   "BC":
+   {"rule":
+    {"reductionStart": 2433800,
+     "reductionRate": 356,
+     "reductionEnd": 3970300,
+     "reductionBase": 54700,
+     "kind": "bc"},
+    "brackets":
+    [{"threshold": 0, "rate": 506, "k": 0},
+     {"threshold": 4793700, "rate": 770, "k": 126600},
+     {"threshold": 9587500, "rate": 1050, "k": 395000},
+     {"threshold": 11007600, "rate": 1229, "k": 592000},
+     {"threshold": 13366400, "rate": 1470, "k": 914200},
+     {"threshold": 18123200, "rate": 1680, "k": 1294800},
+     {"threshold": 25275200, "rate": 2050, "k": 2229900}],
+    "basicAmount": 1258000}},
+  "fed":
+  {"cea": 143300,
+   "brackets":
+   [{"threshold": 0, "rate": 1500, "k": 0},
+    {"threshold": 5586700, "rate": 2050, "k": 307300},
+    {"threshold": 11173300, "rate": 2600, "k": 921800},
+    {"threshold": 17320500, "rate": 2900, "k": 1441400},
+    {"threshold": 24675200, "rate": 3300, "k": 2428400}],
+   "bpaStart": 17320500,
+   "bpaMin": 1415600,
+   "bpaMax": 1570500,
+   "bpaEnd": 24675200},
+  "ei": {"rate": 166, "maxPremium": 104912, "maxInsurable": 6320000},
+  "effective": "2024-01-01",
+  "cpp":
+  {"ympe": 6850000,
+   "yampe": 7320000,
+   "rate2": 400,
+   "rate": 595,
+   "maxTotal": 386750,
+   "maxBase": 321750,
+   "max2": 18800,
+   "exemption": 350000,
+   "baseRate": 495}},
+ {"provinces":
+  {"ON":
+   {"rule":
+    {"surtax2": 744600,
+     "surtax1": 581800,
+     "reductionBase": 30000,
+     "kind": "ontario"},
+    "brackets":
+    [{"threshold": 0, "rate": 505, "k": 0},
+     {"threshold": 5389100, "rate": 915, "k": 221000},
+     {"threshold": 10778500, "rate": 1116, "k": 437600},
+     {"threshold": 15000000, "rate": 1216, "k": 587600},
+     {"threshold": 22000000, "rate": 1316, "k": 807600}],
+    "basicAmount": 1298900},
+   "BC":
+   {"rule":
+    {"reductionStart": 2557000,
+     "reductionRate": 356,
+     "reductionEnd": 4172200,
+     "reductionBase": 57500,
+     "kind": "bc"},
+    "brackets":
+    [{"threshold": 0, "rate": 506, "k": 0},
+     {"threshold": 5036300, "rate": 770, "k": 133000},
+     {"threshold": 10072800, "rate": 1050, "k": 415000},
+     {"threshold": 11564800, "rate": 1229, "k": 622000},
+     {"threshold": 14043000, "rate": 1470, "k": 960400},
+     {"threshold": 19040500, "rate": 1680, "k": 1360300},
+     {"threshold": 26554500, "rate": 2050, "k": 2342800}],
+    "basicAmount": 1321600}},
+  "fed":
+  {"cea": 150100,
+   "brackets":
+   [{"threshold": 0, "rate": 1400, "k": 0},
+    {"threshold": 5852300, "rate": 2050, "k": 380400},
+    {"threshold": 11704500, "rate": 2600, "k": 1024100},
+    {"threshold": 18144000, "rate": 2900, "k": 1568500},
+    {"threshold": 25848200, "rate": 3300, "k": 2602400}],
+   "bpaStart": 18144000,
+   "bpaMin": 1482900,
+   "bpaMax": 1645200,
+   "bpaEnd": 25848200},
+  "ei": {"rate": 163, "maxPremium": 112307, "maxInsurable": 6890000},
+  "effective": "2026-01-01",
+  "cpp":
+  {"ympe": 7460000,
+   "yampe": 8500000,
+   "rate2": 400,
+   "rate": 595,
+   "maxTotal": 423045,
+   "maxBase": 351945,
+   "max2": 41600,
+   "exemption": 350000,
+   "baseRate": 495}},
+ {"provinces":
+  {"ON":
+   {"rule":
+    {"surtax2": 760300,
+     "surtax1": 594000,
+     "reductionBase": 30600,
+     "kind": "ontario"},
+    "brackets":
+    [{"threshold": 0, "rate": 505, "k": 0},
+     {"threshold": 5502300, "rate": 915, "k": 225600},
+     {"threshold": 11004900, "rate": 1116, "k": 446800},
+     {"threshold": 15000000, "rate": 1216, "k": 596800},
+     {"threshold": 22000000, "rate": 1316, "k": 816800}],
+    "basicAmount": 1326100},
+   "BC":
+   {"rule":
+    {"reductionStart": 2557000,
+     "reductionRate": 356,
+     "reductionEnd": 4495200,
+     "reductionBase": 69000,
+     "kind": "bc"},
+    "brackets":
+    [{"threshold": 0, "rate": 560, "k": 0},
+     {"threshold": 5036300, "rate": 770, "k": 105800},
+     {"threshold": 10072800, "rate": 1050, "k": 387800},
+     {"threshold": 11564800, "rate": 1229, "k": 594800},
+     {"threshold": 14043000, "rate": 1470, "k": 933200},
+     {"threshold": 19040500, "rate": 1680, "k": 1333100},
+     {"threshold": 26554500, "rate": 2050, "k": 2315600}],
+    "basicAmount": 1321600}},
+  "fed":
+  {"cea": 154000,
+   "brackets":
+   [{"threshold": 0, "rate": 1400, "k": 0},
+    {"threshold": 6004400, "rate": 2050, "k": 390300},
+    {"threshold": 12008800, "rate": 2600, "k": 1050800},
+    {"threshold": 18615700, "rate": 2900, "k": 1609200},
+    {"threshold": 26520300, "rate": 3300, "k": 2670100}],
+   "bpaStart": 18615700,
+   "bpaMin": 1521400,
+   "bpaMax": 1687900,
+   "bpaEnd": 26520300},
+  "ei": {"rate": 164, "maxPremium": 116112, "maxInsurable": 7080000},
+  "effective": "2027-01-01",
+  "cpp":
+  {"ympe": 7670000,
+   "yampe": 8740000,
+   "rate2": 400,
+   "rate": 575,
+   "maxTotal": 420900,
+   "maxBase": 347700,
+   "max2": 42800,
+   "exemption": 350000,
+   "baseRate": 475}}]

@@ -3,3 +3,7 @@ defaultTargets = ["TaxLean"]
 
 [[lean_lib]]
 name = "TaxLean"
+
+[[lean_exe]]
+name = "oracle"
+root = "Oracle"

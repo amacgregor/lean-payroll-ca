@@ -3,16 +3,35 @@ import TaxLean.Basic
 /-!
 # Parameters
 
-Everything CRA changes from year to year lives in a `Year` record. The rules
-in `Rules/` take a `Year` and contain no dollar amounts of their own, except
-where the statute fixes an amount that is not indexed (the Ontario Health
-Premium tiers and the Ontario surtax rates).
+Everything CRA changes between editions of T4127 lives in an `Edition`
+record. CRA publishes an edition for January 1 and, in some years, another
+for July 1, so an edition is keyed by the date it takes effect, not by year.
 
-To add a year, add one file in `Years/` with a `Year` value. See
-`Years/Y2027.lean`.
+The rules in `Rules/` take an `Edition` and contain no dollar amounts of
+their own, except where the statute fixes an amount that is not indexed (the
+Ontario Health Premium tiers and the Ontario surtax rates).
+
+To add an edition, add a folder in `Editions/`. See `Editions/Jan2027/`.
 -/
 
 namespace TaxLean
+
+/-- A calendar date. -/
+structure Date where
+  year : Nat
+  month : Nat
+  day : Nat
+  deriving DecidableEq, Repr
+
+/-- `a` is on or before `b`. -/
+def Date.le (a b : Date) : Bool :=
+  a.year < b.year || (a.year == b.year && (a.month < b.month || (a.month == b.month && a.day ≤ b.day)))
+
+/-- Provinces the rules cover. -/
+inductive Province where
+  | ON
+  | BC
+  deriving DecidableEq, Repr
 
 /-- One row of T4127 Table 8.1. -/
 structure Bracket where
@@ -73,24 +92,44 @@ structure EiParams where
   /-- Maximum employee premium. Cents. -/
   maxPremium : Int
 
-/-- Ontario amounts. -/
-structure OntarioParams where
+/-- What a province adds on top of the shared `T4` formula. Each case holds
+that province's own amounts. A new province with its own surtax, premium or
+reduction gets a new case here and in `Rules/Provinces.lean`. -/
+inductive ProvRule where
+  /-- Ontario: surtax thresholds on `T4`, and the tax reduction base `S2`.
+  The health premium has no yearly amounts. Cents. -/
+  | ontario (surtax1 surtax2 reductionBase : Int)
+  /-- British Columbia: tax reduction `S2`, the income where it starts to
+  shrink, the income where it reaches zero (cents), and the rate at which it
+  shrinks (basis points). -/
+  | bc (reductionBase reductionStart reductionEnd reductionRate : Int)
+
+/-- One province's amounts. -/
+structure ProvinceParams where
   brackets : Table
   /-- Basic personal amount. Cents. -/
   basicAmount : Int
-  /-- `T4` above which the 20% surtax applies. Cents. -/
-  surtax1 : Int
-  /-- `T4` above which the further 36% surtax applies. Cents. -/
-  surtax2 : Int
-  /-- Tax reduction base `S2`. Cents. -/
-  reductionBase : Int
+  rule : ProvRule
 
-/-- Everything for one calendar year. -/
-structure Year where
+/-- Everything in one edition of T4127. -/
+structure Edition where
+  /-- The date the edition takes effect. -/
+  effective : Date
+  /-- Whether CRA's calculator, for this edition, switches the CPP and EI
+  tax credits to the annual maximum when year-to-date earnings reach the
+  ceiling. T4127 only recommends this. The calculator does it for 2026 and
+  2027 and does not for 2024. See `Rules/Deduction.lean`. -/
+  ceilingCredit : Bool
   fed : FederalParams
   cpp : CppParams
   ei : EiParams
-  on : OntarioParams
+  on : ProvinceParams
+  bc : ProvinceParams
+
+/-- A province's amounts in an edition. -/
+def Edition.prov (e : Edition) : Province → ProvinceParams
+  | .ON => e.on
+  | .BC => e.bc
 
 /-- First additional CPP rate: total less base. Basis points. -/
 def CppParams.addRate (c : CppParams) : Int := c.rate - c.baseRate

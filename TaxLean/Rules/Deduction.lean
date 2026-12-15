@@ -1,19 +1,21 @@
-import TaxLean.Rules.Ontario
+import TaxLean.Rules.Provinces
 
 /-!
-# Per-pay-period deductions, T4127 Option 1, Ontario, salaried
+# Per-pay-period deductions, T4127 Option 1, salaried
 
-The full pay-period calculation: CPP, CPP2, EI, federal tax and Ontario tax,
-for any `Year`. It follows T4127 chapters 4, 6 and 7 step by step.
+The full pay-period calculation: CPP, CPP2, EI, federal tax and provincial
+tax, for any `Edition` and any covered province. It follows T4127 chapters
+4, 6 and 7 step by step.
 
-All amounts are in cents.
+Each definition is named with the symbol T4127 uses for that factor (`C`,
+`EI`, `A`, `T3`, `T4`, ...). All amounts are in cents.
 
 ## Rounding
 
 T4127 states rounding rules only for CPP, EI and the final tax amount. CRA's
 Payroll Deductions Online Calculator (PDOC) does more than that. The rules
 below were found by fitting an exact model to PDOC results (see
-`Years/*/Pdoc.lean`), and they are the only combination tried that matches
+`Editions/*/Pdoc.lean`), and they are the only combination tried that matches
 all of them:
 
 * Every product of a rate and an amount is rounded to the cent, half up.
@@ -22,159 +24,208 @@ all of them:
 
 ## CPP and EI tax credits with year-to-date amounts
 
-T4127 "recommends" two adjustments to the credit `K2`. PDOC applies both:
+T4127 "recommends" two adjustments to the credit `K2`. What PDOC does
+depends on the edition (`Edition.ceilingCredit`):
 
+* The credit uses the greater of the annualised amount and the year-to-date
+  amount, up to the annual maximum. PDOC does this for every edition on file.
+  For CPP the annualised amount is `P × C`. For EI it is `P` times the
+  period's premium before the annual maximum is applied; three 2024 results
+  tell this apart from `P × EI`.
 * When year-to-date earnings reach the annual ceiling in this pay period
   (the YMPE for CPP, maximum insurable earnings for EI), the credit uses the
-  annual maximum. PDOC tests the earnings, not the contributions.
-  For CPP the test is "at or above" the ceiling. For EI it is "above".
-* Otherwise the credit uses the greater of the annualised amount and the
-  year-to-date amount.
+  annual maximum. PDOC does this for 2026 and 2027, not for 2024. It tests
+  the earnings, not the contributions. For CPP the test is "at or above" the
+  ceiling. For EI it is "above".
+
+## Factors that are always zero here
+
+`F1`, `F2`, `HD`, `K3`, `K3P`, `K4P`, `K5P`, `L`, `LCF`, `LCP`, `Y`, and the
+bonus factors `B`, `B1`. So `T1 = T3`.
 
 ## Not covered
 
-Commission pay, Quebec, bonuses, `HD`, `F1`, `F2`, `K3`, `Y`, `L`,
-labour-sponsored funds, and pensionable months other than 12.
+Commission pay, Quebec, bonuses, and pensionable months other than 12.
 -/
 
 namespace TaxLean.Deduction
 
 /-- What the employer knows for one pay period. Money is in cents. -/
 structure Input where
-  /-- Pay periods in the year. -/
+  /-- Province of employment. -/
+  province : Province
+  /-- `P`: pay periods in the year. -/
   P : Int
-  /-- Gross pay for the period. Also the pensionable and insurable earnings. -/
+  /-- `I`: gross pay for the period. Also the pensionable earnings `PI` and
+  the insurable earnings `IE`. -/
   I : Int
-  /-- Federal total claim amount (TD1). -/
+  /-- `TC`: federal total claim amount (TD1). -/
   TC : Int
-  /-- Ontario total claim amount (TD1ON). -/
+  /-- `TCP`: provincial total claim amount. -/
   TCP : Int
-  /-- Employee RRSP / RPP contributions for the period. -/
+  /-- `F`: employee RRSP / RPP contributions for the period. -/
   F : Int := 0
-  /-- Union dues for the period. -/
+  /-- `U1`: union dues for the period. -/
   U1 : Int := 0
-  /-- Pensionable earnings, year to date. -/
+  /-- `PIYTD`: pensionable earnings, year to date. -/
   PIYTD : Int := 0
-  /-- CPP contributions, year to date. -/
+  /-- `D`: CPP contributions, year to date. -/
   D : Int := 0
-  /-- CPP2 contributions, year to date. -/
+  /-- `D2`: CPP2 contributions, year to date. -/
   D2 : Int := 0
-  /-- EI premiums, year to date. -/
+  /-- `D1`: EI premiums, year to date. -/
   D1 : Int := 0
   /-- Insurable earnings, year to date. -/
   IEYTD : Int := 0
 
-/-- An employee with the basic claim amounts for the year and nothing else. -/
-def basic (y : Year) (P I : Int) : Input :=
-  { P := P, I := I, TC := y.fed.bpaMax, TCP := y.on.basicAmount }
+/-- An employee with the basic claim amounts and nothing else. -/
+def basic (e : Edition) (province : Province) (P I : Int) : Input :=
+  { province := province, P := P, I := I,
+    TC := e.fed.bpaMax, TCP := (e.prov province).basicAmount }
 
 /-! ## Chapter 6: CPP and CPP2 -/
 
 /-- CPP basic exemption for the period: the annual exemption over `P`, third
 decimal dropped. -/
-def cppExemption (y : Year) (P : Int) : Int := y.cpp.exemption / P
+def cppExemption (e : Edition) (P : Int) : Int := e.cpp.exemption / P
 
 /-- `C`: lesser of (i) the annual maximum less `D` and (ii) the rate times
 `(PI − exemption)`, never negative. -/
-def cpp (y : Year) (x : Input) : Int :=
-  max 0 (min (y.cpp.maxTotal - x.D) (roundDiv (y.cpp.rate * (x.I - cppExemption y x.P)) 10000))
+def C (e : Edition) (x : Input) : Int :=
+  max 0 (min (e.cpp.maxTotal - x.D) (roundDiv (e.cpp.rate * (x.I - cppExemption e x.P)) 10000))
+
+/-- `W`: the greater of `PIYTD` and the YMPE. -/
+def W (e : Edition) (x : Input) : Int := max x.PIYTD e.cpp.ympe
 
 /-- `C2`: lesser of (i) the annual maximum less `D2` and (ii) the CPP2 rate
-times `(PIYTD + PI − W)`, where `W` is the greater of `PIYTD` and the YMPE. -/
-def cpp2 (y : Year) (x : Input) : Int :=
-  max 0 (min (y.cpp.max2 - x.D2)
-    (roundDiv (y.cpp.rate2 * (x.PIYTD + x.I - max x.PIYTD y.cpp.ympe)) 10000))
+times `(PIYTD + PI − W)`, never negative. -/
+def C2 (e : Edition) (x : Input) : Int :=
+  max 0 (min (e.cpp.max2 - x.D2) (roundDiv (e.cpp.rate2 * (x.PIYTD + x.I - W e x)) 10000))
 
 /-! ## Chapter 7: EI -/
 
 /-- `EI`: lesser of (i) the annual maximum less `D1` and (ii) the rate times
 insurable earnings. -/
-def ei (y : Year) (x : Input) : Int :=
-  max 0 (min (y.ei.maxPremium - x.D1) (roundDiv (y.ei.rate * x.I) 10000))
+def EI (e : Edition) (x : Input) : Int :=
+  max 0 (min (e.ei.maxPremium - x.D1) (roundDiv (e.ei.rate * x.I) 10000))
 
 /-! ## Step 1: annual taxable income -/
 
 /-- `F5 = C × (additional rate / total rate) + C2`. -/
-def f5 (y : Year) (x : Input) : Int := roundDiv (y.cpp.addRate * cpp y x) y.cpp.rate + cpp2 y x
+def F5 (e : Edition) (x : Input) : Int := roundDiv (e.cpp.addRate * C e x) e.cpp.rate + C2 e x
 
-/-- Taxable income for the pay period. -/
-def taxablePeriod (y : Year) (x : Input) : Int := x.I - x.F - f5 y x - x.U1
+/-- Taxable income for the pay period: `I − F − F5 − U1`. -/
+def taxablePeriod (e : Edition) (x : Input) : Int := x.I - x.F - F5 e x - x.U1
 
 /-- `A = P × (I − F − F5 − U1)`. -/
-def annualIncome (y : Year) (x : Input) : Int := x.P * taxablePeriod y x
+def A (e : Edition) (x : Input) : Int := x.P * taxablePeriod e x
 
-/-! ## Credits for CPP and EI (`K2`, `K2P`) -/
+/-! ## Bases for the CPP and EI credits (`K2`, `K2P`) -/
 
-/-- Annual base CPP contribution for the credit:
-`P × C × (base rate / total rate)`, up to the maximum base contribution. The
+/-- EI for the period before the annual maximum is applied. -/
+def EIuncapped (e : Edition) (x : Input) : Int := max 0 (roundDiv (e.ei.rate * x.I) 10000)
+
+/-- The CPP credit base without the ceiling rule: the base-rate share of the
+greater of the annualised contribution and the year-to-date contribution, up
+to the maximum base contribution. -/
+def cppRunning (e : Edition) (x : Input) : Int :=
+  min e.cpp.maxBase (roundDiv (e.cpp.baseRate * max (x.P * C e x) x.D) e.cpp.rate)
+
+/-- The EI credit base without the ceiling rule: the greater of the
+annualised premium and the year-to-date premium, up to the maximum. The
+annualised premium uses `EIuncapped`, not `EI`. -/
+def eiRunning (e : Edition) (x : Input) : Int :=
+  min e.ei.maxPremium (max (x.P * EIuncapped e x) x.D1)
+
+/-- Annual base CPP contribution for the credit. With the ceiling rule, the
 maximum is used once pensionable earnings reach the YMPE. -/
-def cppCreditBase (y : Year) (x : Input) : Int :=
-  if x.PIYTD + x.I ≥ y.cpp.ympe then y.cpp.maxBase
-  else min y.cpp.maxBase (roundDiv (y.cpp.baseRate * max (x.P * cpp y x) x.D) y.cpp.rate)
+def cppCreditBase (e : Edition) (x : Input) : Int :=
+  match e.ceilingCredit with
+  | true => if x.PIYTD + x.I ≥ e.cpp.ympe then e.cpp.maxBase else cppRunning e x
+  | false => cppRunning e x
 
-/-- Annual EI premium for the credit: `P × EI`, up to the maximum premium.
-The maximum is used once insurable earnings pass the annual ceiling.
+/-- Annual EI premium for the credit. With the ceiling rule, the maximum is
+used once insurable earnings pass the annual ceiling.
 
-PDOC anomaly: when insurable earnings land exactly on the ceiling, PDOC uses
-only the year-to-date premium `D1` and leaves out this period's premium. One
-cent more or one cent less gives the full credit. This branch reproduces what
-PDOC does; see `ei_ceiling_anomaly` in `Years/Y2027/Findings.lean`. -/
-def eiCreditBase (y : Year) (x : Input) : Int :=
-  if x.IEYTD + x.I > y.ei.maxInsurable then y.ei.maxPremium
-  else if x.IEYTD + x.I = y.ei.maxInsurable then x.D1
-  else min y.ei.maxPremium (max (x.P * ei y x) x.D1)
+PDOC anomaly (2026 and 2027): when insurable earnings land exactly on the
+ceiling, PDOC uses only the year-to-date premium `D1` and leaves out this
+period's premium. One cent more or one cent less gives the full credit. This
+branch reproduces what PDOC does; see `ei_ceiling_anomaly` in
+`Editions/Jan2027/Findings.lean`. -/
+def eiCreditBase (e : Edition) (x : Input) : Int :=
+  match e.ceilingCredit with
+  | true =>
+    if x.IEYTD + x.I > e.ei.maxInsurable then e.ei.maxPremium
+    else if x.IEYTD + x.I = e.ei.maxInsurable then x.D1
+    else eiRunning e x
+  | false => eiRunning e x
 
 /-! ## Steps 2 and 3: federal tax -/
 
 /-- The lowest federal rate. Credits are computed at this rate. -/
-def fedLow (y : Year) : Int := y.fed.brackets.first.rate
+def fedLow (e : Edition) : Int := e.fed.brackets.first.rate
 
 /-- `K1 = lowest rate × TC`. -/
-def k1 (y : Year) (x : Input) : Int := roundDiv (fedLow y * x.TC) 10000
+def K1 (e : Edition) (x : Input) : Int := roundDiv (fedLow e * x.TC) 10000
 
 /-- `K2`: the lowest rate on the CPP credit base plus the same on the EI
 credit base. -/
-def k2 (y : Year) (x : Input) : Int :=
-  roundDiv (fedLow y * cppCreditBase y x) 10000 + roundDiv (fedLow y * eiCreditBase y x) 10000
+def K2 (e : Edition) (x : Input) : Int :=
+  roundDiv (fedLow e * cppCreditBase e x) 10000 + roundDiv (fedLow e * eiCreditBase e x) 10000
 
 /-- `K4`: the lowest rate on the lesser of annual employment income and the
 Canada employment amount. -/
-def k4 (y : Year) (x : Input) : Int := roundDiv (fedLow y * min (x.P * x.I) y.fed.cea) 10000
+def K4 (e : Edition) (x : Input) : Int := roundDiv (fedLow e * min (x.P * x.I) e.fed.cea) 10000
 
-/-- `T3 = (R × A) − K − K1 − K2 − K4`, never negative. With no
-labour-sponsored funds credit, `T1 = T3`. -/
-def fedAnnual (y : Year) (x : Input) : Int :=
-  max 0 (y.fed.brackets.rateTax (annualIncome y x) - k1 y x - k2 y x - k4 y x)
+/-- `T3 = (R × A) − K − K1 − K2 − K4`, never negative. -/
+def T3 (e : Edition) (x : Input) : Int :=
+  max 0 (e.fed.brackets.rateTax (A e x) - K1 e x - K2 e x - K4 e x)
 
-/-! ## Steps 4 and 5: Ontario tax -/
+/-- `T1`: annual federal tax. With no labour-sponsored funds credit it
+equals `T3`. -/
+def T1 (e : Edition) (x : Input) : Int := T3 e x
 
-/-- The lowest Ontario rate. -/
-def onLow (y : Year) : Int := y.on.brackets.first.rate
+/-! ## Steps 4 and 5: provincial tax -/
+
+/-- The amounts of the employee's province. -/
+def prov (e : Edition) (x : Input) : ProvinceParams := e.prov x.province
+
+/-- The lowest provincial rate. -/
+def provLow (e : Edition) (x : Input) : Int := (prov e x).brackets.first.rate
 
 /-- `K1P = lowest rate × TCP`. -/
-def k1p (y : Year) (x : Input) : Int := roundDiv (onLow y * x.TCP) 10000
+def K1P (e : Edition) (x : Input) : Int := roundDiv (provLow e x * x.TCP) 10000
 
-/-- `K2P`: the lowest Ontario rate applied to the same bases as `K2`. -/
-def k2p (y : Year) (x : Input) : Int :=
-  roundDiv (onLow y * cppCreditBase y x) 10000 + roundDiv (onLow y * eiCreditBase y x) 10000
+/-- `K2P`: the lowest provincial rate applied to the same bases as `K2`. -/
+def K2P (e : Edition) (x : Input) : Int :=
+  roundDiv (provLow e x * cppCreditBase e x) 10000 + roundDiv (provLow e x * eiCreditBase e x) 10000
 
 /-- `T4 = (V × A) − KP − K1P − K2P`, never negative. -/
-def onBasic (y : Year) (x : Input) : Int :=
-  max 0 (y.on.brackets.rateTax (annualIncome y x) - k1p y x - k2p y x)
+def T4 (e : Edition) (x : Input) : Int :=
+  max 0 ((prov e x).brackets.rateTax (A e x) - K1P e x - K2P e x)
+
+/-- `V1`: provincial surtax. -/
+def V1 (e : Edition) (x : Input) : Int := (prov e x).rule.V1 (T4 e x)
+
+/-- `V2`: provincial premium. -/
+def V2 (e : Edition) (x : Input) : Int := (prov e x).rule.V2 (A e x)
+
+/-- `S`: provincial tax reduction. -/
+def S (e : Edition) (x : Input) : Int := (prov e x).rule.S (T4 e x + V1 e x) (A e x)
 
 /-- `T2 = T4 + V1 + V2 − S`, never negative. -/
-def onAnnual (y : Year) (x : Input) : Int :=
-  max 0 (onBasic y x + Ontario.surtax y.on (onBasic y x)
-    + Ontario.healthPremium (annualIncome y x)
-    - Ontario.reduction y.on (onBasic y x + Ontario.surtax y.on (onBasic y x)))
+def T2 (e : Edition) (x : Input) : Int := max 0 (T4 e x + V1 e x + V2 e x - S e x)
 
 /-! ## Step 6: deductions for the pay period -/
 
 /-- Federal tax for the pay period: `T1 / P`, rounded to the cent. -/
-def fedTax (y : Year) (x : Input) : Int := roundDiv (fedAnnual y x) x.P
+def fedTax (e : Edition) (x : Input) : Int := roundDiv (T1 e x) x.P
 
-/-- Ontario tax for the pay period: `T2 / P`, rounded to the cent. -/
-def onTax (y : Year) (x : Input) : Int := roundDiv (onAnnual y x) x.P
+/-- Provincial tax for the pay period: `T2 / P`, rounded to the cent. -/
+def provTax (e : Edition) (x : Input) : Int := roundDiv (T2 e x) x.P
+
+/-- `T`: total tax for the pay period. -/
+def T (e : Edition) (x : Input) : Int := fedTax e x + provTax e x
 
 /-- The five amounts PDOC reports for a pay period. -/
 structure Output where
@@ -186,108 +237,140 @@ structure Output where
   deriving DecidableEq, Repr
 
 /-- The whole calculation. -/
-def deductions (y : Year) (x : Input) : Output :=
-  { fed := fedTax y x, prov := onTax y x, cpp := cpp y x, cpp2 := cpp2 y x, ei := ei y x }
+def deductions (e : Edition) (x : Input) : Output :=
+  { fed := fedTax e x, prov := provTax e x, cpp := C e x, cpp2 := C2 e x, ei := EI e x }
 
 /-- Pay left after all five deductions. -/
-def netPay (y : Year) (x : Input) : Int :=
-  x.I - x.F - x.U1 - fedTax y x - onTax y x - cpp y x - cpp2 y x - ei y x
+def netPay (e : Edition) (x : Input) : Int :=
+  x.I - x.F - x.U1 - fedTax e x - provTax e x - C e x - C2 e x - EI e x
 
-/-! ## Theorems for every year
+/-- Every factor of one calculation, for audit. Field names are the T4127
+symbols. Cents. -/
+structure Breakdown where
+  C : Int
+  C2 : Int
+  EI : Int
+  F5 : Int
+  A : Int
+  K1 : Int
+  K2 : Int
+  K4 : Int
+  T3 : Int
+  T1 : Int
+  K1P : Int
+  K2P : Int
+  T4 : Int
+  V1 : Int
+  V2 : Int
+  S : Int
+  T2 : Int
+  fedTax : Int
+  provTax : Int
+  T : Int
+  netPay : Int
+  deriving DecidableEq, Repr
 
-These use no yearly amount in their proofs, so they hold for any `Year`
-value at all, including years that do not exist yet. -/
+/-- The calculation with every factor shown. -/
+def breakdown (e : Edition) (x : Input) : Breakdown :=
+  { C := C e x, C2 := C2 e x, EI := EI e x, F5 := F5 e x, A := A e x,
+    K1 := K1 e x, K2 := K2 e x, K4 := K4 e x, T3 := T3 e x, T1 := T1 e x,
+    K1P := K1P e x, K2P := K2P e x, T4 := T4 e x, V1 := V1 e x, V2 := V2 e x,
+    S := S e x, T2 := T2 e x, fedTax := fedTax e x, provTax := provTax e x,
+    T := T e x, netPay := netPay e x }
+
+/-! ## Theorems for every edition
+
+These use no yearly amount in their proofs, so they hold for any `Edition`
+value at all, including editions that do not exist yet, and for every
+province. -/
 
 /-- One pay period cannot push CPP contributions past the annual maximum. -/
-theorem cpp_cap (y : Year) (x : Input) (h1 : x.D ≤ y.cpp.maxTotal) :
-    0 ≤ cpp y x ∧ x.D + cpp y x ≤ y.cpp.maxTotal := by
-  unfold cpp
+theorem C_cap (e : Edition) (x : Input) (h1 : x.D ≤ e.cpp.maxTotal) :
+    0 ≤ C e x ∧ x.D + C e x ≤ e.cpp.maxTotal := by
+  unfold C
   omega
 
 /-- One pay period cannot push CPP2 contributions past the annual maximum. -/
-theorem cpp2_cap (y : Year) (x : Input) (h1 : x.D2 ≤ y.cpp.max2) :
-    0 ≤ cpp2 y x ∧ x.D2 + cpp2 y x ≤ y.cpp.max2 := by
-  unfold cpp2
+theorem C2_cap (e : Edition) (x : Input) (h1 : x.D2 ≤ e.cpp.max2) :
+    0 ≤ C2 e x ∧ x.D2 + C2 e x ≤ e.cpp.max2 := by
+  unfold C2
   omega
 
 /-- One pay period cannot push EI premiums past the annual maximum. -/
-theorem ei_cap (y : Year) (x : Input) (h1 : x.D1 ≤ y.ei.maxPremium) :
-    0 ≤ ei y x ∧ x.D1 + ei y x ≤ y.ei.maxPremium := by
-  unfold ei
+theorem EI_cap (e : Edition) (x : Input) (h1 : x.D1 ≤ e.ei.maxPremium) :
+    0 ≤ EI e x ∧ x.D1 + EI e x ≤ e.ei.maxPremium := by
+  unfold EI
   omega
 
-/-- CPP year-to-date after a list of pay cheques, starting from `d`. -/
-def cppYear (y : Year) (P tc tcp : Int) : Int → List Int → Int
+/-- CPP year-to-date after a list of pay cheques. `x` gives everything
+except the pay and the year-to-date amount. -/
+def cppYear (e : Edition) (x : Input) : Int → List Int → Int
   | d, [] => d
-  | d, i :: rest =>
-    cppYear y P tc tcp (d + cpp y { P := P, I := i, TC := tc, TCP := tcp, D := d }) rest
+  | d, i :: rest => cppYear e x (d + C e { x with I := i, D := d }) rest
 
-/-- EI year-to-date after a list of pay cheques, starting from `d`. -/
-def eiYear (y : Year) (P tc tcp : Int) : Int → List Int → Int
+/-- EI year-to-date after a list of pay cheques. -/
+def eiYear (e : Edition) (x : Input) : Int → List Int → Int
   | d, [] => d
-  | d, i :: rest =>
-    eiYear y P tc tcp (d + ei y { P := P, I := i, TC := tc, TCP := tcp, D1 := d }) rest
+  | d, i :: rest => eiYear e x (d + EI e { x with I := i, D1 := d }) rest
 
 /-- Over any sequence of pay cheques, of any amounts and any length, total
 CPP deducted stays between zero and the annual maximum. -/
-theorem cppYear_bounded (y : Year) (P tc tcp : Int) (pays : List Int) (d : Int)
-    (h0 : 0 ≤ d) (h1 : d ≤ y.cpp.maxTotal) :
-    0 ≤ cppYear y P tc tcp d pays ∧ cppYear y P tc tcp d pays ≤ y.cpp.maxTotal := by
+theorem cppYear_bounded (e : Edition) (x : Input) (pays : List Int) (d : Int)
+    (h0 : 0 ≤ d) (h1 : d ≤ e.cpp.maxTotal) :
+    0 ≤ cppYear e x d pays ∧ cppYear e x d pays ≤ e.cpp.maxTotal := by
   induction pays generalizing d with
   | nil => exact ⟨h0, h1⟩
   | cons i rest ih =>
-    have h : 0 ≤ cpp y { P := P, I := i, TC := tc, TCP := tcp, D := d }
-        ∧ d + cpp y { P := P, I := i, TC := tc, TCP := tcp, D := d } ≤ y.cpp.maxTotal :=
-      cpp_cap y { P := P, I := i, TC := tc, TCP := tcp, D := d } h1
+    have h : 0 ≤ C e { x with I := i, D := d } ∧ d + C e { x with I := i, D := d } ≤ e.cpp.maxTotal :=
+      C_cap e { x with I := i, D := d } h1
     exact ih _ (by omega) (by omega)
 
 /-- Over any sequence of pay cheques, total EI deducted stays between zero
 and the annual maximum. -/
-theorem eiYear_bounded (y : Year) (P tc tcp : Int) (pays : List Int) (d : Int)
-    (h0 : 0 ≤ d) (h1 : d ≤ y.ei.maxPremium) :
-    0 ≤ eiYear y P tc tcp d pays ∧ eiYear y P tc tcp d pays ≤ y.ei.maxPremium := by
+theorem eiYear_bounded (e : Edition) (x : Input) (pays : List Int) (d : Int)
+    (h0 : 0 ≤ d) (h1 : d ≤ e.ei.maxPremium) :
+    0 ≤ eiYear e x d pays ∧ eiYear e x d pays ≤ e.ei.maxPremium := by
   induction pays generalizing d with
   | nil => exact ⟨h0, h1⟩
   | cons i rest ih =>
-    have h : 0 ≤ ei y { P := P, I := i, TC := tc, TCP := tcp, D1 := d }
-        ∧ d + ei y { P := P, I := i, TC := tc, TCP := tcp, D1 := d } ≤ y.ei.maxPremium :=
-      ei_cap y { P := P, I := i, TC := tc, TCP := tcp, D1 := d } h1
+    have h : 0 ≤ EI e { x with I := i, D1 := d } ∧ d + EI e { x with I := i, D1 := d } ≤ e.ei.maxPremium :=
+      EI_cap e { x with I := i, D1 := d } h1
     exact ih _ (by omega) (by omega)
 
 /-- Federal tax for the period is never negative. -/
-theorem fedTax_nonneg (y : Year) (x : Input) (hP : 0 < x.P) : 0 ≤ fedTax y x :=
-  roundDiv_nonneg _ _ (by unfold fedAnnual; omega) hP
+theorem fedTax_nonneg (e : Edition) (x : Input) (hP : 0 < x.P) : 0 ≤ fedTax e x :=
+  roundDiv_nonneg _ _ (by unfold T1 T3; omega) hP
 
-/-- Ontario tax for the period is never negative. -/
-theorem onTax_nonneg (y : Year) (x : Input) (hP : 0 < x.P) : 0 ≤ onTax y x :=
-  roundDiv_nonneg _ _ (by unfold onAnnual; omega) hP
+/-- Provincial tax for the period is never negative, in every province. -/
+theorem provTax_nonneg (e : Edition) (x : Input) (hP : 0 < x.P) : 0 ≤ provTax e x :=
+  roundDiv_nonneg _ _ (by unfold T2; omega) hP
 
-/-! ## What should hold for each year
+/-! ## What should hold for each edition
 
-These depend on the year's amounts, so each year proves them again. -/
+These depend on the edition's amounts, so each edition proves them again. -/
 
 /-- More pay never means less CPP, all else equal. -/
-def CppMono (y : Year) : Prop :=
-  ∀ (x : Input) (i' : Int), x.I ≤ i' → cpp y x ≤ cpp y { x with I := i' }
+def CMono (e : Edition) : Prop :=
+  ∀ (x : Input) (i' : Int), x.I ≤ i' → C e x ≤ C e { x with I := i' }
 
 /-- More pay never means less EI, all else equal. -/
-def EiMono (y : Year) : Prop :=
-  ∀ (x : Input) (i' : Int), x.I ≤ i' → ei y x ≤ ei y { x with I := i' }
+def EIMono (e : Edition) : Prop :=
+  ∀ (x : Input) (i' : Int), x.I ≤ i' → EI e x ≤ EI e { x with I := i' }
 
 /-- No CPP2 is due until year-to-date pensionable earnings pass the YMPE. -/
-def Cpp2ZeroBelowYmpe (y : Year) : Prop :=
-  ∀ x : Input, x.PIYTD + x.I ≤ y.cpp.ympe → cpp2 y x = 0
+def C2ZeroBelowYmpe (e : Edition) : Prop :=
+  ∀ x : Input, x.PIYTD + x.I ≤ e.cpp.ympe → C2 e x = 0
 
 /-- The published maximums are what the published ceilings and rates give. -/
-def MaximumsConsistent (y : Year) : Prop :=
-  y.cpp.maxTotal = roundDiv (y.cpp.rate * (y.cpp.ympe - y.cpp.exemption)) 10000
-  ∧ y.cpp.maxBase = roundDiv (y.cpp.baseRate * (y.cpp.ympe - y.cpp.exemption)) 10000
-  ∧ y.cpp.max2 = roundDiv (y.cpp.rate2 * (y.cpp.yampe - y.cpp.ympe)) 10000
-  ∧ y.ei.maxPremium = roundDiv (y.ei.rate * y.ei.maxInsurable) 10000
+def MaximumsConsistent (e : Edition) : Prop :=
+  e.cpp.maxTotal = roundDiv (e.cpp.rate * (e.cpp.ympe - e.cpp.exemption)) 10000
+  ∧ e.cpp.maxBase = roundDiv (e.cpp.baseRate * (e.cpp.ympe - e.cpp.exemption)) 10000
+  ∧ e.cpp.max2 = roundDiv (e.cpp.rate2 * (e.cpp.yampe - e.cpp.ympe)) 10000
+  ∧ e.ei.maxPremium = roundDiv (e.ei.rate * e.ei.maxInsurable) 10000
 
 /-- With the basic claim amounts and nothing year-to-date, take-home pay on
 `P` pay periods is never negative, for every gross amount. -/
-def NetPayNonneg (y : Year) (P : Int) : Prop :=
-  ∀ i : Int, 0 ≤ i → 0 ≤ netPay y (basic y P i)
+def NetPayNonneg (e : Edition) (province : Province) (P : Int) : Prop :=
+  ∀ i : Int, 0 ≤ i → 0 ≤ netPay e (basic e province P i)
 
 end TaxLean.Deduction
