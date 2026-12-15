@@ -2,7 +2,7 @@
 
 ## `gen_pdoc_tests.py`
 
-Writes `TaxLean/PdocVectors.lean` from every file in `pdoc/`. Run it after you
+Writes `TaxLean/Years/Y<year>/Pdoc.lean` from every file in `pdoc/<year>/`. Run it after you
 add or change a results file:
 
     python3 scripts/gen_pdoc_tests.py && lake build
@@ -13,16 +13,17 @@ Runs cases through CRA's Payroll Deductions Online Calculator in a headless
 browser. No window opens.
 
     cd scripts && npm install
-    node pdoc_run.mjs cases.json out.json 2000
+    node pdoc_run.mjs cases.json out.json 2000 2027
 
 `cases.json` is a list of inputs in integer cents (`P`, `I`, and optionally
-`F`, `U1`, `TC`, `TCP`, `PIYTD`, `D`, `D2`, `IEYTD`, `D1`). The last argument
-is the pause between cases in milliseconds. To add the results to the Lean
-tests, save `out.json` in `pdoc/` with a name that starts with `stress`.
+`F`, `U1`, `TC`, `TCP`, `PIYTD`, `D`, `D2`, `IEYTD`, `D1`).
+The third argument is the pause between cases in milliseconds. The fourth
+is the tax year. To add the results to the Lean tests, save `out.json` in
+`pdoc/<year>/` under any name that does not start with `vectors`.
 
 ## Where the PDOC results came from
 
-Each record in `pdoc/` is one run of CRA's Payroll Deductions Online
+Each record in `pdoc/2027/` is one run of CRA's Payroll Deductions Online
 Calculator, 2027 edition (version 2026-12-03), Ontario, salary, pay date
 2027-01-15, 12 pensionable months. A Playwright-driven browser filled in the form and
 read the result page.
@@ -41,3 +42,7 @@ Records with an `err` key are inputs that PDOC refused. One record in
 The generator skips both kinds.
 
 `vectors*.json` hold dollar strings. `stress*.json` hold integer cents.
+
+`pdoc/2026/random1.json` holds 45 cases for 2026, run headless with
+`pdoc_run.mjs`: random pay, claim amounts, deductions, and earnings on and
+around the CPP and EI ceilings.

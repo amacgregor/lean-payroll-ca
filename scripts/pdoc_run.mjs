@@ -1,19 +1,23 @@
 // Run cases through CRA's Payroll Deductions Online Calculator, headless.
 //
-//   node pdoc_run.mjs <cases.json> <out.json> [delayMs]
+//   node pdoc_run.mjs <cases.json> <out.json> [delayMs] [year]
 //
 // <cases.json> is a list of objects in integer cents:
 //   P, I, and optionally F, U1, TC, TCP, PIYTD, D, D2, IEYTD, D1
 // Any result fields already in a case (fed, prov, cpp, cpp2, ei) are ignored.
 // <out.json> gets each case with the five amounts PDOC reports, or "err".
+// TC and TCP are always written out: when a case does not give them, they are
+// the defaults PDOC shows for that year. The pay date is January 15 of [year]
+// (default 2027).
 // No window opens. Set PDOC_CHROMIUM to use a specific browser binary.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const [casesFile, outFile, delayArg] = process.argv.slice(2);
-if (!casesFile || !outFile) { console.error('usage: node pdoc_run.mjs <cases.json> <out.json> [delayMs]'); process.exit(2); }
+const [casesFile, outFile, delayArg, yearArg] = process.argv.slice(2);
+const year = String(yearArg ?? 2027);
+if (!casesFile || !outFile) { console.error('usage: node pdoc_run.mjs <cases.json> <out.json> [delayMs] [year]'); process.exit(2); }
 const delay = Number(delayArg ?? 2000);
 const ENTRY = 'https://apps.cra-arc.gc.ca/ebci/rhpd/beta/entry';
 const FREQ = { 52: 'Weekly (52 pay periods a year)', 26: 'Biweekly (26 pay periods a year)', 24: 'Semi-monthly (24 pay periods a year)', 12: 'Monthly (12 pay periods a year)', 10: '(10 pay periods a year)', 13: '(13 pay periods a year)', 22: '(22 pay periods a year)', 53: 'Weekly (53 pay periods a year)', 27: 'Biweekly (27 pay periods a year)', 240: 'Daily (240 pay periods a year)' };
@@ -45,7 +49,7 @@ async function runCase(page, c) {
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step1/);
   await page.getByLabel(/Province or territory/).selectOption({ label: 'Ontario' });
   await page.getByLabel(/Pay period frequency/).selectOption({ label: FREQ[c.P] });
-  await page.locator('#datePaidYear').selectOption({ label: '2027' });
+  await page.locator('#datePaidYear').selectOption({ label: year });
   const sels = page.locator('main select');
   await sels.nth(3).selectOption({ label: 'January' }); await sels.nth(4).selectOption({ label: '15' });
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step2/);
@@ -55,6 +59,9 @@ async function runCase(page, c) {
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step3/);
   if (c.TC !== undefined) await fillBy("^Total claim amount from employee's federal", fmt(c.TC));
   if (c.TCP !== undefined) await fillBy("^Total claim amount from employee's provincial", fmt(c.TCP));
+  const readBy = async (re) => page.evaluate((src) => { const r = new RegExp(src); const e = [...document.querySelectorAll('main input[type=text]')].find((x) => x.labels && x.labels[0] && r.test(x.labels[0].innerText.replace(/\s+/g, ' ').trim())); return e ? Math.round(parseFloat(e.value.replace(/,/g, '')) * 100) : null; }, re);
+  const TC = await readBy("^Total claim amount from employee's federal");
+  const TCP = await readBy("^Total claim amount from employee's provincial");
   if (c.PIYTD) await fillBy('^Pensionable earnings year-to-date', fmt(c.PIYTD));
   if (c.D) await fillBy('^CPP contributions deducted year-to-date', fmt(c.D));
   if (c.D2) await fillBy('^Second additional CPP contributions deducted', fmt(c.D2));
@@ -64,7 +71,7 @@ async function runCase(page, c) {
   await page.waitForURL(/results/, { timeout: 12000 }); await page.waitForTimeout(500);
   const t = await page.evaluate(() => document.querySelector('main').innerText);
   const g = (re) => { const m = t.match(re); return m ? Math.round(parseFloat(m[1].replace(/,/g, '')) * 100) : null; };
-  return { fed: g(/Federal tax deduction\s+([\d,.]+)/), prov: g(/Provincial tax deduction\s+([\d,.]+)/), cpp: g(/CPP deductions\s+([\d,.]+)/), cpp2: g(/CPP2 deductions\s+([\d,.]+)/), ei: g(/EI deductions\s+([\d,.]+)/) };
+  return { TC, TCP, fed: g(/Federal tax deduction\s+([\d,.]+)/), prov: g(/Provincial tax deduction\s+([\d,.]+)/), cpp: g(/CPP deductions\s+([\d,.]+)/), cpp2: g(/CPP2 deductions\s+([\d,.]+)/), ei: g(/EI deductions\s+([\d,.]+)/) };
 }
 
 const cases = JSON.parse(fs.readFileSync(casesFile, 'utf8'));
