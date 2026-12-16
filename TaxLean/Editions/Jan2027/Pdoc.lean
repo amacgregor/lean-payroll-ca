@@ -3,13 +3,15 @@ import TaxLean.Rules.Bonus
 import TaxLean.Rules.Commission
 import TaxLean.Rules.Quebec
 import TaxLean.Rules.Employer
+import TaxLean.Rules.Retro
 import TaxLean.Editions.Jan2027.Amounts
 
 /-!
 # Jan2027: PDOC reference results
 
 Each `example` is one run of CRA's Payroll Deductions Online Calculator
-under this edition: salary, a pay with a bonus, or a commission payment.
+under this edition: salary, a pay with a bonus or a retroactive increase, or a
+commission payment.
 Lean checks that the rules, with this edition's amounts, give the same
 results to the cent.
 
@@ -2551,7 +2553,586 @@ example : Quebec.commission jan2027 { province := .ON, TC := 1687900, TCP := 0, 
 
 /-! ## retro1.json -/
 
+example : Retro.deductions jan2027 { pay := { province := .NB, P := 52, I := 65705, TC := 1687900, TCP := 1401900 }, R := 57205, N := 17 } =
+    { fed := 3542, prov := 3174, fedB := 7492, provB := 5030, cpp := 6680, cpp2 := 0, ei := 2016 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NS, P := 24, I := 200957, TC := 1687900, TCP := 1235000 }, R := 113760, N := 12, F3 := 43166 } =
+    { fed := 15287, prov := 15790, fedB := 8848, provB := 9895, cpp := 17258, cpp2 := 0, ei := 5162 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 52, I := 238741, TC := 1687900, TCP := 1321600 }, R := 375800, N := 20, F5BYTD := 113 } =
+    { fed := 34192, prov := 15288, fedB := 97582, provB := 46126, cpp := 34950, cpp2 := 0, ei := 10078 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 24, I := 1246675, TC := 1687900, TCP := 1326100, U1 := 13779 }, R := 1074540, N := 12, F3 := 237495 } =
+    { fed := 275050, prov := 177119, fedB := 275715, provB := 171525, cpp := 132631, cpp2 := 0, ei := 38067 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 729009, TC := 1687900, TCP := 1326100 }, R := 2891258, N := 4 } =
+    { fed := 86325, prov := 44972, fedB := 683327, provB := 441484, cpp := 206488, cpp2 := 0, ei := 59373 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NU, P := 26, I := 464287, TC := 1687900, TCP := 2017000 }, R := 161824, N := 26 } =
+    { fed := 66513, prov := 22010, fedB := 36840, provB := 14557, cpp := 35227, cpp2 := 0, ei := 10268 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .SK, P := 12, I := 2080611, TC := 1687900, TCP := 2141100 }, R := 649242, N := 11, F3 := 48698 } =
+    { fed := 434761, prov := 239121, fedB := 173940, provB := 86971, cpp := 155289, cpp2 := 0, ei := 44770 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NB, P := 52, I := 522787, TC := 1687900, TCP := 1401900 }, R := 112940, N := 4, F5BYTD := 1206 } =
+    { fed := 112995, prov := 75140, fedB := 37134, provB := 21943, cpp := 36167, cpp2 := 0, ei := 10426 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 26, I := 857801, TC := 1687900, TCP := 1326100, U1 := 18191 }, R := 1653030, N := 18, F3 := 13461 } =
+    { fed := 162637, prov := 102125, fedB := 474774, provB := 327930, cpp := 143599, cpp2 := 0, ei := 41178 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 24, I := 295149, TC := 1687900, TCP := 1687900 }, R := 2812419, N := 3 } =
+    { fed := 29437, prov := 13318, fedB := 742777, provB := 316821, cpp := 177847, cpp2 := 0, ei := 50964 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .SK, P := 52, I := 124091, TC := 1687900, TCP := 2141100 }, R := 12987, N := 13 } =
+    { fed := 11644, prov := 8075, fedB := 2544, provB := 1535, cpp := 7495, cpp2 := 0, ei := 2248 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 12, I := 2413902, TC := 1687900, TCP := 2322500 }, R := 2060597, N := 11, F3 := 987802 } =
+    { fed := 533566, prov := 240254, fedB := 352967, provB := 149743, cpp := 255606, cpp2 := 0, ei := 73382 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NB, P := 26, I := 817068, TC := 1687900, TCP := 1401900 }, R := 534547, N := 13, F5BYTD := 1032 } =
+    { fed := 158947, prov := 105564, fedB := 154685, provB := 104012, cpp := 76943, cpp2 := 0, ei := 22167 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 24, I := 68121, TC := 1687900, TCP := 1326100 }, R := 117965, N := 14 } =
+    { fed := 0, prov := 0, fedB := 0, provB := 0, cpp := 9861, cpp2 := 0, ei := 3052 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 24, I := 494156, TC := 1687900, TCP := 1687900 }, R := 27790, N := 2 } =
+    { fed := 70578, prov := 31377, fedB := 5962, provB := 2588, cpp := 29173, cpp2 := 0, ei := 8560 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 1253384, TC := 1687900, TCP := 1326100 }, R := 83768, N := 4, F3 := 18942 } =
+    { fed := 208068, prov := 119676, fedB := 16799, provB := 11665, cpp := 75210, cpp2 := 0, ei := 21929 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 12, I := 471014, TC := 1687900, TCP := 1578000 }, R := 319656, N := 8, F5BYTD := 526 } =
+    { fed := 39451, prov := 34215, fedB := 43554, provB := 38431, cpp := 43786, cpp2 := 0, ei := 12967 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 52, I := 89041, TC := 1687900, TCP := 2322500, U1 := 1970 }, R := 87615, N := 11, F3 := 15606 } =
+    { fed := 6261, prov := 2838, fedB := 9278, provB := 5302, cpp := 9771, cpp2 := 0, ei := 2897 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NS, P := 24, I := 1164975, TC := 1687900, TCP := 1235000 }, R := 1537535, N := 6 } =
+    { fed := 252467, prov := 193763, fedB := 505787, provB := 321865, cpp := 154556, cpp2 := 0, ei := 44322 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 24, I := 111527, TC := 1687900, TCP := 1321600 }, R := 250632, N := 24 } =
+    { fed := 3524, prov := 0, fedB := 32804, provB := 17542, cpp := 19985, cpp2 := 0, ei := 5939 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 12, I := 266640, TC := 1687900, TCP := 1578000 }, R := 21290, N := 2, F5BYTD := 295 } =
+    { fed := 13301, prov := 12636, fedB := 2770, provB := 2136, cpp := 14879, cpp2 := 0, ei := 4722 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NU, P := 26, I := 857634, TC := 1687900, TCP := 2017000, U1 := 3870 }, R := 816772, N := 22, F3 := 167617 } =
+    { fed := 168667, prov := 59220, fedB := 188057, provB := 74574, cpp := 95504, cpp2 := 0, ei := 27460 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NS, P := 24, I := 688802, TC := 1687900, TCP := 1235000 }, R := 2639846, N := 17 } =
+    { fed := 114824, prov := 93265, fedB := 705749, provB := 543719, cpp := 190559, cpp2 := 0, ei := 54589 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .PE, P := 26, I := 128894, TC := 1687900, TCP := 1500000 }, R := 47340, N := 15 } =
+    { fed := 6841, prov := 5892, fedB := 6197, provB := 4206, cpp := 9359, cpp2 := 0, ei := 2890 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 52, I := 70351, TC := 1687900, TCP := 1326100 }, R := 141652, N := 28, F3 := 44253 } =
+    { fed := 4037, prov := 2534, fedB := 12352, provB := 8956, cpp := 11803, cpp2 := 0, ei := 3477 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .PE, P := 52, I := 249270, TC := 1687900, TCP := 1500000 }, R := 68873, N := 7, F5BYTD := 4367 } =
+    { fed := 37616, prov := 31158, fedB := 17723, provB := 12011, cpp := 17906, cpp2 := 0, ei := 5218 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 26, I := 208810, TC := 1687900, TCP := 1321600 }, R := 1988749, N := 8 } =
+    { fed := 16141, prov := 7683, fedB := 382812, provB := 163210, cpp := 125586, cpp2 := 0, ei := 36039 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .PE, P := 12, I := 693573, TC := 1687900, TCP := 1500000 }, R := 343050, N := 10 } =
+    { fed := 80790, prov := 69601, fedB := 70229, provB := 56868, cpp := 57928, cpp2 := 0, ei := 17001 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 448744, TC := 1687900, TCP := 1326100 }, R := 270240, N := 10, F3 := 53164 } =
+    { fed := 36604, prov := 20374, fedB := 27918, provB := 12273, cpp := 39665, cpp2 := 0, ei := 11791 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .PE, P := 26, I := 1157742, TC := 1687900, TCP := 1500000 }, R := 2130135, N := 21, F5BYTD := 4714 } =
+    { fed := 257008, prov := 185798, fedB := 700814, provB := 424736, cpp := 188279, cpp2 := 0, ei := 53921 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 24, I := 65860, TC := 1687900, TCP := 1326100, U1 := 1633 }, R := 181769, N := 23, F3 := 506 } =
+    { fed := 0, prov := 0, fedB := 0, provB := 0, cpp := 13400, cpp2 := 0, ei := 4061 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .SK, P := 12, I := 1948539, TC := 1687900, TCP := 2141100 }, R := 1601618, N := 7 } =
+    { fed := 394938, prov := 219209, fedB := 463396, provB := 231698, cpp := 202457, cpp2 := 0, ei := 58223 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 12, I := 1098800, TC := 1687900, TCP := 2322500 }, R := 285844, N := 4 } =
+    { fed := 167912, prov := 79632, fedB := 74104, provB := 28501, cpp := 77940, cpp2 := 0, ei := 22708 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 52, I := 193601, TC := 1687900, TCP := 1321600 }, R := 72024, N := 4, F3 := 26831 } =
+    { fed := 25489, prov := 10768, fedB := 9219, provB := 4448, cpp := 14886, cpp2 := 0, ei := 4356 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 24, I := 77842, TC := 1687900, TCP := 1578000 }, R := 22188, N := 12, F5BYTD := 2823 } =
+    { fed := 0, prov := 753, fedB := 0, provB := 2089, cpp := 4913, cpp2 := 0, ei := 1641 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 24, I := 510882, TC := 1687900, TCP := 2322500, U1 := 2944 }, R := 500520, N := 24, F3 := 91196 } =
+    { fed := 72452, prov := 35348, fedB := 103660, provB := 40894, cpp := 57317, cpp2 := 0, ei := 16587 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 52, I := 88308, TC := 1687900, TCP := 1321600 }, R := 2623016, N := 1 } =
+    { fed := 6536, prov := 3175, fedB := 821720, provB := 500649, cpp := 155514, cpp2 := 0, ei := 44465 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 26, I := 233581, TC := 1687900, TCP := 1326100 }, R := 86350, N := 11, F3 := 1506 } =
+    { fed := 20368, prov := 11435, fedB := 16364, provB := 7475, cpp := 17622, cpp2 := 0, ei := 5247 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .PE, P := 26, I := 177091, TC := 1687900, TCP := 1500000 }, R := 102690, N := 7, F5BYTD := 2525 } =
+    { fed := 13036, prov := 11847, fedB := 13334, provB := 13089, cpp := 15314, cpp2 := 0, ei := 4588 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .SK, P := 24, I := 303534, TC := 1687900, TCP := 2141100, U1 := 8203 }, R := 111455, N := 5, F3 := 10639 } =
+    { fed := 30172, prov := 20471, fedB := 20077, provB := 12167, cpp := 23024, cpp2 := 0, ei := 6806 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NU, P := 52, I := 94819, TC := 1687900, TCP := 2017000 }, R := 1940099, N := 17 } =
+    { fed := 6224, prov := 1644, fedB := 354887, provB := 120367, cpp := 116621, cpp2 := 0, ei := 33373 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NU, P := 52, I := 319141, TC := 1687900, TCP := 2017000 }, R := 30818, N := 2 } =
+    { fed := 55710, prov := 18812, fedB := 7972, provB := 2759, cpp := 19736, cpp2 := 0, ei := 5739 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NT, P := 52, I := 149661, TC := 1687900, TCP := 1867200 }, R := 336300, N := 25, F3 := 137684 } =
+    { fed := 16066, prov := 7025, fedB := 40636, provB := 17047, cpp := 27556, cpp2 := 0, ei := 7969 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .SK, P := 52, I := 219592, TC := 1687900, TCP := 2141100 }, R := 76764, N := 4, F5BYTD := 2656 } =
+    { fed := 30757, prov := 19704, fedB := 16762, provB := 9541, cpp := 16654, cpp2 := 0, ei := 4860 } := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 26, I := 97170, TC := 1687900, TCP := 1321600 }, R := 574109, N := 16 } =
+    { fed := 2234, prov := 0, fedB := 74992, provB := 36728, cpp := 37824, cpp2 := 0, ei := 11009 } := by decide
+
 /-! ## retro2.json -/
+
+example : Employer.ei 14000 16558 = 23181 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 10, I := 376694, TC := 1687900, TCP := 1326100 }, R := 632942, N := 76 } =
+    { fed := 22479, prov := 14143, fedB := 82916, provB := 67868, cpp := 56041, cpp2 := 0, ei := 16558 } := by decide
+
+example : Employer.ei 14000 60771 = 85079 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 12, I := 707908, TC := 1687900, TCP := 1321600 }, R := 2997604, N := 78 } =
+    { fed := 78548, prov := 34675, fedB := 614133, provB := 230673, cpp := 211390, cpp2 := 0, ei := 60771 } := by decide
+
+example : Employer.ei 14000 74670 = 104538 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 10, I := 1717039, TC := 1687900, TCP := 2322500 }, R := 2836010, N := 60 } =
+    { fed := 297638, prov := 134528, fedB := 737052, provB := 340176, cpp := 259788, cpp2 := 0, ei := 74670 } := by decide
+
+example : Employer.ei 14000 20900 = 29260 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 13, I := 348294, TC := 1687900, TCP := 1578000 }, R := 926105, N := 72 } =
+    { fed := 24304, prov := 20941, fedB := 121309, provB := 93578, cpp := 71730, cpp2 := 0, ei := 20900 } := by decide
+
+example : Employer.ei 14000 84081 = 117713 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 10, I := 868400, TC := 1687900, TCP := 1326100 }, R := 4258479, N := 67 } =
+    { fed := 96986, prov := 51018, fedB := 872280, provB := 389337, cpp := 292784, cpp2 := 0, ei := 84081 } := by decide
+
+example : Employer.ei 14000 52957 = 74140 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 12, I := 1139920, TC := 1687900, TCP := 1321600 }, R := 2089165, N := 74 } =
+    { fed := 173794, prov := 78360, fedB := 542994, provB := 256669, cpp := 183995, cpp2 := 0, ei := 52957 } := by decide
+
+example : Employer.ei 14000 30973 = 43362 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 10, I := 489695, TC := 1687900, TCP := 2322500 }, R := 1398890, N := 88 } =
+    { fed := 36109, prov := 16789, fedB := 183251, provB := 104720, cpp := 106581, cpp2 := 0, ei := 30973 } := by decide
+
+example : Employer.ei 14000 79266 = 110972 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 13, I := 797626, TC := 1687900, TCP := 1578000 }, R := 4035668, N := 65 } =
+    { fed := 99518, prov := 71995, fedB := 826605, provB := 652650, cpp := 276366, cpp2 := 0, ei := 79266 } := by decide
+
+example : Employer.ei 14000 116112 = 162557 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 10, I := 1594786, TC := 1687900, TCP := 1326100 }, R := 9609282, N := 77 } =
+    { fed := 249313, prov := 143364, fedB := 2496232, provB := 1805881, cpp := 420900, cpp2 := 42800, ei := 116112 } := by decide
+
+example : Employer.ei 14000 15082 = 21115 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 12, I := 341233, TC := 1687900, TCP := 1321600 }, R := 578439, N := 63 } =
+    { fed := 22211, prov := 9816, fedB := 75778, provB := 50899, cpp := 51204, cpp2 := 0, ei := 15082 } := by decide
+
+example : Employer.ei 14000 16752 = 23453 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 10, I := 766050, TC := 1687900, TCP := 2322500 }, R := 255424, N := 90 } =
+    { fed := 83722, prov := 40855, fedB := 51786, provB := 25218, cpp := 56722, cpp2 := 0, ei := 16752 } := by decide
+
+example : Employer.ei 14000 116112 = 162557 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 13, I := 1231042, TC := 1687900, TCP := 1578000 }, R := 6403032, N := 63 } =
+    { fed := 196829, prov := 142650, fedB := 1663335, provB := 1113161, cpp := 420900, cpp2 := 0, ei := 116112 } := by decide
+
+example : Employer.ei 14000 32677 = 45748 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 10, I := 347390, TC := 1687900, TCP := 1326100 }, R := 1645113, N := 67 } =
+    { fed := 17414, prov := 11886, fedB := 215418, provB := 77707, cpp := 112556, cpp2 := 0, ei := 32677 } := by decide
+
+example : Employer.ei 14000 36318 = 50845 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 12, I := 871280, TC := 1687900, TCP := 1321600 }, R := 1343242, N := 63 } =
+    { fed := 114814, prov := 48596, fedB := 275258, provB := 140988, cpp := 125658, cpp2 := 0, ei := 36318 } := by decide
+
+example : Employer.ei 14000 116112 = 162557 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 10, I := 1707284, TC := 1687900, TCP := 2322500 }, R := 8790692, N := 93 } =
+    { fed := 277956, prov := 125444, fedB := 2283996, provB := 1054146, cpp := 420900, cpp2 := 42800, ei := 116112 } := by decide
+
+example : Employer.ei 14000 9957 = 13940 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 13, I := 184844, TC := 1687900, TCP := 1578000 }, R := 422307, N := 96 } =
+    { fed := 3774, prov := 5104, fedB := 55326, provB := 42676, cpp := 33363, cpp2 := 0, ei := 9957 } := by decide
+
+/-! ## retro3.json -/
+
+example : Employer.ei 14000 11537 = 16152 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 52, I := 288672, TC := 1687900, TCP := 2322500 }, R := 414815, N := 94 } =
+    { fed := 46855, prov := 21494, fedB := 107829, provB := 41472, cpp := 40064, cpp2 := 0, ei := 11537 } := by decide
+
+example : Employer.ei 14000 17870 = 25018 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 26, I := 541882, TC := 1687900, TCP := 2322500 }, R := 547723, N := 87 } =
+    { fed := 85293, prov := 39751, fedB := 142372, provB := 54757, cpp := 61878, cpp2 := 0, ei := 17870 } := by decide
+
+example : Employer.ei 14000 25379 = 35531 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 24, I := 920720, TC := 1687900, TCP := 2322500 }, R := 626762, N := 92 } =
+    { fed := 182096, prov := 82249, fedB := 181715, provB := 81461, cpp := 88142, cpp2 := 0, ei := 25379 } := by decide
+
+example : Employer.ei 14000 16024 = 22434 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 52, I := 577567, TC := 1687900, TCP := 2322500 }, R := 399509, N := 88 } =
+    { fed := 129864, prov := 58300, fedB := 131814, provB := 55920, cpp := 55795, cpp2 := 0, ei := 16024 } := by decide
+
+example : Employer.ei 14000 10213 = 14298 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 52, I := 87582, TC := 1687900, TCP := 2322500 }, R := 535176, N := 97 } =
+    { fed := 5753, prov := 2548, fedB := 70095, provB := 40051, cpp := 35422, cpp2 := 0, ei := 10213 } := by decide
+
+example : Employer.ei 14000 13930 = 19502 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 26, I := 150332, TC := 1687900, TCP := 2322500 }, R := 699073, N := 91 } =
+    { fed := 8760, prov := 3527, fedB := 91560, provB := 52325, cpp := 48067, cpp2 := 0, ei := 13930 } := by decide
+
+example : Employer.ei 14000 13582 = 19015 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 24, I := 140279, TC := 1687900, TCP := 2322500 }, R := 687884, N := 97 } =
+    { fed := 6652, prov := 2199, fedB := 90100, provB := 51491, cpp := 46781, cpp2 := 0, ei := 13582 } := by decide
+
+example : Employer.ei 14000 10397 = 14556 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 52, I := 82052, TC := 1687900, TCP := 2322500 }, R := 551868, N := 91 } =
+    { fed := 5021, prov := 2130, fedB := 72270, provB := 41297, cpp := 36063, cpp2 := 0, ei := 10397 } := by decide
+
+example : Employer.ei 14000 15364 = 21510 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 26, I := 176013, TC := 1687900, TCP := 2322500 }, R := 760787, N := 96 } =
+    { fed := 12002, prov := 5379, fedB := 99662, provB := 56954, cpp := 53092, cpp2 := 0, ei := 15364 } := by decide
+
+example : Employer.ei 14000 9391 = 13147 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 24, I := 200489, TC := 1687900, TCP := 2322500 }, R := 372121, N := 87 } =
+    { fed := 14863, prov := 6891, fedB := 48757, provB := 27854, cpp := 32087, cpp2 := 0, ei := 9391 } := by decide
+
+example : Employer.ei 14000 8563 = 11988 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 52, I := 88692, TC := 1687900, TCP := 2322500 }, R := 433389, N := 95 } =
+    { fed := 6023, prov := 2702, fedB := 56767, provB := 32441, cpp := 29633, cpp2 := 0, ei := 8563 } := by decide
+
+example : Employer.ei 14000 8419 = 11787 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 26, I := 149968, TC := 1687900, TCP := 2322500 }, R := 363434, N := 99 } =
+    { fed := 9142, prov := 3745, fedB := 47607, provB := 27210, cpp := 28746, cpp2 := 0, ei := 8419 } := by decide
+
+example : Employer.ei 14000 8528 = 11939 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 26, I := 160000, TC := 1687900, TCP := 2322500 }, R := 360000, N := 90 } =
+    { fed := 10449, prov := 4492, fedB := 47160, provB := 26951, cpp := 29126, cpp2 := 0, ei := 8528 } := by decide
+
+example : Employer.ei 14000 8529 = 11941 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 26, I := 160000, TC := 1687900, TCP := 2322500 }, R := 360090, N := 90 } =
+    { fed := 10448, prov := 4492, fedB := 47174, provB := 26959, cpp := 29131, cpp2 := 0, ei := 8529 } := by decide
+
+example : Employer.ei 14000 8538 = 11953 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 26, I := 160000, TC := 1687900, TCP := 2322500 }, R := 360630, N := 90 } =
+    { fed := 10448, prov := 4491, fedB := 47243, provB := 26996, cpp := 29162, cpp2 := 0, ei := 8538 } := by decide
+
+example : Employer.ei 14000 8547 = 11966 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 26, I := 160000, TC := 1687900, TCP := 2322500 }, R := 361170, N := 90 } =
+    { fed := 10447, prov := 4491, fedB := 47316, provB := 27038, cpp := 29193, cpp2 := 0, ei := 8547 } := by decide
+
+/-! ## retro4.json -/
+
+example : Employer.ei 14000 3680 = 5152 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 52, I := 145671, TC := 1687900, TCP := 0 }, R := 139584, N := 18 } =
+    { fed := 12935, fedB := 23595, cpp := 17547, cpp2 := 0, ei := 3680 } := by decide
+
+example : Employer.ei 14000 37763 = 52868 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NB, P := 12, I := 962901, TC := 1687900, TCP := 1401900 }, R := 1339681, N := 12, F3 := 223280 } =
+    { fed := 133793, prov := 97707, fedB := 251221, provB := 178247, cpp := 130722, cpp2 := 0, ei := 37763 } := by decide
+
+example : Employer.ei 14000 5159 = 7223 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NB, P := 26, I := 206283, TC := 1687900, TCP := 1401900, U1 := 1831 }, R := 108298, N := 9 } =
+    { fed := 16551, prov := 12704, fedB := 14170, provB := 12454, cpp := 17314, cpp2 := 0, ei := 5159 } := by decide
+
+example : Employer.ei 14000 1996 = 2794 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 52, I := 86696, TC := 1687900, TCP := 0, PIYTD := 4601934, D := 278896, D1 := 59364, IEYTD := 4601934 }, R := 68085, N := 21 } =
+    { fed := 5123, fedB := 7874, cpp := 9327, cpp2 := 0, ei := 1996 } := by decide
+
+example : Employer.ei 14000 6929 = 9701 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NS, P := 24, I := 210117, TC := 1687900, TCP := 1235000, PIYTD := 7353682, D := 402711 }, R := 212402, N := 13 } =
+    { fed := 15199, prov := 16052, fedB := 30313, provB := 32082, cpp := 18189, cpp2 := 4248, ei := 6929 } := by decide
+
+example : Employer.ei 14000 11860 = 16604 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 52, I := 295464, TC := 1687900, TCP := 0, U1 := 3149, PIYTD := 5406185, D := 329564, D1 := 69739, IEYTD := 5406185 }, R := 623949, N := 23 } =
+    { fed := 39453, fedB := 135294, cpp := 57499, cpp2 := 0, ei := 11860 } := by decide
+
+example : Employer.ei 14000 839 = 1175 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 52, I := 7297, TC := 1687900, TCP := 1326100 }, R := 43862, N := 26 } =
+    { fed := 0, prov := 0, fedB := 4386, provB := 2193, cpp := 2555, cpp2 := 0, ei := 839 } := by decide
+
+example : Employer.ei 14000 96754 = 135456 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .PE, P := 12, I := 1274611, TC := 1687900, TCP := 1500000 }, R := 4625009, N := 28 } =
+    { fed := 203420, prov := 162888, fedB := 1200747, provB := 877471, cpp := 337551, cpp2 := 0, ei := 96754 } := by decide
+
+example : Employer.ei 14000 12503 = 17504 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 26, I := 591187, TC := 1687900, TCP := 0 }, R := 378070, N := 10, F3 := 54010 } =
+    { fed := 82008, fedB := 70230, cpp := 60215, cpp2 := 0, ei := 12503 } := by decide
+
+example : Employer.ei 14000 7373 = 10322 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NS, P := 26, I := 234073, TC := 1687900, TCP := 1235000, U1 := 3960 }, R := 215470, N := 21 } =
+    { fed := 19708, prov := 20743, fedB := 35367, provB := 30978, cpp := 25075, cpp2 := 0, ei := 7373 } := by decide
+
+example : Employer.ei 14000 2783 = 3896 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 145697, TC := 1687900, TCP := 1687900 }, R := 24045, N := 3 } =
+    { fed := 15850, prov := 7139, fedB := 4876, provB := 2141, cpp := 9374, cpp2 := 0, ei := 2783 } := by decide
+
+example : Employer.ei 14000 3410 = 4774 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 12, I := 218602, TC := 1687900, TCP := 0 }, R := 45704, N := 2 } =
+    { fed := 5749, fedB := 4942, cpp := 14813, cpp2 := 0, ei := 3410 } := by decide
+
+example : Employer.ei 14000 1872 = 2621 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 76316, TC := 1687900, TCP := 1687900 }, R := 37815, N := 9, F3 := 3781 } =
+    { fed := 4945, prov := 2260, fedB := 4419, provB := 2834, cpp := 6175, cpp2 := 0, ei := 1872 } := by decide
+
+example : Employer.ei 14000 738 = 1033 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 52, I := 5000, TC := 1687900, TCP := 1326100 }, R := 40000, N := 10 } =
+    { fed := 0, prov := 0, fedB := 4000, provB := 2000, cpp := 0, cpp2 := 0, ei := 738 } := by decide
+
+example : Employer.ei 14000 1032 = 1445 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 0 }, R := 50000, N := 5 } =
+    { fed := 0, fedB := 5000, cpp := 3203, cpp2 := 0, ei := 1032 } := by decide
+
+example : Employer.ei 14000 15334 = 21468 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 12, I := 35000, TC := 1687900, TCP := 1321600 }, R := 900000, N := 3 } =
+    { fed := 0, prov := 0, fedB := 66292, provB := 29182, cpp := 52085, cpp2 := 0, ei := 15334 } := by decide
+
+example : Employer.ei 14000 1476 = 2066 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 1326100 }, R := 60000, N := 2 } =
+    { fed := 0, prov := 0, fedB := 0, provB := 0, cpp := 3498, cpp2 := 0, ei := 1476 } := by decide
+
+example : Employer.ei 14000 5412 = 7577 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 1326100 }, R := 300000, N := 60 } =
+    { fed := 0, prov := 0, fedB := 30000, provB := 15000, cpp := 17298, cpp2 := 0, ei := 5412 } := by decide
+
+example : Employer.ei 14000 2772 = 3881 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 1326100 }, R := 139000, N := 12 } =
+    { fed := 0, prov := 0, fedB := 13900, provB := 6950, cpp := 8041, cpp2 := 0, ei := 2772 } := by decide
+
+example : Employer.ei 14000 2821 = 3949 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 1326100 }, R := 142000, N := 12 } =
+    { fed := 0, prov := 0, fedB := 14200, provB := 7100, cpp := 8213, cpp2 := 0, ei := 2821 } := by decide
+
+example : Employer.ei 14000 3116 = 4362 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 1326100 }, R := 160000, N := 12, F3 := 22000 } =
+    { fed := 0, prov := 0, fedB := 13800, provB := 6900, cpp := 9248, cpp2 := 0, ei := 3116 } := by decide
+
+example : Employer.ei 14000 1161 = 1625 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 0 }, R := 60000, N := 2 } =
+    { fed := 0, fedB := 0, cpp := 3833, cpp2 := 0, ei := 1161 } := by decide
+
+example : Employer.ei 14000 4257 = 5960 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 0 }, R := 300000, N := 60 } =
+    { fed := 0, fedB := 30000, cpp := 18953, cpp2 := 0, ei := 4257 } := by decide
+
+example : Employer.ei 14000 1115 = 1561 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 12, I := 38000, TC := 1687900, TCP := 2322500 }, R := 30000, N := 1 } =
+    { fed := 0, prov := 0, fedB := 0, provB := 0, cpp := 2233, cpp2 := 0, ei := 1115 } := by decide
+
+example : Employer.ei 14000 1872 = 2621 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 76316, TC := 1687900, TCP := 1687900 }, R := 37815, N := 9, F3 := 3781 } =
+    { fed := 4945, prov := 2260, fedB := 4419, provB := 2834, cpp := 6175, cpp2 := 0, ei := 1872 } := by decide
+
+example : Employer.ei 14000 1872 = 2621 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 76316, TC := 1687900, TCP := 1687900 }, R := 37815, N := 9 } =
+    { fed := 4945, prov := 2260, fedB := 4948, provB := 3076, cpp := 6175, cpp2 := 0, ei := 1872 } := by decide
+
+example : Employer.ei 14000 1810 = 2534 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 76316, TC := 1687900, TCP := 1687900 }, R := 34034, N := 9 } =
+    { fed := 4949, prov := 2262, fedB := 4454, provB := 2855, cpp := 5958, cpp2 := 0, ei := 1810 } := by decide
+
+example : Employer.ei 14000 1872 = 2621 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 76316, TC := 1687900, TCP := 1687900 }, R := 37815, N := 9, F3 := 1000 } =
+    { fed := 4945, prov := 2260, fedB := 4809, provB := 3012, cpp := 6175, cpp2 := 0, ei := 1872 } := by decide
+
+example : Employer.ei 14000 1902 = 2663 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 80000, TC := 1687900, TCP := 1687900 }, R := 36000, N := 9 } =
+    { fed := 5424, prov := 2480, fedB := 4711, provB := 2929, cpp := 6283, cpp2 := 0, ei := 1902 } := by decide
+
+example : Employer.ei 14000 2066 = 2892 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 90000, TC := 1687900, TCP := 1687900 }, R := 36000, N := 9 } =
+    { fed := 6721, prov := 3072, fedB := 4711, provB := 2818, cpp := 6858, cpp2 := 0, ei := 2066 } := by decide
+
+example : Employer.ei 14000 1738 = 2433 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 70000, TC := 1687900, TCP := 1687900 }, R := 36000, N := 9 } =
+    { fed := 4128, prov := 1887, fedB := 4711, provB := 3040, cpp := 5708, cpp2 := 0, ei := 1738 } := by decide
+
+example : Employer.ei 14000 7320 = 10248 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 76316, TC := 1687900, TCP := 1687900 }, R := 370000, N := 90 } =
+    { fed := 4503, prov := 2059, fedB := 48471, provB := 30308, cpp := 25276, cpp2 := 0, ei := 7320 } := by decide
+
+example : Employer.ei 14000 3743 = 5240 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 26, I := 152632, TC := 1687900, TCP := 1687900 }, R := 75630, N := 9 } =
+    { fed := 9890, prov := 4521, fedB := 9897, provB := 4524, cpp := 12351, cpp2 := 0, ei := 3743 } := by decide
+
+example : Employer.ei 14000 1872 = 2621 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NT, P := 52, I := 76316, TC := 1687900, TCP := 1867200 }, R := 37815, N := 9, F3 := 3781 } =
+    { fed := 4945, prov := 2055, fedB := 4419, provB := 1862, cpp := 6175, cpp2 := 0, ei := 1872 } := by decide
+
+example : Employer.ei 14000 2132 = 2985 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 1326100 }, B := 100000, F3 := 20000 } =
+    { fed := 0, prov := 0, fedB := 8000, provB := 4000, cpp := 5798, cpp2 := 0, ei := 2132 } := by decide
+
+example : Employer.ei 14000 1677 = 2348 := by decide
+
+example : Quebec.bonus jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 0 }, B := 100000, F3 := 20000 } =
+    { fed := 0, fedB := 8000, cpp := 6353, cpp2 := 0, ei := 1677 } := by decide
+
+example : Employer.ei 14000 2132 = 2985 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 1326100, F := 3000 }, B := 100000 } =
+    { fed := 0, prov := 0, fedB := 10000, provB := 5000, cpp := 5798, cpp2 := 0, ei := 2132 } := by decide
+
+example : Employer.ei 14000 2132 = 2985 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 30000, TC := 1687900, TCP := 1326100, F := 3000 }, R := 100000, N := 12 } =
+    { fed := 0, prov := 0, fedB := 10000, provB := 5000, cpp := 5798, cpp2 := 0, ei := 2132 } := by decide
+
+example : Employer.ei 14000 1872 = 2621 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .YT, P := 52, I := 76316, TC := 1687900, TCP := 1687900 }, B := 37815 } =
+    { fed := 4987, prov := 2280, fedB := 4906, provB := 2243, cpp := 6175, cpp2 := 0, ei := 1872 } := by decide
+
+example : Employer.ei 14000 3741 = 5237 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 26, I := 200000, TC := 1687900, TCP := 0, F := 8000 }, R := 90007, N := 12, F3 := 9000 } =
+    { fed := 12294, fedB := 8718, cpp := 17422, cpp2 := 0, ei := 3741 } := by decide
+
+example : Employer.ei 14000 6386 = 8940 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 52, I := 95000, TC := 1687900, TCP := 0 }, R := 400003, N := 85 } =
+    { fed := 5683, fedB := 43455, cpp := 30761, cpp2 := 0, ei := 6386 } := by decide
+
+example : Employer.ei 14000 6837 = 9572 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 24, I := 380000, TC := 1687900, TCP := 0, U1 := 2500 }, R := 150001, N := 31 } =
+    { fed := 38671, fedB := 25591, cpp := 32471, cpp2 := 0, ei := 6837 } := by decide
+
+example : Employer.ei 14000 5823 = 8152 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 52, I := 265154, TC := 1687900, TCP := 0, F := 14730, U1 := 1885 }, R := 186279, N := 13 } =
+    { fed := 30848, fedB := 40393, cpp := 28017, cpp2 := 0, ei := 5823 } := by decide
+
+example : Employer.ei 14000 5337 = 7472 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 52, I := 262406, TC := 1687900, TCP := 2322500, F := 13858 }, R := 63044, N := 4, F3 := 7880 } =
+    { fed := 37426, prov := 17868, fedB := 14296, provB := 5498, cpp := 18326, cpp2 := 0, ei := 5337 } := by decide
+
+example : Employer.ei 14000 8211 = 11495 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 52, I := 301241, TC := 1687900, TCP := 1321600, F := 37669 }, R := 199473, N := 15 } =
+    { fed := 40883, prov := 18450, fedB := 51808, provB := 25247, cpp := 28404, cpp2 := 0, ei := 8211 } := by decide
+
+example : Employer.ei 14000 14048 = 19667 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 24, I := 499741, TC := 1687900, TCP := 1578000, F := 25082, U1 := 1692 }, R := 356812, N := 20, F3 := 50973 } =
+    { fed := 65579, prov := 48498, fedB := 62636, provB := 53164, cpp := 48414, cpp2 := 0, ei := 14048 } := by decide
+
+example : Employer.ei 14000 18804 = 26326 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NS, P := 24, I := 617158, TC := 1687900, TCP := 1235000, F := 68671 }, R := 529422, N := 9 } =
+    { fed := 82686, prov := 71634, fedB := 137393, provB := 92476, cpp := 65090, cpp2 := 0, ei := 18804 } := by decide
+
+example : Employer.ei 14000 7859 = 11003 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 26, I := 270052, TC := 1687900, TCP := 1326100, F := 33781 }, R := 209116, N := 14, F3 := 34852 } =
+    { fed := 20275, prov := 11431, fedB := 34212, provB := 15395, cpp := 26778, cpp2 := 0, ei := 7859 } := by decide
+
+example : Employer.ei 14000 3465 = 4851 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 52, I := 84984, TC := 1687900, TCP := 1687900, F := 10653, U1 := 2239 }, R := 126268, N := 14 } =
+    { fed := 4159, prov := 1901, fedB := 16521, provB := 8586, cpp := 11760, cpp2 := 0, ei := 3465 } := by decide
+
+example : Employer.ei 14000 15716 = 22002 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 12, I := 1126117, TC := 1687900, TCP := 0, F := 102416 }, R := 92140, N := 2, F3 := 15356 } =
+    { fed := 123591, fedB := 16569, cpp := 74913, cpp2 := 0, ei := 15716 } := by decide
+
+example : Employer.ei 14000 24602 = 34443 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .AB, P := 12, I := 477870, TC := 1687900, TCP := 2322500, F := 53169 }, R := 1022273, N := 19 } =
+    { fed := 32037, prov := 15103, fedB := 133763, provB := 76437, cpp := 84581, cpp2 := 0, ei := 24602 } := by decide
+
+example : Employer.ei 14000 6090 = 8526 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 52, I := 240754, TC := 1687900, TCP := 1321600, F := 21967, U1 := 3370 }, R := 130606, N := 8, F3 := 18658 } =
+    { fed := 29747, prov := 12880, fedB := 22903, provB := 12243, cpp := 20966, cpp2 := 0, ei := 6090 } := by decide
+
+example : Employer.ei 14000 13066 = 18292 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 24, I := 266458, TC := 1687900, TCP := 1578000, F := 33341 }, R := 530272, N := 21 } =
+    { fed := 18605, prov := 16126, fedB := 70765, provB := 63865, cpp := 44974, cpp2 := 0, ei := 13066 } := by decide
+
+example : Employer.ei 14000 21466 = 30052 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NS, P := 24, I := 666730, TC := 1687900, TCP := 1235000, F := 83356 }, R := 642199, N := 10, F3 := 53516 } =
+    { fed := 91374, prov := 77482, fedB := 152763, provB := 102821, cpp := 74424, cpp2 := 0, ei := 21466 } := by decide
+
+example : Employer.ei 14000 10973 = 15362 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 24, I := 258897, TC := 1687900, TCP := 1326100, F := 14449, U1 := 2917 }, R := 410183, N := 21 } =
+    { fed := 19999, prov := 11052, fedB := 60196, provB := 36166, cpp := 37634, cpp2 := 0, ei := 10973 } := by decide
+
+example : Employer.ei 14000 19611 = 27455 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .YT, P := 12, I := 777084, TC := 1687900, TCP := 1687900, F := 59832 }, R := 418709, N := 5, F3 := 46523 } =
+    { fed := 85453, prov := 38299, fedB := 76065, provB := 33394, cpp := 67081, cpp2 := 0, ei := 19611 } := by decide
 
 /-! ## stress1.json -/
 

@@ -7,6 +7,7 @@ import TaxLean.Rules.Commission
 import TaxLean.Rules.Quebec
 import TaxLean.Rules.QuebecTax
 import TaxLean.Rules.Employer
+import TaxLean.Rules.Retro
 
 /-!
 # Oracle
@@ -31,6 +32,9 @@ Input fields:
   `F4`, `F5BYTD` (default 0). The output then has the bonus factors, with
   `fedBonus` and `provBonus` the tax on the bonus. `F3` cannot be more than
   the bonus less the CPP, EI and tax on it; CRA's calculator has the same limit.
+* Optional, for a retroactive pay increase paid with this pay: `RETRO`, and
+  `RETRON`, the pay periods it applies to; with it `F3` and `F5BYTD`. The
+  output is as for a bonus. `G1` and the other Quebec inputs for a bonus apply.
 * For a commission payment, leave out `P` and `I` and give `I1`, `E`, `G`,
   and optionally `N` and `FA`.
 * `province` may be `"QC"`. The output then has federal tax, QPP (`C`, `C2`),
@@ -119,11 +123,25 @@ def checkInput (j : Json) (qc : Bool) : Except String Unit := do
   if 366 < (← fieldOr j "P" 1) then throw "P must be at most 366"
   if has j "GYTD" then
     if !qc then throw "GYTD is for Quebec only"
-    for k in ["I", "B", "G", "I1"] do
+    for k in ["I", "B", "G", "I1", "RETRO"] do
       if has j k then throw s!"GYTD cannot be given with {k}"
   if has j "G" then
-    for k in ["P", "I", "B"] do
+    for k in ["P", "I", "B", "RETRO"] do
       if has j k then throw s!"G cannot be given with {k}"
+
+def retroJson (e : Edition) (y : Retro.Input) (qc : Bool) : Json :=
+  let r := if qc then e.forQuebec else e
+  let common (d : Bonus.Output) : List (String × Json) := [
+    ("TC", toJson y.pay.TC), ("C", toJson d.cpp), ("C2", toJson d.cpp2), ("EI", toJson d.ei),
+    ("F5", toJson (Bonus.F5 r (Retro.asBonus y))), ("F5A", toJson (Retro.F5A r y)), ("F5B", toJson (Retro.F5B r y)),
+    ("A", toJson (Retro.A0 r y)), ("A1", toJson (Retro.A1 r y)),
+    ("fedTax", toJson d.fed), ("fedBonus", toJson d.fedB)]
+  if qc then
+    let d := Retro.quebec e y
+    Json.mkObj (common { fed := d.fed, fedB := d.fedB, cpp := d.cpp, cpp2 := d.cpp2, ei := d.ei, prov := 0, provB := 0 })
+  else
+    let d := Retro.deductions e y
+    Json.mkObj (common d ++ [("TCP", toJson y.pay.TCP), ("provTax", toJson d.prov), ("provBonus", toJson d.provB)])
 
 def pickEdition (j : Json) : Except String Edition := do
   match j.getObjVal? "edition" with
@@ -332,7 +350,7 @@ def run (line : String) : Except String Json := do
     D1 := ← fieldOr j "D1" 0
     IEYTD := ← fieldOr j "IEYTD" 0
     PM := ← fieldOr j "PM" 12 }
-  if flag j "formulaClaims" && has j "B" then
+  if flag j "formulaClaims" && (has j "B" || has j "RETRO") then
     throw "formulaClaims does not cover a bonus: give TC and TCP"
   let r := if qc then e.forQuebec else e
   let x : Input :=
@@ -340,6 +358,23 @@ def run (line : String) : Except String Json := do
       { x with TC := if has j "TC" then x.TC else formulaTC r x,
                TCP := if has j "TCP" then x.TCP else formulaTCP r x }
     else x
+  if has j "RETRO" then
+    for k in ["B", "B1", "F4"] do
+      if has j k then throw s!"RETRO cannot be given with {k}"
+    let y : Retro.Input := {
+      pay := x
+      R := ← field j "RETRO"
+      N := ← field j "RETRON"
+      F3 := ← fieldOr j "F3" 0
+      F5BYTD := ← fieldOr j "F5BYTD" 0 }
+    if y.R ≤ 0 then throw "RETRO must be positive"
+    if y.N ≤ 0 then throw "RETRON must be positive"
+    let b := Retro.asBonus y
+    let employer ← employerJson j (Bonus.C r b) (Bonus.C2 r b) (Bonus.EI r b)
+    let out := withFields (retroJson e y qc) employer
+    if qc then return withFields out (← quebecBonusTaxJson j e b)
+    return out
+  if has j "RETRON" then throw "RETRON needs RETRO"
   if has j "B" then
     let y : Bonus.Input := {
       pay := x

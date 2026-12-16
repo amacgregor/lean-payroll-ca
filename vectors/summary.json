@@ -1,7 +1,7 @@
 {
   "2024-01.jsonl": {
     "checked against": "PDOC",
-    "cases": 514,
+    "cases": 524,
     "left out": {
       "known difference": 2,
       "refused by PDOC": 8
@@ -9,7 +9,7 @@
   },
   "2025-01.jsonl": {
     "checked against": "PDOC",
-    "cases": 302,
+    "cases": 310,
     "left out": {
       "known difference": 1,
       "refused by PDOC": 3
@@ -17,14 +17,15 @@
   },
   "2025-07.jsonl": {
     "checked against": "PDOC",
-    "cases": 282,
+    "cases": 291,
     "left out": {
+      "known difference": 1,
       "refused by PDOC": 2
     }
   },
   "2026-01.jsonl": {
     "checked against": "PDOC",
-    "cases": 459,
+    "cases": 467,
     "left out": {
       "known difference": 4,
       "refused by PDOC": 2
@@ -32,17 +33,17 @@
   },
   "2026-07.jsonl": {
     "checked against": "PDOC",
-    "cases": 176,
+    "cases": 186,
     "left out": {
       "refused by PDOC": 2
     }
   },
   "2027-01.jsonl": {
     "checked against": "PDOC",
-    "cases": 1122,
+    "cases": 1255,
     "left out": {
-      "refused by PDOC": 82,
-      "retroactive pay": 64
+      "known difference": 4,
+      "refused by PDOC": 82
     }
   },
   "formula-claims.jsonl": {

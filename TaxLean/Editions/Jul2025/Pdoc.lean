@@ -3,13 +3,15 @@ import TaxLean.Rules.Bonus
 import TaxLean.Rules.Commission
 import TaxLean.Rules.Quebec
 import TaxLean.Rules.Employer
+import TaxLean.Rules.Retro
 import TaxLean.Editions.Jul2025.Amounts
 
 /-!
 # Jul2025: PDOC reference results
 
 Each `example` is one run of CRA's Payroll Deductions Online Calculator
-under this edition: salary, a pay with a bonus, or a commission payment.
+under this edition: salary, a pay with a bonus or a retroactive increase, or a
+commission payment.
 Lean checks that the rules, with this edition's amounts, give the same
 results to the cent.
 
@@ -888,5 +890,52 @@ example : Quebec.commission jul2025 { province := .ON, TC := 1612900, TCP := 0, 
 
 example : Quebec.commission jul2025 { province := .ON, TC := 1612900, TCP := 0, I1 := 11783247, E := 1281196, G := 709709, FA := 1622335, N := some 90 } =
     { fed := 55771, cpp := 39898, cpp2 := 0, ei := 9297 } := by decide
+
+/-! ## retro1.json -/
+
+example : Employer.ei 14000 3415 = 4781 := by decide
+
+example : Retro.quebec jul2025 { pay := { province := .ON, P := 24, I := 205304, TC := 1612900, TCP := 0 }, R := 55406, N := 6 } =
+    { fed := 13515, fedB := 5998, cpp := 15752, cpp2 := 0, ei := 3415 } := by decide
+
+example : Employer.ei 14000 20630 = 28882 := by decide
+
+example : Retro.deductions jul2025 { pay := { province := .MB, P := 12, I := 943751, TC := 1612900, TCP := 1559100 }, R := 314157, N := 3, F3 := 52359 } =
+    { fed := 134421, prov := 98424, fedB := 63843, provB := 45339, cpp := 73110, cpp2 := 0, ei := 20630 } := by decide
+
+example : Employer.ei 14000 7527 = 10538 := by decide
+
+example : Retro.quebec jul2025 { pay := { province := .ON, P := 26, I := 407099, TC := 1612900, TCP := 0, PIYTD := 5995430, D := 372507, D1 := 78540, IEYTD := 5995430 }, R := 1112679, N := 28 } =
+    { fed := 43646, fedB := 190082, cpp := 61413, cpp2 := 15408, ei := 7527 } := by decide
+
+example : Employer.ei 14000 11252 = 15753 := by decide
+
+example : Retro.deductions jul2025 { pay := { province := .NL, P := 52, I := 165285, TC := 1612900, TCP := 1106700, PIYTD := 6704308, D := 378081 }, R := 520815, N := 28 } =
+    { fed := 18076, prov := 14532, fedB := 106466, provB := 75550, cpp := 25329, cpp2 := 10416, ei := 11252 } := by decide
+
+example : Employer.ei 14000 22219 = 31107 := by decide
+
+example : Retro.deductions jul2025 { pay := { province := .MB, P := 26, I := 488335, TC := 1612900, TCP := 1559100, PM := 10 }, R := 866473, N := 28, F3 := 96274 } =
+    { fed := 73505, prov := 53532, fedB := 200047, provB := 133878, cpp := 79810, cpp2 := 0, ei := 22219 } := by decide
+
+example : Employer.ei 14000 4012 = 5617 := by decide
+
+example : Retro.quebec jul2025 { pay := { province := .ON, P := 52, I := 63658, TC := 1612900, TCP := 0, U1 := 3997, PIYTD := 3946809, D := 241395, D1 := 51703, IEYTD := 3946809 }, R := 242586, N := 30 } =
+    { fed := 2096, fedB := 29604, cpp := 19169, cpp2 := 0, ei := 4012 } := by decide
+
+example : Employer.ei 14000 369 = 517 := by decide
+
+example : Retro.deductions jul2025 { pay := { province := .YT, P := 26, I := 14129, TC := 1612900, TCP := 1612900 }, R := 8347, N := 17 } =
+    { fed := 0, prov := 0, fedB := 835, provB := 417, cpp := 537, cpp2 := 0, ei := 369 } := by decide
+
+example : Employer.ei 14000 1872 = 2621 := by decide
+
+example : Retro.deductions jul2025 { pay := { province := .YT, P := 52, I := 76316, TC := 1612900, TCP := 1612900 }, R := 37815, N := 9 } =
+    { fed := 5146, prov := 2352, fedB := 4937, provB := 2994, cpp := 6390, cpp2 := 0, ei := 1872 } := by decide
+
+example : Employer.ei 14000 2066 = 2892 := by decide
+
+example : Retro.deductions jul2025 { pay := { province := .YT, P := 52, I := 90000, TC := 1612900, TCP := 1612900 }, R := 36000, N := 9 } =
+    { fed := 6918, prov := 3162, fedB := 4701, provB := 2737, cpp := 7097, cpp2 := 0, ei := 2066 } := by decide
 
 end TaxLean.Jul2025.Pdoc

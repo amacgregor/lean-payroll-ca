@@ -3,13 +3,15 @@ import TaxLean.Rules.Bonus
 import TaxLean.Rules.Commission
 import TaxLean.Rules.Quebec
 import TaxLean.Rules.Employer
+import TaxLean.Rules.Retro
 import TaxLean.Editions.Jan2024.Amounts
 
 /-!
 # Jan2024: PDOC reference results
 
 Each `example` is one run of CRA's Payroll Deductions Online Calculator
-under this edition: salary, a pay with a bonus, or a commission payment.
+under this edition: salary, a pay with a bonus or a retroactive increase, or a
+commission payment.
 Lean checks that the rules, with this edition's amounts, give the same
 results to the cent.
 
@@ -1458,6 +1460,58 @@ example : Quebec.commission jan2024 { province := .ON, TC := 1570500, TCP := 0, 
 
 example : Quebec.commission jan2024 { province := .ON, TC := 1570500, TCP := 0, I1 := 6111190, E := 942783, G := 437484, FA := 937421, N := some 7 } =
     { fed := 18270, cpp := 27568, cpp2 := 0, ei := 5775 } := by decide
+
+/-! ## retro1.json -/
+
+example : Employer.ei 14000 10854 = 15196 := by decide
+
+example : Retro.quebec jan2024 { pay := { province := .ON, P := 24, I := 525562, TC := 1570500, TCP := 0 }, R := 296767, N := 10 } =
+    { fed := 68915, fedB := 64335, cpp := 51696, cpp2 := 0, ei := 10854 } := by decide
+
+example : Employer.ei 14000 4804 = 6726 := by decide
+
+example : Retro.deductions jan2024 { pay := { province := .NL, P := 26, I := 209732, TC := 1570500, TCP := 1081800 }, R := 79610, N := 3, F3 := 6634 } =
+    { fed := 19226, prov := 15653, fedB := 12851, provB := 10079, cpp := 16415, cpp2 := 0, ei := 4804 } := by decide
+
+example : Employer.ei 14000 49344 = 69082 := by decide
+
+example : Retro.deductions jan2024 { pay := { province := .PE, P := 12, I := 1150561, TC := 1570500, TCP := 1350000, U1 := 2370 }, R := 1821967, N := 25 } =
+    { fed := 187760, prov := 148580, fedB := 473259, provB := 332638, cpp := 175130, cpp2 := 0, ei := 49344 } := by decide
+
+example : Employer.ei 14000 1832 = 2565 := by decide
+
+example : Retro.quebec jan2024 { pay := { province := .ON, P := 24, I := 108220, TC := 1570500, TCP := 0, PIYTD := 3511815, D := 213556, D1 := 46355, IEYTD := 3511815 }, R := 30546, N := 5 } =
+    { fed := 3214, fedB := 2928, cpp := 7948, cpp2 := 0, ei := 1832 } := by decide
+
+example : Employer.ei 14000 18145 = 25403 := by decide
+
+example : Retro.deductions jan2024 { pay := { province := .NT, P := 26, I := 398702, TC := 1570500, TCP := 1737300, PIYTD := 6104094, D := 342368 }, R := 694409, N := 25 } =
+    { fed := 53475, prov := 22408, fedB := 142070, provB := 75131, cpp := 44382, cpp2 := 13888, ei := 18145 } := by decide
+
+example : Employer.ei 14000 3408 = 4771 := by decide
+
+example : Retro.deductions jan2024 { pay := { province := .NL, P := 24, I := 148565, TC := 1570500, TCP := 1081800, PM := 8 }, R := 56756, N := 13, F3 := 3783 } =
+    { fed := 9931, prov := 8051, fedB := 7377, provB := 4278, cpp := 11349, cpp2 := 0, ei := 3408 } := by decide
+
+example : Employer.ei 14000 1654 = 2316 := by decide
+
+example : Retro.quebec jan2024 { pay := { province := .ON, P := 52, I := 82092, TC := 1570500, TCP := 0, U1 := 3275, PIYTD := 4323318, D := 265492, D1 := 57067, IEYTD := 4323318 }, R := 43156, N := 13 } =
+    { fed := 4873, fedB := 4024, cpp := 7585, cpp2 := 0, ei := 1654 } := by decide
+
+example : Employer.ei 14000 633 = 886 := by decide
+
+example : Retro.deductions jan2024 { pay := { province := .NT, P := 12, I := 22309, TC := 1570500, TCP := 1737300 }, R := 15822, N := 18 } =
+    { fed := 0, prov := 0, fedB := 1582, provB := 791, cpp := 0, cpp2 := 0, ei := 633 } := by decide
+
+example : Employer.ei 14000 1895 = 2653 := by decide
+
+example : Retro.deductions jan2024 { pay := { province := .YT, P := 52, I := 76316, TC := 1570500, TCP := 1570500 }, R := 37815, N := 9 } =
+    { fed := 5644, prov := 2408, fedB := 5288, provB := 2952, cpp := 6390, cpp2 := 0, ei := 1895 } := by decide
+
+example : Employer.ei 14000 2092 = 2929 := by decide
+
+example : Retro.deductions jan2024 { pay := { province := .YT, P := 52, I := 90000, TC := 1570500, TCP := 1570500 }, R := 36000, N := 9 } =
+    { fed := 7543, prov := 3218, fedB := 5035, provB := 2695, cpp := 7097, cpp2 := 0, ei := 2092 } := by decide
 
 /-! ## targeted1.json -/
 

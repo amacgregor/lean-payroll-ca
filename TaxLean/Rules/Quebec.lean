@@ -121,7 +121,7 @@ def bonusStep1 (e : Edition) (y : Bonus.Input) : Int :=
 /-- A pay with a bonus. -/
 def bonus (e : Edition) (y : Bonus.Input) : BonusOutput :=
   { fed := roundDiv (bonusRegT1 e y) y.pay.P
-    fedB := if Bonus.A1 e.forQuebec y ≤ Bonus.flatLimit then roundDiv (10 * y.B) 100
+    fedB := if Bonus.A1 e.forQuebec y ≤ Bonus.flatLimit then max 0 (roundDiv (10 * (y.B - y.F3)) 100)
       else max 0 (bonusStep1 e y - bonusStep2 e y)
     cpp := Bonus.C e.forQuebec y, cpp2 := Bonus.C2 e.forQuebec y, ei := Bonus.EI e.forQuebec y }
 
@@ -149,7 +149,7 @@ theorem T1_nonneg (e : Edition) (tc a cb eb ip inc : Int) : 0 ≤ T1 e tc a cb e
   omega
 
 /-- Federal tax on a bonus is never negative. -/
-theorem fedB_nonneg (e : Edition) (y : Bonus.Input) (h : 0 ≤ y.B) : 0 ≤ (bonus e y).fedB := by
+theorem fedB_nonneg (e : Edition) (y : Bonus.Input) : 0 ≤ (bonus e y).fedB := by
   unfold bonus roundDiv
   simp only
   split <;> omega

@@ -146,7 +146,10 @@ Every other file was run headless with `pdoc_run.mjs`, pay date January 15
 | `2027-01/months1.json` | 42 | Pensionable months from 1 to 11 |
 | `2027-01/bonus1.json` | 82 | Pay with a bonus. In ten, a runner fault typed `F` into the `F3` field; the records show what was submitted |
 | `2027-01/commission1.json` | 61 | Commission payments. PDOC refused 28, mostly for zero expenses |
-| `2027-01/retro1.json` | 50 | Retroactive pay increases. Not used: the rules do not cover them. Records with `F` have the same runner fault |
+| `2027-01/retro1.json` | 50 | Retroactive pay increases. Two result pages could not be read. Three known differences. The same runner fault typed `F` into the `F3` field in ten; those records now say `F3` |
+| `2027-01/retro2.json`, `retro3.json` | 32 | Increases that apply to 60 to 99 pay periods, which magnifies the rounding |
+| `2027-01/retro4.json` | 57 | More increases: year-to-date amounts, Quebec, `F`, annual income near `$5,000`, Yukon at low pay. Four are bonuses. One known difference |
+| `<every other edition>/retro1.json` | 46 | Retroactive pay increases. One known difference, in July 2025 |
 | `2027-01/kinds2.json` | 114 | Bonus and commission, many at the CPP and EI ceilings |
 | `2026-01/kinds1.json` | 88 | Bonus, commission and pensionable months. Three known differences |
 | `2026-07/kinds1.json` | 18 | Bonus and commission |

@@ -4,7 +4,8 @@ Canadian payroll deductions, written and checked in Lean 4.
 
 The rules follow CRA publication T4127, "Payroll Deductions Formulas". The
 project covers federal tax, provincial and territorial tax, CPP, CPP2 and EI
-for salaried employees, pays with a bonus, and commission payments, with any
+for salaried employees, pays with a bonus or a retroactive increase, and
+commission payments, with any
 number of pensionable months. It has every edition from January 2024 to
 January 2027, for every province and territory.
 
@@ -31,7 +32,7 @@ same factors as the oracle on the conformance vectors.
    statutory tax and never below it. See `TaxLean/Editions/QuebecTax.lean`.
 3. **Findings about one edition's amounts.** For example, the largest drop
    in computed tax when income rises. See `TaxLean/Editions/*/Findings.lean`.
-4. **Agreement with CRA's online calculator (PDOC).** 2,855 recorded PDOC
+4. **Agreement with CRA's online calculator (PDOC).** 3,033 recorded PDOC
    results are replayed against the rules, to the cent. See `pdoc/` and
    `TaxLean/Editions/*/Pdoc.lean`.
 5. **Agreement with Revenu Québec's worked examples.** The regular-pay and
@@ -52,6 +53,7 @@ same factors as the oracle on the conformance vectors.
 | `TaxLean/Params.lean` | The `Edition` record: every amount CRA changes, keyed by effective date |
 | `TaxLean/Rules/Deduction.lean` | The calculation. One definition per T4127 factor, named with CRA's symbol |
 | `TaxLean/Rules/Bonus.lean` | A pay with a bonus |
+| `TaxLean/Rules/Retro.lean` | A pay with a retroactive increase |
 | `TaxLean/Rules/Commission.lean` | A commission payment (Form TD1X) |
 | `TaxLean/Rules/Employer.lean` | What the employer pays: EI, QPIP and Quebec's health services fund |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
@@ -85,7 +87,8 @@ A full build takes a few minutes. Most of that is the `Verified.lean` files.
   to match CRA's calculator.
 * `vectors/<yyyy-mm>.jsonl` has one case per line: `input`, `expected`
   (every T4127 factor from the verified rules) and `pdoc` (the five amounts
-  CRA's calculator returned, plus `fedB` and `provB` for a bonus).
+  CRA's calculator returned, plus `fedB` and `provB` for a bonus or a
+  retroactive increase).
 * `vectors/quebec-webras.jsonl` has the results from Revenu Québec's
   calculator: `input`, `expected`, and `webras`, the amounts WebRAS returned.
   Pay that varies takes two lines, one for QPP and QPIP and one for the tax.
@@ -114,8 +117,8 @@ A full build takes a few minutes. Most of that is the `Verified.lean` files.
 
 Use integer arithmetic. The rules round each product of a rate and an
 amount to the cent, half up: `roundDiv n d = (2n + d) / (2d)`, with floor
-division. The specification to port is `Deduction.lean`, `Bonus.lean` and
-`Commission.lean` in `TaxLean/Rules/`.
+division. The specification to port is `Deduction.lean`, `Bonus.lean`,
+`Retro.lean` and `Commission.lean` in `TaxLean/Rules/`.
 
 ## Add an edition
 
@@ -160,11 +163,12 @@ When one gets a new surtax, premium, reduction or credit:
   changed in January 2025, July 2025 and January 2026. A new edition needs
   PDOC results with year-to-date amounts, for salary, bonus and commission,
   before its results can be trusted.
-* Seven PDOC results differ from the rules by one cent and are left out of the
-  tests, marked `knownDifference` in `pdoc/`: three in January 2026, where
+* Twelve PDOC results differ from the rules by a cent (one by two cents) and
+  are left out of the tests, marked `knownDifference` in `pdoc/`: three in January 2026, where
   a bonus reaches the CPP maximum and PDOC deducts one cent more than it, and
   four for tax on a bonus (two in 2024, and two Quebec cases in January 2025
-  and January 2026).
+  and January 2026), and five for tax on a retroactive increase (four in
+  January 2027 and one in July 2025).
 * One January 2026 amount is fitted to PDOC and differs from the T4127 text:
   Prince Edward Island's fifth threshold (see `amounts/2026-01.json`).
 * Factors that are always zero: `F1`, `F2`, `HD`, `K3`, `K3P`, `L`, `LCF`,
@@ -201,15 +205,14 @@ When one gets a new surtax, premium, reduction or credit:
 * The exemptions from the health services fund for agriculture, forestry and
   fishing are not applied. Payroll taxes of other provinces, such as Ontario's
   Employer Health Tax, are not covered.
-* Retroactive pay increases are not covered yet. PDOC's method is mostly known
-  from 64 results (`pdoc/2027-01/retro1.json` and `retro2.json`, which applies
-  the increase to many periods to magnify rounding):
-  * `F5` is split by the increase per period, not the whole increase:
-    `F5B = F5 × (R/N) / (I + R/N)`. This matches every result in `retro1.json`.
-  * Federal tax on the regular pay takes off union dues and `F5A`, but not `F`.
-    This matches every result in `retro1.json`.
-  * Federal tax on the increase is `N/P` times the annual tax with one period's
-    net increase, `(R − F5B − F3 − F)/N` rounded, less the annual tax without
-    it. `F5BYTD` is taken off in the first only. This is within two cents for
-    every result in `retro1.json`. How the CPP and EI credits are rounded is
-    not known. Provincial tax has not been tried.
+* The rules for a retroactive pay increase (`TaxLean/Rules/Retro.lean`) come
+  from 179 PDOC results, not from T4127, which treats an increase like a
+  bonus. PDOC works out the tax on one pay period's share of the increase and
+  multiplies by the number of periods. 174 results match to the cent.
+* For a Yukon employee with a retroactive increase, PDOC works out the
+  employment credit (`K4P`) on one pay period's income. T4127 uses annual
+  income. If the pay for a period plus its share of the increase is under the
+  Canada employment amount, PDOC charges too much Yukon tax: $8.14 too
+  much on a $378.15 increase over 9 weekly pays of $763.16. The rules follow PDOC.
+* Quebec income tax on a retroactive increase is the same as on a bonus. It
+  has not been checked in WebRAS as a separate case.

@@ -1,10 +1,10 @@
 case,why,pay periods,gross pay,RRSP/RPP,bonus,pensionable pay so far,QPP so far,QPP2 so far,QPIP so far,total payroll,sector,rules: employer QPIP,guide's formula: employer QPIP,rules: health services fund rate,rules: health services fund,WebRAS: tax on pay,WebRAS: tax on bonus,WebRAS: QPP,WebRAS: QPP2,WebRAS: QPIP,WebRAS: employer QPIP,WebRAS: health services fund rate,WebRAS: health services fund
-1,employer QPIP above the guide's formula,26,3101.17,,,,,,,500000.00,general,18.68,18.67,1.65,51.17,,,,,,,,
-2,employer QPIP below the guide's formula,26,4200.17,,,,,,,500000.00,general,25.28,25.29,1.65,69.30,,,,,,,,
-3,QPIP reaches its maximum,26,6000.00,,,,,,450.00,500000.00,general,8.12,8.12,1.65,99.00,,,,,,,,
-4,health fund: half a cent,26,2510.00,,,,,,,1000000.00,general,15.11,15.11,1.65,41.42,,,,,,,,
-5,health fund: rate between the limits,26,3000.00,,,,,,,3456789.00,general,18.06,18.06,2.59,77.70,,,,,,,,
-6,health fund: rate just rounds up,26,3000.00,,,,,,,2810838.98,general,18.06,18.06,2.35,70.50,,,,,,,,
-7,health fund: top rate,26,3000.00,,,,,,,9000000.00,general,18.06,18.06,4.26,127.80,,,,,,,,
-8,health fund: primary sector,26,3000.00,,,,,,,4567890.00,primary,18.06,18.06,2.83,84.90,,,,,,,,
-9,health fund: public sector,26,3000.00,,,,,,,2000000.00,public,18.06,18.06,4.26,127.80,,,,,,,,
+1,employer QPIP above the guide's formula,26,3101.17,,,,,,,500000.00,general,18.68,18.67,1.65,51.17,359.63,,186.89,0.00,13.34,18.68,1.65,51.17
+2,employer QPIP below the guide's formula,26,4200.17,,,,,,,500000.00,general,25.28,25.29,1.65,69.30,566.35,,256.13,0.00,18.06,25.28,1.65,69.30
+3,QPIP reaches its maximum,26,6000.00,,,,,,450.00,500000.00,general,8.12,8.12,1.65,99.00,994.64,,369.52,0.00,5.80,8.12,1.65,99.00
+4,health fund: half a cent,26,2510.00,,,,,,,1000000.00,general,15.11,15.11,1.65,41.42,248.43,,149.65,0.00,10.79,15.11,1.65,41.42
+5,health fund: rate between the limits,26,3000.00,,,,,,,3456789.00,general,18.06,18.06,2.59,77.70,340.60,,180.52,0.00,12.90,18.06,2.59,77.70
+6,health fund: rate just rounds up,26,3000.00,,,,,,,2810838.98,general,18.06,18.06,2.35,70.50,340.60,,180.52,0.00,12.90,18.06,2.34,70.20
+7,health fund: top rate,26,3000.00,,,,,,,9000000.00,general,18.06,18.06,4.26,127.80,340.60,,180.52,0.00,12.90,18.06,4.26,127.80
+8,health fund: primary sector,26,3000.00,,,,,,,4567890.00,primary,18.06,18.06,2.83,84.90,340.60,,180.52,0.00,12.90,18.06,2.83,84.90
+9,health fund: public sector,26,3000.00,,,,,,,2000000.00,public,18.06,18.06,4.26,127.80,340.60,,180.52,0.00,12.90,18.06,4.26,127.80

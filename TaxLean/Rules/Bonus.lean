@@ -36,11 +36,10 @@ deducts one cent more than the CPP maximum when a bonus reaches it, and two
 2024 results differ by one cent of tax on the bonus. Those records have a
 `knownDifference` note in `pdoc/`.
 * If annual taxable income with the bonus is `$5,000` or less, the tax is a
-  flat 15% of the bonus. The calculator reports 10% as federal and 5% as
+  flat 15% of the bonus less `F3`. The calculator reports 10% as federal and 5% as
   provincial.
 
-Not covered: a retroactive pay increase. The calculator spreads it over the
-pay periods it applies to; that rule is not modelled.
+A retroactive pay increase has its own rules: see `Rules/Retro.lean`.
 -/
 
 namespace TaxLean.Bonus
@@ -195,11 +194,11 @@ def flatLimit : Int := 500000
 bracket edge can lower the annual tax by the rounding of `K`, and CRA's
 calculator then gives zero. -/
 def fedBonus (e : Edition) (y : Input) : Int :=
-  if A1 e y ≤ flatLimit then roundDiv (10 * y.B) 100 else max 0 (step1T1 e y - step2T1 e y)
+  if A1 e y ≤ flatLimit then max 0 (roundDiv (10 * (y.B - y.F3)) 100) else max 0 (step1T1 e y - step2T1 e y)
 
 /-- Provincial tax on the bonus, never negative. -/
 def provBonus (e : Edition) (y : Input) : Int :=
-  if A1 e y ≤ flatLimit then roundDiv (5 * y.B) 100 else max 0 (step1T2 e y - step2T2 e y)
+  if A1 e y ≤ flatLimit then max 0 (roundDiv (5 * (y.B - y.F3)) 100) else max 0 (step1T2 e y - step2T2 e y)
 
 /-- What PDOC reports for a pay with a bonus. -/
 structure Output where
@@ -250,16 +249,16 @@ theorem F5_split (e : Edition) (y : Input) : F5A e y + F5B e y = F5 e y := by
   omega
 
 /-- Tax on a bonus is never negative. -/
-theorem bonusTax_nonneg (e : Edition) (y : Input) (h : 0 ≤ y.B) :
+theorem bonusTax_nonneg (e : Edition) (y : Input) :
     0 ≤ fedBonus e y ∧ 0 ≤ provBonus e y := by
   unfold fedBonus provBonus roundDiv
   constructor <;> split <;> omega
 
-/-- At or below the flat-rate limit, the tax on the bonus is 15% of it, to
+/-- At or below the flat-rate limit, the tax is 15% of the bonus less `F3`, to
 within a cent. -/
-theorem flat_is_15_percent (e : Edition) (y : Input) (h : A1 e y ≤ flatLimit) :
-    -100 ≤ 100 * (fedBonus e y + provBonus e y) - 15 * y.B ∧
-    100 * (fedBonus e y + provBonus e y) - 15 * y.B ≤ 100 := by
+theorem flat_is_15_percent (e : Edition) (y : Input) (h : A1 e y ≤ flatLimit) (hB : y.F3 ≤ y.B) :
+    -100 ≤ 100 * (fedBonus e y + provBonus e y) - 15 * (y.B - y.F3) ∧
+    100 * (fedBonus e y + provBonus e y) - 15 * (y.B - y.F3) ≤ 100 := by
   unfold fedBonus provBonus
   simp only [h, ite_true, roundDiv]
   omega

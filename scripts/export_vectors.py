@@ -8,11 +8,12 @@ input, and writes vectors/<yyyy-mm>.jsonl. Each line has:
   input     what to pass to the library (integer cents)
   expected  every T4127 factor from the verified rules
   pdoc      the five amounts CRA's calculator returned (for a pay with a
-            bonus, also fedB and provB, the tax on the bonus; in newer
+            bonus or a retroactive increase, also fedB and provB, the tax on it; in newer
             results cppR, cpp2R and eiR, the employer's amounts)
 
-A case with "B" is a pay with a bonus. A case with "G" and no "P" and "I" is
-a commission payment. "PM" and "N" are counts and "ER" is in parts per 10,000; everything else is
+A case with "B" is a pay with a bonus. A case with "RETRO" is a pay with a
+retroactive increase that applies to "RETRON" pay periods. A case with "G" and no "P" and "I" is
+a commission payment. "PM", "N" and "RETRON" are counts and "ER" is in parts per 10,000; everything else is
 cents.
 
 It stops if the oracle and PDOC disagree. Also writes vectors/amounts.json,
@@ -34,9 +35,9 @@ root = pathlib.Path(__file__).resolve().parent.parent
 oracle = str(root / ".lake/build/bin/oracle")
 KEYS = [("F", "F"), ("U1", "U1"), ("PIYTD", "PIYTD"), ("D_", "D"), ("D", "D"),
         ("D2", "D2"), ("D1", "D1"), ("IEYTD", "IEYTD"), ("TC", "TC"), ("TCP", "TCP"),
-        ("B", "B"), ("F3", "F3"), ("B1", "B1"), ("F4", "F4"), ("F5BYTD", "F5BYTD"),
+        ("B", "B"), ("F3", "F3"), ("B1", "B1"), ("F4", "F4"), ("F5BYTD", "F5BYTD"), ("RETRO", "RETRO"),
         ("I1", "I1"), ("E", "E"), ("G", "G"), ("FA", "FA")]
-COUNTS = ("PM", "N", "ER")  # counts, not money
+COUNTS = ("PM", "N", "ER", "RETRON")  # counts, not money
 BONUS_PAIRS = [("fedB", "fedBonus"), ("provB", "provBonus")]
 EMPLOYER_PAIRS = [("cppR", "employerC"), ("cpp2R", "employerC2"), ("eiR", "employerEI")]  # in newer results
 PAIRS = [("fed", "fedTax"), ("prov", "provTax"), ("cpp", "C"), ("cpp2", "C2"), ("ei", "EI")]
@@ -62,8 +63,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
     for f in sorted(ydir.glob("*.json")):
         cents = (lambda s: int(round(float(s) * 100))) if f.name.startswith("vectors") else int
         for v in json.loads(f.read_text()):
-            why = ("refused by PDOC" if "err" in v or v.get("fed") is None else "retroactive pay" if "RETRO" in v
-                   else "known difference" if "knownDifference" in v else None)
+            why = ("refused by PDOC" if "err" in v or v.get("fed") is None else "known difference" if "knownDifference" in v else None)
             if why:
                 excluded[why] += 1
                 continue
@@ -73,7 +73,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
             x.update({name: cents(v[k]) for k, name in KEYS if v.get(k) is not None})
             x.update({k: v[k] for k in COUNTS if v.get(k) is not None})
             inputs.append(x)
-            pdoc.append({k: cents(v[k]) for k, _ in PAIRS + (BONUS_PAIRS if "B" in v else []) + (EMPLOYER_PAIRS if "eiR" in v else [])
+            pdoc.append({k: cents(v[k]) for k, _ in PAIRS + (BONUS_PAIRS if "B" in v or "RETRO" in v else []) + (EMPLOYER_PAIRS if "eiR" in v else [])
                          if not (v.get("province") == "QC" and k in ("prov", "provB"))})
     if not inputs:
         continue
