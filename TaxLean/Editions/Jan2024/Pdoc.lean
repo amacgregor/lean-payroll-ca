@@ -2,6 +2,7 @@ import TaxLean.Rules.Deduction
 import TaxLean.Rules.Bonus
 import TaxLean.Rules.Commission
 import TaxLean.Rules.Quebec
+import TaxLean.Rules.Employer
 import TaxLean.Editions.Jan2024.Amounts
 
 /-!
@@ -215,6 +216,43 @@ example : Quebec.commission jan2024 { province := .ON, TC := 1570500, TCP := 0, 
 
 example : Commission.deductions jan2024 { province := .ON, TC := 1570500, TCP := 1239900, I1 := 6000000, E := 100, G := 10 } =
     { fed := 1, prov := 1, cpp := 0, cpp2 := 0, ei := 1 } := by decide
+
+/-! ## employer1.json -/
+
+example : Employer.ei 14000 2376 = 3326 := by decide
+
+example : deductions jan2024 { province := .ON, P := 26, I := 143152, TC := 1570500, TCP := 1239900 } =
+    { fed := 10072, prov := 5669, cpp := 7717, cpp2 := 0, ei := 2376 } := by decide
+
+example : Employer.ei 12500 2029 = 2536 := by decide
+
+example : deductions jan2024 { province := .AB, P := 52, I := 122207, TC := 1570500, TCP := 2188500 } =
+    { fed := 12802, prov := 7123, cpp := 6871, cpp2 := 0, ei := 2029 } := by decide
+
+example : Employer.ei 13005 12887 = 16760 := by decide
+
+example : Bonus.deductions jan2024 { pay := { province := .NS, P := 12, I := 526350, TC := 1570500, TCP := 1148100 }, B := 250000 } =
+    { fed := 54830, prov := 51882, fedB := 48890, provB := 40180, cpp := 44457, cpp2 := 0, ei := 12887 } := by decide
+
+example : Employer.ei 14000 4552 = 6373 := by decide
+
+example : Quebec.deductions jan2024 { province := .ON, P := 26, I := 344838, TC := 1570500, TCP := 0 } =
+    { fed := 38029, cpp := 21208, cpp2 := 0, ei := 4552 } := by decide
+
+example : Employer.ei 11750 6141 = 7216 := by decide
+
+example : Quebec.bonus jan2024 { pay := { province := .ON, P := 24, I := 165245, TC := 1570500, TCP := 0 }, B := 300000 } =
+    { fed := 10158, fedB := 34501, cpp := 28842, cpp2 := 0, ei := 6141 } := by decide
+
+example : Employer.ei 12345 7035 = 8685 := by decide
+
+example : Bonus.deductions jan2024 { pay := { province := .BC, P := 26, I := 323779, TC := 1570500, TCP := 1258000 }, B := 100000 } =
+    { fed := 41564, prov := 16542, fedB := 20301, provB := 7626, cpp := 24414, cpp2 := 0, ei := 7035 } := by decide
+
+example : Employer.ei 14000 9690 = 13566 := by decide
+
+example : Commission.deductions jan2024 { province := .SK, TC := 1570500, TCP := 1849100, I1 := 6051515, E := 100000, G := 583757, N := some 14 } =
+    { fed := 56586, prov := 38429, cpp := 33935, cpp2 := 0, ei := 9690 } := by decide
 
 /-! ## kinds1.json -/
 

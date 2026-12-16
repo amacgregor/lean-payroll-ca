@@ -8,10 +8,12 @@ input, and writes vectors/<yyyy-mm>.jsonl. Each line has:
   input     what to pass to the library (integer cents)
   expected  every T4127 factor from the verified rules
   pdoc      the five amounts CRA's calculator returned (for a pay with a
-            bonus, also fedB and provB, the tax on the bonus)
+            bonus, also fedB and provB, the tax on the bonus; in newer
+            results cppR, cpp2R and eiR, the employer's amounts)
 
 A case with "B" is a pay with a bonus. A case with "G" and no "P" and "I" is
-a commission payment. "PM" and "N" are counts; everything else is cents.
+a commission payment. "PM" and "N" are counts and "ER" is in parts per 10,000; everything else is
+cents.
 
 It stops if the oracle and PDOC disagree. Also writes vectors/amounts.json,
 every edition's amounts, and vectors/formula-claims.jsonl: cases with
@@ -34,8 +36,9 @@ KEYS = [("F", "F"), ("U1", "U1"), ("PIYTD", "PIYTD"), ("D_", "D"), ("D", "D"),
         ("D2", "D2"), ("D1", "D1"), ("IEYTD", "IEYTD"), ("TC", "TC"), ("TCP", "TCP"),
         ("B", "B"), ("F3", "F3"), ("B1", "B1"), ("F4", "F4"), ("F5BYTD", "F5BYTD"),
         ("I1", "I1"), ("E", "E"), ("G", "G"), ("FA", "FA")]
-COUNTS = ("PM", "N")  # counts, not money
+COUNTS = ("PM", "N", "ER")  # counts, not money
 BONUS_PAIRS = [("fedB", "fedBonus"), ("provB", "provBonus")]
+EMPLOYER_PAIRS = [("cppR", "employerC"), ("cpp2R", "employerC2"), ("eiR", "employerEI")]  # in newer results
 PAIRS = [("fed", "fedTax"), ("prov", "provTax"), ("cpp", "C"), ("cpp2", "C2"), ("ei", "EI")]
 
 def run(xs):
@@ -70,13 +73,13 @@ for ydir in sorted((root / "pdoc").iterdir()):
             x.update({name: cents(v[k]) for k, name in KEYS if v.get(k) is not None})
             x.update({k: v[k] for k in COUNTS if v.get(k) is not None})
             inputs.append(x)
-            pdoc.append({k: cents(v[k]) for k, _ in PAIRS + (BONUS_PAIRS if "B" in v else [])
+            pdoc.append({k: cents(v[k]) for k, _ in PAIRS + (BONUS_PAIRS if "B" in v else []) + (EMPLOYER_PAIRS if "eiR" in v else [])
                          if not (v.get("province") == "QC" and k in ("prov", "provB"))})
     if not inputs:
         continue
     expected = run(inputs)
     bad = [(x, e, p) for x, e, p in zip(inputs, expected, pdoc)
-           if "error" in e or any(e[o] != p[k] for k, o in PAIRS + BONUS_PAIRS if k in p)]
+           if "error" in e or any(e[o] != p[k] for k, o in PAIRS + BONUS_PAIRS + EMPLOYER_PAIRS if k in p)]
     if bad:
         sys.exit(f"{ydir.name}: oracle and PDOC disagree on {len(bad)} cases, first: {bad[0]}")
     with open(out / f"{ydir.name}.jsonl", "w") as fh:
@@ -176,6 +179,17 @@ for e in amounts:
     for P in (12, 26, 52):
         for B in (10000, 1000000, 3000000):
             xs.append({**q, "P": P, "I": 350000 // P - 1000, "B": B})
+# Employer amounts, with their own seed so the cases above stay the same: each
+# sector, and payrolls on both sides of each limit.
+own = random.Random(2028)
+for e in amounts:
+    q = {"edition": e["effective"][:7], "province": "QC"}
+    upper = e["quebec"]["hsf"]["upper"]
+    for sector in ("general", "primary", "public"):
+        for payroll in (50000000, 100000000, own.randint(100000000, upper), own.randint(100000000, upper), upper, 2 * upper):
+            xs.append({**q, "P": 26, "I": own.randint(100000, 800000), "HSFPAYROLL": payroll, "HSFSECTOR": sector})
+    for left in (1, 500, 3000):
+        xs.append({**q, "P": 12, "I": 900000, "QPIPYTD": e["quebec"]["qpipMaxPremium"] - left})
 with open(out / "quebec-rules.jsonl", "w") as fh:
     for x, o in zip(xs, run(xs)):
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")

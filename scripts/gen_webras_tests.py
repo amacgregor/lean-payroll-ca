@@ -7,9 +7,9 @@ from webras_cases import amounts, cases
 
 root = pathlib.Path(__file__).resolve().parent.parent
 MONTHS = {"01": "jan", "07": "jul"}
-out = ["import TaxLean.Rules.QuebecTax", "import TaxLean.Editions", "", "/-!", "# Quebec: WebRAS results", "",
+out = ["import TaxLean.Rules.Employer", "import TaxLean.Editions", "", "/-!", "# Quebec: WebRAS results", "",
        "Each group is one case entered in WebRAS, Revenu Québec's calculator: Quebec",
-       "tax on the pay, tax on the bonus, QPP, QPP2 and QPIP. Lean checks that the",
+       "tax on the pay, tax on the bonus, QPP, QPP2, QPIP and some employer amounts. Lean checks that the",
        "rules give the same results to the cent. Cases have the basic personal",
        "amount and are for the first pay period, except case 17. Cases from `more-1`",
        "have bonuses later in the year, extra credits and deductions, and pay that",
@@ -36,7 +36,14 @@ for case in cases():
                    f"H1 := {g('H1')}, CSA1 := {g('CSA1')} }} = {w['qcBonus']} := by decide")
     out += [f"example : qpp {e} {pay} = {w['QPP']} := by decide",
             f"example : qpp2 {e} {pay} = {w['QPP2']} := by decide",
-            f"example : qpip {e} {x['I'] + g('B')} {g('QPIPYTD')} = {w['QPIP']} := by decide", ""]
+            f"example : qpip {e} {x['I'] + g('B')} {g('QPIPYTD')} = {w['QPIP']} := by decide"]
+    if "HSF" in w:
+        sector = {"public": "publicSector"}.get(x["HSFSECTOR"], x["HSFSECTOR"])
+        total = x["I"] + g("B")
+        out += [f"example : Employer.qpip {e} {w['QPIP']} {total} (Employer.qpipYtd {e} {g('QPIPYTD')}) = {w['employerQPIP']} := by decide",
+                f"example : Employer.hsfRate {e} .{sector} {x['HSFPAYROLL']} = {w['HSFRATE']} := by decide",
+                f"example : Employer.hsf {e} .{sector} {x['HSFPAYROLL']} {total} = {w['HSF']} := by decide"]
+    out.append("")
     n += 1
 out += ["end TaxLean.QuebecTax", ""]
 (root / "TaxLean/Editions/QuebecWebras.lean").write_text("\n".join(out))

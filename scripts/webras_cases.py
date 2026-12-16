@@ -16,6 +16,7 @@ FIRST = {"I": "gross pay", "F": "RRSP/RPP", "B": "bonus", "PIYTD": "pensionable 
 MORE = {"I": "gross pay", "F": "RRSP/RPP from pay", "B": "bonus", "F3": "RRSP/RPP from bonus", "QE": "personal credits E",
         "QJ": "deductions J", "QK1": "credits K1", "QL": "extra tax L", "QQ": "fund shares Q", "B1": "earlier: bonuses",
         "D": "earlier: QPP", "D2": "earlier: QPP2", "QPIPYTD": "earlier: QPIP"}
+EMPLOYER = {"employerQPIP": "employer QPIP", "HSFRATE": "health services fund rate", "HSF": "health services fund"}
 RESULTS = {"qcTax": "tax on pay", "qcBonus": "tax on bonus", "QPP": "QPP", "QPP2": "QPP2", "QPIP": "QPIP"}
 
 def edition(text, periods, period):
@@ -67,13 +68,18 @@ def cases():
 def read(stem, more, r):
     P = int(r["pay periods"])
     n = int(r["this period"]) if more else 1
-    e = edition(r["pay date"], P, n) if more else stem[6:]
+    e = edition(r["pay date"], P, n) if more else stem[6:13]
     if e not in amounts or not 1 <= n <= P:
         raise ValueError(f"edition {e}, period {n} of {P}")
     x = {"edition": e, "province": "QC", "P": P}
     x.update({k: cents(r[c]) for k, c in (MORE if more else FIRST).items() if cents(r[c])})
-    case = {"name": f"{stem if more else e}, case {r['case']}", "note": r["note"] if more else "", "input": x,
+    case = {"name": f"{stem if more else stem[6:]}, case {r['case']}", "note": r["note"] if more else "", "input": x,
             "webras": {k: cents(r["WebRAS: " + c]) for k, c in RESULTS.items() if k != "qcBonus" or r["bonus"]}}
+    if cents(r.get("total payroll")):
+        x["HSFPAYROLL"], x["HSFSECTOR"] = cents(r["total payroll"]), r["sector"]
+        case["webras"].update({k: cents(r["WebRAS: " + c]) for k, c in EMPLOYER.items()})
+    if not more and cents(r.get("QPIP so far")):
+        x["QPIPYTD"] = cents(r["QPIP so far"])
     if more:
         pay = cents(r["earlier: pay"])
         if pay + x.get("B1", 0):

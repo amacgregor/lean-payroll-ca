@@ -31,7 +31,7 @@ same factors as the oracle on the conformance vectors.
    statutory tax and never below it. See `TaxLean/Editions/QuebecTax.lean`.
 3. **Findings about one edition's amounts.** For example, the largest drop
    in computed tax when income rises. See `TaxLean/Editions/*/Findings.lean`.
-4. **Agreement with CRA's online calculator (PDOC).** 2,803 recorded PDOC
+4. **Agreement with CRA's online calculator (PDOC).** 2,855 recorded PDOC
    results are replayed against the rules, to the cent. See `pdoc/` and
    `TaxLean/Editions/*/Pdoc.lean`.
 5. **Agreement with Revenu Québec's worked examples.** The regular-pay and
@@ -41,6 +41,9 @@ same factors as the oracle on the conformance vectors.
    by hand, for 2026 and 2027, are replayed to the cent: regular pay, bonuses,
    pay that varies, and extra credits and deductions. See `webras/` and
    `TaxLean/Editions/QuebecWebras.lean`.
+7. **Employer amounts.** Employer CPP and EI are checked against PDOC's
+   remittance summary. Employer QPIP and the health services fund are checked
+   against two WebRAS results. See `TaxLean/Rules/Employer.lean`.
 
 ## Layout
 
@@ -50,6 +53,7 @@ same factors as the oracle on the conformance vectors.
 | `TaxLean/Rules/Deduction.lean` | The calculation. One definition per T4127 factor, named with CRA's symbol |
 | `TaxLean/Rules/Bonus.lean` | A pay with a bonus |
 | `TaxLean/Rules/Commission.lean` | A commission payment (Form TD1X) |
+| `TaxLean/Rules/Employer.lean` | What the employer pays: EI, QPIP and Quebec's health services fund |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
 | `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |
 | `TaxLean/Rules/Annual.lean` | Annual tax as a function of its inputs, shared by the three calculations |
@@ -185,8 +189,27 @@ When one gets a new surtax, premium, reduction or credit:
 * TP-1015.F says a QPP or QPIP amount above zero but under one cent is one
   cent. The QPIP rule does this. The QPP rule follows PDOC and WebRAS, which
   round such an amount to zero.
-* For Quebec, the health services fund, employer amounts and employees who
-  move between Quebec and another province are not covered.
-* Retroactive pay increases are not covered. PDOC spreads them over the pay
-  periods they apply to, and no rounding rule tried so far matches its
-  results (`pdoc/2027-01/retro1.json`).
+* Employees who move between Quebec and another province are not covered.
+* Employer EI is the employee's rounded premium times 1.4, rounded, as PDOC
+  does. Over a year the total can differ by a few cents from the maximum
+  employer premium that T4127 prints.
+* WebRAS gives an employer QPIP premium of 1.4 times the employee's rounded
+  premium. TP-1015.F multiplies the pay by the employer's rate, which can be a
+  cent different. The oracle gives both: `employerQPIP` and
+  `employerQPIPGuide`. Before 2026 the two rates are not in that proportion, so
+  both follow the guide.
+* The exemptions from the health services fund for agriculture, forestry and
+  fishing are not applied. Payroll taxes of other provinces, such as Ontario's
+  Employer Health Tax, are not covered.
+* Retroactive pay increases are not covered yet. PDOC's method is mostly known
+  from 64 results (`pdoc/2027-01/retro1.json` and `retro2.json`, which applies
+  the increase to many periods to magnify rounding):
+  * `F5` is split by the increase per period, not the whole increase:
+    `F5B = F5 × (R/N) / (I + R/N)`. This matches every result in `retro1.json`.
+  * Federal tax on the regular pay takes off union dues and `F5A`, but not `F`.
+    This matches every result in `retro1.json`.
+  * Federal tax on the increase is `N/P` times the annual tax with one period's
+    net increase, `(R − F5B − F3 − F)/N` rounded, less the annual tax without
+    it. `F5BYTD` is taken off in the first only. This is within two cents for
+    every result in `retro1.json`. How the CPP and EI credits are rounded is
+    not known. Provincial tax has not been tried.

@@ -36,6 +36,8 @@ refused = [
     ("GYTD cannot be given", [{**var, "I": 100}, {**var, "G": 100}]),
     ("GYTD is for Quebec", [{**var, "province": "ON"}]),
     ("n must be", [{**var, "n": 27}, {**var, "n": 0}]),
+    ("ER must be", [{**on, "ER": 14001}]),
+    ("HSFSECTOR", [{**qc, "HSFPAYROLL": 1, "HSFSECTOR": "other"}, {**qc, "HSFSECTOR": "general"}]),
     ("no such date", [dated(2027, 2, 29), dated(2027, 13, 1), dated(2027, 4, 31), dated(2027, 1, 0)]),
     ("no edition on file", [dated(2023, 1, 15)]),
     ("unknown province", [{**on, "province": "XX"}]),

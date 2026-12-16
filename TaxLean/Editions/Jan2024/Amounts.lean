@@ -50,6 +50,9 @@ def jan2024 : Edition where
     qpipRate := 494
     qpipMaxPremium := 46436
     abatement := 165
+    qpipEmployerRate := 692
+    qpipEmployerMax := 65048
+    hsf := { upper := 750000000, base := 12485, slope := 4015, primaryBase := 7869, primarySlope := 4631, publicRate := 426 }
     brackets := {
       first := { threshold := 0, rate := 1400, k := 0 }
       rest := [

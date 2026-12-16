@@ -85,6 +85,11 @@ for path in sorted((root / "amounts").glob("*.json")):
           f"eiRate := {bp(q['ei']['rate'])}\n    eiMaxPremium := {cents(q['ei']['maxPremium'])}\n    "
           f"qpipMaxInsurable := {cents(q['qpip']['maxInsurable'])}\n    qpipRate := {exact(q['qpip']['rate'], 100000)}\n    "
           f"qpipMaxPremium := {cents(q['qpip']['maxPremium'])}\n    abatement := {exact(q['abatement'], 1000)}\n")
+    h = q["hsf"]
+    s += (f"    qpipEmployerRate := {exact(q['qpip']['employerRate'], 100000)}\n    "
+          f"qpipEmployerMax := {cents(q['qpip']['employerMax'])}\n    hsf := {{ upper := {cents(h['upper'])}, "
+          f"base := {bp(h['general'][0])}, slope := {bp(h['general'][1])}, primaryBase := {bp(h['primary'][0])}, "
+          f"primarySlope := {bp(h['primary'][1])}, publicRate := {cents(h['public'])} }}\n")
     s += table(q["tax"]["A"], q["tax"]["T"], q["tax"]["K"], "    ")
     s += f"    basicAmount := {cents(q['tax']['basic'])}\n    workersMax := {cents(q['tax']['workersMax'])} }}\n"
     assert sorted(e["provinces"]) == PROVINCES

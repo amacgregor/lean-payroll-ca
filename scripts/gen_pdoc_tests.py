@@ -34,7 +34,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
     name = folder.lower()
     tc0, basics = basic_amounts(ydir.name)
     out = ["import TaxLean.Rules.Deduction", "import TaxLean.Rules.Bonus", "import TaxLean.Rules.Commission",
-           "import TaxLean.Rules.Quebec",
+           "import TaxLean.Rules.Quebec", "import TaxLean.Rules.Employer",
            f"import TaxLean.Editions.{folder}.Amounts", "",
            "/-!", f"# {folder}: PDOC reference results", "",
            "Each `example` is one run of CRA's Payroll Deductions Online Calculator",
@@ -53,6 +53,9 @@ for ydir in sorted((root / "pdoc").iterdir()):
                 skipped += 1
                 continue
             prov = v.get("province", "ON")
+            if v.get("eiR") is not None:
+                assert (v["cppR"], v["cpp2R"]) == (v["cpp"], v["cpp2"]), v
+                out += [f"example : Employer.ei {v.get('ER', 14000)} {v['ei']} = {v['eiR']} := by decide", ""]
             amount = lambda k: v[k] if k in COUNTS else cents(v[k])
             claims = [f"TC := {cents(v['TC']) if v.get('TC') is not None else tc0}",
                       f"TCP := {cents(v['TCP']) if v.get('TCP') is not None else basics.get(prov, 0)}"]

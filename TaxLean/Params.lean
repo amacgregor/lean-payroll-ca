@@ -96,6 +96,20 @@ structure EiParams where
   /-- Maximum employee premium. Cents. -/
   maxPremium : Int
 
+/-- Quebec's health services fund, from TP-1015.F section 5. -/
+structure HsfParams where
+  /-- Total payroll from which the rate no longer rises. Cents. -/
+  upper : Int
+  /-- The constant and the factor of `S` in `W`, in ten-thousandths of a
+  percent: `1.2662 + (0.3838 × S)` is 12662 and 3838. -/
+  base : Int
+  slope : Int
+  /-- The same for the primary and manufacturing sectors. -/
+  primaryBase : Int
+  primarySlope : Int
+  /-- Rate for public sector employers, in hundredths of a percent. -/
+  publicRate : Int
+
 /-- What differs for an employee in Quebec: the federal side from T4127, and
 Quebec income tax from Revenu Québec's TP-1015.F. The other QPP and EI
 amounts are the CPP and EI ones. -/
@@ -118,6 +132,12 @@ structure QuebecParams where
   qpipRate : Int
   /-- Maximum QPIP employee premium. Cents. -/
   qpipMaxPremium : Int
+  /-- QPIP employer rate, in parts per 100,000. -/
+  qpipEmployerRate : Int
+  /-- Maximum QPIP employer premium. Cents. -/
+  qpipEmployerMax : Int
+  /-- The employer's contribution to the health services fund. -/
+  hsf : HsfParams
   /-- Federal tax abatement for Quebec, in parts per 1,000. -/
   abatement : Int
   /-- Quebec income tax: thresholds, rates `T` and constants `K`. -/

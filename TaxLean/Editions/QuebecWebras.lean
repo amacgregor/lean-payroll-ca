@@ -1,11 +1,11 @@
-import TaxLean.Rules.QuebecTax
+import TaxLean.Rules.Employer
 import TaxLean.Editions
 
 /-!
 # Quebec: WebRAS results
 
 Each group is one case entered in WebRAS, Revenu Québec's calculator: Quebec
-tax on the pay, tax on the bonus, QPP, QPP2 and QPIP. Lean checks that the
+tax on the pay, tax on the bonus, QPP, QPP2, QPIP and some employer amounts. Lean checks that the
 rules give the same results to the cent. Cases have the basic personal
 amount and are for the first pay period, except case 17. Cases from `more-1`
 have bonuses later in the year, extra credits and deductions, and pay that
@@ -268,6 +268,9 @@ example : Webras.lumpSum jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0
 example : qpp jan2027 { pay := { province := .ON, P := 26, I := 441197, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 100, F3 := 0, B1 := 0, F5BYTD := 0 } = 26954 := by decide
 example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 441197, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 100, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
 example : qpip jan2027 441297 0 = 1898 := by decide
+example : Employer.qpip jan2027 1898 441297 (Employer.qpipYtd jan2027 0) = 2657 := by decide
+example : Employer.hsfRate jan2027 .general 50000000 = 165 := by decide
+example : Employer.hsf jan2027 .general 50000000 441297 = 7281 := by decide
 
 /-! 2027-01, case 22 -/
 example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 52, I := 5000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 3000000, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
@@ -275,6 +278,9 @@ example : Webras.lumpSum jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0
 example : qpp jan2027 { pay := { province := .ON, P := 52, I := 5000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 3000000, F3 := 0, B1 := 0, F5BYTD := 0 } = 188891 := by decide
 example : qpp2 jan2027 { pay := { province := .ON, P := 52, I := 5000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 3000000, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
 example : qpip jan2027 3005000 0 = 12922 := by decide
+example : Employer.qpip jan2027 12922 3005000 (Employer.qpipYtd jan2027 0) = 18091 := by decide
+example : Employer.hsfRate jan2027 .general 50000000 = 165 := by decide
+example : Employer.hsf jan2027 .general 50000000 3005000 = 49583 := by decide
 
 /-! more-1, case 11: same pay all year -/
 example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 250000, F := 0, TC := 0, TCP := 0, PIYTD := 3000000, D := 178824, D2 := 0 }, B := 500000, F3 := 0, B1 := 0, F5BYTD := 0 } = 24638 := by decide

@@ -6,6 +6,7 @@ import TaxLean.Rules.Bonus
 import TaxLean.Rules.Commission
 import TaxLean.Rules.Quebec
 import TaxLean.Rules.QuebecTax
+import TaxLean.Rules.Employer
 
 /-!
 # Oracle
@@ -50,6 +51,15 @@ Input fields:
   output has only `qcTax`, as WebRAS calculates it, and `qcTaxGuide`. They
   differ by more than rounding: see `QuebecTax.Webras`. Totals include this
   period.
+* Employer amounts: `employerC`, `employerC2` and `employerEI`; for Quebec also
+  `employerQPP`, `employerQPP2`, `employerQPIP` (as WebRAS) and
+  `employerQPIPGuide`. Optional input `ER`: the employer's EI multiple in parts
+  per 10,000, for a reduced rate (default 14000). `QPIPRYTD`: the employer's
+  QPIP so far (default: from `QPIPYTD`).
+* For Quebec's health services fund give `HSFPAYROLL`, the employer's total
+  payroll for the year, and optionally `HSFSECTOR`: `"general"` (default),
+  `"primary"` or `"public"`. The output then has `HSF`, and `HSFRATE` in
+  hundredths of a percent. Exemptions are not applied.
 * Optional: `formulaClaims`. When `true`, a `TC` or `TCP` that is not given
   is set by the T4127 formula for an employee with no TD1 (`BPAF`, `BPAMB`,
   `BPAYT`), which depends on income. Not with a bonus: T4127 does not say which
@@ -94,6 +104,8 @@ def flag (j : Json) (k : String) : Bool :=
   | .ok (.bool b) => b
   | _ => false
 
+def withFields (a b : Json) : Json := a.mergeObj b
+
 def daysIn (y m : Nat) : Nat :=
   if m == 2 then (if y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) then 29 else 28)
   else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
@@ -133,6 +145,31 @@ def pickEdition (j : Json) : Except String Edition := do
       | none => throw "no edition on file for that date"
     else throw "date must be [year, month, day]"
 
+/-- The employer's CPP and EI. -/
+def employerJson (j : Json) (c c2 ei : Int) : Except String Json := do
+  let m ← fieldOr j "ER" Employer.eiMultiple
+  if Employer.eiMultiple < m then throw "ER must be at most 14000"
+  pure <| Json.mkObj [("employerC", toJson c), ("employerC2", toJson c2),
+    ("employerEI", toJson (Employer.ei m ei))]
+
+/-- QPIP, and the employer's amounts that only Quebec has, on `pay`. -/
+def quebecPremiumsJson (j : Json) (e : Edition) (pay : Int) : Except String Json := do
+  let ytd ← fieldOr j "QPIPYTD" 0
+  let employer ← fieldOr j "QPIPRYTD" (Employer.qpipYtd e ytd)
+  let premium := QuebecTax.qpip e pay ytd
+  let sector ← match j.getObjVal? "HSFSECTOR" with
+    | .error _ => pure Employer.Sector.general
+    | .ok (.str "general") => pure .general
+    | .ok (.str "primary") => pure .primary
+    | .ok (.str "public") => pure .publicSector
+    | .ok _ => throw "HSFSECTOR must be general, primary or public"
+  let fund ← if has j "HSFPAYROLL" then do
+      let total ← field j "HSFPAYROLL"
+      pure [("HSFRATE", toJson (Employer.hsfRate e sector total)), ("HSF", toJson (Employer.hsf e sector total pay))]
+    else if has j "HSFSECTOR" then throw "HSFSECTOR needs HSFPAYROLL" else pure []
+  pure <| Json.mkObj <| [("QPIP", toJson premium), ("employerQPIP", toJson (Employer.qpip e premium pay employer)),
+    ("employerQPIPGuide", toJson (Employer.qpipGuide e pay employer))] ++ fund
+
 def runCommission (j : Json) (e : Edition) (province : Province) (qc : Bool) : Except String Json := do
   let I1 ← field j "I1"
   if I1 ≤ 0 then throw "I1 must be positive"
@@ -160,17 +197,20 @@ def runCommission (j : Json) (e : Edition) (province : Province) (qc : Bool) : E
     else x
   if qc then
     let d := Quebec.commission e x
-    return Json.mkObj [("TC", toJson x.TC), ("C", toJson d.cpp), ("C2", toJson d.cpp2),
+    let out := Json.mkObj [("TC", toJson x.TC), ("C", toJson d.cpp), ("C2", toJson d.cpp2),
       ("EI", toJson d.ei), ("F5", toJson (Commission.F5 e.forQuebec x)),
       ("A", toJson (Commission.A e.forQuebec x)), ("T1", toJson (Quebec.commissionT1 e x)),
       ("fedTax", toJson d.fed)]
-  pure <| Json.mkObj [
+    let out := withFields out (← employerJson j d.cpp d.cpp2 d.ei)
+    return withFields out (← quebecPremiumsJson j e x.G)
+  let out := Json.mkObj [
     ("TC", toJson x.TC), ("TCP", toJson x.TCP),
     ("C", toJson (Commission.C e x)), ("C2", toJson (Commission.C2 e x)),
     ("EI", toJson (Commission.EI e x)), ("F5", toJson (Commission.F5 e x)),
     ("A", toJson (Commission.A e x)), ("T1", toJson (Commission.T1 e x)),
     ("T2", toJson (Commission.T2 e x)), ("fedTax", toJson (Commission.fedTax e x)),
     ("provTax", toJson (Commission.provTax e x))]
+  return withFields out (← employerJson j (Commission.C e x) (Commission.C2 e x) (Commission.EI e x))
 
 def bonusJson (e : Edition) (y : Bonus.Input) : Json :=
   let d := Bonus.deductions e y
@@ -207,17 +247,16 @@ def runCumulative (j : Json) (e : Edition) : Except String Json := do
   pure <| Json.mkObj [("qcTax", toJson (QuebecTax.Webras.cumulative e c u)),
     ("qcTaxGuide", toJson (QuebecTax.cumulative e c u))]
 
-def withFields (a b : Json) : Json := a.mergeObj b
-
 def quebecTaxJson (j : Json) (e : Edition) (x : Deduction.Input) : Except String Json := do
   let c ← quebecClaims j e
   let x := { x with F := ← fieldOr j "QF" x.F }
   let none : Bonus.Input := { pay := x, B := 0 }
-  pure <| Json.mkObj [("QE", toJson c.E), ("H", toJson (QuebecTax.H e x.P x.I)),
+  let out := Json.mkObj [("QE", toJson c.E), ("H", toJson (QuebecTax.H e x.P x.I)),
     ("QPP", toJson (QuebecTax.qpp e none)), ("QPP2", toJson (QuebecTax.qpp2 e none)),
     ("qcTax", toJson (QuebecTax.Webras.regular e c none)),
     ("qcTaxGuide", toJson (QuebecTax.regular e c x)),
-    ("QPIP", toJson (QuebecTax.qpip e x.I (← fieldOr j "QPIPYTD" 0)))]
+    ("employerQPP", toJson (QuebecTax.qpp e none)), ("employerQPP2", toJson (QuebecTax.qpp2 e none))]
+  return withFields out (← quebecPremiumsJson j e x.I)
 
 def quebecBonusTaxJson (j : Json) (e : Edition) (y : Bonus.Input) : Except String Json := do
   let c ← quebecClaims j e
@@ -232,13 +271,14 @@ def quebecBonusTaxJson (j : Json) (e : Edition) (y : Bonus.Input) : Except Strin
   -- Tax on the regular pay: `CSA` is its share of the period's QPP.
   let reg := max 0 (roundDiv (QuebecTax.annualTax e c
     (QuebecTax.taxable e c y.pay (QuebecTax.CSA e y)) (y.pay.P * c.Q)) y.pay.P + c.L)
-  pure <| Json.mkObj [("QE", toJson c.E), ("H", toJson (QuebecTax.H e y.pay.P y.pay.I)),
+  let out := Json.mkObj [("QE", toJson c.E), ("H", toJson (QuebecTax.H e y.pay.P y.pay.I)),
     ("QPP", toJson (QuebecTax.qpp e y)), ("QPP2", toJson (QuebecTax.qpp2 e y)),
     ("CSA", toJson (QuebecTax.CSA e y)), ("CSB", toJson (QuebecTax.CSB e y)),
     ("qcTax", toJson (QuebecTax.Webras.regular e c y)),
     ("qcBonus", toJson (QuebecTax.Webras.lumpSum e c y g)),
     ("qcTaxGuide", toJson reg), ("qcBonusGuide", toJson (QuebecTax.lumpSum2 e c y)),
-    ("QPIP", toJson (QuebecTax.qpip e (y.pay.I + y.B) (← fieldOr j "QPIPYTD" 0)))]
+    ("employerQPP", toJson (QuebecTax.qpp e y)), ("employerQPP2", toJson (QuebecTax.qpp2 e y))]
+  return withFields out (← quebecPremiumsJson j e (y.pay.I + y.B))
 
 def quebecJson (e : Edition) (x : Deduction.Input) : Json :=
   let d := Quebec.deductions e x
@@ -311,18 +351,21 @@ def run (line : String) : Except String Json := do
     if y.pay.I + y.B ≤ 0 then throw "I and B must not both be zero"
     if y.B1 < y.F4 then throw "F4 must not be more than B1"
     checkBonusDeduction e y qc
-    if qc then return withFields (quebecBonusJson e y) (← quebecBonusTaxJson j e y)
-    return bonusJson e y
-  if qc then return withFields (quebecJson e x) (← quebecTaxJson j e x)
+    let r := if qc then e.forQuebec else e
+    let employer ← employerJson j (Bonus.C r y) (Bonus.C2 r y) (Bonus.EI r y)
+    if qc then return withFields (withFields (quebecBonusJson e y) employer) (← quebecBonusTaxJson j e y)
+    return withFields (bonusJson e y) employer
+  let employer ← employerJson j (C r x) (C2 r x) (EI r x)
+  if qc then return withFields (withFields (quebecJson e x) employer) (← quebecTaxJson j e x)
   let b := breakdown e x
-  pure <| Json.mkObj [
+  return withFields (Json.mkObj [
     ("TC", toJson x.TC), ("TCP", toJson x.TCP),
     ("C", toJson b.C), ("C2", toJson b.C2), ("EI", toJson b.EI), ("F5", toJson b.F5),
     ("A", toJson b.A), ("K1", toJson b.K1), ("K2", toJson b.K2), ("K4", toJson b.K4),
     ("T3", toJson b.T3), ("T1", toJson b.T1), ("K1P", toJson b.K1P), ("K2P", toJson b.K2P), ("K4P", toJson b.K4P), ("K5P", toJson b.K5P),
     ("T4", toJson b.T4), ("V1", toJson b.V1), ("V2", toJson b.V2), ("S", toJson b.S),
     ("T2", toJson b.T2), ("fedTax", toJson b.fedTax), ("provTax", toJson b.provTax),
-    ("T", toJson b.T), ("netPay", toJson b.netPay)]
+    ("T", toJson b.T), ("netPay", toJson b.netPay)]) employer
 
 partial def loop (stdin stdout : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
@@ -392,6 +435,10 @@ def editionJson (e : Edition) : Json :=
       ("eiRate", toJson e.quebec.eiRate), ("eiMaxPremium", toJson e.quebec.eiMaxPremium),
       ("qpipMaxInsurable", toJson e.quebec.qpipMaxInsurable),
       ("qpipRatePer100000", toJson e.quebec.qpipRate), ("qpipMaxPremium", toJson e.quebec.qpipMaxPremium),
+      ("qpipEmployerRatePer100000", toJson e.quebec.qpipEmployerRate), ("qpipEmployerMax", toJson e.quebec.qpipEmployerMax),
+      ("hsf", Json.mkObj [("upper", toJson e.quebec.hsf.upper), ("base", toJson e.quebec.hsf.base), ("slope", toJson e.quebec.hsf.slope),
+        ("primaryBase", toJson e.quebec.hsf.primaryBase), ("primarySlope", toJson e.quebec.hsf.primarySlope),
+        ("publicRate", toJson e.quebec.hsf.publicRate)]),
       ("abatementPer1000", toJson e.quebec.abatement),
       ("brackets", bracketsJson e.quebec.brackets), ("basicAmount", toJson e.quebec.basicAmount),
       ("workersMax", toJson e.quebec.workersMax)]),

@@ -70,8 +70,11 @@
   "qpip": {
    "maxInsurable": "94000",
    "rate": "0.00494",
-   "maxPremium": "464.36"
+   "maxPremium": "464.36",
+   "employerRate": "0.00692",
+   "employerMax": "650.48"
   },
+  "hsf": {"upper": "7500000", "general": ["1.2485", "0.4015"], "primary": ["0.7869", "0.4631"], "public": "4.26"},
   "abatement": "0.165",
   "tax": {
    "source": "Revenu Québec TP-1015.F-V (2024-01)",

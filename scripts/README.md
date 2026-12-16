@@ -57,6 +57,13 @@ later in the year, extra credits and deductions, and pay that varies.
 
     python3 scripts/gen_webras_more.py
 
+## `gen_webras_employer.py`
+
+Writes `webras/cases-2027-01-employer.csv`: 9 WebRAS cases for employer QPIP
+and the health services fund.
+
+    python3 scripts/gen_webras_employer.py
+
 ## `gen_webras_tests.py`
 
 Writes `TaxLean/Editions/QuebecWebras.lean` from the results in `webras/`:

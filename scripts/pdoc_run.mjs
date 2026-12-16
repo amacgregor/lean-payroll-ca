@@ -6,6 +6,8 @@
 //   P, I, and optionally province (two-letter code, default "ON"),
 //   F, U1, TC, TCP, PIYTD, D, D2, IEYTD, D1
 //   PM         pensionable months (a count, not cents; default 12)
+//   ER         the employer's EI premium as ten-thousandths of the employee's
+//              (default 14000, which is 1.4)
 //   B, F3, B1, F4, F5BYTD   a bonus payable now, deductions from it, earlier
 //              bonuses, deductions from them, and the CPP additional
 //              contributions already deducted from them
@@ -18,6 +20,7 @@
 // Any result fields already in a case (fed, prov, cpp, cpp2, ei) are ignored.
 // <out.json> gets each case with the five amounts PDOC reports, or "err".
 // A bonus or retroactive case also gets fedB and provB, the tax on that payment.
+// cppR, cpp2R and eiR are the employer's CPP, CPP2 and EI.
 // f5 and taxable are two more amounts PDOC shows, when it shows them.
 // TC and TCP are always written out: when a case does not give them, they are
 // the defaults PDOC shows for that pay date. The pay date is the date given, or
@@ -43,7 +46,7 @@ const PROVINCES = {
   NU: 'Nunavut', ON: 'Ontario', PE: 'Prince Edward Island', SK: 'Saskatchewan', YT: 'Yukon',
   QC: 'Quebec',
 };
-const INPUTS = ['province', 'P', 'I', 'F', 'U1', 'TC', 'TCP', 'PIYTD', 'D', 'D2', 'IEYTD', 'D1', 'PM',
+const INPUTS = ['province', 'P', 'I', 'F', 'U1', 'TC', 'TCP', 'PIYTD', 'D', 'D2', 'IEYTD', 'D1', 'PM', 'ER',
   'B', 'F3', 'B1', 'F4', 'F5BYTD', 'RETRO', 'RETRON', 'I1', 'E', 'G', 'N', 'FA'];
 const fmt = (c) => (c / 100).toFixed(2);
 
@@ -118,6 +121,7 @@ async function runCase(page, c) {
   if (c.D2) await fillBy('^Second additional [CQ]PP contributions deducted', fmt(c.D2));
   if (c.IEYTD) await fillBy('^Insurable earnings year-to-date', fmt(c.IEYTD));
   if (c.D1) await fillBy('^EI premiums deducted year-to-date', fmt(c.D1));
+  if (c.ER !== undefined) await fillBy("^The employer's EI premium", String(c.ER / 10000));
   await page.getByRole('button', { name: 'Calculate' }).click();
   await page.waitForURL(/results/, { timeout: 12000 }); await page.waitForTimeout(500);
   const t = await page.evaluate(() => document.querySelector('main').innerText);
@@ -125,6 +129,12 @@ async function runCase(page, c) {
   const r = { TC, TCP, fed: g(/Federal tax deduction\s+([\d,.]+)/), prov: g(/(?:Provincial|Territorial) tax deduction\s+([\d,.]+)/), cpp: g(/[CQ]PP deductions?(?: \(1\))?\s+([\d,.]+)/), cpp2: g(/[CQ]PP2 deductions(?: \(1\))?\s+([\d,.]+)/), ei: g(/EI deductions?\s+([\d,.]+)/) };
   const extra = { fedB: g(/Federal tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), provB: g(/(?:Provincial|Territorial) tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), f5: g(/Deductions for [CQ]PP additional contribution\s+([\d,.]+)/), taxable: g(/Taxable income for the pay period\s+([\d,.]+)/), f5b: g(/previous bonus\(es\) and retroactive payment\(s\) \*\s+[\d,.]+\s+([\d,.]+)/) };
   for (const [k, v] of Object.entries(extra)) if (v !== null) r[k] = v;
+  const summary = /^Employer Remittance Summary$/i;
+  await page.getByRole('button', { name: summary }).or(page.getByRole('link', { name: summary })).first().click();
+  await page.waitForURL(/summary/i, { timeout: 12000 }); await page.waitForTimeout(300);
+  const s = await page.evaluate(() => document.querySelector('main').innerText);
+  const gs = (re) => { const m = s.match(re); return m ? Math.round(parseFloat(m[1].replace(/,/g, '')) * 100) : null; };
+  Object.assign(r, { cppR: gs(/Employer [CQ]PP contributions(?: \(1\))?\s+([\d,.]+)/), cpp2R: gs(/Employer [CQ]PP2 contributions(?: \(1\))?\s+([\d,.]+)/), eiR: gs(/Employer EI contributions\s+([\d,.]+)/) });
   if (process.env.PDOC_DEBUG) r.text = t.replace(/\n\s*\n/g, '\n').slice(0, 2500);
   return r;
 }
