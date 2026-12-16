@@ -11,6 +11,13 @@
 //   B, F3, B1, F4, F5BYTD   a bonus payable now, deductions from it, earlier
 //              bonuses, deductions from them, and the CPP additional
 //              contributions already deducted from them
+//   L          extra tax asked for on Form TD1, for the pay period
+//   HD         the year's deduction for living in a prescribed zone
+//   F1         other deductions for the year (child care, support payments)
+//   F2         alimony or maintenance payments from this pay
+//   K3A, K3PA  other federal and provincial credit amounts for the year, as
+//              typed in the form (medical expenses, donations)
+//   CHILD, DIS numbers of children under 19 and of dependants with an impairment
 //   RETRO, RETRON, F3       a retroactive pay increase, the pay periods it
 //              applies to (a count), and deductions from it
 // A commission case has no P and I. It has:
@@ -47,7 +54,8 @@ const PROVINCES = {
   QC: 'Quebec',
 };
 const INPUTS = ['province', 'P', 'I', 'F', 'U1', 'TC', 'TCP', 'PIYTD', 'D', 'D2', 'IEYTD', 'D1', 'PM', 'ER',
-  'B', 'F3', 'B1', 'F4', 'F5BYTD', 'RETRO', 'RETRON', 'I1', 'E', 'G', 'N', 'FA'];
+  'B', 'F3', 'B1', 'F4', 'F5BYTD', 'RETRO', 'RETRON', 'I1', 'E', 'G', 'N', 'FA',
+  'L', 'HD', 'F1', 'F2', 'K3A', 'K3PA', 'CHILD', 'DIS'];
 const fmt = (c) => (c / 100).toFixed(2);
 
 function findBrowser() {
@@ -109,12 +117,27 @@ async function runCase(page, c) {
   }
   if (c.F) { await tick("Employee's contributions to RRSPs"); await page.waitForTimeout(400); await fillBy('^(?!.*(bonus|retroactive)).*(RRSP|RPP)', fmt(c.F)); }
   if (c.U1) { await tick('^\\s*Union dues'); await page.waitForTimeout(400); await fillBy('^Union dues', fmt(c.U1)); }
+  if (c.HD) { await tick('Annual deduction for living in a prescribed zone'); await page.waitForTimeout(400); await fillBy('^Annual deduction for living in a prescribed zone', fmt(c.HD)); }
+  if (c.CHILD || c.DIS) {
+    await tick('^\\s*Number of dependent children'); await page.waitForTimeout(400);
+    if (c.CHILD) await fillBy('^Number of dependent children', String(c.CHILD));
+    if (c.DIS) await fillBy('^Number of dependent of any age', String(c.DIS));
+  }
+  if (c.F2) { await tick('Alimony or maintenance payments'); await page.waitForTimeout(400); await fillBy('^Use if payments are required by a court order', fmt(c.F2)); }
+  if (c.F1 || c.K3A || c.K3PA) {
+    await tick('Other annual deductions and non-refundable'); await page.waitForTimeout(400);
+    if (c.F1) await fillBy('^Other annual deduction amounts', fmt(c.F1));
+    if (c.K3A) await fillBy('^Other federal non-refundable', fmt(c.K3A));
+    if (c.K3PA) await fillBy('^Other provincial or territorial non-refundable', fmt(c.K3PA));
+  }
+  if (process.env.PDOC_DEBUG) console.log(await page.evaluate(() => document.querySelector('main').innerText.replace(/\n\s*\n/g, '\n')));
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step3/);
   if (c.TC !== undefined) await fillBy("^Total claim amount from employee's federal", fmt(c.TC));
   if (c.TCP !== undefined) await fillBy("^Total claim amount from employee's provincial", fmt(c.TCP));
   const readBy = async (re) => page.evaluate((src) => { const r = new RegExp(src); const e = [...document.querySelectorAll('main input[type=text]')].find((x) => x.labels && x.labels[0] && r.test(x.labels[0].innerText.replace(/\s+/g, ' ').trim())); return e ? Math.round(parseFloat(e.value.replace(/,/g, '')) * 100) : null; }, re);
   const TC = await readBy("^Total claim amount from employee's federal");
   const TCP = await readBy("^Total claim amount from employee's provincial");
+  if (c.L) await fillBy('^Requested additional tax deductions', fmt(c.L));
   if (c.PM !== undefined) await fillBy('^Number of pensionable months', String(c.PM));
   if (c.PIYTD) await fillBy('^Pensionable earnings year-to-date', fmt(c.PIYTD));
   if (c.D) await fillBy('^[CQ]PP contributions deducted year-to-date', fmt(c.D));
@@ -135,7 +158,7 @@ async function runCase(page, c) {
   const s = await page.evaluate(() => document.querySelector('main').innerText);
   const gs = (re) => { const m = s.match(re); return m ? Math.round(parseFloat(m[1].replace(/,/g, '')) * 100) : null; };
   Object.assign(r, { cppR: gs(/Employer [CQ]PP contributions(?: \(1\))?\s+([\d,.]+)/), cpp2R: gs(/Employer [CQ]PP2 contributions(?: \(1\))?\s+([\d,.]+)/), eiR: gs(/Employer EI contributions\s+([\d,.]+)/) });
-  if (process.env.PDOC_DEBUG) r.text = t.replace(/\n\s*\n/g, '\n').slice(0, 2500);
+  if (process.env.PDOC_DEBUG) r.text = t.replace(/\n\s*\n/g, '\n').slice(0, 6000);
   return r;
 }
 

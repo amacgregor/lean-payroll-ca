@@ -44,19 +44,23 @@ def qpipBase (e : Edition) (annual : Int) : Int := min e.quebec.qpipMaxPremium a
 
 /-- `T3` for a Quebec employee, with `K2Q`. `ip` is the QPIP credit base; the
 other arguments are those of `Annual.fedTax`. -/
-def T3 (e : Edition) (tc a cb eb ip inc : Int) : Int :=
+def T3 (e : Edition) (tc a cb eb ip inc : Int) (x : Extras := {}) : Int :=
   max 0 (e.fed.brackets.rateTax a
     - roundDiv (e.fed.brackets.first.rate * tc) 10000
     - (roundDiv (e.fed.brackets.first.rate * cb) 10000
       + roundDiv (e.fed.brackets.first.rate * eb) 10000
       + roundDiv (e.fed.brackets.first.rate * ip) 10000)
+    - x.K3
     - roundDiv (e.fed.brackets.first.rate * min inc e.fed.cea) 10000)
 
-/-- Federal tax after the abatement: `T1 = T3 − 0.165 × T3`. -/
-def abate (e : Edition) (t3 : Int) : Int := max 0 (t3 - roundDiv (e.quebec.abatement * t3) 1000)
+/-- Federal tax after the fund credit and the abatement:
+`T1 = (T3 − LCF) − 0.165 × T3`. -/
+def abate (e : Edition) (t3 : Int) (lcf : Int := 0) : Int :=
+  max 0 (max 0 (t3 - lcf) - roundDiv (e.quebec.abatement * t3) 1000)
 
 /-- `T1`: annual federal tax for a Quebec employee. -/
-def T1 (e : Edition) (tc a cb eb ip inc : Int) : Int := abate e (T3 e tc a cb eb ip inc)
+def T1 (e : Edition) (tc a cb eb ip inc : Int) (x : Extras := {}) : Int :=
+  abate e (T3 e tc a cb eb ip inc x) x.LCF
 
 /-- What PDOC reports for a Quebec employee. `cpp` and `cpp2` are QPP. -/
 structure Output where
@@ -69,7 +73,7 @@ structure Output where
 /-- `T1` for a salaried pay period. -/
 def salaryT1 (e : Edition) (x : Deduction.Input) : Int :=
   T1 e x.TC (Deduction.A e.forQuebec x) (Deduction.cppCreditBase e.forQuebec x)
-    (Deduction.eiCreditBase e.forQuebec x) (qpipBase e (x.P * qpipOn e x.I)) (x.P * x.I)
+    (Deduction.eiCreditBase e.forQuebec x) (qpipBase e (x.P * qpipOn e x.I)) (x.P * x.I) x.extras
 
 /-- A salaried pay period. -/
 def deductions (e : Edition) (x : Deduction.Input) : Output :=
@@ -79,7 +83,7 @@ def deductions (e : Edition) (x : Deduction.Input) : Output :=
 /-- `T1` for a commission payment. -/
 def commissionT1 (e : Edition) (x : Commission.Input) : Int :=
   T1 e x.TC (Commission.A e.forQuebec x) (Commission.cppBase e.forQuebec x)
-    (Commission.eiBase e.forQuebec x) (qpipBase e (qpipOn e x.I1)) x.I1
+    (Commission.eiBase e.forQuebec x) (qpipBase e (qpipOn e x.I1)) x.I1 x.extras
 
 /-- A commission payment. -/
 def commission (e : Edition) (x : Commission.Input) : Output :=
@@ -100,14 +104,14 @@ structure BonusOutput where
 /-- `T1` on the regular pay when a bonus is paid with it. -/
 def bonusRegT1 (e : Edition) (y : Bonus.Input) : Int :=
   T1 e y.pay.TC (Bonus.Areg e.forQuebec y) (Bonus.regCppBase e.forQuebec y)
-    (Bonus.regEiBase e.forQuebec y) (qpipBase e (y.pay.P * qpipOn e y.pay.I)) (y.pay.P * y.pay.I)
+    (Bonus.regEiBase e.forQuebec y) (qpipBase e (y.pay.P * qpipOn e y.pay.I)) (y.pay.P * y.pay.I) y.pay.extras
 
 /-- `T1` without the bonus payable now (step 2). -/
 def bonusStep2 (e : Edition) (y : Bonus.Input) : Int :=
   T1 e y.pay.TC (Bonus.A2 e.forQuebec y)
     (Bonus.stepCppBase e.forQuebec y (Bonus.bonusCppBase e.forQuebec y.B1))
     (Bonus.stepEiBase e.forQuebec y (Bonus.eiOn e.forQuebec y.B1))
-    (qpipBase e (y.pay.P * qpipOn e y.pay.I + qpipOn e y.B1)) (y.pay.P * y.pay.I + y.B1)
+    (qpipBase e (y.pay.P * qpipOn e y.pay.I + qpipOn e y.B1)) (y.pay.P * y.pay.I + y.B1) y.pay.extras
 
 /-- `T1` with the bonus payable now (step 1). -/
 def bonusStep1 (e : Edition) (y : Bonus.Input) : Int :=
@@ -116,7 +120,7 @@ def bonusStep1 (e : Edition) (y : Bonus.Input) : Int :=
       (Bonus.bonusCppBase e.forQuebec y.B1 + Bonus.bonusCppBase e.forQuebec y.B))
     (Bonus.stepEiBase e.forQuebec y (Bonus.eiOn e.forQuebec y.B1 + Bonus.eiOn e.forQuebec y.B))
     (qpipBase e (y.pay.P * qpipOn e y.pay.I + qpipOn e y.B1 + qpipOn e y.B))
-    (y.pay.P * y.pay.I + y.B1 + y.B)
+    (y.pay.P * y.pay.I + y.B1 + y.B) y.pay.extras
 
 /-- A pay with a bonus. -/
 def bonus (e : Edition) (y : Bonus.Input) : BonusOutput :=

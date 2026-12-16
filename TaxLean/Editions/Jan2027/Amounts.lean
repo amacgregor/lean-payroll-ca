@@ -162,7 +162,7 @@ def jan2027 : Edition where
         { threshold := 15000000, rate := 1216, k := 596800 },
         { threshold := 22000000, rate := 1316, k := 816800 }] }
     basicAmount := 1326100
-    rule := .ontario 594000 760300 30600
+    rule := .ontario 594000 760300 30600 56600
     claim := .fixed }
   pe := {
     brackets := {

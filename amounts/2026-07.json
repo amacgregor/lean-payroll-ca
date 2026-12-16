@@ -391,7 +391,8 @@
     "kind": "ontario",
     "surtax1": "5818",
     "surtax2": "7446",
-    "reductionBase": "300"
+    "reductionBase": "300",
+    "dependant": "554"
    },
    "claim": {
     "kind": "fixed"

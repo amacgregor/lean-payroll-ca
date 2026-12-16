@@ -64,7 +64,7 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2026 .ON 26 := by
     rw [h]; unfold roundDiv
     omega
   have hA : A jan2026 x ≤ 26 * i := by
-    have h : A jan2026 x = 26 * (i - 0 - F5 jan2026 x - 0) := by subst hx; rfl
+    have h : A jan2026 x = 26 * (i - 0 - 0 - F5 jan2026 x - 0) - 0 := by subst hx; rfl
     omega
   have hK2 : 0 ≤ K2 jan2026 x ∧ 0 ≤ K2P jan2026 x := by
     have hb : 0 ≤ cppCreditBase jan2026 x ∧ 0 ≤ eiCreditBase jan2026 x := by
@@ -90,12 +90,12 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2026 .ON 26 := by
     omega
   have hT1 : 0 ≤ T1 jan2026 x ∧ (T1 jan2026 x = 0 ∨ 10000 * T1 jan2026 x ≤ 3300 * (26 * i) + 5000 - 10000 * 230328) := by
     have h := fed_line_on (A jan2026 x)
-    have hk : K1 jan2026 x = 230328 := by subst hx; rfl
+    have hk : K1 jan2026 x = 230328 ∧ x.extras.K3 = 0 ∧ x.extras.LCF = 0 := by subst hx; exact ⟨rfl, rfl, rfl⟩
     simp only [T1, T3, hk]
     omega
   have hT4 : 0 ≤ T4 jan2026 x ∧ (T4 jan2026 x = 0 ∨ 10000 * T4 jan2026 x ≤ 1316 * (26 * i) + 5000 - 10000 * 65594) := by
     have h := prov_line_on (A jan2026 x)
-    have hk : K1P jan2026 x = 65594 ∧ K4P jan2026 x = 0 ∧ K5P jan2026 x = 0 := by subst hx; exact ⟨rfl, rfl, rfl⟩
+    have hk : K1P jan2026 x = 65594 ∧ K4P jan2026 x = 0 ∧ K5P jan2026 x = 0 ∧ x.extras.K3P = 0 := by subst hx; exact ⟨rfl, rfl, rfl, rfl⟩
     have hp : Deduction.prov jan2026 x = jan2026.on := by subst hx; rfl
     simp only [T4, hk, hp]
     omega
@@ -103,13 +103,14 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2026 .ON 26 := by
   have hV1 := surtax_line_on (T4 jan2026 x) hT4.1
   have hV2 := premium_line_on (A jan2026 x)
   have hS : 0 ≤ S jan2026 x := by
-    simp only [S, V1, hr]
+    have hd : x.extras.dependants = 0 := by subst hx; rfl
+    simp only [S, V1, hr, hd]
     exact reduction_nonneg_on _ _ (by omega)
   rw [← hr] at hV1 hV2
   change 0 ≤ V1 jan2026 x ∧ 100 * V1 jan2026 x ≤ 56 * T4 jan2026 x + 100 ∧ (T4 jan2026 x = 0 → V1 jan2026 x = 0) at hV1
   change 0 ≤ V2 jan2026 x ∧ (V2 jan2026 x = 0 ∨ 2000000 < A jan2026 x ∧ 10000 * V2 jan2026 x ≤ 150 * A jan2026 x) at hV2
-  have hn : netPay jan2026 x = i - 0 - 0 - roundDiv (T1 jan2026 x) 26
-      - roundDiv (max 0 (T4 jan2026 x + V1 jan2026 x + V2 jan2026 x - S jan2026 x)) 26 - C jan2026 x - C2 jan2026 x - EI jan2026 x := by
+  have hn : netPay jan2026 x = i - 0 - 0 - 0 - roundDiv (T1 jan2026 x) 26
+      - roundDiv (max 0 (T4 jan2026 x + V1 jan2026 x + V2 jan2026 x - S jan2026 x - 0)) 26 - 0 - C jan2026 x - C2 jan2026 x - EI jan2026 x := by
     subst hx; rfl
   rw [hn]; unfold roundDiv
   omega

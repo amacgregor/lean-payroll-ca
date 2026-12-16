@@ -256,6 +256,43 @@ example : Employer.ei 14000 9690 = 13566 := by decide
 example : Commission.deductions jan2024 { province := .SK, TC := 1570500, TCP := 1849100, I1 := 6051515, E := 100000, G := 583757, N := some 14 } =
     { fed := 56586, prov := 38429, cpp := 33935, cpp2 := 0, ei := 9690 } := by decide
 
+/-! ## extras1.json -/
+
+example : Employer.ei 14000 6962 = 9747 := by decide
+
+example : deductions jan2024 { province := .ON, P := 12, I := 419420, TC := 1570500, TCP := 1239900, extras := { dependants := 2 } } =
+    { fed := 36963, prov := 11477, cpp := 23220, cpp2 := 0, ei := 6962 } := by decide
+
+example : Employer.ei 14000 4329 = 6061 := by decide
+
+example : Bonus.deductions jan2024 { pay := { province := .ON, P := 26, I := 177382, TC := 1570500, TCP := 1239900, extras := { HD := 56697, dependants := 1 } }, B := 83357 } =
+    { fed := 14482, prov := 7054, fedB := 11559, provB := 7782, cpp := 14713, cpp2 := 0, ei := 4329 } := by decide
+
+example : Employer.ei 14000 2094 = 2932 := by decide
+
+example : deductions jan2024 { province := .BC, P := 26, I := 126150, TC := 1570500, TCP := 1258000, extras := { HD := 182397 } } =
+    { fed := 6663, prov := 2149, cpp := 6705, cpp2 := 0, ei := 2094 } := by decide
+
+example : Employer.ei 14000 3377 = 4728 := by decide
+
+example : deductions jan2024 { province := .AB, P := 24, I := 203405, TC := 1570500, TCP := 2188500, extras := { F1 := 284178, K3 := 116864, K3P := 98657 } } =
+    { fed := 10962, prov := 4466, cpp := 11235, cpp2 := 0, ei := 3377 } := by decide
+
+example : Employer.ei 14000 14912 = 20877 := by decide
+
+example : Retro.deductions jan2024 { pay := { province := .YT, P := 12, I := 827835, TC := 1570500, TCP := 1570500, F2 := 18492, extras := { HD := 551940 } }, R := 70464, N := 5 } =
+    { fed := 102370, prov := 44408, fedB := 14415, provB := 6329, cpp := 51714, cpp2 := 0, ei := 14912 } := by decide
+
+example : Employer.ei 14000 3738 = 5233 := by decide
+
+example : Quebec.deductions jan2024 { province := .ON, P := 26, I := 283175, TC := 1570500, TCP := 0, extras := { HD := 75794, F1 := 77874, K3 := 153743 } } =
+    { fed := 21669, cpp := 17262, cpp2 := 0, ei := 3738 } := by decide
+
+example : Employer.ei 14000 11620 = 16268 := by decide
+
+example : Commission.deductions jan2024 { province := .SK, TC := 1570500, TCP := 1849100, I1 := 6316209, E := 100000, G := 700000, extras := { F1 := 309768, K3 := 180471, K3P := 73161 } } =
+    { fed := 43635, prov := 35177, cpp := 41250, cpp2 := 0, ei := 11620 } := by decide
+
 /-! ## kinds1.json -/
 
 example : deductions jan2024 { province := .AB, P := 26, I := 346426, TC := 1570500, TCP := 2188500, PM := 4 } =

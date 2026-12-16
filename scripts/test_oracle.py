@@ -20,6 +20,7 @@ on = {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000}
 qc = {**on, "province": "QC"}
 com = {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": 1000000}
 ret = {**on, "RETRO": 100000, "RETRON": 5}
+opt = {**on, "option2": True, "n": 3, "IYTD": 400000}
 var = {"edition": "2027-01", "province": "QC", "P": 26, "n": 6, "GYTD": 1200000}
 dated = lambda *d: {**{k: v for k, v in on.items() if k != "edition"}, "date": list(d)}
 
@@ -33,6 +34,10 @@ refused = [
     ("F4 must not", [{**on, "B": 100000, "F4": 1}]),
     ("formulaClaims does not", [{**on, "B": 100000, "formulaClaims": True}, {**ret, "formulaClaims": True}]),
     ("RETRO cannot be given", [{**ret, "B": 100}, {**ret, "B1": 100}]),
+    ("option2 cannot be", [{**opt, "RETRO": 100, "RETRON": 2}, {**opt, "formulaClaims": True}]),
+    ("n must be from 1 to the number", [{**opt, "n": 0}, {**opt, "n": 27}]),
+    ("needs option2", [{**on, "IYTD": 5}, {**on, "M1": 5}]),
+    ("missing field IYTD", [{k: v for k, v in opt.items() if k != "IYTD"}]),
     ("RETRON must be", [{**ret, "RETRON": 0}]),
     ("RETRON needs", [{**on, "RETRON": 5}]),
     ("RETRO must be", [{**ret, "RETRO": 0}]),
@@ -49,7 +54,7 @@ refused = [
     ("unknown province", [{**on, "province": "XX"}]),
     ("unknown edition", [{**on, "edition": "2030-01"}]),
 ]
-accepted = [on, qc, com, var, ret, {**ret, "province": "QC"}, {**on, "PM": 12}, {**on, "PM": 0}, {**on, "B": 100000, "F3": 90000},
+accepted = [on, qc, com, var, ret, opt, {**opt, "province": "QC", "B": 5000}, {**ret, "province": "QC"}, {**on, "PM": 12}, {**on, "PM": 0}, {**on, "B": 100000, "F3": 90000},
             dated(2024, 2, 29), dated(2027, 12, 31)]
 for why, xs in refused:
     for x in xs:
@@ -66,6 +71,41 @@ for x, want in (({"B": 100000, "F3": 20000}, (8000, 4000)), ({"RETRO": 60000, "R
                 ({"RETRO": 300000, "RETRON": 60}, (30000, 15000))):
     a = ask({**low, **x})
     assert (a["fedBonus"], a["provBonus"]) == want, (x, a)
+
+# The fund credits are not in PDOC. Worked by hand from T4127: 15% of $4,000 is
+# $600 a year; 15% of $10,000 is over the $750 limit; 17.5% of $4,000 is $700.
+sk = {"edition": "2027-01", "province": "SK", "P": 12, "I": 600000}
+base = ask(sk)
+for x, fed, prov in (({"FUND": 400000}, 5000, 0), ({"FUND": 1000000}, 6250, 0), ({"FUNDP": 400000}, 0, 5833), ({"FUNDP": 1000000}, 0, 7292)):
+    a = ask({**sk, **x})
+    assert abs(base["fedTax"] - a["fedTax"] - fed) <= 1 and abs(base["provTax"] - a["provTax"] - prov) <= 1, (x, a)
+# In Quebec the abatement is on the tax before the fund credit.
+a, b = ask({**qc, "P": 12, "I": 600000}), ask({**qc, "P": 12, "I": 600000, "FUND": 1000000})
+assert a["T1"] - b["T1"] == 75000, (a, b)
+# Extra tax is only added at the end.
+a, b = ask(on), ask({**on, "L": 5000})
+assert (b["T"] - a["T"], a["netPay"] - b["netPay"], b["fedTax"] - a["fedTax"]) == (5000, 5000, 0), (a, b)
+
+# Option 2 over whole years. PDOC does not have it, so this compares it with
+# Option 1: on steady pay the year's tax must be the same to within a dollar,
+# and on any pay the year's tax must be the annual tax of the last period.
+def year(base, pays, bonuses={}):
+    s = dict.fromkeys(("IYTD", "F5AYTD", "M", "M1", "B1", "F5BYTD", "D", "D2", "D1", "PIYTD"), 0)
+    for n, pay in enumerate(pays, 1):
+        B = bonuses.get(n, 0)
+        a = ask({**base, "I": pay, "P": len(pays), "n": n, "option2": True, "B": B, **s})
+        assert "error" not in a, a
+        for k, v in (("IYTD", pay), ("F5AYTD", a["F5A"]), ("M", a["tax"]), ("M1", a["bonusTax"]), ("B1", B), ("F5BYTD", a["F5B"]),
+                     ("D", a["C"]), ("D2", a["C2"]), ("D1", a["EI"]), ("PIYTD", pay + B)):
+            s[k] += v
+    return s["M"] + s["M1"], a["annualTax"]
+for prov in ("ON", "BC", "AB", "YT", "QC"):
+    base = {"edition": "2027-01", "province": prov}
+    total, annual = year(base, [230000] * 26)
+    one = ask({**base, "P": 26, "I": 230000})
+    assert total == annual and abs(total - 26 * (one["fedTax"] + one.get("provTax", 0))) <= 100, (prov, total, annual, one)
+    total, annual = year(base, [150000 + 20000 * (n % 9) for n in range(24)], {12: 300000})
+    assert total == annual, (prov, total, annual)
 
 # Results confirmed by WebRAS, and formula claims on a commission.
 a = ask({**qc, "I": 441197, "B": 100})

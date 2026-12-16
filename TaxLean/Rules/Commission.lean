@@ -51,6 +51,14 @@ structure Input where
   D1 : Int := 0
   /-- `PM`: pensionable months. -/
   PM : Int := 12
+  /-- `F2`: alimony or maintenance payments for the year. -/
+  F2 : Int := 0
+  /-- `U1`: union dues for the year. -/
+  U1 : Int := 0
+  /-- `L`: extra tax on this payment that the employee asked for. -/
+  L : Int := 0
+  /-- Annual deductions and credits that most employees do not have. -/
+  extras : Extras := {}
 
 /-- The CPP basic exemption for this payment: the annual exemption times
 `N / 365`, third decimal dropped, and at least the weekly exemption. With no
@@ -82,8 +90,9 @@ def F5 (e : Edition) (x : Input) : Int :=
   + min (prorate e.cpp.max2 x.PM)
       (max 0 (roundDiv (e.cpp.rate2 * (x.I1 - prorate e.cpp.ympe x.PM)) 10000))
 
-/-- `A = I1 − F − F5 − E`. -/
-def A (e : Edition) (x : Input) : Int := x.I1 - x.FA - F5 e x - x.E
+/-- `A = I1 − F − F2 − F5 − U1 − HD − F1 − E`. -/
+def A (e : Edition) (x : Input) : Int := 
+  x.I1 - x.FA - x.F2 - F5 e x - x.U1 - x.extras.deductions - x.E
 
 /-- Annual base CPP contribution on `I1`, for the credit. From July 2025 the
 calculator takes year-to-date contributions if they are more. -/
@@ -99,11 +108,11 @@ def eiBase (e : Edition) (x : Input) : Int :=
 
 /-- `T1`: annual federal tax. -/
 def T1 (e : Edition) (x : Input) : Int :=
-  Annual.fedTax e x.TC (A e x) (cppBase e x) (eiBase e x) x.I1
+  Annual.fedTax e x.TC (A e x) (cppBase e x) (eiBase e x) x.I1 x.extras
 
 /-- `T2`: annual provincial tax. -/
 def T2 (e : Edition) (x : Input) : Int :=
-  Annual.provTax e x.province x.TCP (A e x) (cppBase e x) (eiBase e x) x.I1
+  Annual.provTax e x.province x.TCP (A e x) (cppBase e x) (eiBase e x) x.I1 x.extras
 
 /-- Federal tax on the payment: `T1 / (I1 / G)`. -/
 def fedTax (e : Edition) (x : Input) : Int := roundDiv (T1 e x * x.G) x.I1

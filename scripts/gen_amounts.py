@@ -38,7 +38,7 @@ def rule(r):
     if kind == "yukon":
         return ".yukon"
     if kind == "ontario":
-        return f".ontario {cents(r['surtax1'])} {cents(r['surtax2'])} {cents(r['reductionBase'])}"
+        return f".ontario {cents(r['surtax1'])} {cents(r['surtax2'])} {cents(r['reductionBase'])} {cents(r['dependant'])}"
     if kind == "bc":
         return (f".bc {cents(r['reductionBase'])} {cents(r['reductionStart'])} "
                 f"{cents(r['reductionEnd'])} {bp(r['reductionRate'])}")

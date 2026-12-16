@@ -15,8 +15,7 @@ rises:
   `$400,000`.
 * `BPAYT`, Yukon: equal to `BPAF`.
 
-T4127 rounds the result to the cent, half up. Net income `NI` is `A + HD`,
-and `HD` is always zero here, so `NI = A`.
+T4127 rounds the result to the cent, half up. Net income `NI` is `A + HD`.
 
 CRA's calculator does not do this. It uses the claim amount that is typed in,
 and shows the full amount by default. So nothing in this file is checked
@@ -79,13 +78,16 @@ def ClaimAntitone (e : Edition) : Prop :=
 
 namespace Deduction
 
-/-- `TC` when no federal TD1 is on file: `BPAF` at this employee's annual
-taxable income. -/
-def formulaTC (e : Edition) (x : Input) : Int := e.fed.BPAF (A e x)
+/-- `NI`: net income for the year. -/
+def NI (e : Edition) (x : Input) : Int := A e x + x.extras.HD
+
+/-- `TC` when no federal TD1 is on file: `BPAF` at this employee's net
+income. -/
+def formulaTC (e : Edition) (x : Input) : Int := e.fed.BPAF (NI e x)
 
 /-- `TCP` when no provincial TD1 is on file. -/
 def formulaTCP (e : Edition) (x : Input) : Int :=
-  (prov e x).claimAmount (formulaTC e x) (A e x)
+  (prov e x).claimAmount (formulaTC e x) (NI e x)
 
 /-- The same employee with `TC` and `TCP` set by the T4127 formulas, as for
 an employee who has filed no TD1. -/
@@ -99,7 +101,7 @@ theorem withFormulaClaims_idem (e : Edition) (x : Input) :
 
 /-- Below the income where `BPAF` starts to fall, the formula gives the full
 federal amount, which is what `basic` uses. -/
-theorem formulaTC_full (e : Edition) (x : Input) (h : A e x ≤ e.fed.bpaStart) :
+theorem formulaTC_full (e : Edition) (x : Input) (h : NI e x ≤ e.fed.bpaStart) :
     formulaTC e x = e.fed.bpaMax := by
   simp [formulaTC, FederalParams.BPAF, slideAmount, h]
 
@@ -108,12 +110,12 @@ end Deduction
 namespace Commission
 
 /-- `TC` for an employee paid by commission with no federal TD1: `BPAF` at
-the annual taxable income from Form TD1X. -/
-def formulaTC (e : Edition) (x : Input) : Int := e.fed.BPAF (A e x)
+the net income from Form TD1X. -/
+def formulaTC (e : Edition) (x : Input) : Int := e.fed.BPAF (A e x + x.extras.HD)
 
 /-- `TCP` for an employee paid by commission with no provincial TD1. -/
 def formulaTCP (e : Edition) (x : Input) : Int :=
-  (e.prov x.province).claimAmount (formulaTC e x) (A e x)
+  (e.prov x.province).claimAmount (formulaTC e x) (A e x + x.extras.HD)
 
 end Commission
 

@@ -64,6 +64,10 @@ and the health services fund.
 
     python3 scripts/gen_webras_employer.py
 
+`webras/cases-2027-01-fund-rate.csv` was made once, to find how WebRAS rounds
+the health services fund rate. Its `rules` column has the rates from before that
+rounding was known. So does case 6 of the employer file.
+
 ## `gen_webras_tests.py`
 
 Writes `TaxLean/Editions/QuebecWebras.lean` from the results in `webras/`:
@@ -149,6 +153,8 @@ Every other file was run headless with `pdoc_run.mjs`, pay date January 15
 | `2027-01/retro1.json` | 50 | Retroactive pay increases. Two result pages could not be read. Three known differences. The same runner fault typed `F` into the `F3` field in ten; those records now say `F3` |
 | `2027-01/retro2.json`, `retro3.json` | 32 | Increases that apply to 60 to 99 pay periods, which magnifies the rounding |
 | `2027-01/retro4.json` | 57 | More increases: year-to-date amounts, Quebec, `F`, annual income near `$5,000`, Yukon at low pay. Four are bonuses. One known difference |
+| `2027-01/extras1.json`, `extras2.json` | 82 | Extra tax, prescribed zone, other deductions and credits, alimony, and Ontario dependants, alone and together, for every kind of pay. PDOC refused one |
+| `<every other edition>/extras1.json` | 35 | The same, seven for each edition |
 | `<every other edition>/retro1.json` | 46 | Retroactive pay increases. One known difference, in July 2025 |
 | `2027-01/kinds2.json` | 114 | Bonus and commission, many at the CPP and EI ceilings |
 | `2026-01/kinds1.json` | 88 | Bonus, commission and pensionable months. Three known differences |

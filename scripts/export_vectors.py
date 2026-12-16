@@ -13,7 +13,7 @@ input, and writes vectors/<yyyy-mm>.jsonl. Each line has:
 
 A case with "B" is a pay with a bonus. A case with "RETRO" is a pay with a
 retroactive increase that applies to "RETRON" pay periods. A case with "G" and no "P" and "I" is
-a commission payment. "PM", "N" and "RETRON" are counts and "ER" is in parts per 10,000; everything else is
+a commission payment. "PM", "N", "RETRON" and "DEPENDANTS" are counts and "ER" is in parts per 10,000; everything else is
 cents.
 
 It stops if the oracle and PDOC disagree. Also writes vectors/amounts.json,
@@ -35,7 +35,8 @@ root = pathlib.Path(__file__).resolve().parent.parent
 oracle = str(root / ".lake/build/bin/oracle")
 KEYS = [("F", "F"), ("U1", "U1"), ("PIYTD", "PIYTD"), ("D_", "D"), ("D", "D"),
         ("D2", "D2"), ("D1", "D1"), ("IEYTD", "IEYTD"), ("TC", "TC"), ("TCP", "TCP"),
-        ("B", "B"), ("F3", "F3"), ("B1", "B1"), ("F4", "F4"), ("F5BYTD", "F5BYTD"), ("RETRO", "RETRO"),
+        ("B", "B"), ("F3", "F3"), ("B1", "B1"), ("F4", "F4"), ("F5BYTD", "F5BYTD"), ("RETRO", "RETRO"), ("L", "L"), ("HD", "HD"), ("F1", "F1"), ("F2", "F2"),
+        ("K3A", "K3"), ("K3PA", "K3P"),
         ("I1", "I1"), ("E", "E"), ("G", "G"), ("FA", "FA")]
 COUNTS = ("PM", "N", "ER", "RETRON")  # counts, not money
 BONUS_PAIRS = [("fedB", "fedBonus"), ("provB", "provBonus")]
@@ -72,6 +73,8 @@ for ydir in sorted((root / "pdoc").iterdir()):
                 x.update({"P": v["P"], "I": cents(v["I"])})
             x.update({name: cents(v[k]) for k, name in KEYS if v.get(k) is not None})
             x.update({k: v[k] for k in COUNTS if v.get(k) is not None})
+            if "CHILD" in v or "DIS" in v:
+                x["DEPENDANTS"] = v.get("CHILD", 0) + v.get("DIS", 0)
             inputs.append(x)
             pdoc.append({k: cents(v[k]) for k, _ in PAIRS + (BONUS_PAIRS if "B" in v or "RETRO" in v else []) + (EMPLOYER_PAIRS if "eiR" in v else [])
                          if not (v.get("province") == "QC" and k in ("prov", "provB"))})
@@ -116,6 +119,32 @@ with open(out / "formula-claims.jsonl", "w") as fh:
         fh.write(json.dumps({"input": x, "expected": e}) + "\n")
 print("formula-claims", len(cases), "vectors")
 summary["formula-claims.jsonl"] = {"checked against": None, "cases": len(cases)}
+
+# Pay that varies, T4127 Option 2, and labour-sponsored fund credits. PDOC has
+# neither, so these follow the T4127 text.
+rng = random.Random(2029)
+cases = []
+for e in amounts:
+    for prov in ("AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "SK", "YT", "QC"):
+        for i in range(4):
+            P = rng.choice([12, 24, 26, 52])
+            n = [1, P, rng.randint(2, P - 1), rng.randint(2, P - 1)][i]
+            usual = rng.randint(2500000, 16000000) // P
+            before = (n - 1) * usual
+            now = usual * rng.randint(40, 180) // 100
+            x = {"edition": e["effective"][:7], "province": prov, "option2": True, "P": P, "n": n, "I": now, "IYTD": before,
+                 "PIYTD": before, "M": before * rng.randint(5, 25) // 100, "F5AYTD": before // 110}
+            if i == 2: x.update(B=rng.randint(50000, 1000000), F3=10000, F=now // 15, FYTD=before // 15)
+            if i == 3: x.update(B1=500000, F4=20000, F5BYTD=4000, M1=120000, U1=2000, U1YTD=2000 * (n - 1), HD=rng.randint(1000, 300000))
+            cases.append(x)
+    for prov in ("MB", "NB", "NS", "SK", "ON", "QC"):
+        for cost in (200000, 2000000):
+            cases.append({"edition": e["effective"][:7], "province": prov, "P": 26, "I": 300000, "FUND": cost, "FUNDP": cost})
+with open(out / "t4127-only.jsonl", "w") as fh:
+    for x, o in zip(cases, run(cases)):
+        fh.write(json.dumps({"input": x, "expected": o}) + "\n")
+print("t4127-only", len(cases), "vectors")
+summary["t4127-only.jsonl"] = {"checked against": None, "cases": len(cases)}
 
 # Quebec income tax and QPIP.
 

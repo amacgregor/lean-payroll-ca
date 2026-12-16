@@ -32,19 +32,19 @@ same factors as the oracle on the conformance vectors.
    statutory tax and never below it. See `TaxLean/Editions/QuebecTax.lean`.
 3. **Findings about one edition's amounts.** For example, the largest drop
    in computed tax when income rises. See `TaxLean/Editions/*/Findings.lean`.
-4. **Agreement with CRA's online calculator (PDOC).** 3,033 recorded PDOC
+4. **Agreement with CRA's online calculator (PDOC).** 3,149 recorded PDOC
    results are replayed against the rules, to the cent. See `pdoc/` and
    `TaxLean/Editions/*/Pdoc.lean`.
 5. **Agreement with Revenu Québec's worked examples.** The regular-pay and
    retroactive-pay examples in the 2024 to 2027 guides are replayed to the
    cent. See `TaxLean/Editions/QuebecTax.lean`.
-6. **Agreement with Revenu Québec's calculator (WebRAS).** 58 results entered
+6. **Agreement with Revenu Québec's calculator (WebRAS).** 77 results entered
    by hand, for 2026 and 2027, are replayed to the cent: regular pay, bonuses,
    pay that varies, and extra credits and deductions. See `webras/` and
    `TaxLean/Editions/QuebecWebras.lean`.
 7. **Employer amounts.** Employer CPP and EI are checked against PDOC's
-   remittance summary. Employer QPIP and the health services fund are checked
-   against two WebRAS results. See `TaxLean/Rules/Employer.lean`.
+   remittance summary. Employer QPIP is checked
+   against 11 WebRAS results, and the health services fund rate against 21. See `TaxLean/Rules/Employer.lean`.
 
 ## Layout
 
@@ -55,6 +55,8 @@ same factors as the oracle on the conformance vectors.
 | `TaxLean/Rules/Bonus.lean` | A pay with a bonus |
 | `TaxLean/Rules/Retro.lean` | A pay with a retroactive increase |
 | `TaxLean/Rules/Commission.lean` | A commission payment (Form TD1X) |
+| `TaxLean/Rules/Extras.lean` | Deductions and credits from Form TD1 or a tax services office: `HD`, `F1`, `K3`, `K3P`, `LCF`, `LCP`, and Ontario dependants |
+| `TaxLean/Rules/Cumulative.lean` | Pay that varies: T4127 Option 2 |
 | `TaxLean/Rules/Employer.lean` | What the employer pays: EI, QPIP and Quebec's health services fund |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
 | `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |
@@ -106,6 +108,8 @@ A full build takes a few minutes. Most of that is the `Verified.lean` files.
   calculator they were checked against. In a checked file, only the amounts in
   `pdoc` or `webras` were compared with the calculator. The other factors in
   `expected` come from the rules.
+* `vectors/t4127-only.jsonl` has cases that no calculator can check: pay that
+  varies by Option 2 (`"option2": true`) and labour-sponsored fund credits.
 * `vectors/formula-claims.jsonl` has cases with `"formulaClaims": true`: the
   claim amounts `TC` and `TCP` are not given, and come from the T4127
   formulas for an employee with no TD1 (`BPAF`, `BPAMB`, `BPAYT`), for salary
@@ -118,7 +122,8 @@ A full build takes a few minutes. Most of that is the `Verified.lean` files.
 Use integer arithmetic. The rules round each product of a rate and an
 amount to the cent, half up: `roundDiv n d = (2n + d) / (2d)`, with floor
 division. The specification to port is `Deduction.lean`, `Bonus.lean`,
-`Retro.lean` and `Commission.lean` in `TaxLean/Rules/`.
+`Retro.lean`, `Commission.lean`, `Extras.lean` and `Cumulative.lean` in
+`TaxLean/Rules/`.
 
 ## Add an edition
 
@@ -171,8 +176,16 @@ When one gets a new surtax, premium, reduction or credit:
   January 2027 and one in July 2025).
 * One January 2026 amount is fitted to PDOC and differs from the T4127 text:
   Prince Edward Island's fifth threshold (see `amounts/2026-01.json`).
-* Factors that are always zero: `F1`, `F2`, `HD`, `K3`, `K3P`, `L`, `LCF`,
-  `LCP` and `Y`.
+* PDOC has no fields for labour-sponsored fund credits (`LCF`, `LCP`) and does
+  not have Option 2, the method for pay that varies. Those rules follow the
+  T4127 text only. T4127 does not say how to round Option 2; the rules round
+  as in Option 1.
+* British Columbia's tax reduction is tested on income before the prescribed
+  zone deduction `HD`, as PDOC does. T4127 says to use `A`, which is after it.
+* `K3` and `K3P` are amounts of tax credit, as in PDOC. For an amount of
+  medical expenses or donations, work out the credit first.
+* Not covered: taxable benefits, pension income, income on a reserve, employees
+  exempt from CPP or EI, and Quebec income tax on commissions.
 * The basic personal amounts that depend on income (`BPAF`, Manitoba's
   `BPAMB`, Yukon's `BPAYT`, Nova Scotia's until June 2025) follow the T4127 text
   only (`TaxLean/Rules/Claims.lean`). PDOC uses the claim amount typed in
@@ -181,7 +194,7 @@ When one gets a new surtax, premium, reduction or credit:
   `formulaClaims` with a bonus.
 * The take-home proofs in `Slow.lean` cover Ontario and British Columbia
   for some editions only.
-* How WebRAS rounds (`QuebecTax.Webras`) was inferred from 58 results for 2026
+* How WebRAS rounds (`QuebecTax.Webras`) was inferred from 67 pay results for 2026
   and 2027. WebRAS no longer offers 2024 or 2025, so those years are checked
   against the guides' examples only. The examples round more steps
   (`QuebecTax.regular`) and can differ from WebRAS by a cent.
@@ -216,3 +229,9 @@ When one gets a new surtax, premium, reduction or credit:
   much on a $378.15 increase over 9 weekly pays of $763.16. The rules follow PDOC.
 * Quebec income tax on a retroactive increase is the same as on a bonus. It
   has not been checked in WebRAS as a separate case.
+* For the health services fund rate, WebRAS rounds the payroll in millions (`S`)
+  to two decimals before it works out the rate. TP-1015.F does not mention this
+  step. The rate can be 0.01% different, and the rules follow WebRAS. The oracle
+  gives both: `HSFRATE` and `HSFRATEGuide`. For the primary and manufacturing
+  sectors one WebRAS result was checked, and it does not show this rounding;
+  the rules assume it is the same.

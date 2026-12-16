@@ -161,9 +161,10 @@ inductive ProvRule where
   /-- Yukon: the Canada employment credit `K4P`, at the lowest territorial
   rate on the federal `CEA`. -/
   | yukon
-  /-- Ontario: surtax thresholds on `T4`, and the tax reduction base `S2`.
+  /-- Ontario: surtax thresholds on `T4`, the tax reduction base `S2`, and
+  what each dependant adds to the reduction.
   The health premium has no yearly amounts. Cents. -/
-  | ontario (surtax1 surtax2 reductionBase : Int)
+  | ontario (surtax1 surtax2 reductionBase dependant : Int)
   /-- British Columbia: tax reduction `S2`, the income where it starts to
   shrink, the income where it reaches zero (cents), and the rate at which it
   shrinks (basis points). -/

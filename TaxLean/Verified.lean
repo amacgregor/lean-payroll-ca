@@ -69,7 +69,7 @@ macro "unfold_edition " e:ident : tactic =>
       FederalParams.BPAF, ClaimBounds, ClaimAntitone, ProvinceParams.claimAmount, slideAmount,
       MaximumsConsistent, CMono, EIMono, C2ZeroBelowYmpe, NetPayNonneg,
       basic, netPay, fedTax, provTax, T1, T3, T2, T4, V1, V2, S, K1, K2, K4, K1P, K2P, K4P, K5P,
-      fedLow, provLow, Deduction.prov, cppCreditBase, eiCreditBase, cppRunning, eiRunning, EIuncapped, A, taxablePeriod, F5,
+      fedLow, provLow, Extras.LCF, Extras.LCP, Extras.deductions, ProvRule.withDependants, Deduction.prov, cppCreditBase, eiCreditBase, cppRunning, eiRunning, EIuncapped, A, taxablePeriod, F5,
       C, C2, W, EI, cppExemption, cppMaxTotal, cppMaxBase, cppMax2, cppYmpe, prorate,
       ProvRule.V1, ProvRule.V2, ProvRule.S, ProvRule.K4P, ProvRule.K5P, ProvRule.healthPremium,
       over, lesser, cppRegular, ↓reduceIte, roundDiv])

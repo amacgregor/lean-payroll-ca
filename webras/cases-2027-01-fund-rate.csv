@@ -1,0 +1,11 @@
+case,why,pay periods,gross pay,total payroll,sector,rules: health services fund rate,WebRAS: health services fund rate
+1,how the rate is rounded,26,3000.00,1221470.00,general,1.74,1.73
+2,how the rate is rounded,26,3000.00,1195424.28,general,1.73,1.73
+3,how the rate is rounded,26,3000.00,4791637.00,general,3.11,3.10
+4,how the rate is rounded,26,3000.00,1924961.00,general,2.01,2.00
+5,how the rate is rounded,26,3000.00,7110003.11,general,4.00,4.00
+6,how the rate is rounded,26,3000.00,1273580.00,general,1.76,1.75
+7,how the rate is rounded,26,3000.00,5103700.00,general,3.23,3.22
+8,how the rate is rounded,26,3000.00,1065138.11,general,1.68,1.68
+9,just below a step of S,26,3000.00,2814999.99,general,2.35,2.34
+10,at a step of S,26,3000.00,2815000.00,general,2.35,2.35

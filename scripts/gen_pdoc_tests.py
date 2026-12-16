@@ -15,10 +15,11 @@ import json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 FIELDS = [("F", "F"), ("U1", "U1"), ("PIYTD", "PIYTD"), ("D_", "D"), ("D", "D"),
-          ("D2", "D2"), ("D1", "D1"), ("IEYTD", "IEYTD"), ("PM", "PM")]
+          ("D2", "D2"), ("D1", "D1"), ("IEYTD", "IEYTD"), ("PM", "PM"), ("F2", "F2")]
 COUNTS = ("PM", "N")  # counts, not money
 BONUS = ("B", "F3", "B1", "F4", "F5BYTD")
 COMMISSION = ("I1", "E", "G", "FA", "PIYTD", "D", "D2", "D1", "PM")
+EXTRAS = (("HD", "HD"), ("F1", "F1"), ("K3A", "K3"), ("K3PA", "K3P"))  # annual
 OUT = ("fed", "prov", "cpp", "cpp2", "ei")
 
 def basic_amounts(name):
@@ -61,6 +62,10 @@ for ydir in sorted((root / "pdoc").iterdir()):
             amount = lambda k: v[k] if k in COUNTS else cents(v[k])
             claims = [f"TC := {cents(v['TC']) if v.get('TC') is not None else tc0}",
                       f"TCP := {cents(v['TCP']) if v.get('TCP') is not None else basics.get(prov, 0)}"]
+            extras = [f"{lean} := {cents(v[k])}" for k, lean in EXTRAS if v.get(k) is not None]
+            if "CHILD" in v or "DIS" in v:
+                extras.append(f"dependants := {v.get('CHILD', 0) + v.get('DIS', 0)}")
+            extras = [f"extras := {{ {', '.join(extras)} }}"] if extras else []
             qc = prov == "QC"  # the Quebec rules ignore province and TCP
             outs = [k for k in OUT if not (qc and k == "prov")]
             if qc:
@@ -71,12 +76,13 @@ for ydir in sorted((root / "pdoc").iterdir()):
                 args += [f"{k} := {amount(k)}" for k in COMMISSION if v.get(k) is not None]
                 if v.get("N") is not None:
                     args.append(f"N := some {v['N']}")
+                args += extras
                 out += [f"example : {"Quebec.commission" if qc else "Commission.deductions"} {name} {{ {', '.join(args)} }} =",
                         f"    {{ {res} }} := by decide", ""]
                 n += 1
                 continue
             args = [f"province := .{prov}", f"P := {v['P']}", f"I := {cents(v['I'])}"] + claims
-            args += [f"{lean} := {amount(k)}" for k, lean in FIELDS if k in v]
+            args += [f"{lean} := {amount(k)}" for k, lean in FIELDS if k in v] + extras
             if "B" in v or "RETRO" in v:
                 retro = "RETRO" in v
                 bonus = ", ".join(f"{k} := {cents(v[k])}" for k in BONUS if v.get(k) is not None)

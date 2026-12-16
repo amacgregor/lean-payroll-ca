@@ -807,6 +807,415 @@ example : Employer.ei 12500 3871 = 4839 := by decide
 example : Quebec.commission jan2027 { province := .ON, TC := 1687900, TCP := 0, I1 := 6000000, E := 100000, G := 300100, N := some 14 } =
     { fed := 21043, cpp := 18061, cpp2 := 0, ei := 3871 } := by decide
 
+/-! ## extras1.json -/
+
+example : Employer.ei 14000 9840 = 13776 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 600000, TC := 1687900, TCP := 1326100 } =
+    { fed := 62665, prov := 33139, cpp := 32823, cpp2 := 0, ei := 9840 } := by decide
+
+example : Employer.ei 14000 9840 = 13776 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 600000, TC := 1687900, TCP := 1326100 } =
+    { fed := 62665, prov := 33139, cpp := 32823, cpp2 := 0, ei := 9840 } := by decide
+
+example : Employer.ei 14000 9840 = 13776 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 600000, TC := 1687900, TCP := 1326100, extras := { HD := 240011 } } =
+    { fed := 58565, prov := 31309, cpp := 32823, cpp2 := 0, ei := 9840 } := by decide
+
+example : Employer.ei 14000 9840 = 13776 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 600000, TC := 1687900, TCP := 1326100, extras := { F1 := 120007 } } =
+    { fed := 60615, prov := 32224, cpp := 32823, cpp2 := 0, ei := 9840 } := by decide
+
+example : Employer.ei 14000 9840 = 13776 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 600000, TC := 1687900, TCP := 1326100, F2 := 10003 } =
+    { fed := 60615, prov := 32224, cpp := 32823, cpp2 := 0, ei := 9840 } := by decide
+
+example : Employer.ei 14000 9840 = 13776 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 600000, TC := 1687900, TCP := 1326100, extras := { K3 := 100003 } } =
+    { fed := 54332, prov := 33139, cpp := 32823, cpp2 := 0, ei := 9840 } := by decide
+
+example : Employer.ei 14000 9840 = 13776 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 600000, TC := 1687900, TCP := 1326100, extras := { K3P := 200009 } } =
+    { fed := 62665, prov := 16472, cpp := 32823, cpp2 := 0, ei := 9840 } := by decide
+
+example : Employer.ei 14000 9840 = 13776 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 600000, TC := 1687900, TCP := 1326100, extras := { dependants := 1 } } =
+    { fed := 62665, prov := 33139, cpp := 32823, cpp2 := 0, ei := 9840 } := by decide
+
+example : Employer.ei 14000 9840 = 13776 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 600000, TC := 1687900, TCP := 1326100, extras := { dependants := 2 } } =
+    { fed := 62665, prov := 33139, cpp := 32823, cpp2 := 0, ei := 9840 } := by decide
+
+example : Employer.ei 14000 2460 = 3444 := by decide
+
+example : deductions jan2027 { province := .BC, P := 26, I := 150000, TC := 1687900, TCP := 1321600, extras := { HD := 401575 } } =
+    { fed := 7476, prov := 3248, cpp := 7851, cpp2 := 0, ei := 2460 } := by decide
+
+example : Employer.ei 14000 2460 = 3444 := by decide
+
+example : deductions jan2027 { province := .BC, P := 26, I := 150000, TC := 1687900, TCP := 1321600, extras := { F1 := 401575 } } =
+    { fed := 7476, prov := 2698, cpp := 7851, cpp2 := 0, ei := 2460 } := by decide
+
+example : Employer.ei 14000 11480 = 16072 := by decide
+
+example : deductions jan2027 { province := .AB, P := 24, I := 700000, TC := 1687900, TCP := 2322500, extras := { K3P := 300000 } } =
+    { fed := 122985, prov := 43077, cpp := 39411, cpp2 := 0, ei := 11480 } := by decide
+
+example : Employer.ei 14000 6560 = 9184 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 400000, TC := 1687900, TCP := 1326100, extras := { dependants := 3 } } =
+    { fed := 30608, prov := 3750, cpp := 21323, cpp2 := 0, ei := 6560 } := by decide
+
+example : Employer.ei 14000 3225 = 4515 := by decide
+
+example : Quebec.deductions jan2027 { province := .ON, P := 26, I := 250000, TC := 1687900, TCP := 0, extras := { K3 := 150001 } } =
+    { fed := 14787, cpp := 14902, cpp2 := 0, ei := 3225 } := by decide
+
+example : Employer.ei 14000 3225 = 4515 := by decide
+
+example : Quebec.deductions jan2027 { province := .ON, P := 26, I := 250000, TC := 1687900, TCP := 0, F2 := 12345, extras := { HD := 200000, F1 := 99999 } } =
+    { fed := 15907, cpp := 14902, cpp2 := 0, ei := 3225 } := by decide
+
+example : Employer.ei 14000 492 = 689 := by decide
+
+example : deductions jan2027 { province := .ON, P := 52, I := 30000, TC := 1687900, TCP := 1326100, extras := { F1 := 1600000 } } =
+    { fed := 0, prov := 0, cpp := 1338, cpp2 := 0, ei := 492 } := by decide
+
+example : Employer.ei 14000 4920 = 6888 := by decide
+
+example : deductions jan2027 { province := .MB, P := 12, I := 300000, TC := 1687900, TCP := 1578000, extras := { K3 := 5000000, K3P := 5000000 } } =
+    { fed := 0, prov := 0, cpp := 15573, cpp2 := 0, ei := 4920 } := by decide
+
+example : Employer.ei 14000 4462 = 6247 := by decide
+
+example : deductions jan2027 { province := .AB, P := 52, I := 272069, TC := 1687900, TCP := 2322500, F := 22672, F2 := 18676, extras := { HD := 175102, K3 := 402275 } } =
+    { fed := 24614, prov := 15783, cpp := 15257, cpp2 := 0, ei := 4462 } := by decide
+
+example : Employer.ei 14000 15522 = 21731 := by decide
+
+example : deductions jan2027 { province := .BC, P := 12, I := 946452, TC := 1687900, TCP := 1321600, U1 := 3000, F2 := 20422 } =
+    { fed := 127916, prov := 55306, cpp := 52744, cpp2 := 0, ei := 15522 } := by decide
+
+example : Employer.ei 14000 7737 = 10832 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .MB, P := 26, I := 192171, TC := 1687900, TCP := 1578000, extras := { HD := 617306, F1 := 296526, K3 := 377803 } }, B := 279559 } =
+    { fed := 0, prov := 8945, fedB := 0, provB := 27970, cpp := 26351, cpp2 := 0, ei := 7737 } := by decide
+
+example : Employer.ei 14000 12309 = 17233 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .NB, P := 12, I := 651502, TC := 1687900, TCP := 1401900, F2 := 41754, extras := { K3 := 27442 } }, R := 99014, N := 14 } =
+    { fed := 61824, prov := 49168, fedB := 20281, provB := 13852, cpp := 41477, cpp2 := 0, ei := 12309 } := by decide
+
+example : Employer.ei 14000 4497 = 6296 := by decide
+
+example : deductions jan2027 { province := .NL, P := 24, I := 274193, TC := 1687900, TCP := 1549500, extras := { F1 := 696562, K3P := 90148 } } =
+    { fed := 20860, prov := 13182, cpp := 14928, cpp2 := 0, ei := 4497 } := by decide
+
+example : Employer.ei 14000 5451 = 7631 := by decide
+
+example : deductions jan2027 { province := .NS, P := 52, I := 332363, TC := 1687900, TCP := 1235000, extras := { HD := 294334, F1 := 15940, K3 := 145654 } } =
+    { fed := 54800, prov := 46511, cpp := 18724, cpp2 := 0, ei := 5451 } := by decide
+
+example : Employer.ei 14000 9954 = 13936 := by decide
+
+example : deductions jan2027 { province := .NT, P := 12, I := 606950, TC := 1687900, TCP := 1867200, F := 50579, extras := { F1 := 745342, K3P := 104409 } } =
+    { fed := 41702, prov := 9705, cpp := 33223, cpp2 := 0, ei := 9954 } := by decide
+
+example : Employer.ei 14000 7108 = 9951 := by decide
+
+example : deductions jan2027 { province := .NU, P := 24, I := 433434, TC := 1687900, TCP := 2017000, U1 := 3000, F2 := 29592, extras := { HD := 770047, F1 := 758108, K3 := 289446, K3P := 261031 } } =
+    { fed := 26488, prov := 1139, cpp := 24084, cpp2 := 0, ei := 7108 } := by decide
+
+example : Employer.ei 14000 21342 = 29879 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 52, I := 247882, TC := 1687900, TCP := 1326100, F2 := 5482, extras := { K3 := 236602, K3P := 252585, dependants := 2 } }, B := 1053449 } =
+    { fed := 31417, prov := 13064, fedB := 271172, provB := 139674, cpp := 74439, cpp2 := 0, ei := 21342 } := by decide
+
+example : Employer.ei 14000 6335 = 8869 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .PE, P := 26, I := 272786, TC := 1687900, TCP := 1500000, extras := { HD := 709929, K3 := 202515, K3P := 522100 } }, R := 113477, N := 10 } =
+    { fed := 14522, prov := 247, fedB := 22478, provB := 14785, cpp := 21436, cpp2 := 0, ei := 6335 } := by decide
+
+example : Employer.ei 14000 2524 = 3534 := by decide
+
+example : deductions jan2027 { province := .SK, P := 26, I := 153899, TC := 1687900, TCP := 2141100, extras := { HD := 743905, K3 := 185707, K3P := 75303 } } =
+    { fed := 0, prov := 499, cpp := 8075, cpp2 := 0, ei := 2524 } := by decide
+
+example : Employer.ei 14000 6424 = 8994 := by decide
+
+example : deductions jan2027 { province := .YT, P := 26, I := 391713, TC := 1687900, TCP := 1687900, extras := { K3 := 159228, K3P := 398257 } } =
+    { fed := 45975, prov := 7917, cpp := 21749, cpp2 := 0, ei := 6424 } := by decide
+
+example : Employer.ei 14000 13305 = 18627 := by decide
+
+example : Quebec.deductions jan2027 { province := .ON, P := 12, I := 1031383, TC := 1687900, TCP := 0, F := 85948, extras := { F1 := 423754 } } =
+    { fed := 103860, cpp := 63140, cpp2 := 0, ei := 13305 } := by decide
+
+example : Employer.ei 14000 3412 = 4777 := by decide
+
+example : deductions jan2027 { province := .AB, P := 52, I := 208063, TC := 1687900, TCP := 2322500, U1 := 3000, F2 := 18752, extras := { HD := 498273, F1 := 260030, K3P := 561194 } } =
+    { fed := 21078, prov := 0, cpp := 11577, cpp2 := 0, ei := 3412 } := by decide
+
+example : Employer.ei 14000 24808 = 34731 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .BC, P := 52, I := 379405, TC := 1687900, TCP := 1321600, extras := { HD := 385455, F1 := 449475, K3 := 538868, K3P := 27955 } }, B := 1133267 } =
+    { fed := 56759, prov := 32451, fedB := 325375, provB := 181245, cpp := 86592, cpp2 := 0, ei := 24808 } := by decide
+
+example : Employer.ei 14000 4081 = 5713 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .MB, P := 52, I := 75138, TC := 1687900, TCP := 1578000, extras := { HD := 285079, K3 := 258323, K3P := 195360 } }, R := 173728, N := 18 } =
+    { fed := 0, prov := 0, fedB := 2882, provB := 13445, cpp := 13922, cpp2 := 0, ei := 4081 } := by decide
+
+example : Employer.ei 14000 13275 = 18585 := by decide
+
+example : deductions jan2027 { province := .NB, P := 24, I := 809473, TC := 1687900, TCP := 1401900, F2 := 23769, extras := { HD := 565095, K3 := 91669 } } =
+    { fed := 135042, prov := 94124, cpp := 45706, cpp2 := 0, ei := 13275 } := by decide
+
+example : Employer.ei 14000 1124 = 1574 := by decide
+
+example : deductions jan2027 { province := .NL, P := 52, I := 68513, TC := 1687900, TCP := 1549500, extras := { F1 := 408575, K3 := 334366 } } =
+    { fed := 0, prov := 2278, cpp := 3553, cpp2 := 0, ei := 1124 } := by decide
+
+example : Employer.ei 14000 5683 = 7956 := by decide
+
+example : deductions jan2027 { province := .NS, P := 26, I := 346501, TC := 1687900, TCP := 1235000, F := 28875, extras := { HD := 389625, F1 := 169180, K3 := 166965 } } =
+    { fed := 26176, prov := 31221, cpp := 19150, cpp2 := 0, ei := 5683 } := by decide
+
+example : Employer.ei 14000 8414 = 11780 := by decide
+
+example : deductions jan2027 { province := .NT, P := 26, I := 513024, TC := 1687900, TCP := 1867200, U1 := 3000, F2 := 3543, extras := { F1 := 878353 } } =
+    { fed := 68772, prov := 31062, cpp := 28725, cpp2 := 0, ei := 8414 } := by decide
+
+example : Employer.ei 14000 31679 = 44351 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .NU, P := 12, I := 293864, TC := 1687900, TCP := 2017000, F2 := 18040, extras := { K3 := 176456 } }, B := 1637809 } =
+    { fed := 0, prov := 3498, fedB := 207364, provB := 60681, cpp := 109394, cpp2 := 0, ei := 31679 } := by decide
+
+example : Employer.ei 14000 7580 = 10612 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 52, I := 369906, TC := 1687900, TCP := 1326100, extras := { K3P := 169275, dependants := 1 } }, R := 92318, N := 18 } =
+    { fed := 68816, prov := 37517, fedB := 26753, provB := 17499, cpp := 26191, cpp2 := 0, ei := 7580 } := by decide
+
+example : Employer.ei 14000 12963 = 18148 := by decide
+
+example : deductions jan2027 { province := .PE, P := 12, I := 790444, TC := 1687900, TCP := 1500000, F2 := 38407, extras := { F1 := 298345, K3 := 97062, K3P := 277266 } } =
+    { fed := 79997, prov := 52403, cpp := 43773, cpp2 := 0, ei := 12963 } := by decide
+
+example : Employer.ei 14000 5197 = 7276 := by decide
+
+example : deductions jan2027 { province := .SK, P := 26, I := 316860, TC := 1687900, TCP := 2141100, F2 := 15413, extras := { HD := 571976, F1 := 754746, K3 := 434889, K3P := 472119 } } =
+    { fed := 6561, prov := 0, cpp := 17445, cpp2 := 0, ei := 5197 } := by decide
+
+example : Employer.ei 14000 2919 = 4087 := by decide
+
+example : deductions jan2027 { province := .YT, P := 24, I := 177964, TC := 1687900, TCP := 1687900, F := 14830, F2 := 5771, extras := { F1 := 641729, K3 := 92499, K3P := 588612 } } =
+    { fed := 1965, prov := 0, cpp := 9394, cpp2 := 0, ei := 2919 } := by decide
+
+example : Employer.ei 14000 7542 = 10559 := by decide
+
+example : Quebec.deductions jan2027 { province := .ON, P := 12, I := 584667, TC := 1687900, TCP := 0, U1 := 3000, extras := { F1 := 87336 } } =
+    { fed := 47651, cpp := 34997, cpp2 := 0, ei := 7542 } := by decide
+
+example : Employer.ei 14000 33203 = 46484 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .AB, P := 12, I := 295499, TC := 1687900, TCP := 2322500, extras := { HD := 716279, F1 := 475093, K3 := 35808, K3P := 90709 } }, B := 1729075 } =
+    { fed := 141, prov := 0, fedB := 224217, provB := 20391, cpp := 114736, cpp2 := 0, ei := 33203 } := by decide
+
+example : Employer.ei 14000 6235 = 8729 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 52, I := 306057, TC := 1687900, TCP := 1321600, extras := { HD := 210452, F1 := 616775, K3P := 535933 } }, R := 74171, N := 7 } =
+    { fed := 48085, prov := 11946, fedB := 19252, provB := 10885, cpp := 21476, cpp2 := 0, ei := 6235 } := by decide
+
+example : Employer.ei 14000 7610 = 10654 := by decide
+
+example : deductions jan2027 { province := .MB, P := 26, I := 464045, TC := 1687900, TCP := 1578000, F2 := 1806, extras := { HD := 772499, F1 := 550157, K3P := 281877 } } =
+    { fed := 55980, prov := 30060, cpp := 25909, cpp2 := 0, ei := 7610 } := by decide
+
+example : Employer.ei 14000 7111 = 9955 := by decide
+
+example : deductions jan2027 { province := .NB, P := 26, I := 433588, TC := 1687900, TCP := 1401900, F2 := 23115, extras := { F1 := 265718, K3 := 518086, K3P := 76578 } } =
+    { fed := 33837, prov := 36257, cpp := 24157, cpp2 := 0, ei := 7111 } := by decide
+
+example : Employer.ei 14000 3441 = 4817 := by decide
+
+example : Commission.deductions jan2027 { province := .AB, TC := 1687900, TCP := 2322500, I1 := 5875569, E := 379717, G := 209841, FA := 45739, extras := { F1 := 294676, K3P := 313638 } } =
+    { fed := 14497, prov := 0, cpp := 11679, cpp2 := 0, ei := 3441 } := by decide
+
+example : Employer.ei 14000 5313 = 7438 := by decide
+
+example : Commission.deductions jan2027 { province := .NS, TC := 1687900, TCP := 1235000, I1 := 7126608, E := 761971, G := 323936, extras := { F1 := 502162, K3 := 534293 } } =
+    { fed := 0, prov := 23711, cpp := 18239, cpp2 := 0, ei := 5313 } := by decide
+
+example : Employer.ei 14000 9905 = 13867 := by decide
+
+example : Commission.deductions jan2027 { province := .SK, TC := 1687900, TCP := 2141100, I1 := 11475416, E := 1015816, G := 603969, extras := { K3P := 159020 } } =
+    { fed := 74070, prov := 39395, cpp := 34341, cpp2 := 0, ei := 9905 } := by decide
+
+example : Employer.ei 14000 8327 = 11658 := by decide
+
+example : Commission.deductions jan2027 { province := .MB, TC := 1687900, TCP := 1578000, I1 := 11678034, E := 331760, G := 507740, extras := { K3 := 117167, K3P := 302121 } } =
+    { fed := 63997, prov := 38032, cpp := 28808, cpp2 := 0, ei := 8327 } := by decide
+
+example : Employer.ei 14000 19668 = 27535 := by decide
+
+example : Commission.deductions jan2027 { province := .NU, TC := 1687900, TCP := 2017000, I1 := 9594232, E := 458101, G := 1199279, FA := 46299 } =
+    { fed := 140817, prov := 44642, cpp := 68572, cpp2 := 0, ei := 19668 } := by decide
+
+example : Employer.ei 14000 7507 = 10510 := by decide
+
+example : Quebec.commission jan2027 { province := .ON, TC := 1687900, TCP := 0, I1 := 13966040, E := 1477243, G := 581918, extras := { K3 := 136995 } } =
+    { fed := 59069, cpp := 36237, cpp2 := 0, ei := 7507 } := by decide
+
+example : Employer.ei 14000 16358 = 22901 := by decide
+
+example : Commission.deductions jan2027 { province := .NL, TC := 1687900, TCP := 1549500, I1 := 13963931, E := 527264, G := 997423, extras := { K3 := 435833 } } =
+    { fed := 118138, prov := 110129, cpp := 56965, cpp2 := 0, ei := 16358 } := by decide
+
+example : Employer.ei 14000 4405 = 6167 := by decide
+
+example : Commission.deductions jan2027 { province := .PE, TC := 1687900, TCP := 1500000, I1 := 4566379, E := 464469, G := 268610, extras := { F1 := 888007, K3P := 343239 } } =
+    { fed := 8686, prov := 0, cpp := 15058, cpp2 := 0, ei := 4405 } := by decide
+
+example : Employer.ei 14000 7660 = 10724 := by decide
+
+example : Commission.deductions jan2027 { province := .BC, TC := 1687900, TCP := 1321600, I1 := 10742370, E := 129972, G := 467059, FA := 244276, extras := { F1 := 835399 } } =
+    { fed := 52927, prov := 22578, cpp := 26469, cpp2 := 0, ei := 7660 } := by decide
+
+example : Employer.ei 14000 12282 = 17195 := by decide
+
+example : Commission.deductions jan2027 { province := .NT, TC := 1687900, TCP := 1867200, I1 := 11233373, E := 250182, G := 748891, extras := { F1 := 23086, K3 := 53359, K3P := 374351 } } =
+    { fed := 97105, prov := 18261, cpp := 42674, cpp2 := 0, ei := 12282 } := by decide
+
+example : Employer.ei 14000 9174 = 12844 := by decide
+
+example : Commission.deductions jan2027 { province := .YT, TC := 1687900, TCP := 1687900, I1 := 15102857, E := 1435969, G := 559365, extras := { F1 := 485871, K3P := 238530 } } =
+    { fed := 74937, prov := 24211, cpp := 31777, cpp2 := 0, ei := 9174 } := by decide
+
+example : Employer.ei 14000 27844 = 38982 := by decide
+
+example : Commission.deductions jan2027 { province := .NB, TC := 1687900, TCP := 1401900, I1 := 13582277, E := 439896, G := 1697784, extras := { F1 := 16891, K3P := 6488 } } =
+    { fed := 251108, prov := 179731, cpp := 97236, cpp2 := 0, ei := 27844 } := by decide
+
+example : Employer.ei 14000 8313 = 11638 := by decide
+
+example : Commission.deductions jan2027 { province := .ON, TC := 1687900, TCP := 1326100, I1 := 14192375, E := 1527962, G := 506870, FA := 106738, extras := { F1 := 694036, K3 := 109936, K3P := 138516, dependants := 2 } } =
+    { fed := 56615, prov := 25664, cpp := 28758, cpp2 := 0, ei := 8313 } := by decide
+
+example : Employer.ei 14000 4264 = 5970 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 12, I := 60000, TC := 1687900, TCP := 1326100, extras := { F1 := 100000 } }, B := 200000 } =
+    { fed := 0, prov := 0, fedB := 0, provB := 0, cpp := 13273, cpp2 := 0, ei := 4264 } := by decide
+
+example : Employer.ei 14000 8200 = 11480 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 12, I := 400000, TC := 1687900, TCP := 1326100, extras := { dependants := 2 } }, B := 100000 } =
+    { fed := 30599, prov := 6200, fedB := 12974, provB := 22825, cpp := 27073, cpp2 := 0, ei := 8200 } := by decide
+
+example : Employer.ei 14000 7544 = 10562 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 400000, TC := 1687900, TCP := 1326100, extras := { dependants := 2 } }, R := 60000, N := 4 } =
+    { fed := 30545, prov := 6161, fedB := 7841, provB := 10657, cpp := 24773, cpp2 := 0, ei := 7544 } := by decide
+
+example : Employer.ei 14000 6232 = 8725 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 380000, TC := 1687900, TCP := 1326100, extras := { dependants := 2 } } =
+    { fed := 28015, prov := 4335, cpp := 20173, cpp2 := 0, ei := 6232 } := by decide
+
+/-! ## extras2.json -/
+
+example : Employer.ei 14000 3444 = 4822 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 210000, TC := 1687900, TCP := 1326100, extras := { HD := 400000 } } =
+    { fed := 1307, prov := 676, cpp := 10398, cpp2 := 0, ei := 3444 } := by decide
+
+example : Employer.ei 14000 6888 = 9643 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 420000, TC := 1687900, TCP := 1326100, extras := { HD := 250000 } } =
+    { fed := 30284, prov := 16845, cpp := 22473, cpp2 := 0, ei := 6888 } := by decide
+
+example : Employer.ei 14000 27880 = 39032 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 1700000, TC := 1687900, TCP := 1326100, extras := { HD := 400000 } } =
+    { fed := 317488, prov := 197197, cpp := 96073, cpp2 := 0, ei := 27880 } := by decide
+
+example : Employer.ei 14000 3444 = 4822 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 210000, TC := 1687900, TCP := 1326100, extras := { F1 := 400000 } } =
+    { fed := 1307, prov := 676, cpp := 10398, cpp2 := 0, ei := 3444 } := by decide
+
+example : Employer.ei 14000 4264 = 5970 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 26, I := 160000, TC := 1687900, TCP := 1326100, extras := { HD := 300000 } }, B := 100000 } =
+    { fed := 9312, prov := 6024, fedB := 12972, provB := 6446, cpp := 14176, cpp2 := 0, ei := 4264 } := by decide
+
+example : Employer.ei 14000 4264 = 5970 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .ON, P := 12, I := 210000, TC := 1687900, TCP := 1326100, extras := { HD := 400000 } }, R := 50000, N := 4 } =
+    { fed := 1255, prov := 616, fedB := 6535, provB := 7707, cpp := 13273, cpp2 := 0, ei := 4264 } := by decide
+
+example : Employer.ei 14000 3608 = 5051 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .BC, P := 26, I := 120000, TC := 1687900, TCP := 1321600, extras := { HD := 500000 } }, B := 100000 } =
+    { fed := 3048, prov := 417, fedB := 12975, provB := 8715, cpp := 11876, cpp2 := 0, ei := 3608 } := by decide
+
+example : Employer.ei 14000 3608 = 5051 := by decide
+
+example : Retro.deductions jan2027 { pay := { province := .BC, P := 26, I := 130000, TC := 1687900, TCP := 1321600, extras := { HD := 500000 } }, R := 90000, N := 8 } =
+    { fed := 4250, prov := 1226, fedB := 11772, provB := 7907, cpp := 11876, cpp2 := 0, ei := 3608 } := by decide
+
+example : Employer.ei 14000 3280 = 4592 := by decide
+
+example : deductions jan2027 { province := .BC, P := 12, I := 200000, TC := 1687900, TCP := 1321600, F2 := 5000, extras := { HD := 100000 } } =
+    { fed := 2810, prov := 0, cpp := 9823, cpp2 := 0, ei := 3280 } := by decide
+
+example : Employer.ei 14000 984 = 1378 := by decide
+
+example : deductions jan2027 { province := .BC, P := 52, I := 60000, TC := 1687900, TCP := 1321600, extras := { HD := 300000, K3P := 10000 } } =
+    { fed := 2067, prov := 234, cpp := 3063, cpp2 := 0, ei := 984 } := by decide
+
+example : Employer.ei 14000 11480 = 16072 := by decide
+
+example : deductions jan2027 { province := .AB, P := 12, I := 700000, TC := 1687900, TCP := 9000000, extras := { K3P := 100000 } } =
+    { fed := 82700, prov := 0, cpp := 38573, cpp2 := 0, ei := 11480 } := by decide
+
+example : Employer.ei 14000 6560 = 9184 := by decide
+
+example : deductions jan2027 { province := .AB, P := 26, I := 400000, TC := 1687900, TCP := 8000000, extras := { HD := 100000, K3P := 50000 } } =
+    { fed := 52992, prov := 4755, cpp := 22226, cpp2 := 0, ei := 6560 } := by decide
+
+example : Employer.ei 14000 3280 = 4592 := by decide
+
+example : deductions jan2027 { province := .YT, P := 26, I := 200000, TC := 1687900, TCP := 1687900, extras := { HD := 825000, K3P := 20000 } } =
+    { fed := 11679, prov := 4570, cpp := 10726, cpp2 := 0, ei := 3280 } := by decide
+
+example : Employer.ei 14000 8200 = 11480 := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .NT, P := 26, I := 300000, TC := 1687900, TCP := 1867200, extras := { HD := 825000 } }, B := 200000 } =
+    { fed := 26970, prov := 11884, fedB := 40601, provB := 17033, cpp := 27976, cpp2 := 0, ei := 8200 } := by decide
+
+example : Employer.ei 14000 6396 = 8954 := by decide
+
+example : deductions jan2027 { province := .ON, P := 12, I := 390000, TC := 1687900, TCP := 1326100, extras := { K3P := 5000, dependants := 3 } } =
+    { fed := 29311, prov := 3750, cpp := 20748, cpp2 := 0, ei := 6396 } := by decide
+
+example : Employer.ei 14000 4515 = 6321 := by decide
+
+example : Quebec.bonus jan2027 { pay := { province := .ON, P := 26, I := 200000, TC := 1687900, TCP := 0, F2 := 10000, extras := { HD := 300000, K3 := 20000 } }, B := 150000 } =
+    { fed := 10156, fedB := 16135, cpp := 21202, cpp2 := 0, ei := 4515 } := by decide
+
+example : Employer.ei 14000 3999 = 5599 := by decide
+
+example : Retro.quebec jan2027 { pay := { province := .ON, P := 24, I := 250000, TC := 1687900, TCP := 0, extras := { F1 := 200000, K3 := 30000 } }, R := 60000, N := 6 } =
+    { fed := 15942, fedB := 6508, cpp := 18611, cpp2 := 0, ei := 3999 } := by decide
+
 /-! ## kinds2.json -/
 
 example : Bonus.deductions jan2027 { pay := { province := .NT, P := 12, I := 526026, TC := 1687900, TCP := 1867200 }, B := 24622 } =

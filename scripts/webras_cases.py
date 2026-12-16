@@ -58,12 +58,25 @@ def cases():
     for f in sorted((root / "webras").glob("*.csv")):
         more = f.stem.startswith("more")
         for r in csv.DictReader(f.open()):
-            if not r["WebRAS: tax on pay"]:
+            if not r.get("WebRAS: tax on pay" if not f.stem.endswith("fund-rate") else "WebRAS: health services fund rate"):
                 continue
             try:
+                if f.stem.endswith("fund-rate"):
+                    yield fund_rate(f.stem, r)
+                    continue
                 yield read(f.stem, more, r)
             except ValueError as err:
                 raise SystemExit(f"{f.name}, case {r['case']}: {err}")
+
+def fund_rate(stem, r):
+    """A row where only the health services fund rate was entered."""
+    e = stem[6:13]
+    if e not in amounts:
+        raise ValueError(f"edition {e}")
+    x = {"edition": e, "province": "QC", "P": int(r["pay periods"]), "I": cents(r["gross pay"]),
+         "HSFPAYROLL": cents(r["total payroll"]), "HSFSECTOR": r["sector"]}
+    return {"name": f"{stem[6:]}, case {r['case']}", "note": "", "input": x,
+            "webras": {"HSFRATE": cents(r["WebRAS: health services fund rate"])}}
 
 def read(stem, more, r):
     P = int(r["pay periods"])

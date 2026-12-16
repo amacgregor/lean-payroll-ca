@@ -139,6 +139,117 @@ example : qpp jan2026 { pay := { province := .ON, P := 52, I := 25000, F := 0, T
 example : qpp2 jan2026 { pay := { province := .ON, P := 52, I := 25000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 50000, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
 example : qpip jan2026 75000 0 = 323 := by decide
 
+/-! 2027-01-employer, case 1 -/
+example : Employer.hsfRate jan2027 .general 50000000 = 165 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 310117, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 35963 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 310117, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 18689 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 310117, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 310117 0 = 1334 := by decide
+example : Employer.qpip jan2027 1334 310117 (Employer.qpipYtd jan2027 0) = 1868 := by decide
+example : Employer.hsf jan2027 .general 50000000 310117 = 5117 := by decide
+
+/-! 2027-01-employer, case 2 -/
+example : Employer.hsfRate jan2027 .general 50000000 = 165 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 420017, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 56635 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 420017, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 25613 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 420017, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 420017 0 = 1806 := by decide
+example : Employer.qpip jan2027 1806 420017 (Employer.qpipYtd jan2027 0) = 2528 := by decide
+example : Employer.hsf jan2027 .general 50000000 420017 = 6930 := by decide
+
+/-! 2027-01-employer, case 3 -/
+example : Employer.hsfRate jan2027 .general 50000000 = 165 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 600000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 99464 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 600000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 36952 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 600000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 600000 45000 = 580 := by decide
+example : Employer.qpip jan2027 580 600000 (Employer.qpipYtd jan2027 45000) = 812 := by decide
+example : Employer.hsf jan2027 .general 50000000 600000 = 9900 := by decide
+
+/-! 2027-01-employer, case 4 -/
+example : Employer.hsfRate jan2027 .general 100000000 = 165 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 24843 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 14965 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 251000 0 = 1079 := by decide
+example : Employer.qpip jan2027 1079 251000 (Employer.qpipYtd jan2027 0) = 1511 := by decide
+example : Employer.hsf jan2027 .general 100000000 251000 = 4142 := by decide
+
+/-! 2027-01-employer, case 5 -/
+example : Employer.hsfRate jan2027 .general 345678900 = 259 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 34060 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 18052 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 300000 0 = 1290 := by decide
+example : Employer.qpip jan2027 1290 300000 (Employer.qpipYtd jan2027 0) = 1806 := by decide
+example : Employer.hsf jan2027 .general 345678900 300000 = 7770 := by decide
+
+/-! 2027-01-employer, case 6 -/
+example : Employer.hsfRate jan2027 .general 281083898 = 234 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 34060 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 18052 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 300000 0 = 1290 := by decide
+example : Employer.qpip jan2027 1290 300000 (Employer.qpipYtd jan2027 0) = 1806 := by decide
+example : Employer.hsf jan2027 .general 281083898 300000 = 7020 := by decide
+
+/-! 2027-01-employer, case 7 -/
+example : Employer.hsfRate jan2027 .general 900000000 = 426 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 34060 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 18052 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 300000 0 = 1290 := by decide
+example : Employer.qpip jan2027 1290 300000 (Employer.qpipYtd jan2027 0) = 1806 := by decide
+example : Employer.hsf jan2027 .general 900000000 300000 = 12780 := by decide
+
+/-! 2027-01-employer, case 8 -/
+example : Employer.hsfRate jan2027 .primary 456789000 = 283 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 34060 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 18052 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 300000 0 = 1290 := by decide
+example : Employer.qpip jan2027 1290 300000 (Employer.qpipYtd jan2027 0) = 1806 := by decide
+example : Employer.hsf jan2027 .primary 456789000 300000 = 8490 := by decide
+
+/-! 2027-01-employer, case 9 -/
+example : Employer.hsfRate jan2027 .publicSector 200000000 = 426 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 34060 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 18052 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 300000 0 = 1290 := by decide
+example : Employer.qpip jan2027 1290 300000 (Employer.qpipYtd jan2027 0) = 1806 := by decide
+example : Employer.hsf jan2027 .publicSector 200000000 300000 = 12780 := by decide
+
+/-! 2027-01-fund-rate, case 1 -/
+example : Employer.hsfRate jan2027 .general 122147000 = 173 := by decide
+
+/-! 2027-01-fund-rate, case 2 -/
+example : Employer.hsfRate jan2027 .general 119542428 = 173 := by decide
+
+/-! 2027-01-fund-rate, case 3 -/
+example : Employer.hsfRate jan2027 .general 479163700 = 310 := by decide
+
+/-! 2027-01-fund-rate, case 4 -/
+example : Employer.hsfRate jan2027 .general 192496100 = 200 := by decide
+
+/-! 2027-01-fund-rate, case 5 -/
+example : Employer.hsfRate jan2027 .general 711000311 = 400 := by decide
+
+/-! 2027-01-fund-rate, case 6 -/
+example : Employer.hsfRate jan2027 .general 127358000 = 175 := by decide
+
+/-! 2027-01-fund-rate, case 7 -/
+example : Employer.hsfRate jan2027 .general 510370000 = 322 := by decide
+
+/-! 2027-01-fund-rate, case 8 -/
+example : Employer.hsfRate jan2027 .general 106513811 = 168 := by decide
+
+/-! 2027-01-fund-rate, case 9 -/
+example : Employer.hsfRate jan2027 .general 281499999 = 234 := by decide
+
+/-! 2027-01-fund-rate, case 10 -/
+example : Employer.hsfRate jan2027 .general 281500000 = 235 := by decide
+
 /-! 2027-01, case 1 -/
 example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 52, I := 109356, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 9501 := by decide
 example : qpp jan2027 { pay := { province := .ON, P := 52, I := 109356, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 6465 := by decide
@@ -263,23 +374,23 @@ example : qpp2 jan2027 { pay := { province := .ON, P := 52, I := 25000, F := 0, 
 example : qpip jan2027 75000 0 = 323 := by decide
 
 /-! 2027-01, case 21 -/
+example : Employer.hsfRate jan2027 .general 50000000 = 165 := by decide
 example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 441197, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 100, F3 := 0, B1 := 0, F5BYTD := 0 } = 60619 := by decide
 example : Webras.lumpSum jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 441197, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 100, F3 := 0, B1 := 0, F5BYTD := 0 } { PR := 26, G1 := 0, H1 := 0, CSA1 := 0 } = 0 := by decide
 example : qpp jan2027 { pay := { province := .ON, P := 26, I := 441197, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 100, F3 := 0, B1 := 0, F5BYTD := 0 } = 26954 := by decide
 example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 441197, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 100, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
 example : qpip jan2027 441297 0 = 1898 := by decide
 example : Employer.qpip jan2027 1898 441297 (Employer.qpipYtd jan2027 0) = 2657 := by decide
-example : Employer.hsfRate jan2027 .general 50000000 = 165 := by decide
 example : Employer.hsf jan2027 .general 50000000 441297 = 7281 := by decide
 
 /-! 2027-01, case 22 -/
+example : Employer.hsfRate jan2027 .general 50000000 = 165 := by decide
 example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 52, I := 5000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 3000000, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
 example : Webras.lumpSum jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 52, I := 5000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 3000000, F3 := 0, B1 := 0, F5BYTD := 0 } { PR := 52, G1 := 0, H1 := 0, CSA1 := 0 } = 157229 := by decide
 example : qpp jan2027 { pay := { province := .ON, P := 52, I := 5000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 3000000, F3 := 0, B1 := 0, F5BYTD := 0 } = 188891 := by decide
 example : qpp2 jan2027 { pay := { province := .ON, P := 52, I := 5000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 3000000, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
 example : qpip jan2027 3005000 0 = 12922 := by decide
 example : Employer.qpip jan2027 12922 3005000 (Employer.qpipYtd jan2027 0) = 18091 := by decide
-example : Employer.hsfRate jan2027 .general 50000000 = 165 := by decide
 example : Employer.hsf jan2027 .general 50000000 3005000 = 49583 := by decide
 
 /-! more-1, case 11: same pay all year -/

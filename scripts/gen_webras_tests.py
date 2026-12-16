@@ -26,6 +26,13 @@ for case in cases():
            f"PIYTD := {g('PIYTD')}, D := {g('D')}, D2 := {g('D2')} }}, "
            f"B := {g('B')}, F3 := {g('F3')}, B1 := {g('B1')}, F5BYTD := {g('F5BYTD')} }}")
     out.append(f"/-! {case['name']}{': ' if case['note'] else ''}{case['note']} -/")
+    n += 1
+    if "HSFRATE" in w:
+        sector = {"public": "publicSector"}.get(x["HSFSECTOR"], x["HSFSECTOR"])
+        out.append(f"example : Employer.hsfRate {e} .{sector} {x['HSFPAYROLL']} = {w['HSFRATE']} := by decide")
+    if "qcTax" not in w:  # only the rate was entered
+        out.append("")
+        continue
     if v := case.get("variable"):
         out.append(f"example : Webras.cumulative {e} {claims} {{ P := {x['P']}, n := {v['n']}, G := {v['GYTD']}, "
                    f"CSA := {v['CSA1']} + CS {e} ({pay} : Bonus.Input).pay {x['I']}, M := {v['M']} }} = {w['qcTax']} := by decide")
@@ -37,14 +44,12 @@ for case in cases():
     out += [f"example : qpp {e} {pay} = {w['QPP']} := by decide",
             f"example : qpp2 {e} {pay} = {w['QPP2']} := by decide",
             f"example : qpip {e} {x['I'] + g('B')} {g('QPIPYTD')} = {w['QPIP']} := by decide"]
-    if "HSF" in w:
-        sector = {"public": "publicSector"}.get(x["HSFSECTOR"], x["HSFSECTOR"])
+    if "employerQPIP" in w:
         total = x["I"] + g("B")
-        out += [f"example : Employer.qpip {e} {w['QPIP']} {total} (Employer.qpipYtd {e} {g('QPIPYTD')}) = {w['employerQPIP']} := by decide",
-                f"example : Employer.hsfRate {e} .{sector} {x['HSFPAYROLL']} = {w['HSFRATE']} := by decide",
-                f"example : Employer.hsf {e} .{sector} {x['HSFPAYROLL']} {total} = {w['HSF']} := by decide"]
+        out += [f"example : Employer.qpip {e} {w['QPIP']} {total} (Employer.qpipYtd {e} {g('QPIPYTD')}) = {w['employerQPIP']} := by decide"]
+    if "HSF" in w:
+        out += [f"example : Employer.hsf {e} .{sector} {x['HSFPAYROLL']} {total} = {w['HSF']} := by decide"]
     out.append("")
-    n += 1
 out += ["end TaxLean.QuebecTax", ""]
 (root / "TaxLean/Editions/QuebecWebras.lean").write_text("\n".join(out))
 print(n, "cases")

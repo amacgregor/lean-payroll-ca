@@ -15,6 +15,8 @@ import TaxLean.Editions.QuebecTax
 import TaxLean.Editions.QuebecWebras
 import TaxLean.Rules.Employer
 import TaxLean.Rules.Retro
+import TaxLean.Rules.Extras
+import TaxLean.Rules.Cumulative
 import TaxLean.Editions.Employer
 import TaxLean.Verified
 import TaxLean.Editions

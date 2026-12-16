@@ -57,9 +57,24 @@ inductive Sector where
   | publicSector
   deriving DecidableEq, Repr
 
+/-- `S` as WebRAS uses it: total payroll in millions of dollars, rounded half
+up to two decimals. In hundredths, for a payroll in cents. The guide does not
+mention this rounding. It was found from WebRAS's results: at $2,814,999.99
+the rate is 2.34%, and at $2,815,000.00 it is 2.35%. -/
+def hsfMillions (payroll : Int) : Int := roundDiv payroll 1000000
+
 /-- `W`: the contribution rate in hundredths of a percent, from the
-employer's total payroll for the year. -/
+employer's total payroll for the year, as WebRAS gives it. -/
 def hsfRate (e : Edition) (s : Sector) (payroll : Int) : Int :=
+  let h := e.quebec.hsf
+  let S := hsfMillions (max 100000000 (min h.upper payroll))
+  match s with
+  | .general => roundDiv (h.base * 100 + h.slope * S) 10000
+  | .primary => roundDiv (h.primaryBase * 100 + h.primarySlope * S) 10000
+  | .publicSector => h.publicRate
+
+/-- `W` as the guide's formula gives it, with `S` not rounded. -/
+def hsfRateGuide (e : Edition) (s : Sector) (payroll : Int) : Int :=
   let h := e.quebec.hsf
   let p := max 100000000 (min h.upper payroll)
   match s with
@@ -105,5 +120,8 @@ structure Verified (e : Edition) : Prop where
   sectors, to 4.26%, as the guide's table says. -/
   hsfGeneral : ∀ p : Int, 165 ≤ hsfRate e .general p ∧ hsfRate e .general p ≤ 426
   hsfPrimary : ∀ p : Int, 125 ≤ hsfRate e .primary p ∧ hsfRate e .primary p ≤ 426
+  /-- WebRAS's rounding of `S` moves the rate by at most 0.01%. -/
+  hsfNearGuide : ∀ (s : Sector) (p : Int),
+    hsfRateGuide e s p - 1 ≤ hsfRate e s p ∧ hsfRate e s p ≤ hsfRateGuide e s p + 1
 
 end TaxLean.Employer

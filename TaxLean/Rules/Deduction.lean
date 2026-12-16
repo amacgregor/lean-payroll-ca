@@ -1,4 +1,4 @@
-import TaxLean.Rules.Provinces
+import TaxLean.Rules.Extras
 
 /-!
 # Per-pay-period deductions, T4127 Option 1, salaried
@@ -46,13 +46,12 @@ PDOC results for `PM` from 1 to 11 confirm the rounding.
 
 ## Factors that are always zero here
 
-`F1`, `F2`, `HD`, `K3`, `K3P`, `L`, `LCF`, `LCP`, `Y`, and the
-bonus factors `B`, `B1`. So `T1 = T3`.
+The bonus factors `B` and `B1`.
 
 ## Not covered
 
 Quebec. Bonuses are in `Rules/Bonus.lean` and commission pay in
-`Rules/Commission.lean`. Retroactive pay increases are not covered.
+`Rules/Commission.lean`, and retroactive pay increases in `Rules/Retro.lean`.
 -/
 
 namespace TaxLean.Deduction
@@ -86,6 +85,12 @@ structure Input where
   IEYTD : Int := 0
   /-- `PM`: months in the year for which CPP contributions are required. -/
   PM : Int := 12
+  /-- `F2`: alimony or maintenance payments taken from this pay. -/
+  F2 : Int := 0
+  /-- `L`: extra tax for the pay period that the employee asked for. -/
+  L : Int := 0
+  /-- Annual deductions and credits that most employees do not have. -/
+  extras : Extras := {}
 
 /-- An employee with the basic claim amounts and nothing else. -/
 def basic (e : Edition) (province : Province) (P I : Int) : Input :=
@@ -157,11 +162,11 @@ def EI (e : Edition) (x : Input) : Int :=
 /-- `F5 = C × (additional rate / total rate) + C2`. -/
 def F5 (e : Edition) (x : Input) : Int := roundDiv (e.cpp.addRate * C e x) e.cpp.rate + C2 e x
 
-/-- Taxable income for the pay period: `I − F − F5 − U1`. -/
-def taxablePeriod (e : Edition) (x : Input) : Int := x.I - x.F - F5 e x - x.U1
+/-- Taxable income for the pay period: `I − F − F2 − F5 − U1`. -/
+def taxablePeriod (e : Edition) (x : Input) : Int := x.I - x.F - x.F2 - F5 e x - x.U1
 
-/-- `A = P × (I − F − F5 − U1)`. -/
-def A (e : Edition) (x : Input) : Int := x.P * taxablePeriod e x
+/-- `A = P × (I − F − F2 − F5 − U1) − HD − F1`. -/
+def A (e : Edition) (x : Input) : Int := x.P * taxablePeriod e x - x.extras.deductions
 
 /-! ## Bases for the CPP and EI credits (`K2`, `K2P`) -/
 
@@ -220,13 +225,12 @@ def K2 (e : Edition) (x : Input) : Int :=
 Canada employment amount. -/
 def K4 (e : Edition) (x : Input) : Int := roundDiv (fedLow e * min (x.P * x.I) e.fed.cea) 10000
 
-/-- `T3 = (R × A) − K − K1 − K2 − K4`, never negative. -/
+/-- `T3 = (R × A) − K − K1 − K2 − K3 − K4`, never negative. -/
 def T3 (e : Edition) (x : Input) : Int :=
-  max 0 (e.fed.brackets.rateTax (A e x) - K1 e x - K2 e x - K4 e x)
+  max 0 (e.fed.brackets.rateTax (A e x) - K1 e x - K2 e x - x.extras.K3 - K4 e x)
 
-/-- `T1`: annual federal tax. With no labour-sponsored funds credit it
-equals `T3`. -/
-def T1 (e : Edition) (x : Input) : Int := T3 e x
+/-- `T1 = T3 − LCF`, never negative: annual federal tax. -/
+def T1 (e : Edition) (x : Input) : Int := max 0 (T3 e x - x.extras.LCF)
 
 /-! ## Steps 4 and 5: provincial tax -/
 
@@ -250,9 +254,9 @@ def K4P (e : Edition) (x : Input) : Int :=
 /-- `K5P`: provincial supplemental credit (Alberta). -/
 def K5P (e : Edition) (x : Input) : Int := (prov e x).rule.K5P (K1P e x + K2P e x)
 
-/-- `T4 = (V × A) − KP − K1P − K2P − K4P − K5P`, never negative. -/
+/-- `T4 = (V × A) − KP − K1P − K2P − K3P − K4P − K5P`, never negative. -/
 def T4 (e : Edition) (x : Input) : Int :=
-  max 0 ((prov e x).brackets.rateTax (A e x) - K1P e x - K2P e x - K4P e x - K5P e x)
+  max 0 ((prov e x).brackets.rateTax (A e x) - K1P e x - K2P e x - x.extras.K3P - K4P e x - K5P e x)
 
 /-- `V1`: provincial surtax. -/
 def V1 (e : Edition) (x : Input) : Int := (prov e x).rule.V1 (T4 e x)
@@ -260,11 +264,14 @@ def V1 (e : Edition) (x : Input) : Int := (prov e x).rule.V1 (T4 e x)
 /-- `V2`: provincial premium. -/
 def V2 (e : Edition) (x : Input) : Int := (prov e x).rule.V2 (A e x)
 
-/-- `S`: provincial tax reduction. -/
-def S (e : Edition) (x : Input) : Int := (prov e x).rule.S (T4 e x + V1 e x) (A e x)
+/-- `S`: provincial tax reduction. The income test, which only British
+Columbia has, is on income before `HD`: CRA's calculator does this, and T4127
+does not say it. -/
+def S (e : Edition) (x : Input) : Int :=
+  ((prov e x).rule.withDependants x.extras.dependants).S (T4 e x + V1 e x) (A e x + x.extras.HD)
 
-/-- `T2 = T4 + V1 + V2 − S`, never negative. -/
-def T2 (e : Edition) (x : Input) : Int := max 0 (T4 e x + V1 e x + V2 e x - S e x)
+/-- `T2 = T4 + V1 + V2 − S − LCP`, never negative. -/
+def T2 (e : Edition) (x : Input) : Int := max 0 (T4 e x + V1 e x + V2 e x - S e x - x.extras.LCP x.province)
 
 /-! ## Step 6: deductions for the pay period -/
 
@@ -274,8 +281,8 @@ def fedTax (e : Edition) (x : Input) : Int := roundDiv (T1 e x) x.P
 /-- Provincial tax for the pay period: `T2 / P`, rounded to the cent. -/
 def provTax (e : Edition) (x : Input) : Int := roundDiv (T2 e x) x.P
 
-/-- `T`: total tax for the pay period. -/
-def T (e : Edition) (x : Input) : Int := fedTax e x + provTax e x
+/-- `T`: total tax for the pay period, with the extra tax `L`. -/
+def T (e : Edition) (x : Input) : Int := fedTax e x + provTax e x + x.L
 
 /-- The five amounts PDOC reports for a pay period. -/
 structure Output where
@@ -290,9 +297,9 @@ structure Output where
 def deductions (e : Edition) (x : Input) : Output :=
   { fed := fedTax e x, prov := provTax e x, cpp := C e x, cpp2 := C2 e x, ei := EI e x }
 
-/-- Pay left after all five deductions. -/
+/-- Pay left after everything taken from it. -/
 def netPay (e : Edition) (x : Input) : Int :=
-  x.I - x.F - x.U1 - fedTax e x - provTax e x - C e x - C2 e x - EI e x
+  x.I - x.F - x.F2 - x.U1 - fedTax e x - provTax e x - x.L - C e x - C2 e x - EI e x
 
 /-- Every factor of one calculation, for audit. Field names are the T4127
 symbols. Cents. -/
@@ -392,7 +399,7 @@ theorem eiYear_bounded (e : Edition) (x : Input) (pays : List Int) (d : Int)
 
 /-- Federal tax for the period is never negative. -/
 theorem fedTax_nonneg (e : Edition) (x : Input) (hP : 0 < x.P) : 0 ≤ fedTax e x :=
-  roundDiv_nonneg _ _ (by unfold T1 T3; omega) hP
+  roundDiv_nonneg _ _ (by unfold T1; omega) hP
 
 /-- Provincial tax for the period is never negative, in every province. -/
 theorem provTax_nonneg (e : Edition) (x : Input) (hP : 0 < x.P) : 0 ≤ provTax e x :=

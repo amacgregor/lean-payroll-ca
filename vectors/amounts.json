@@ -60,7 +60,8 @@
     {"surtax2": 710800,
      "surtax1": 555400,
      "reductionBase": 28600,
-     "kind": "ontario"},
+     "kind": "ontario",
+     "dependant": 52900},
     "claim": {"kind": "fixed"},
     "brackets":
     [{"threshold": 0, "rate": 505, "k": 0},
@@ -248,7 +249,8 @@
     {"surtax2": 730700,
      "surtax1": 571000,
      "reductionBase": 29400,
-     "kind": "ontario"},
+     "kind": "ontario",
+     "dependant": 54400},
     "claim": {"kind": "fixed"},
     "brackets":
     [{"threshold": 0, "rate": 505, "k": 0},
@@ -436,7 +438,8 @@
     {"surtax2": 730700,
      "surtax1": 571000,
      "reductionBase": 29400,
-     "kind": "ontario"},
+     "kind": "ontario",
+     "dependant": 54400},
     "claim": {"kind": "fixed"},
     "brackets":
     [{"threshold": 0, "rate": 505, "k": 0},
@@ -628,7 +631,8 @@
     {"surtax2": 744600,
      "surtax1": 581800,
      "reductionBase": 30000,
-     "kind": "ontario"},
+     "kind": "ontario",
+     "dependant": 55400},
     "claim": {"kind": "fixed"},
     "brackets":
     [{"threshold": 0, "rate": 505, "k": 0},
@@ -821,7 +825,8 @@
     {"surtax2": 744600,
      "surtax1": 581800,
      "reductionBase": 30000,
-     "kind": "ontario"},
+     "kind": "ontario",
+     "dependant": 55400},
     "claim": {"kind": "fixed"},
     "brackets":
     [{"threshold": 0, "rate": 505, "k": 0},
@@ -1014,7 +1019,8 @@
     {"surtax2": 760300,
      "surtax1": 594000,
      "reductionBase": 30600,
-     "kind": "ontario"},
+     "kind": "ontario",
+     "dependant": 56600},
     "claim": {"kind": "fixed"},
     "brackets":
     [{"threshold": 0, "rate": 505, "k": 0},

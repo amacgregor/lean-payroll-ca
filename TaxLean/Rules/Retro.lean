@@ -62,7 +62,8 @@ def F5A (e : Edition) (y : Input) : Int := Bonus.F5 e (asBonus y) - F5B e y
 def annualShare (y : Input) : Int := y.pay.P * roundDiv y.R y.N
 
 /-- Annual taxable income without the increase. -/
-def A0 (e : Edition) (y : Input) : Int := y.pay.P * (y.pay.I - y.pay.F - y.pay.U1 - F5A e y)
+def A0 (e : Edition) (y : Input) : Int := 
+  y.pay.P * (y.pay.I - y.pay.F - y.pay.F2 - y.pay.U1 - F5A e y) - y.pay.extras.deductions
 
 /-- Annual taxable income with one period's share of the increase. -/
 def A1 (e : Edition) (y : Input) : Int :=
@@ -83,14 +84,14 @@ def onIncrease (y : Input) (t1 t0 : Int) : Int :=
 
 def fedT0 (e : Edition) (y : Input) : Int :=
   Annual.fedTax e y.pay.TC (A0 e y) (Bonus.regCppBase e (asBonus y)) (Bonus.regEiBase e (asBonus y))
-    (y.pay.P * y.pay.I)
+    (y.pay.P * y.pay.I) y.pay.extras
 
 def fedT1 (e : Edition) (y : Input) : Int :=
-  Annual.fedTax e y.pay.TC (A1 e y) (cppBase1 e y) (eiBase1 e y) (y.pay.P * y.pay.I + annualShare y)
+  Annual.fedTax e y.pay.TC (A1 e y) (cppBase1 e y) (eiBase1 e y) (y.pay.P * y.pay.I + annualShare y) y.pay.extras
 
 def provT0 (e : Edition) (y : Input) : Int :=
   Annual.provTax e y.pay.province y.pay.TCP (A0 e y) (Bonus.regCppBase e (asBonus y))
-    (Bonus.regEiBase e (asBonus y)) (y.pay.P * y.pay.I)
+    (Bonus.regEiBase e (asBonus y)) (y.pay.P * y.pay.I) y.pay.extras
 
 /-- Employment income for `K4P` with the increase. Only Yukon uses it. The
 calculator takes one period's income, not a year's. -/
@@ -98,7 +99,7 @@ def provIncome1 (y : Input) : Int := y.pay.I + roundDiv y.R y.N
 
 def provT1 (e : Edition) (y : Input) : Int :=
   Annual.provTax e y.pay.province y.pay.TCP (A1 e y) (cppBase1 e y) (eiBase1 e y)
-    (provIncome1 y)
+    (provIncome1 y) y.pay.extras
 
 /-- Annual taxable income at or below `$5,000` with the increase. -/
 def isFlat (e : Edition) (y : Input) : Bool := decide (A1 e y ≤ Bonus.flatLimit)
@@ -119,12 +120,12 @@ def deductions (e : Edition) (y : Input) : Bonus.Output :=
 def quebecT0 (e : Edition) (y : Input) : Int :=
   Quebec.T1 e y.pay.TC (A0 e.forQuebec y) (Bonus.regCppBase e.forQuebec (asBonus y))
     (Bonus.regEiBase e.forQuebec (asBonus y)) (Quebec.qpipBase e (y.pay.P * Quebec.qpipOn e y.pay.I))
-    (y.pay.P * y.pay.I)
+    (y.pay.P * y.pay.I) y.pay.extras
 
 def quebecT1 (e : Edition) (y : Input) : Int :=
   Quebec.T1 e y.pay.TC (A1 e.forQuebec y) (cppBase1 e.forQuebec y) (eiBase1 e.forQuebec y)
     (Quebec.qpipBase e (y.pay.P * Quebec.qpipOn e y.pay.I + Quebec.qpipOn e (annualShare y)))
-    (y.pay.P * y.pay.I + annualShare y)
+    (y.pay.P * y.pay.I + annualShare y) y.pay.extras
 
 /-- What PDOC reports for a Quebec pay with a retroactive increase. Quebec
 income tax is the same as for a bonus: WebRAS takes both in one field. -/

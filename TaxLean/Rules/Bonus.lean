@@ -97,7 +97,7 @@ def F5B (e : Edition) (y : Input) : Int := F5 e y - F5A e y
 
 /-- Annual taxable income from the regular pay alone. -/
 def Areg (e : Edition) (y : Input) : Int :=
-  y.pay.P * (y.pay.I - y.pay.F - F5A e y - y.pay.U1)
+  y.pay.P * (y.pay.I - y.pay.F - y.pay.F2 - F5A e y - y.pay.U1) - y.pay.extras.deductions
 
 /-- Whether the edition's ceiling rule gives the maximum CPP credit for the
 regular pay: pensionable earnings with this pay, and in some editions with
@@ -120,12 +120,12 @@ def regEiBase (e : Edition) (y : Input) : Int :=
 
 /-- Annual federal tax on the regular pay. -/
 def regT1 (e : Edition) (y : Input) : Int :=
-  Annual.fedTax e y.pay.TC (Areg e y) (regCppBase e y) (regEiBase e y) (y.pay.P * y.pay.I)
+  Annual.fedTax e y.pay.TC (Areg e y) (regCppBase e y) (regEiBase e y) (y.pay.P * y.pay.I) y.pay.extras
 
 /-- Annual provincial tax on the regular pay. -/
 def regT2 (e : Edition) (y : Input) : Int :=
   Annual.provTax e y.pay.province y.pay.TCP (Areg e y) (regCppBase e y) (regEiBase e y)
-    (y.pay.P * y.pay.I)
+    (y.pay.P * y.pay.I) y.pay.extras
 
 /-- Base CPP contribution on a bonus, for the credit. -/
 def bonusCppBase (e : Edition) (amount : Int) : Int := baseShare e (cppOn e amount)
@@ -168,23 +168,23 @@ def A1 (e : Edition) (y : Input) : Int := A2 e y + max 0 (y.B - y.F3 - F5B e y)
 /-- Annual federal tax without the bonus (step 2). -/
 def step2T1 (e : Edition) (y : Input) : Int :=
   Annual.fedTax e y.pay.TC (A2 e y) (stepCppBase e y (bonusCppBase e y.B1))
-    (stepEiBase e y (eiOn e y.B1)) (y.pay.P * y.pay.I + y.B1)
+    (stepEiBase e y (eiOn e y.B1)) (y.pay.P * y.pay.I + y.B1) y.pay.extras
 
 /-- Annual federal tax with the bonus (step 1). -/
 def step1T1 (e : Edition) (y : Input) : Int :=
   Annual.fedTax e y.pay.TC (A1 e y) (stepCppBase e y (bonusCppBase e y.B1 + bonusCppBase e y.B))
-    (stepEiBase e y (eiOn e y.B1 + eiOn e y.B)) (y.pay.P * y.pay.I + y.B1 + y.B)
+    (stepEiBase e y (eiOn e y.B1 + eiOn e y.B)) (y.pay.P * y.pay.I + y.B1 + y.B) y.pay.extras
 
 /-- Annual provincial tax without the bonus (step 2). -/
 def step2T2 (e : Edition) (y : Input) : Int :=
   Annual.provTax e y.pay.province y.pay.TCP (A2 e y) (stepCppBase e y (bonusCppBase e y.B1))
-    (stepEiBase e y (eiOn e y.B1)) (y.pay.P * y.pay.I + y.B1)
+    (stepEiBase e y (eiOn e y.B1)) (y.pay.P * y.pay.I + y.B1) y.pay.extras
 
 /-- Annual provincial tax with the bonus (step 1). -/
 def step1T2 (e : Edition) (y : Input) : Int :=
   Annual.provTax e y.pay.province y.pay.TCP (A1 e y)
     (stepCppBase e y (bonusCppBase e y.B1 + bonusCppBase e y.B))
-    (stepEiBase e y (eiOn e y.B1 + eiOn e y.B)) (y.pay.P * y.pay.I + y.B1 + y.B)
+    (stepEiBase e y (eiOn e y.B1 + eiOn e y.B)) (y.pay.P * y.pay.I + y.B1 + y.B) y.pay.extras
 
 /-- Annual taxable income at or below this gets the flat rate. `$5,000`,
 fixed in T4127 and not indexed. -/

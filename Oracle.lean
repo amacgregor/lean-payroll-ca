@@ -8,6 +8,7 @@ import TaxLean.Rules.Quebec
 import TaxLean.Rules.QuebecTax
 import TaxLean.Rules.Employer
 import TaxLean.Rules.Retro
+import TaxLean.Rules.Cumulative
 
 /-!
 # Oracle
@@ -35,6 +36,14 @@ Input fields:
 * Optional, for a retroactive pay increase paid with this pay: `RETRO`, and
   `RETRON`, the pay periods it applies to; with it `F3` and `F5BYTD`. The
   output is as for a bonus. `G1` and the other Quebec inputs for a bonus apply.
+* Optional, for the year: `HD` (prescribed zone), `F1` (other deductions), `K3`
+  and `K3P` (other credits, as amounts of tax), `FUND` and `FUNDP` (cost of
+  labour-sponsored fund shares with a federal or a provincial credit), and
+  `DEPENDANTS`, a count, for Ontario's tax reduction.
+* Optional: `F2`, alimony or maintenance taken from this pay (for a commission,
+  for the year), and `L`, extra tax asked for. Add `L` to the tax
+  withheld: only `T` and `netPay` include it. A commission also takes `U1` for
+  the year. Quebec income tax uses none of these: give `QJ`, `QK1` and `QL`.
 * For a commission payment, leave out `P` and `I` and give `I1`, `E`, `G`,
   and optionally `N` and `FA`.
 * `province` may be `"QC"`. The output then has federal tax, QPP (`C`, `C2`),
@@ -55,6 +64,12 @@ Input fields:
   output has only `qcTax`, as WebRAS calculates it, and `qcTaxGuide`. They
   differ by more than rounding: see `QuebecTax.Webras`. Totals include this
   period.
+* For pay that varies by T4127 Option 2, give `"option2": true`, `n` (the number
+  of this pay period), `IYTD` (pay before this one, without bonuses), and
+  optionally `FYTD`, `F2YTD`, `F5AYTD`, `U1YTD`, `M` and `M1` (tax withheld on
+  pay and on bonuses), and `NTOTAL` (periods in `S1`, default `P`). `B` and the
+  inputs with it may be given. The output has `tax` and `bonusTax`, federal and
+  provincial together; for Quebec they are federal only.
 * Employer amounts: `employerC`, `employerC2` and `employerEI`; for Quebec also
   `employerQPP`, `employerQPP2`, `employerQPIP` (as WebRAS) and
   `employerQPIPGuide`. Optional input `ER`: the employer's EI multiple in parts
@@ -63,7 +78,8 @@ Input fields:
 * For Quebec's health services fund give `HSFPAYROLL`, the employer's total
   payroll for the year, and optionally `HSFSECTOR`: `"general"` (default),
   `"primary"` or `"public"`. The output then has `HSF`, and `HSFRATE` in
-  hundredths of a percent. Exemptions are not applied.
+  hundredths of a percent, as WebRAS gives them, and `HSFRATEGuide`, the rate
+  by the guide's formula. Exemptions are not applied.
 * Optional: `formulaClaims`. When `true`, a `TC` or `TCP` that is not given
   is set by the T4127 formula for an employee with no TD1 (`BPAF`, `BPAMB`,
   `BPAYT`), which depends on income. Not with a bonus: T4127 does not say which
@@ -143,6 +159,32 @@ def retroJson (e : Edition) (y : Retro.Input) (qc : Bool) : Json :=
     let d := Retro.deductions e y
     Json.mkObj (common d ++ [("TCP", toJson y.pay.TCP), ("provTax", toJson d.prov), ("provBonus", toJson d.provB)])
 
+def option2Json (j : Json) (e : Edition) (y : Bonus.Input) (qc : Bool) : Except String Json := do
+  for k in ["RETRO", "RETRON", "formulaClaims", "IEYTD"] do
+    if has j k then throw s!"option2 cannot be given with {k}"
+  let r := if qc then e.forQuebec else e
+  let z : Cumulative.Input := {
+    now := y
+    n := ← field j "n"
+    total := ← fieldOr j "NTOTAL" y.pay.P
+    IYTD := ← field j "IYTD"
+    FYTD := ← fieldOr j "FYTD" 0
+    F2YTD := ← fieldOr j "F2YTD" 0
+    F5AYTD := ← fieldOr j "F5AYTD" 0
+    U1YTD := ← fieldOr j "U1YTD" 0
+    M := ← fieldOr j "M" 0
+    M1 := ← fieldOr j "M1" 0 }
+  if z.n ≤ 0 ∨ z.total < z.n then throw "n must be from 1 to the number of pay periods"
+  if y.B1 < y.F4 then throw "F4 must not be more than B1"
+  if y.B < y.F3 then throw "F3 must not be more than the bonus"
+  let a := Cumulative.A r z
+  pure <| Json.mkObj [("TC", toJson y.pay.TC), ("TCP", toJson y.pay.TCP),
+    ("C", toJson (Bonus.C r y)), ("C2", toJson (Bonus.C2 r y)), ("EI", toJson (Bonus.EI r y)),
+    ("F5A", toJson (Bonus.F5A r y)), ("F5B", toJson (Bonus.F5B r y)), ("A", toJson a), ("AB", toJson (Cumulative.AB r z)),
+    ("annualTax", toJson (if qc then Cumulative.quebecAnnualTax e z a y.B1 else Cumulative.annualTax e z a y.B1)),
+    ("tax", toJson (if qc then Cumulative.quebecTax e z else Cumulative.tax e z)),
+    ("bonusTax", toJson (if qc then Cumulative.quebecBonusTax e z else Cumulative.bonusTax e z))]
+
 def pickEdition (j : Json) : Except String Edition := do
   match j.getObjVal? "edition" with
   | .ok v =>
@@ -183,10 +225,21 @@ def quebecPremiumsJson (j : Json) (e : Edition) (pay : Int) : Except String Json
     | .ok _ => throw "HSFSECTOR must be general, primary or public"
   let fund ← if has j "HSFPAYROLL" then do
       let total ← field j "HSFPAYROLL"
-      pure [("HSFRATE", toJson (Employer.hsfRate e sector total)), ("HSF", toJson (Employer.hsf e sector total pay))]
+      pure [("HSFRATE", toJson (Employer.hsfRate e sector total)),
+        ("HSFRATEGuide", toJson (Employer.hsfRateGuide e sector total)), ("HSF", toJson (Employer.hsf e sector total pay))]
     else if has j "HSFSECTOR" then throw "HSFSECTOR needs HSFPAYROLL" else pure []
   pure <| Json.mkObj <| [("QPIP", toJson premium), ("employerQPIP", toJson (Employer.qpip e premium pay employer)),
     ("employerQPIPGuide", toJson (Employer.qpipGuide e pay employer))] ++ fund
+
+def extras (j : Json) : Except String Extras := do
+  pure {
+    HD := ← fieldOr j "HD" 0
+    F1 := ← fieldOr j "F1" 0
+    K3 := ← fieldOr j "K3" 0
+    K3P := ← fieldOr j "K3P" 0
+    fund := ← fieldOr j "FUND" 0
+    fundP := ← fieldOr j "FUNDP" 0
+    dependants := ← fieldOr j "DEPENDANTS" 0 }
 
 def runCommission (j : Json) (e : Edition) (province : Province) (qc : Bool) : Except String Json := do
   let I1 ← field j "I1"
@@ -200,13 +253,17 @@ def runCommission (j : Json) (e : Edition) (province : Province) (qc : Bool) : E
     G := ← field j "G"
     N := n
     FA := ← fieldOr j "FA" 0
+    U1 := ← fieldOr j "U1" 0
     TC := ← fieldOr j "TC" e.fed.bpaMax
     TCP := ← fieldOr j "TCP" (e.prov province).basicAmount
     PIYTD := ← fieldOr j "PIYTD" 0
     D := ← fieldOr j "D" 0
     D2 := ← fieldOr j "D2" 0
     D1 := ← fieldOr j "D1" 0
-    PM := ← fieldOr j "PM" 12 }
+    PM := ← fieldOr j "PM" 12
+    F2 := ← fieldOr j "F2" 0
+    L := ← fieldOr j "L" 0
+    extras := ← extras j }
   let r := if qc then e.forQuebec else e
   let x : Commission.Input :=
     if flag j "formulaClaims" then
@@ -349,7 +406,22 @@ def run (line : String) : Except String Json := do
     D2 := ← fieldOr j "D2" 0
     D1 := ← fieldOr j "D1" 0
     IEYTD := ← fieldOr j "IEYTD" 0
-    PM := ← fieldOr j "PM" 12 }
+    PM := ← fieldOr j "PM" 12
+    F2 := ← fieldOr j "F2" 0
+    L := ← fieldOr j "L" 0
+    extras := ← extras j }
+  if flag j "option2" then
+    let y : Bonus.Input := {
+      pay := x
+      B := ← fieldOr j "B" 0
+      F3 := ← fieldOr j "F3" 0
+      B1 := ← fieldOr j "B1" 0
+      F4 := ← fieldOr j "F4" 0
+      F5BYTD := ← fieldOr j "F5BYTD" 0 }
+    let r := if qc then e.forQuebec else e
+    return withFields (← option2Json j e y qc) (← employerJson j (Bonus.C r y) (Bonus.C2 r y) (Bonus.EI r y))
+  for k in ["IYTD", "M1", "NTOTAL"] do
+    if has j k then throw s!"{k} needs option2"
   if flag j "formulaClaims" && (has j "B" || has j "RETRO") then
     throw "formulaClaims does not cover a bonus: give TC and TCP"
   let r := if qc then e.forQuebec else e
@@ -425,8 +497,8 @@ def ruleJson : ProvRule → Json
   | .yukon => Json.mkObj [("kind", "yukon")]
   | .alberta floor num den => Json.mkObj [("kind", "alberta"), ("creditFloor", toJson floor),
       ("creditRateNum", toJson num), ("creditRateDen", toJson den)]
-  | .ontario s1 s2 rb => Json.mkObj [("kind", "ontario"), ("surtax1", toJson s1),
-      ("surtax2", toJson s2), ("reductionBase", toJson rb)]
+  | .ontario s1 s2 rb d => Json.mkObj [("kind", "ontario"), ("surtax1", toJson s1),
+      ("surtax2", toJson s2), ("reductionBase", toJson rb), ("dependant", toJson d)]
   | .bc rb lo hi rate => Json.mkObj [("kind", "bc"), ("reductionBase", toJson rb),
       ("reductionStart", toJson lo), ("reductionEnd", toJson hi), ("reductionRate", toJson rate)]
 

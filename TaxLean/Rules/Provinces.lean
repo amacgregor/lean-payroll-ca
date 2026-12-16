@@ -30,7 +30,7 @@ The two parts are each rounded to the cent before they are added; one PDOC
 result (`pdoc/2026-01/random1.json`) tells this apart from rounding the sum. -/
 def V1 (r : ProvRule) (t4 : Int) : Int :=
   match r with
-  | .ontario s1 s2 _ =>
+  | .ontario s1 s2 _ _ =>
     if t4 ≤ s1 then 0
     else if t4 ≤ s2 then roundDiv (20 * (t4 - s1)) 100
     else roundDiv (20 * (t4 - s1)) 100 + roundDiv (36 * (t4 - s2)) 100
@@ -39,7 +39,7 @@ def V1 (r : ProvRule) (t4 : Int) : Int :=
 /-- `V2`, a premium on annual taxable income `A`. Cents. -/
 def V2 (r : ProvRule) (a : Int) : Int :=
   match r with
-  | .ontario _ _ _ => healthPremium a
+  | .ontario _ _ _ _ => healthPremium a
   | _ => 0
 
 /-- `S`, the provincial tax reduction. `t` is `T4 + V1`. Cents.
@@ -52,12 +52,19 @@ threshold; then `S2` shrinks at a fixed rate of the income above it; then
 zero. -/
 def S (r : ProvRule) (t a : Int) : Int :=
   match r with
-  | .ontario _ _ s2 => max 0 (min t (2 * s2 - t))
+  | .ontario _ _ s2 _ => max 0 (min t (2 * s2 - t))
   | .bc s2 lo hi rate =>
     if a ≤ lo then lesser t s2
     else if a ≤ hi then max 0 (lesser t (s2 - roundDiv (rate * (a - lo)) 10000))
     else 0
   | _ => 0
+
+/-- The rule for an employee with `n` dependants. Ontario's reduction base
+becomes `S2 + Y`, where `Y` is an amount for each of them. -/
+def withDependants (r : ProvRule) (n : Int) : ProvRule :=
+  match r with
+  | .ontario s1 s2 rb d => .ontario s1 s2 (rb + n * d) d
+  | r => r
 
 /-- `K4P`, a provincial credit inside `T4`. Cents.
 
@@ -89,7 +96,7 @@ theorem healthPremium_mono (a b : Int) (h : a ≤ b) : healthPremium a ≤ healt
   tax_arith
 
 /-- The Ontario tax reduction never exceeds `S2`. -/
-theorem ontario_S_le (s1 s2 rb t a : Int) (h : 0 ≤ rb) : S (.ontario s1 s2 rb) t a ≤ rb := by
+theorem ontario_S_le (s1 s2 rb d t a : Int) (h : 0 ≤ rb) : S (.ontario s1 s2 rb d) t a ≤ rb := by
   simp only [S]
   omega
 
