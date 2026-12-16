@@ -1,0 +1,60 @@
+{
+  "2024-01.jsonl": {
+    "checked against": "PDOC",
+    "cases": 507,
+    "left out": {
+      "known difference": 2,
+      "refused by PDOC": 8
+    }
+  },
+  "2025-01.jsonl": {
+    "checked against": "PDOC",
+    "cases": 295,
+    "left out": {
+      "known difference": 1,
+      "refused by PDOC": 3
+    }
+  },
+  "2025-07.jsonl": {
+    "checked against": "PDOC",
+    "cases": 275,
+    "left out": {
+      "refused by PDOC": 2
+    }
+  },
+  "2026-01.jsonl": {
+    "checked against": "PDOC",
+    "cases": 452,
+    "left out": {
+      "known difference": 4,
+      "refused by PDOC": 2
+    }
+  },
+  "2026-07.jsonl": {
+    "checked against": "PDOC",
+    "cases": 169,
+    "left out": {
+      "refused by PDOC": 2
+    }
+  },
+  "2027-01.jsonl": {
+    "checked against": "PDOC",
+    "cases": 1105,
+    "left out": {
+      "refused by PDOC": 82,
+      "retroactive pay": 48
+    }
+  },
+  "formula-claims.jsonl": {
+    "checked against": null,
+    "cases": 466
+  },
+  "quebec-webras.jsonl": {
+    "checked against": "WebRAS",
+    "cases": 63
+  },
+  "quebec-rules.jsonl": {
+    "checked against": null,
+    "cases": 804
+  }
+}

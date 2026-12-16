@@ -20,22 +20,24 @@ same factors as the oracle on the conformance vectors.
 
 1. **For every edition, proved once.** Contributions never pass the annual
    maximum over any sequence of pay cheques. Tax is never negative, in every
-   province. These proofs use no yearly amount, so they hold for editions
+   province, on regular pay or on a bonus. These proofs use no yearly amount, so they hold for editions
    that do not exist yet. See `TaxLean/Rules/`.
 2. **For each edition, proved again by one shared tactic.** The published
    `R × A − K` formula stays within 50 cents of the statutory tax. Each
    published constant is the exact one rounded to the dollar. The published
    maximums match the ceilings and rates. These hold for the federal table
-   and for each province's table. See `TaxLean/Verified.lean`.
+   and for each province's table. See `TaxLean/Verified.lean`. Quebec drops
+   the cents of its constants, so its formula is up to a dollar above the
+   statutory tax and never below it. See `TaxLean/Editions/QuebecTax.lean`.
 3. **Findings about one edition's amounts.** For example, the largest drop
    in computed tax when income rises. See `TaxLean/Editions/*/Findings.lean`.
-4. **Agreement with CRA's online calculator (PDOC).** 2,793 recorded PDOC
+4. **Agreement with CRA's online calculator (PDOC).** 2,803 recorded PDOC
    results are replayed against the rules, to the cent. See `pdoc/` and
    `TaxLean/Editions/*/Pdoc.lean`.
 5. **Agreement with Revenu Québec's worked examples.** The regular-pay and
    retroactive-pay examples in the 2024 to 2027 guides are replayed to the
    cent. See `TaxLean/Editions/QuebecTax.lean`.
-6. **Agreement with Revenu Québec's calculator (WebRAS).** 56 results entered
+6. **Agreement with Revenu Québec's calculator (WebRAS).** 58 results entered
    by hand, for 2026 and 2027, are replayed to the cent: regular pay, bonuses,
    pay that varies, and extra credits and deductions. See `webras/` and
    `TaxLean/Editions/QuebecWebras.lean`.
@@ -84,13 +86,23 @@ A full build takes a few minutes. Most of that is the `Verified.lean` files.
   calculator: `input`, `expected`, and `webras`, the amounts WebRAS returned.
   Pay that varies takes two lines, one for QPP and QPIP and one for the tax.
 * `vectors/quebec-rules.jsonl` has random Quebec cases for every edition: pay
-  that varies, and extra credits and deductions, with and without a bonus.
+  that varies, extra credits and deductions, with and without a bonus, very
+  small bonuses at bracket edges, and bonuses on very low pay.
   These have `expected` and no calculator result.
 * In both, `qcTax` and `qcBonus` are the results to match. `qcTaxGuide` and
   `qcBonusGuide` follow the TP-1015.F text and can differ.
+* For a Quebec employee, withhold `QPP` and `QPP2`. `C` and `C2` are what CRA's
+  calculator shows for QPP. With a bonus they can be a cent different, and
+  they are zero when the regular pay is under the exemption, where WebRAS
+  takes QPP on the total.
+* `vectors/summary.json` has the number of cases in each file and the
+  calculator they were checked against. In a checked file, only the amounts in
+  `pdoc` or `webras` were compared with the calculator. The other factors in
+  `expected` come from the rules.
 * `vectors/formula-claims.jsonl` has cases with `"formulaClaims": true`: the
   claim amounts `TC` and `TCP` are not given, and come from the T4127
-  formulas for an employee with no TD1 (`BPAF`, `BPAMB`, `BPAYT`). PDOC does
+  formulas for an employee with no TD1 (`BPAF`, `BPAMB`, `BPAYT`), for salary
+  and commission. PDOC does
   not use those formulas, so these lines have `expected` and no `pdoc`.
 * For more cases, run the oracle. It reads one JSON object per line:
 
@@ -156,10 +168,12 @@ When one gets a new surtax, premium, reduction or credit:
 * The basic personal amounts that depend on income (`BPAF`, Manitoba's
   `BPAMB`, Yukon's `BPAYT`, Nova Scotia's until June 2025) follow the T4127 text
   only (`TaxLean/Rules/Claims.lean`). PDOC uses the claim amount typed in
-  and does not apply them, so they are not checked against PDOC.
+  and does not apply them, so they are not checked against PDOC. T4127 does not
+  say which income to use for them when a bonus is paid, so the oracle refuses
+  `formulaClaims` with a bonus.
 * The take-home proofs in `Slow.lean` cover Ontario and British Columbia
   for some editions only.
-* How WebRAS rounds (`QuebecTax.Webras`) was inferred from 56 results for 2026
+* How WebRAS rounds (`QuebecTax.Webras`) was inferred from 58 results for 2026
   and 2027. WebRAS no longer offers 2024 or 2025, so those years are checked
   against the guides' examples only. The examples round more steps
   (`QuebecTax.regular`) and can differ from WebRAS by a cent.

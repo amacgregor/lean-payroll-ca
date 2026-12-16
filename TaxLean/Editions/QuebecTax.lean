@@ -11,21 +11,23 @@ differ. Lean checks that the rules give the published result to the cent.
 
 namespace TaxLean.QuebecTax
 
-/-- What should hold for each year's Quebec table. Each published constant
-`K` is the exact one with the cents dropped. -/
-def ConstantsExact (t : Table) : Prop :=
-  (t.rest.foldl (fun (s : Int × Int × Bool) b =>
-      -- exact constant, previous rate, all equal so far
-      let k := s.1 + (b.rate - s.2.1) * b.threshold
-      (k, b.rate, s.2.2 && decide (k / 1000000 * 100 = b.k)))
-    (0, t.first.rate, true)).2.2 = true
+/-- Proves `TableVerified` for one edition. -/
+local macro "verify_table " e:ident : tactic =>
+  `(tactic| (constructor <;> first
+      | decide
+      | (unfold ConstantsExact; decide)
+      | (simp only [$e:ident, Table.StatutoryMono, Table.StatutoryMarginal, Table.DipBound,
+          Table.published, Table.publishedFrom, Table.statutory, Table.statutoryFrom,
+          Table.topRate, Table.topRateFrom, over]
+         intros
+         tax_arith)))
 
-example : ConstantsExact jan2024.quebec.brackets := by unfold ConstantsExact; decide
-example : ConstantsExact jan2025.quebec.brackets := by unfold ConstantsExact; decide
-example : ConstantsExact jul2025.quebec.brackets := by unfold ConstantsExact; decide
-example : ConstantsExact jan2026.quebec.brackets := by unfold ConstantsExact; decide
-example : ConstantsExact jul2026.quebec.brackets := by unfold ConstantsExact; decide
-example : ConstantsExact jan2027.quebec.brackets := by unfold ConstantsExact; decide
+theorem table_jan2024 : TableVerified jan2024.quebec.brackets := by verify_table jan2024
+theorem table_jan2025 : TableVerified jan2025.quebec.brackets := by verify_table jan2025
+theorem table_jul2025 : TableVerified jul2025.quebec.brackets := by verify_table jul2025
+theorem table_jan2026 : TableVerified jan2026.quebec.brackets := by verify_table jan2026
+theorem table_jul2026 : TableVerified jul2026.quebec.brackets := by verify_table jul2026
+theorem table_jan2027 : TableVerified jan2027.quebec.brackets := by verify_table jan2027
 
 /-! ## 2024: regular payments (appendix 1) -/
 

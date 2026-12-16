@@ -1,5 +1,6 @@
 import TaxLean.Rules.Federal
 import TaxLean.Rules.Deduction
+import TaxLean.Rules.Commission
 
 /-!
 # Basic personal amounts that depend on income
@@ -103,5 +104,17 @@ theorem formulaTC_full (e : Edition) (x : Input) (h : A e x ≤ e.fed.bpaStart) 
   simp [formulaTC, FederalParams.BPAF, slideAmount, h]
 
 end Deduction
+
+namespace Commission
+
+/-- `TC` for an employee paid by commission with no federal TD1: `BPAF` at
+the annual taxable income from Form TD1X. -/
+def formulaTC (e : Edition) (x : Input) : Int := e.fed.BPAF (A e x)
+
+/-- `TCP` for an employee paid by commission with no provincial TD1. -/
+def formulaTCP (e : Edition) (x : Input) : Int :=
+  (e.prov x.province).claimAmount (formulaTC e x) (A e x)
+
+end Commission
 
 end TaxLean

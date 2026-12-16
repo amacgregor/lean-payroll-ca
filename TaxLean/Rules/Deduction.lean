@@ -107,6 +107,13 @@ theorem prorate_full (amount : Int) : prorate amount 12 = amount := by
   unfold prorate roundDiv
   omega
 
+/-- Twelve pensionable months or fewer never raise an annual amount. The
+oracle refuses more than twelve. -/
+theorem prorate_le (amount pm : Int) (ha : 0 ≤ amount) (h : pm ≤ 12) : prorate amount pm ≤ amount := by
+  have : amount * pm ≤ amount * 12 := Int.mul_le_mul_of_nonneg_left h ha
+  unfold prorate roundDiv
+  omega
+
 /-- Maximum total CPP contribution for the employee's pensionable months. -/
 def cppMaxTotal (e : Edition) (x : Input) : Int := prorate e.cpp.maxTotal x.PM
 

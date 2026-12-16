@@ -56,6 +56,38 @@ example : deductions jan2027 { province := .AB, P := 12, I := 2281604, TC := 168
 example : deductions jan2027 { province := .AB, P := 12, I := 2480876, TC := 1687900, TCP := 7000063 } =
     { fed := 561190, prov := 218754, cpp := 140973, cpp2 := 0, ei := 40686 } := by decide
 
+/-! ## audit1.json -/
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 26, I := 200000, TC := 1687900, TCP := 1326100 }, B := 100000, F3 := 90000 } =
+    { fed := 16115, prov := 9122, fedB := 371, provB := 135, cpp := 16476, cpp2 := 0, ei := 4920 } := by decide
+
+example : Quebec.bonus jan2027 { pay := { province := .ON, P := 52, I := 5000, TC := 1687900, TCP := 0 }, B := 3000000 } =
+    { fed := 0, fedB := 141190, cpp := 0, cpp2 := 0, ei := 38765 } := by decide
+
+example : Quebec.bonus jan2027 { pay := { province := .ON, P := 52, I := 6737, TC := 1687900, TCP := 0 }, B := 1000000 } =
+    { fed := 0, fedB := 0, cpp := 0, cpp2 := 0, ei := 12987 } := by decide
+
+example : Quebec.bonus jan2027 { pay := { province := .ON, P := 52, I := 6738, TC := 1687900, TCP := 0 }, B := 1000000 } =
+    { fed := 0, fedB := 0, cpp := 63001, cpp2 := 0, ei := 12987 } := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 52, I := 5000, TC := 1687900, TCP := 1326100 }, B := 3000000 } =
+    { fed := 0, prov := 0, fedB := 171696, provB := 117981, cpp := 0, cpp2 := 0, ei := 49282 } := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 52, I := 6730, TC := 1687900, TCP := 1326100 }, B := 1000000 } =
+    { fed := 0, prov := 0, fedB := 0, provB := 0, cpp := 0, cpp2 := 0, ei := 16510 } := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .ON, P := 52, I := 6731, TC := 1687900, TCP := 1326100 }, B := 1000000 } =
+    { fed := 0, prov := 0, fedB := 0, provB := 0, cpp := 57501, cpp2 := 0, ei := 16510 } := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .NU, P := 12, I := 481620, TC := 1687900, TCP := 2017000 }, B := 100 } =
+    { fed := 41190, prov := 11185, fedB := 12, provB := 0, cpp := 26022, cpp2 := 0, ei := 7901 } := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .BC, P := 12, I := 423611, TC := 1687900, TCP := 1321600 }, B := 300 } =
+    { fed := 33669, prov := 15896, fedB := 38, provB := 0, cpp := 22698, cpp2 := 0, ei := 6952 } := by decide
+
+example : Bonus.deductions jan2027 { pay := { province := .MB, P := 12, I := 395306, TC := 1687900, TCP := 1578000 }, B := 300 } =
+    { fed := 29999, prov := 25517, fedB := 38, provB := 0, cpp := 21070, cpp2 := 0, ei := 6488 } := by decide
+
 /-! ## bc1.json -/
 
 example : deductions jan2027 { province := .BC, P := 52, I := 503781, TC := 1687900, TCP := 1321600 } =

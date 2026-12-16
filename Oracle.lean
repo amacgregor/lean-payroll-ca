@@ -25,18 +25,21 @@ Input fields:
 * Optional: `TC`, `TCP` (default: the full basic amounts, as CRA's
   calculator shows them), `F`, `U1`, `PIYTD`, `D`, `D2`, `D1`, `IEYTD`
   (default 0).
-* Optional: `PM`, pensionable months (default 12).
+* Optional: `PM`, pensionable months, 0 to 12 (default 12).
 * Optional, for a bonus paid with this pay: `B`, and with it `F3`, `B1`,
   `F4`, `F5BYTD` (default 0). The output then has the bonus factors, with
-  `fedBonus` and `provBonus` the tax on the bonus.
+  `fedBonus` and `provBonus` the tax on the bonus. `F3` cannot be more than
+  the bonus less the CPP, EI and tax on it; CRA's calculator has the same limit.
 * For a commission payment, leave out `P` and `I` and give `I1`, `E`, `G`,
   and optionally `N` and `FA`.
 * `province` may be `"QC"`. The output then has federal tax, QPP (`C`, `C2`),
-  Quebec EI, Quebec income tax (`qcTax`, and `qcBonus` with a bonus) and the
+  Quebec EI, `QPP` and `QPP2`, Quebec income tax (`qcTax`, and `qcBonus` with a bonus) and the
   QPIP premium (`QPIP`). Optional inputs, with TP-1015.F names: `QE` (variable
   `E`, default the basic personal amount), `QF` (variable `F`, default `F`),
   `QQ` (`Q + Q1`), `QL`, `QJ`, `QK1`, and `QPIPYTD`, premiums so far. All of
   the pay counts as eligible for QPIP.
+* Withhold `QPP` and `QPP2`. `C` and `C2` are what CRA's calculator shows for
+  QPP, and with a bonus they can differ: see `QuebecTax.qpp`.
 * `qcTax` and `qcBonus` have the rounding of Revenu Québec's calculator,
   WebRAS, and `qcBonus` is by method 1 of section 2.1.2. For a bonus after the
   first pay period give `PR`, pay periods left, and `G1`, `QF1`, `H1` and
@@ -49,7 +52,10 @@ Input fields:
   period.
 * Optional: `formulaClaims`. When `true`, a `TC` or `TCP` that is not given
   is set by the T4127 formula for an employee with no TD1 (`BPAF`, `BPAMB`,
-  `BPAYT`), which depends on income.
+  `BPAYT`), which depends on income. Not with a bonus: T4127 does not say which
+  income to use, so give `TC` and `TCP`.
+
+No number may be negative. Input that mixes kinds of payment is refused.
 
 Output: every T4127 factor of the calculation, or `{"error": "..."}`.
 -/
@@ -88,6 +94,25 @@ def flag (j : Json) (k : String) : Bool :=
   | .ok (.bool b) => b
   | _ => false
 
+def daysIn (y m : Nat) : Nat :=
+  if m == 2 then (if y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) then 29 else 28)
+  else if m == 4 || m == 6 || m == 9 || m == 11 then 30 else 31
+
+/-- Checks that hold for every kind of payment. -/
+def checkInput (j : Json) (qc : Bool) : Except String Unit := do
+  for (k, v) in (← j.getObj?).toList do
+    if let .ok i := v.getInt? then
+      if i < 0 then throw s!"{k} must not be negative"
+  if 12 < (← fieldOr j "PM" 12) then throw "PM must be from 0 to 12"
+  if 366 < (← fieldOr j "P" 1) then throw "P must be at most 366"
+  if has j "GYTD" then
+    if !qc then throw "GYTD is for Quebec only"
+    for k in ["I", "B", "G", "I1"] do
+      if has j k then throw s!"GYTD cannot be given with {k}"
+  if has j "G" then
+    for k in ["P", "I", "B"] do
+      if has j k then throw s!"G cannot be given with {k}"
+
 def pickEdition (j : Json) : Except String Edition := do
   match j.getObjVal? "edition" with
   | .ok v =>
@@ -102,6 +127,7 @@ def pickEdition (j : Json) : Except String Edition := do
       let y ← parts[0].getNat?
       let m ← parts[1].getNat?
       let dd ← parts[2].getNat?
+      if m < 1 ∨ 12 < m ∨ dd < 1 ∨ daysIn y m < dd then throw "no such date"
       match editionFor ⟨y, m, dd⟩ with
       | some e => pure e
       | none => throw "no edition on file for that date"
@@ -111,6 +137,7 @@ def runCommission (j : Json) (e : Edition) (province : Province) (qc : Bool) : E
   let I1 ← field j "I1"
   if I1 ≤ 0 then throw "I1 must be positive"
   let n : Option Int ← if has j "N" then (do pure (some (← field j "N"))) else pure none
+  if 366 < n.getD 0 then throw "N must be at most 366"
   let x : Commission.Input := {
     province := province
     I1 := I1
@@ -125,6 +152,12 @@ def runCommission (j : Json) (e : Edition) (province : Province) (qc : Bool) : E
     D2 := ← fieldOr j "D2" 0
     D1 := ← fieldOr j "D1" 0
     PM := ← fieldOr j "PM" 12 }
+  let r := if qc then e.forQuebec else e
+  let x : Commission.Input :=
+    if flag j "formulaClaims" then
+      { x with TC := if has j "TC" then x.TC else Commission.formulaTC r x,
+               TCP := if has j "TCP" then x.TCP else Commission.formulaTCP r x }
+    else x
   if qc then
     let d := Quebec.commission e x
     return Json.mkObj [("TC", toJson x.TC), ("C", toJson d.cpp), ("C2", toJson d.cpp2),
@@ -179,8 +212,10 @@ def withFields (a b : Json) : Json := a.mergeObj b
 def quebecTaxJson (j : Json) (e : Edition) (x : Deduction.Input) : Except String Json := do
   let c ← quebecClaims j e
   let x := { x with F := ← fieldOr j "QF" x.F }
+  let none : Bonus.Input := { pay := x, B := 0 }
   pure <| Json.mkObj [("QE", toJson c.E), ("H", toJson (QuebecTax.H e x.P x.I)),
-    ("qcTax", toJson (QuebecTax.Webras.regular e c { pay := x, B := 0 })),
+    ("QPP", toJson (QuebecTax.qpp e none)), ("QPP2", toJson (QuebecTax.qpp2 e none)),
+    ("qcTax", toJson (QuebecTax.Webras.regular e c none)),
     ("qcTaxGuide", toJson (QuebecTax.regular e c x)),
     ("QPIP", toJson (QuebecTax.qpip e x.I (← fieldOr j "QPIPYTD" 0)))]
 
@@ -193,11 +228,12 @@ def quebecBonusTaxJson (j : Json) (e : Edition) (y : Bonus.Input) : Except Strin
     F1 := ← fieldOr j "QF1" 0
     H1 := ← fieldOr j "H1" 0
     CSA1 := ← fieldOr j "CSA1" 0 }
-  if g.PR ≤ 0 then throw "PR must be positive"
+  if g.PR ≤ 0 ∨ y.pay.P < g.PR then throw "PR must be from 1 to P"
   -- Tax on the regular pay: `CSA` is its share of the period's QPP.
   let reg := max 0 (roundDiv (QuebecTax.annualTax e c
     (QuebecTax.taxable e c y.pay (QuebecTax.CSA e y)) (y.pay.P * c.Q)) y.pay.P + c.L)
   pure <| Json.mkObj [("QE", toJson c.E), ("H", toJson (QuebecTax.H e y.pay.P y.pay.I)),
+    ("QPP", toJson (QuebecTax.qpp e y)), ("QPP2", toJson (QuebecTax.qpp2 e y)),
     ("CSA", toJson (QuebecTax.CSA e y)), ("CSB", toJson (QuebecTax.CSB e y)),
     ("qcTax", toJson (QuebecTax.Webras.regular e c y)),
     ("qcBonus", toJson (QuebecTax.Webras.lumpSum e c y g)),
@@ -218,6 +254,17 @@ def quebecBonusJson (e : Edition) (y : Bonus.Input) : Json :=
     ("A", toJson (Bonus.Areg q y)), ("A1", toJson (Bonus.A1 q y)), ("A2", toJson (Bonus.A2 q y)),
     ("fedTax", toJson d.fed), ("fedBonus", toJson d.fedB)]
 
+/-- CRA's calculator refuses deductions from the bonus that are more than the
+bonus less the CPP, EI and tax on it. -/
+def checkBonusDeduction (e : Edition) (y : Bonus.Input) (qc : Bool) : Except String Unit := do
+  let r := if qc then e.forQuebec else e
+  let d := Bonus.deductions e y
+  let tax := if qc then (Quebec.bonus e y).fedB else d.fedB + d.provB
+  let cpp := Bonus.C r y - Deduction.C r y.pay
+  let ei := Bonus.EI r y - Deduction.EI r y.pay
+  if 0 < y.F3 ∧ y.B - cpp - ei - tax < y.F3 then
+    throw "F3 must not be more than the bonus less the CPP, EI and tax on it"
+
 def run (line : String) : Except String Json := do
   let j ← Json.parse line
   let e ← pickEdition j
@@ -226,7 +273,8 @@ def run (line : String) : Except String Json := do
   -- The Quebec rules ignore `province` and `TCP`.
   let some province := if qc then some .ON else provinceByName pname
     | throw s!"unknown province {pname}"
-  if qc && has j "GYTD" then return ← runCumulative j e
+  checkInput j qc
+  if has j "GYTD" then return ← runCumulative j e
   if has j "G" then return ← runCommission j e province qc
   let P ← field j "P"
   if P ≤ 0 then throw "P must be positive"
@@ -244,10 +292,13 @@ def run (line : String) : Except String Json := do
     D1 := ← fieldOr j "D1" 0
     IEYTD := ← fieldOr j "IEYTD" 0
     PM := ← fieldOr j "PM" 12 }
+  if flag j "formulaClaims" && has j "B" then
+    throw "formulaClaims does not cover a bonus: give TC and TCP"
+  let r := if qc then e.forQuebec else e
   let x : Input :=
     if flag j "formulaClaims" then
-      { x with TC := if has j "TC" then x.TC else formulaTC e x,
-               TCP := if has j "TCP" then x.TCP else formulaTCP e x }
+      { x with TC := if has j "TC" then x.TC else formulaTC r x,
+               TCP := if has j "TCP" then x.TCP else formulaTCP r x }
     else x
   if has j "B" then
     let y : Bonus.Input := {
@@ -258,6 +309,8 @@ def run (line : String) : Except String Json := do
       F4 := ← fieldOr j "F4" 0
       F5BYTD := ← fieldOr j "F5BYTD" 0 }
     if y.pay.I + y.B ≤ 0 then throw "I and B must not both be zero"
+    if y.B1 < y.F4 then throw "F4 must not be more than B1"
+    checkBonusDeduction e y qc
     if qc then return withFields (quebecBonusJson e y) (← quebecBonusTaxJson j e y)
     return bonusJson e y
   if qc then return withFields (quebecJson e x) (← quebecTaxJson j e x)
@@ -279,6 +332,8 @@ partial def loop (stdin stdout : IO.FS.Stream) : IO Unit := do
       | .ok j => j
       | .error msg => Json.mkObj [("error", toJson msg)]
     stdout.putStrLn out.compress
+    -- A client may wait for this answer before it sends the next line.
+    stdout.flush
   loop stdin stdout
 
 /-! ## Amounts as JSON, for libraries in other languages -/

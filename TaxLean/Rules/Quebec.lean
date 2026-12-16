@@ -86,7 +86,9 @@ def commission (e : Edition) (x : Commission.Input) : Output :=
   { fed := roundDiv (commissionT1 e x * x.G) x.I1, cpp := Commission.C e.forQuebec x,
     cpp2 := Commission.C2 e.forQuebec x, ei := Commission.EI e.forQuebec x }
 
-/-- What PDOC reports for a Quebec pay with a bonus. -/
+/-- What PDOC reports for a Quebec pay with a bonus. `cpp` is what PDOC
+shows for QPP; it can be zero when Quebec's own rule is not. The amount to
+withhold is `QuebecTax.qpp`. -/
 structure BonusOutput where
   fed : Int
   fedB : Int
@@ -120,7 +122,7 @@ def bonusStep1 (e : Edition) (y : Bonus.Input) : Int :=
 def bonus (e : Edition) (y : Bonus.Input) : BonusOutput :=
   { fed := roundDiv (bonusRegT1 e y) y.pay.P
     fedB := if Bonus.A1 e.forQuebec y ≤ Bonus.flatLimit then roundDiv (10 * y.B) 100
-      else bonusStep1 e y - bonusStep2 e y
+      else max 0 (bonusStep1 e y - bonusStep2 e y)
     cpp := Bonus.C e.forQuebec y, cpp2 := Bonus.C2 e.forQuebec y, ei := Bonus.EI e.forQuebec y }
 
 /-! ## Theorems for every edition -/
@@ -145,6 +147,12 @@ theorem eiYear_bounded (e : Edition) (x : Deduction.Input) (pays : List Int) (d 
 theorem T1_nonneg (e : Edition) (tc a cb eb ip inc : Int) : 0 ≤ T1 e tc a cb eb ip inc := by
   unfold T1 abate
   omega
+
+/-- Federal tax on a bonus is never negative. -/
+theorem fedB_nonneg (e : Edition) (y : Bonus.Input) (h : 0 ≤ y.B) : 0 ≤ (bonus e y).fedB := by
+  unfold bonus roundDiv
+  simp only
+  split <;> omega
 
 /-! ## What should hold for each edition -/
 

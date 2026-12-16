@@ -22,9 +22,11 @@ no `pdoc` field; `expected` includes the TC and TCP the formulas give.
 For Quebec income tax and QPIP it writes vectors/quebec-webras.jsonl, every
 result from Revenu Québec's calculator with its amounts in `webras`, and
 vectors/quebec-rules.jsonl, random cases with `expected` only. It stops if the
-oracle and WebRAS disagree.
+oracle and WebRAS disagree. vectors/summary.json has the number of cases in
+each file, what they were checked against, and how many PDOC results were left
+out and why.
 """
-import csv, json, pathlib, random, subprocess, sys
+import collections, json, pathlib, random, subprocess, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 oracle = str(root / ".lake/build/bin/oracle")
@@ -36,17 +38,31 @@ COUNTS = ("PM", "N")  # counts, not money
 BONUS_PAIRS = [("fedB", "fedBonus"), ("provB", "provBonus")]
 PAIRS = [("fed", "fedTax"), ("prov", "provTax"), ("cpp", "C"), ("cpp2", "C2"), ("ei", "EI")]
 
+def run(xs):
+    res = subprocess.run([oracle], input="\n".join(json.dumps(x) for x in xs) + "\n",
+                         capture_output=True, text=True, check=True)
+    outs = [json.loads(l) for l in res.stdout.splitlines()]
+    if len(outs) != len(xs):
+        sys.exit(f"{len(xs)} inputs, {len(outs)} results")
+    for x, o in zip(xs, outs):
+        assert "error" not in o, (x, o)
+    return outs
+
 out = root / "vectors"
 out.mkdir(exist_ok=True)
+summary = {}
 (out / "amounts.json").write_text(subprocess.run([oracle, "amounts"], capture_output=True, text=True, check=True).stdout)
 for ydir in sorted((root / "pdoc").iterdir()):
     if not ydir.is_dir():
         continue
-    inputs, pdoc = [], []
+    inputs, pdoc, excluded = [], [], collections.Counter()
     for f in sorted(ydir.glob("*.json")):
         cents = (lambda s: int(round(float(s) * 100))) if f.name.startswith("vectors") else int
         for v in json.loads(f.read_text()):
-            if "err" in v or v.get("fed") is None or "RETRO" in v or "knownDifference" in v:
+            why = ("refused by PDOC" if "err" in v or v.get("fed") is None else "retroactive pay" if "RETRO" in v
+                   else "known difference" if "knownDifference" in v else None)
+            if why:
+                excluded[why] += 1
                 continue
             x = {"edition": ydir.name, "province": v.get("province", "ON")}
             if "G" not in v:
@@ -58,9 +74,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
                          if not (v.get("province") == "QC" and k in ("prov", "provB"))})
     if not inputs:
         continue
-    res = subprocess.run([oracle], input="\n".join(json.dumps(x) for x in inputs) + "\n",
-                         capture_output=True, text=True, check=True)
-    expected = [json.loads(l) for l in res.stdout.splitlines()]
+    expected = run(inputs)
     bad = [(x, e, p) for x, e, p in zip(inputs, expected, pdoc)
            if "error" in e or any(e[o] != p[k] for k, o in PAIRS + BONUS_PAIRS if k in p)]
     if bad:
@@ -69,6 +83,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
         for x, e, p in zip(inputs, expected, pdoc):
             fh.write(json.dumps({"input": x, "expected": e, "pdoc": p}) + "\n")
     print(ydir.name, len(inputs), "vectors")
+    summary[f"{ydir.name}.jsonl"] = {"checked against": "PDOC", "cases": len(inputs), "left out": dict(sorted(excluded.items()))}
 
 # Formula claims: incomes around each point where a basic personal amount changes.
 amounts = json.loads((out / "amounts.json").read_text())
@@ -85,63 +100,34 @@ for e in amounts:
             for P in (12, 26):
                 cases.append({"edition": edition, "province": prov, "P": P, "I": annual // P + 250000 // P,
                               "formulaClaims": True})
-res = subprocess.run([oracle], input="\n".join(json.dumps(x) for x in cases) + "\n",
-                     capture_output=True, text=True, check=True)
+        # Commission, where the income is the year's, from Form TD1X.
+        for I1 in (start // 2, start, start + 120000, mid, stop, stop + 2000000):
+            cases.append({"edition": edition, "province": prov, "I1": I1, "E": I1 // 50, "G": I1 // 12, "formulaClaims": True})
+    # Quebec has only the federal amount, on income less QPP additional contributions.
+    start, stop = points["ON"]
+    for annual in (start - 120000, start + 120000, (start + stop) // 2, stop + 120000):
+        cases.append({"edition": edition, "province": "QC", "P": 26, "I": annual // 26 + 10000, "formulaClaims": True})
+        cases.append({"edition": edition, "province": "QC", "I1": annual, "E": 0, "G": annual // 12, "formulaClaims": True})
 with open(out / "formula-claims.jsonl", "w") as fh:
-    for x, line in zip(cases, res.stdout.splitlines()):
-        e = json.loads(line)
-        assert "error" not in e, (x, e)
+    for x, e in zip(cases, run(cases)):
         fh.write(json.dumps({"input": x, "expected": e}) + "\n")
 print("formula-claims", len(cases), "vectors")
+summary["formula-claims.jsonl"] = {"checked against": None, "cases": len(cases)}
 
 # Quebec income tax and QPIP.
 
-def run(xs):
-    res = subprocess.run([oracle], input="\n".join(json.dumps(x) for x in xs) + "\n",
-                         capture_output=True, text=True, check=True)
-    outs = [json.loads(l) for l in res.stdout.splitlines()]
-    assert len(outs) == len(xs)
-    for x, o in zip(xs, outs):
-        assert "error" not in o, (x, o)
-    return outs
-
 # 1. Every WebRAS result entered by hand. `webras` has what WebRAS returned.
-# WebRAS calculates the accrued additional QPP from the QPP totals; that changes
-# one case (see scripts/gen_webras_tests.py).
-money = lambda v: int(round(float(v) * 100)) if v else 0
-FIRST = {"I": "gross pay", "F": "RRSP/RPP", "B": "bonus", "PIYTD": "pensionable pay so far", "D": "QPP so far", "D2": "QPP2 so far"}
-MORE = {"I": "gross pay", "F": "RRSP/RPP from pay", "B": "bonus", "F3": "RRSP/RPP from bonus", "QE": "personal credits E", "QJ": "deductions J",
-        "QK1": "credits K1", "QL": "extra tax L", "QQ": "fund shares Q", "B1": "earlier: bonuses", "D": "earlier: QPP", "D2": "earlier: QPP2",
-        "QPIPYTD": "earlier: QPIP", "F5BYTD": "earlier: additional QPP on bonuses"}
+import webras_cases  # reads vectors/amounts.json, written above
 xs, seen = [], []
-for f in sorted((root / "webras").glob("*.csv")):
-    more = f.stem.startswith("more")
-    for r in csv.DictReader(f.open()):
-        if not r["WebRAS: tax on pay"]:
-            continue
-        x = {"edition": "2027-01" if more else f.stem[6:], "province": "QC", "P": int(r["pay periods"])}
-        x.update({k: money(r[c]) for k, c in (MORE if more else FIRST).items() if money(r[c])})
-        w = {"qcTax": money(r["WebRAS: tax on pay"])}
-        contributions = {"C": money(r["WebRAS: QPP"]), "C2": money(r["WebRAS: QPP2"]), "QPIP": money(r["WebRAS: QPIP"])}
-        if more:
-            n, pay = int(r["this period"]), money(r["earlier: pay"])
-            csa1 = money(r["earlier: additional QPP on pay"])
-            if pay + money(r["earlier: bonuses"]):
-                x["PIYTD"] = pay + money(r["earlier: bonuses"])
-            if r["case"] == "13":
-                csa1, x["F5BYTD"] = 21276, 3909
-            if r["group"] == "pay that varies":
-                # Contributions and tax are two calls: the tax needs year-to-date totals.
-                xs.append(x); seen.append(contributions)
-                f5 = run([x])[0]["F5"]
-                x = {"edition": x["edition"], "province": "QC", "P": x["P"], "n": n, "GYTD": pay + x["I"], "CSAYTD": csa1 + f5,
-                     "M": money(r["earlier: Quebec tax withheld"])}
-                contributions = {}
-            elif r["bonus"]:
-                x.update(PR=x["P"] - n + 1, G1=pay, H1=money(r["earlier: worker deduction"]), CSA1=csa1)
-        if r["bonus"]:
-            w["qcBonus"] = money(r["WebRAS: tax on bonus"])
-        xs.append(x); seen.append({**w, **contributions})
+for case in webras_cases.cases():
+    x, w = case["input"], case["webras"]
+    if v := case.get("variable"):
+        # Contributions and tax are two calls: the tax needs year-to-date totals.
+        xs.append(x); seen.append({k: w[k] for k in ("QPP", "QPP2", "QPIP")})
+        x = {"edition": x["edition"], "province": "QC", "P": x["P"], "n": v["n"], "GYTD": v["GYTD"],
+             "CSAYTD": v["CSA1"] + run([x])[0]["F5"], "M": v["M"]}
+        w = {"qcTax": w["qcTax"]}
+    xs.append(x); seen.append(w)
 outs = run(xs)
 bad = [(x, o, w) for x, o, w in zip(xs, outs, seen) if any(o[k] != v for k, v in w.items())]
 if bad:
@@ -150,6 +136,7 @@ with open(out / "quebec-webras.jsonl", "w") as fh:
     for x, o, w in zip(xs, outs, seen):
         fh.write(json.dumps({"input": x, "expected": o, "webras": w}) + "\n")
 print("quebec-webras", len(xs), "vectors")
+summary["quebec-webras.jsonl"] = {"checked against": "WebRAS", "cases": len(xs)}
 
 # 2. Random cases for every edition, from the rules only: pay that varies, and
 # pay with Quebec credits and deductions, with and without a bonus.
@@ -181,7 +168,17 @@ for e in amounts:
             x.update(B=rng.randint(50000, 2000000), PR=P - n + 1, G1=before, CSA1=before // 110,
                      H1=min(6 * before // 100, e["quebec"]["workersMax"] * (n - 1) // P), PIYTD=before)
         xs.append(x)
+    # A very small bonus at each bracket, and a bonus on pay under the QPP exemption.
+    for b in e["quebec"]["brackets"][1:]:
+        for P in (12, 26, 52):
+            for up in (100, 102, 104, 106, 108):
+                xs.append({**q, "P": P, "I": b["threshold"] * up // (100 * P), "B": 100})
+    for P in (12, 26, 52):
+        for B in (10000, 1000000, 3000000):
+            xs.append({**q, "P": P, "I": 350000 // P - 1000, "B": B})
 with open(out / "quebec-rules.jsonl", "w") as fh:
     for x, o in zip(xs, run(xs)):
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
 print("quebec-rules", len(xs), "vectors")
+summary["quebec-rules.jsonl"] = {"checked against": None, "cases": len(xs)}
+(out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

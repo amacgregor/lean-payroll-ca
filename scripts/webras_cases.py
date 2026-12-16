@@ -1,0 +1,88 @@
+"""Reads the WebRAS results in webras/*.csv as oracle inputs.
+
+Both gen_webras_tests.py and export_vectors.py use this, so a case means the
+same thing in the Lean tests and in the vectors. A row that contradicts itself
+stops the script.
+"""
+import csv, json, pathlib, re
+
+root = pathlib.Path(__file__).resolve().parent.parent
+amounts = {e["effective"][:7]: e for e in json.loads((root / "vectors/amounts.json").read_text())}
+cents = lambda v: int(round(float(v) * 100)) if v else 0
+half = lambda n, d: (2 * n + d) // (2 * d)
+
+# oracle field -> column, in the two layouts
+FIRST = {"I": "gross pay", "F": "RRSP/RPP", "B": "bonus", "PIYTD": "pensionable pay so far", "D": "QPP so far", "D2": "QPP2 so far"}
+MORE = {"I": "gross pay", "F": "RRSP/RPP from pay", "B": "bonus", "F3": "RRSP/RPP from bonus", "QE": "personal credits E",
+        "QJ": "deductions J", "QK1": "credits K1", "QL": "extra tax L", "QQ": "fund shares Q", "B1": "earlier: bonuses",
+        "D": "earlier: QPP", "D2": "earlier: QPP2", "QPIPYTD": "earlier: QPIP"}
+RESULTS = {"qcTax": "tax on pay", "qcBonus": "tax on bonus", "QPP": "QPP", "QPP2": "QPP2", "QPIP": "QPIP"}
+
+def edition(text, periods, period):
+    """The edition for a pay date: 2027-01-15, or "period 13 of 2027"."""
+    if m := re.fullmatch(r"(\d{4})-(\d\d)-\d\d", text):
+        date = m[0][:7]
+    elif m := re.fullmatch(r"period (\d+) of (\d{4})", text):
+        if int(m[1]) != period:
+            raise ValueError(f"pay date says period {m[1]}, the row says {period}")
+        date = f"{m[2]}-{(12 * (period - 1)) // periods + 1:02}"
+    else:
+        raise ValueError(f"pay date {text!r} is not understood")
+    on_file = [e for e in sorted(amounts) if e[:4] == date[:4] and e <= date]
+    if not on_file:
+        raise ValueError(f"no edition for {date}")
+    return on_file[-1]
+
+def accrued(r, e, earlier):
+    """Additional QPP on earlier pay and on earlier bonuses. WebRAS calculates
+    them from the QPP totals, and shows the part of the QPP that was on
+    bonuses. The amounts in the row come from adding each pay's rounded amount,
+    so they can be a little different."""
+    q = amounts[e]["quebec"]
+    on_bonus = [r["WebRAS: earlier QPP on bonuses"], r["WebRAS: earlier QPP2 on bonuses"]]
+    if bool(cents(r["earlier: bonuses"])) != all(on_bonus):
+        raise ValueError("a row with earlier bonuses, and no other, needs the QPP and QPP2 on them")
+    b, b2 = map(cents, on_bonus)
+    share = lambda c: half((q["qppRate"] - q["qppBaseRate"]) * c, q["qppRate"])
+    csa = share(cents(r["earlier: QPP"]) - b) + cents(r["earlier: QPP2"]) - b2
+    csb = share(b) + b2
+    for got, k in ((csa, "earlier: additional QPP on pay"), (csb, "earlier: additional QPP on bonuses")):
+        if abs(got - cents(r[k])) > earlier:
+            raise ValueError(f"{k} is {r[k]}, but the QPP totals give {got / 100:.2f}")
+    return csa, csb
+
+def cases():
+    """Yields name, note, oracle input, WebRAS's results. Pay that varies has
+    `variable`: the year-to-date totals for the tax."""
+    for f in sorted((root / "webras").glob("*.csv")):
+        more = f.stem.startswith("more")
+        for r in csv.DictReader(f.open()):
+            if not r["WebRAS: tax on pay"]:
+                continue
+            try:
+                yield read(f.stem, more, r)
+            except ValueError as err:
+                raise SystemExit(f"{f.name}, case {r['case']}: {err}")
+
+def read(stem, more, r):
+    P = int(r["pay periods"])
+    n = int(r["this period"]) if more else 1
+    e = edition(r["pay date"], P, n) if more else stem[6:]
+    if e not in amounts or not 1 <= n <= P:
+        raise ValueError(f"edition {e}, period {n} of {P}")
+    x = {"edition": e, "province": "QC", "P": P}
+    x.update({k: cents(r[c]) for k, c in (MORE if more else FIRST).items() if cents(r[c])})
+    case = {"name": f"{stem if more else e}, case {r['case']}", "note": r["note"] if more else "", "input": x,
+            "webras": {k: cents(r["WebRAS: " + c]) for k, c in RESULTS.items() if k != "qcBonus" or r["bonus"]}}
+    if more:
+        pay = cents(r["earlier: pay"])
+        if pay + x.get("B1", 0):
+            x["PIYTD"] = pay + x.get("B1", 0)
+        csa, csb = accrued(r, e, n - 1)
+        if csb:
+            x["F5BYTD"] = csb
+        if r["group"] == "pay that varies":
+            case["variable"] = {"n": n, "GYTD": pay + x["I"], "CSA1": csa, "M": cents(r["earlier: Quebec tax withheld"])}
+        elif r["bonus"]:
+            x.update(PR=P - n + 1, G1=pay, H1=cents(r["earlier: worker deduction"]), CSA1=csa)
+    return case

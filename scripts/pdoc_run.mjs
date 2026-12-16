@@ -141,7 +141,7 @@ for (const [n, raw] of cases.entries()) {
     out.push({ ...c, ...(await runCase(page, c)) });
   } catch (e) {
     errs++;
-    const msg = await page.evaluate(() => [...document.querySelectorAll('main .label-danger')].map((x) => x.innerText.slice(0, 160)).slice(0, 3)).catch(() => null);
+    const msg = await page.evaluate(() => [...document.querySelectorAll('main .label-danger')].map((x) => x.innerText.slice(0, 600)).slice(0, 3)).catch(() => null);
     out.push({ ...c, err: String(e).slice(0, 80), msg });
   }
   fs.writeFileSync(outFile, JSON.stringify(out));

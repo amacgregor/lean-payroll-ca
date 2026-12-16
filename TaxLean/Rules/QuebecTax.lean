@@ -57,6 +57,17 @@ purchase of fund shares. -/
 def annualTax (e : Edition) (c : Claims) (i fund : Int) : Int :=
   max 0 (e.quebec.brackets.rateTax i - c.K1 - roundDiv (14 * c.E) 100 - roundDiv (15 * fund) 100)
 
+/-- QPP to withhold for the period, on regular pay and any lump sum: one
+exemption and one rounding on the total, as WebRAS does. PDOC works on the
+two parts separately (`Bonus.C`), and gives zero if the regular pay is under
+the exemption. -/
+def qpp (e : Edition) (y : Bonus.Input) : Int :=
+  Deduction.C e.forQuebec { y.pay with I := y.pay.I + y.B }
+
+/-- QPP2 to withhold for the period, on regular pay and any lump sum. -/
+def qpp2 (e : Edition) (y : Bonus.Input) : Int :=
+  Deduction.C2 e.forQuebec { y.pay with I := y.pay.I + y.B }
+
 /-- `CS`: the QPP additional contributions for the period, deductible from
 income. `s3` is pensionable pay including any lump sum. -/
 def CS (e : Edition) (x : Deduction.Input) (s3 : Int) : Int := F5 e.forQuebec { x with I := s3 }
@@ -103,7 +114,7 @@ share of `CS`. If annual pay and lump sums do not pass the basic personal
 amount, 7%. -/
 def lumpSum2 (e : Edition) (c : Claims) (y : Bonus.Input) : Int :=
   if y.pay.P * y.pay.I + y.B1 + y.B ≤ e.quebec.basicAmount then flat y
-  else roundDiv (rateAt e.quebec.brackets (lump2Income e c y) * (y.B - y.F3 - CSB e y)) 10000
+  else max 0 (roundDiv (rateAt e.quebec.brackets (lump2Income e c y) * (y.B - y.F3 - CSB e y)) 10000)
 
 /-- Year-to-date figures that method 1 needs. -/
 structure Accrued where
@@ -133,8 +144,8 @@ def lumpSum1 (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
   if g.G1 + g.PR * y.pay.I + y.B1 + y.B ≤ e.quebec.basicAmount then flat y
   else
     let before := lump1Income e c y g + (y.B1 - y.F4) - y.F5BYTD
-    annualTax e c (before + (y.B - y.F3) - CSB e y) (y.pay.P * c.Q)
-      - annualTax e c before (y.pay.P * c.Q)
+    max 0 (annualTax e c (before + (y.B - y.F3) - CSB e y) (y.pay.P * c.Q)
+      - annualTax e c before (y.pay.P * c.Q))
 
 /-! ## Pay that varies -/
 
@@ -195,7 +206,7 @@ def cumulative2 (e : Edition) (c : Claims) (u : Cumulative) (b csb m1 : Int) : I
 WebRAS keeps fractions of a cent in the deduction for workers, the annual
 income and the annual tax. It rounds `CS`, `CSA` and `CSB` to the cent, and
 the tax with `roundTwice`. On a lump sum it uses method 1, and it does not use
-the flat 7% on small totals. It calculates the accrued `CSA1` and `CSB1` from
+the flat 7% on small totals. The tax on a lump sum is never below zero. It calculates the accrued `CSA1` and `CSB1` from
 the QPP totals for the year, not by adding the rounded amounts of each pay.
 
 For pay that varies it differs from the guide by more than rounding. The
@@ -204,7 +215,7 @@ year's share so far. WebRAS allows the full annual maximum from the first pay,
 as the 2024 guide reads, so it withholds less early in the year. The two agree
 in the last period.
 
-This was inferred from 56 results for 2026 and 2027. -/
+This was inferred from 58 results for 2026 and 2027. -/
 
 namespace Webras
 
@@ -239,8 +250,8 @@ def lumpIncome (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int 
 def lumpSum (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
   let before := lumpIncome e c y g + 100 * ((y.B1 - y.F4) - y.F5BYTD)
   let fund := y.pay.P * c.Q
-  roundTwice (annualTax e c (before + 100 * ((y.B - y.F3) - CSB e y)) fund
-    - annualTax e c before fund) 1000000
+  max 0 (roundTwice (annualTax e c (before + 100 * ((y.B - y.F3) - CSB e y)) fund
+    - annualTax e c before fund) 1000000)
 
 /-- Section 2.2, method 1, with WebRAS's limit on the deduction for workers. -/
 def cumulative (e : Edition) (c : Claims) (u : Cumulative) : Int :=
@@ -282,6 +293,39 @@ theorem qpipYear_bounded (e : Edition) (pays : List Int) (d : Int)
     have h := qpip_cap e s d h1
     exact ih _ (by omega) (by omega)
 
+/-- The additional QPP deducted from income is worked out on the QPP that is
+withheld, not on another amount. -/
+theorem CS_eq (e : Edition) (y : Bonus.Input) :
+    CS e y.pay (y.pay.I + y.B)
+      = roundDiv (e.forQuebec.cpp.addRate * qpp e y) e.forQuebec.cpp.rate + qpp2 e y := rfl
+
+/-- If no QPP is withheld, none is deducted from income. -/
+theorem no_qpp_no_deduction (e : Edition) (y : Bonus.Input) (h : qpp e y = 0) (h2 : qpp2 e y = 0)
+    (hr : 0 < e.forQuebec.cpp.rate) (hi : 0 < y.pay.I + y.B) : CSA e y = 0 ∧ CSB e y = 0 := by
+  have z : ∀ d : Int, 0 < d → roundDiv 0 d = 0 := by
+    intro d hd
+    unfold roundDiv
+    exact Int.ediv_eq_zero_of_lt (by omega) (by omega)
+  unfold CSA CSB
+  rw [CS_eq, h, h2]
+  simp [z _ hr, z _ hi]
+
+/-- One pay cannot push QPP past the annual maximum. -/
+theorem qpp_cap (e : Edition) (y : Bonus.Input)
+    (h : y.pay.D ≤ Deduction.cppMaxTotal e.forQuebec y.pay) :
+    0 ≤ qpp e y ∧ y.pay.D + qpp e y ≤ Deduction.cppMaxTotal e.forQuebec y.pay :=
+  Deduction.C_cap e.forQuebec { y.pay with I := y.pay.I + y.B } h
+
+/-- Quebec tax on a lump sum is never negative, by any of the methods. -/
+theorem lumpSum_nonneg (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) (h : 0 ≤ y.B) :
+    0 ≤ Webras.lumpSum e c y g ∧ 0 ≤ lumpSum1 e c y g ∧ 0 ≤ lumpSum2 e c y := by
+  refine ⟨?_, ?_, ?_⟩
+  · unfold Webras.lumpSum; simp only; omega
+  · unfold lumpSum1 flat roundDiv; simp only; split <;> omega
+  · unfold lumpSum2 flat; split
+    · unfold roundDiv; omega
+    · omega
+
 /-- Quebec tax for a period is never negative. -/
 theorem regular_nonneg (e : Edition) (c : Claims) (x : Deduction.Input) : 0 ≤ regular e c x := by
   unfold regular
@@ -298,11 +342,42 @@ theorem cumulative_nonneg (e : Edition) (c : Claims) (u : Cumulative) : 0 ≤ cu
   unfold cumulative
   omega
 
+/-- Nor is it with WebRAS's limit and rounding. -/
+theorem webras_cumulative_nonneg (e : Edition) (c : Claims) (u : Cumulative) :
+    0 ≤ Webras.cumulative e c u := by
+  unfold Webras.cumulative
+  simp only
+  omega
+
 /-- With no lump sums, methods 1 and 2 for pay that varies agree. -/
 theorem cumulative_methods_agree (e : Edition) (c : Claims) (u : Cumulative) :
     cumulative2 e c u 0 0 0 = cumulative e c u := by
   have h : u.without 0 0 = u := by
     cases u; simp [Cumulative.without]
   simp [cumulative2, cumulative2Lump, cumulative, h]
+
+/-! ## What should hold for each edition's table -/
+
+/-- Each published constant `K` is the exact one with the cents dropped.
+T4127 rounds to the nearest dollar instead, so `Table.kRounded` does not
+apply. -/
+def ConstantsExact (t : Table) : Prop :=
+  (t.rest.foldl (fun (s : Int × Int × Bool) b =>
+      -- exact constant, previous rate, all equal so far
+      let k := s.1 + (b.rate - s.2.1) * b.threshold
+      (k, b.rate, s.2.2 && decide (k / 1000000 * 100 = b.k)))
+    (0, t.first.rate, true)).2.2 = true
+
+/-- The properties of a Quebec tax table. -/
+structure TableVerified (t : Table) : Prop where
+  rising : t.rising = true
+  constants : ConstantsExact t
+  /-- Dropping the cents of `K` never lowers the tax, and adds less than a
+  dollar. -/
+  close : ∀ a : Int, t.statutory a ≤ t.published a ∧ t.published a < t.statutory a + 1000000
+  statutoryMono : t.StatutoryMono
+  statutoryMarginal : t.StatutoryMarginal
+  /-- Higher income never lowers the computed tax by more than a dollar. -/
+  dipBound : t.DipBound
 
 end TaxLean.QuebecTax

@@ -191,13 +191,15 @@ def step1T2 (e : Edition) (y : Input) : Int :=
 fixed in T4127 and not indexed. -/
 def flatLimit : Int := 500000
 
-/-- Federal tax on the bonus. -/
+/-- Federal tax on the bonus. Never negative: a small bonus that crosses a
+bracket edge can lower the annual tax by the rounding of `K`, and CRA's
+calculator then gives zero. -/
 def fedBonus (e : Edition) (y : Input) : Int :=
-  if A1 e y ≤ flatLimit then roundDiv (10 * y.B) 100 else step1T1 e y - step2T1 e y
+  if A1 e y ≤ flatLimit then roundDiv (10 * y.B) 100 else max 0 (step1T1 e y - step2T1 e y)
 
-/-- Provincial tax on the bonus. -/
+/-- Provincial tax on the bonus, never negative. -/
 def provBonus (e : Edition) (y : Input) : Int :=
-  if A1 e y ≤ flatLimit then roundDiv (5 * y.B) 100 else step1T2 e y - step2T2 e y
+  if A1 e y ≤ flatLimit then roundDiv (5 * y.B) 100 else max 0 (step1T2 e y - step2T2 e y)
 
 /-- What PDOC reports for a pay with a bonus. -/
 structure Output where
@@ -246,6 +248,12 @@ theorem EI_cap (e : Edition) (y : Input) (h1 : y.pay.D1 ≤ e.ei.maxPremium) :
 theorem F5_split (e : Edition) (y : Input) : F5A e y + F5B e y = F5 e y := by
   unfold F5B
   omega
+
+/-- Tax on a bonus is never negative. -/
+theorem bonusTax_nonneg (e : Edition) (y : Input) (h : 0 ≤ y.B) :
+    0 ≤ fedBonus e y ∧ 0 ≤ provBonus e y := by
+  unfold fedBonus provBonus roundDiv
+  constructor <;> split <;> omega
 
 /-- At or below the flat-rate limit, the tax on the bonus is 15% of it, to
 within a cent. -/

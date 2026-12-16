@@ -16,10 +16,17 @@ Writes each edition's `Amounts.lean` from `amounts/<yyyy-mm>.json`:
 ## `export_vectors.py`
 
 Writes `vectors/`: the conformance vectors and the amounts, as JSON, for
-libraries in other languages. It stops if the oracle and a PDOC result
-disagree.
+libraries in other languages. It stops if the oracle and a PDOC or WebRAS
+result disagree.
 
     lake build oracle && python3 scripts/export_vectors.py
+
+## `test_oracle.py`
+
+Tests the oracle program: the input it refuses, and that it answers each line
+before it reads the next.
+
+    lake build oracle && python3 scripts/test_oracle.py
 
 ## `gen_cases.py`
 
@@ -55,6 +62,10 @@ later in the year, extra credits and deductions, and pay that varies.
 Writes `TaxLean/Editions/QuebecWebras.lean` from the results in `webras/`:
 
     python3 scripts/gen_webras_tests.py
+
+It and `export_vectors.py` read the results with `webras_cases.py`, which stops
+if a row contradicts itself. A row with earlier bonuses needs the QPP and QPP2
+that WebRAS reported on them, in the two `WebRAS: earlier …` columns.
 
 ## `pdoc_run.mjs`
 
