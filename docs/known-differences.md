@@ -10,7 +10,10 @@ For the places where the calculators and the published formulas give different a
 * Deciding which benefits are taxable, pensionable or insurable. Use CRA's benefits chart and enter the parts as
   `I`, `PI` and `IE`.
 
-* RL-1 slips.
+* RL-1 slips for a corporation (code CE), and the RL-1 codes that aren't an amount: A-14 (a rate) and 200 (a currency).
+* The RL-1 summary for 2024 and 2027. We have the guides for 2025 and 2026.
+* The work chart in the RL-1 summary's guide, for employers with staff abroad, staff on a reserve or employee trusts. Work
+  out lines 50.1, 51 and 71 first.
 * T4 slips for self-employed workers, such as fishers and taxi drivers (codes 78 to 83 and 88), and box 45 (dental
   benefits).
 * The pension you promised an employee in a defined benefit plan. Enter the `benefit` earned in the year. Past service
@@ -44,10 +47,12 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these
 * **T4 slips.** We follow CRA's page for employers. It says both that box 56 goes up to the maximum and that it is blank above
   it, and we leave it blank. Its 2026 example of box 26 for a move gives $46,800 for $85,000 less $35,000. We give $50,000,
   by the same method as its 2025 example.
-* **The CPP check after a move from or to Quebec.** CRA doesn't describe it. We put together two of its rules: the exemption
-  counts by pays, and T4127 takes the QPP already paid off the CPP maximum. Pays worked out with T4127 pass it, to within
-  rounding.
+* **The CPP check after a move from or to Quebec.** It follows sections 4 and 8 of the Canada Pension Plan and section 6.1 of
+  its Regulations. CRA's pages don't describe it. We use the QPP you withheld, and the Act uses the QPP that was required.
 * **Box 28.** CRA says to mark an exemption that held for the full reporting period. We mark QPIP only on Quebec slips.
+* **RL-1 slips and the RL-1 summary.** No calculator gives them. We follow Revenu Québec's guides for 2026. They don't say how
+  box G works after a move, so the pays before the move use up the maximum first, as in box 26 of the T4. Box C has only the
+  EI from pays in Quebec.
 * **The pension adjustment.** We get the amounts in the examples of CRA's guide T4084 that we tried. The guide says to divide
   it between slips by what was earned in each province, and we use box 14.
 * **Workers' compensation.** The maximums are from the boards' national association, which says some are preliminary. We
@@ -70,8 +75,13 @@ The proofs about take-home pay in `Slow.lean` cover Ontario and British Columbia
 * **`overC` isn't always a mistake.** An employee paid less than the exemption on some pays loses the rest of it, and so pays
   more CPP than the yearly formula gives.
 * **For an employee that you moved between Quebec and another province, use `oracle t4` and not `oracle pier`.** `oracle pier`
-  doesn't see what was paid in the other place. After more than one move, neither one checks CPP.
+  doesn't see what was paid in the other place.
 * **Enter each benefit under its code, and in `I` if it is in box 14.** The oracle doesn't decide which code a benefit has.
+* **An RL-1 slip has room for four codes.** If there are more in `codes`, put the rest on another slip.
+* **Check an RL-1 slip that has box B.B.** The guide says to leave it blank if the employee didn't reach the maximum in box
+  B.A. We always show what was withheld.
+* **Leave out of `labour` the pay that doesn't count.** Form LE-39.0.2-V lists it, for example directors' fees and pay under
+  a construction or parity committee. It also adds pay in lieu of notice.
 * **Compare the pension adjustment with the year's limits.** We don't. CRA can revoke the registration of a plan that goes
   over them.
 * **A bonus with no regular pay needs `LASTI`, the most recent regular pay.** T4127 says to use it, and without it the bonus

@@ -44,3 +44,17 @@
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "plans": [{"type": "DB", "benefit": 5}, {"type": "DB", "benefit": 5}]}, "error": "the offsets of the plans add up to more than $600"}
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "died": 1}, "error": "died must be true or false"}
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "CPT30": "yes"}, "error": "CPT30 must be true or false"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 5, "QI": 5}]}, "error": "QI is for Quebec only"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 5, "boxes": {}}]}, "error": "boxes is for Quebec only"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "boxes": 5}]}, "error": "boxes must be an object"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "boxes": {"A": 5}}]}, "error": "unknown name A in boxes"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "O": {"CE": 5}}]}, "error": "unknown name CE in O"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "rl1Codes": {"B-1": 5}}]}, "error": "unknown name B-1 in rl1Codes"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "boxes": {"J": 1.5}}]}, "error": "J must be a whole number"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "O": {"RJ": -5}}]}, "error": "RJ must not be negative"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "boxes": {"J": 60000, "M": 40001}}]}, "error": "boxes J, K, L, M, P, S, T, V and W are part of box A, so QI must include them"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "boxes": {"R": 5}}]}, "error": "box R is code R-1 with any retiring allowance (RJ) and wage loss benefits (RN) on a reserve"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "rl1Codes": {"R-1": 5}}]}, "error": "box R is code R-1 with any retiring allowance (RJ) and wage loss benefits (RN) on a reserve"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "rl1Codes": {"A-1": 60000, "A-2": 40001}}]}, "error": "codes A-1 and A-2 are part of box A"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "RPP": 5, "rl1Codes": {"D-1": 6}}]}, "error": "codes D-1 to D-3 are part of box D, so RPP must include them"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "boxes": {"J": 5}, "rl1Codes": {"211": 5}}]}, "error": "code 211 is for a slip with only benefits in box A, and is the same amount"}

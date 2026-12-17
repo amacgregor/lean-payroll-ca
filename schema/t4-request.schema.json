@@ -288,6 +288,372 @@
                 "description": "Cents."
               }
             }
+          },
+          "QI": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Income for box A of the RL-1 slip, in Quebec only. `I` if left out. Cents."
+          },
+          "boxes": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Amounts for boxes of the RL-1 slip, in Quebec only.",
+            "properties": {
+              "J": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Private health services plan. Cents."
+              },
+              "K": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Trips from a remote area. Cents."
+              },
+              "L": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Other benefits. Cents."
+              },
+              "M": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Commissions. Cents."
+              },
+              "P": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Multi-employer insurance plan. Cents."
+              },
+              "Q": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Deferred salary or wages, which are not in box A. Cents."
+              },
+              "R": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Income on a reserve or premises, which is not in box A. Cents."
+              },
+              "S": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Tips reported, and service charges. Cents."
+              },
+              "T": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Tips allocated by the employer. Cents."
+              },
+              "V": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Meals and lodging. Cents."
+              },
+              "W": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Motor vehicle. Cents."
+              }
+            }
+          },
+          "O": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Amounts for box O of the RL-1 slip by kind, in Quebec only.",
+            "properties": {
+              "CA": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "CB": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "CC": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "CD": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RA": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RB": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RC": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RD": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RG": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RH": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RI": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RJ": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RK": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RL": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RM": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RN": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RO": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RP": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RQ": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RR": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RS": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RT": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RU": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RV": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "RX": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              }
+            }
+          },
+          "rl1Codes": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Amounts for the blank boxes of the RL-1 slip by code, in Quebec only.",
+            "properties": {
+              "A-1": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-2": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-3": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-4": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-5": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-7": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-9": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-10": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-11": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-12": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "A-13": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "D-1": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "D-2": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "D-3": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "G-1": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "G-3": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "K-1": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "L-2": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "L-3": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "L-4": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "L-7": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "L-8": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "L-9": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "L-10": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "O-2": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "O-3": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "O-4": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "R-1": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "V-1": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "201": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "211": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "235": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              }
+            }
           }
         }
       }

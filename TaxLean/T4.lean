@@ -19,8 +19,7 @@ on CRA's page "T4 slip – Information for employers":
 * Box 52 is the pension adjustment (`Pension.lean`), divided between the slips by income.
 * The codes under "Other information" have their own limits: see `codeProblem`.
 
-Then it makes CRA's yearly check (`Pier.lean`). The check for Quebec is for EI only. An
-employee who moved between Quebec and another province more than once has no check of CPP.
+Then it makes CRA's yearly check (`Pier.lean`). The check for Quebec is for EI only.
 -/
 
 namespace TaxLean.T4
@@ -177,17 +176,16 @@ structure Year where
   plans : List Pension.Plan := []
   died : Bool := false
 
-/-- How many times the employee moved into or out of Quebec. -/
-def moves : List Pay → Nat
-  | x :: y :: rest => (if (x.place = .quebec) = (y.place = .quebec) then 0 else 1) + moves (y :: rest)
-  | _ => 0
+/-- The part of the pays outside Quebec that is above `top`, when `p` was paid before them. -/
+def above (top : Int) : Int → List Pay → Int
+  | _, [] => 0
+  | p, x :: rest =>
+    (if x.place = .quebec then 0 else p + x.PI - min (p + x.PI) (max p top)) + above top (p + x.PI) rest
 
-/-- The check of CPP outside Quebec, after the pays in Quebec if they came first. -/
-def movedCpp (e : Edition) (y : Year) (pays inside outside : List Pay) (n : Int) : Option (Pier.Line × Pier.Line) :=
-  if 1 < moves pays then none else
-  let before (f : Pay → Int) := if (pays.head?.map (·.place)) = some .quebec then sum f inside else 0
-  some (Pier.line (Pier.cppAfter e y.PM (Pier.exemption e y.P n) (sum (·.PI) outside) (before (·.C))) (sum (·.C) outside),
-    Pier.line (Pier.cpp2After e y.PM (sum (·.PI) outside) (before (·.PI)) (before (·.C2))) (sum (·.C2) outside))
+/-- The check of CPP outside Quebec, for an employee who worked in Quebec too. -/
+def bothCpp (e : Edition) (y : Year) (pays inside outside : List Pay) (n : Int) : Pier.Line × Pier.Line :=
+  (Pier.line (Pier.cppWith e y.PM (Pier.exemption e y.P n) (sum (·.PI) outside) (sum (·.C) inside)) (sum (·.C) outside),
+    Pier.line (Pier.cpp2With e y.PM (above (Deduction.prorate e.cpp.ympe y.PM) 0 pays) (sum (·.C2) inside)) (sum (·.C2) outside))
 
 /-- The slips, and CRA's check of them. -/
 def calculate (y : Year) : Except String (List Slip × Pier.Output) := do
@@ -208,7 +206,7 @@ def calculate (y : Year) : Except String (List Slip × Pier.Output) := do
                           short := a.ei.short + b.ei.short, over := a.ei.over + b.ei.over }
   let eiOwed (l : Pier.Line) := l.short + roundDiv (y.ER * l.short) 10000
   let cpp := if inside.isEmpty then a.cpp else if outside.isEmpty then none
-    else movedCpp e y pays inside outside (count outside)
+    else some (bothCpp e y pays inside outside (count outside))
   let cppOwed := (cpp.map fun (c, c2) => 2 * (c.short + c2.short)).getD 0
   let out : Pier.Output := { cpp, ei, owed := cppOwed + eiOwed a.ei + eiOwed b.ei }
   let slips := (groups pays).map (slip e y.kept)
@@ -299,6 +297,30 @@ theorem box26_total (topE topP : Int) (pays : List Pay) (h : ∀ x ∈ pays, 0 �
     simp only [sum] at *
     simp only [limit, List.map_cons, List.sum_cons]
     unfold room at *
+    omega
+
+/-- With no pay in Quebec, what is above the maximum doesn't depend on how the pays are split. -/
+theorem above_total (top : Int) (pays : List Pay) (hq : ∀ x ∈ pays, x.place ≠ .quebec)
+    (h0 : ∀ x ∈ pays, 0 ≤ x.PI) (p : Int) : above top p pays = max 0 (p + sum (·.PI) pays - max p top) := by
+  induction pays generalizing p with
+  | nil => simp [above, sum]; omega
+  | cons x rest ih =>
+    have hx := h0 x (by simp)
+    have hs : 0 ≤ sum (·.PI) rest := by
+      have : ∀ l : List Pay, (∀ x ∈ l, 0 ≤ x.PI) → 0 ≤ sum (·.PI) l := by
+        intro l
+        induction l with
+        | nil => intro _; simp [sum]
+        | cons a t iht =>
+          intro h
+          have h1 := h a (by simp)
+          have h2 := iht (fun x hx => h x (by simp [hx]))
+          simp only [sum, List.map_cons, List.sum_cons] at h2 ⊢
+          omega
+      exact this rest (fun x hx => h0 x (by simp [hx]))
+    have hi := ih (fun x hx => hq x (by simp [hx])) (fun x hx => h0 x (by simp [hx])) (p + x.PI)
+    simp only [above, hi, hq x (by simp), ite_false]
+    simp only [sum, List.map_cons, List.sum_cons] at hs ⊢
     omega
 
 /-- Both editions of a year have the same maximums. -/

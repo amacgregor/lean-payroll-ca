@@ -47,30 +47,33 @@ def cpp2 (e : Edition) (pm box26 : Int) : Int :=
 def ei (e : Edition) (box24 : Int) : Int :=
   min e.ei.maxPremium (max 0 (roundDiv (e.ei.rate * box24) 10000))
 
-/-! ## After a move from Quebec
+/-! ## For an employee who worked in Quebec too
 
-CRA does not describe this check. It follows from two of its rules: the verification steps
-count the exemption by pays, and T4127 takes the QPP paid before the move, converted to the
-CPP rate, off the CPP maximum. -/
+The Canada Pension Plan, s. 8(1) and (1.1), takes the rate on the lesser of two amounts: the
+pay outside Quebec less the exemptions prescribed for its pay periods, and the year's maximum
+less the pay that QPP was paid on. The Regulations, s. 6.1, find that pay by dividing the QPP by
+its rate. The order of the moves does not matter.
 
-/-- CPP required outside Quebec, after `dq` of QPP. -/
-def cppAfter (e : Edition) (pm ex box26 dq : Int) : Int :=
+For CPP2 we follow T4127 and the Regulations, s. 5.1 and 6(3), which count all the pay of the
+year, in order. -/
+
+/-- CPP required outside Quebec, with `dq` of QPP in the year. -/
+def cppWith (e : Edition) (pm ex box26 dq : Int) : Int :=
   min (max 0 (lessOther e (prorate e.cpp.maxTotal pm) dq))
     (max 0 (roundDiv (e.cpp.rate * (box26 - ex)) 10000))
 
-/-- CPP2 required outside Quebec, after pensionable earnings of `before` and `d2q` of QPP2 in
-Quebec. -/
-def cpp2After (e : Edition) (pm box26 before d2q : Int) : Int :=
-  min (max 0 (prorate e.cpp.max2 pm - d2q))
-    (max 0 (roundDiv (e.cpp.rate2 * (before + box26 - max before (prorate e.cpp.ympe pm))) 10000))
+/-- CPP2 required outside Quebec. `above` is the pay there above the maximum pensionable
+earnings, and `d2q` the QPP2 in the year. -/
+def cpp2With (e : Edition) (pm above d2q : Int) : Int :=
+  min (max 0 (prorate e.cpp.max2 pm - d2q)) (max 0 (roundDiv (e.cpp.rate2 * above) 10000))
 
-/-- With nothing paid in Quebec first, it is the usual check. -/
-theorem after_nothing (e : Edition) (pm ex box26 : Int) (h1 : 0 ≤ prorate e.cpp.maxTotal pm)
-    (h2 : 0 ≤ prorate e.cpp.max2 pm) (h3 : 0 ≤ prorate e.cpp.ympe pm) :
-    cppAfter e pm ex box26 0 = cpp e pm ex box26 ∧ cpp2After e pm box26 0 0 = cpp2 e pm box26 := by
-  have hm : max 0 (prorate e.cpp.ympe pm) = prorate e.cpp.ympe pm := by omega
+/-- With nothing paid in Quebec, it is the usual check. -/
+theorem with_nothing (e : Edition) (pm ex box26 : Int) (h1 : 0 ≤ prorate e.cpp.maxTotal pm)
+    (h2 : 0 ≤ prorate e.cpp.max2 pm) :
+    cppWith e pm ex box26 0 = cpp e pm ex box26 ∧
+      cpp2With e pm (box26 - prorate e.cpp.ympe pm) 0 = cpp2 e pm box26 := by
   have hl : lessOther e (prorate e.cpp.maxTotal pm) 0 = prorate e.cpp.maxTotal pm := by simp [lessOther]
-  simp only [cppAfter, cpp2After, cpp, cpp2, hm, hl, Int.zero_add, Int.sub_zero]
+  simp only [cppWith, cpp2With, cpp, cpp2, hl, Int.sub_zero]
   omega
 
 /-- A T4 slip. Money is in cents. -/

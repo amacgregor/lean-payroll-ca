@@ -27,7 +27,7 @@ amounts, vectors/summary.json the number of cases in each file, and
 vectors/disagreements.json how often and by how much each departure matters.
 vectors/payroll-tax.jsonl has employers and years for `oracle payroll-tax`, and `calculator`
 is what British Columbia's calculator gave. vectors/editions.json has the edition for dates around each change. The requests to refuse,
-in vectors/errors.jsonl, payroll-tax-errors.jsonl, pier-errors.jsonl and
+in vectors/errors.jsonl, payroll-tax-errors.jsonl, pier-errors.jsonl, rl1-summary-errors.jsonl and
 t4-errors.jsonl, are written by hand.
 """
 import collections, json, pathlib, random, subprocess, sys
@@ -488,15 +488,50 @@ for e in amounts:
         xs.append({**y, "plans": plans, "pays": [part("ON", 100000), part("BC", 200001), part("AB", 33333)]})
     xs.append({**y, "plans": [{"type": "MP", "contributions": 50000}], "died": True, "pays": [part("ON", 100000)]})
     xs.append({**y, "plans": [{"type": "MP", "contributions": 50000}], "pays": [part("ON", 0), part("BC", 0)]})
-    # One move each way, and two moves.
-    xs += [{**y, "pays": [part(a, 2500000) for a in z]} for z in (("ON", "QC"), ("QC", "ON"), ("ON", "QC", "ON"), ("QC", "QC", "ON", "ON"))]
+    # Moves each way, once and more.
+    xs += [{**y, "pays": [part(a, 2500000) for a in z]} for z in (("ON", "QC"), ("QC", "ON"), ("ON", "QC", "ON"), ("QC", "QC", "ON", "ON"), ("QC", "ON", "QC", "AB", "QC"))]
+    # RL-1 slips: each box on both sides of its limits, and what goes in the blank boxes.
+    q, qc = part("QC", 1000000), e["quebec"]
+    for x in ({"PI": e["cpp"]["ympe"] + 1}, {"PI": e["cpp"]["ympe"] + 1, "C2": 1}, {"PI": e["cpp"]["yampe"] + 1, "C2": 1}, {"IP": qc["qpipMaxInsurable"]},
+              {"IP": qc["qpipMaxInsurable"] + 1}, {"QI": 1200000, "boxes": {"J": 200000, "M": 900000, "S": 60000, "T": 40000}, "provTax": 90000},
+              {"O": {"RJ": 500000}}, {"O": {"RJ": 1000000, "RC": 500000}, "boxes": {"Q": 7000}},
+              {"boxes": {"R": 3100000}, "O": {"RJ": 500000}, "rl1Codes": {"R-1": 2600000}}, {"RPP": 3000, "rl1Codes": {"D-1": 1000, "D-2": 2000, "G-1": 418905}},
+              {"QI": 30000, "boxes": {"J": 10000, "W": 20000}, "rl1Codes": {"211": 30000}}):
+        xs.append({**y, "pays": [{**q, **x}]})
+    xs.append({**y, "pays": [{**q, "boxes": {"J": 100}}, {**q, "boxes": {"J": 50, "V": 1}}, part("ON", 7000000, C=350000, C2=100), {**q, "C": 60000, "C2": 5}]})
 with open(out / "t4.jsonl", "w") as fh:
     for x, o in zip(xs, run_tax(xs, "t4")):
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
 print("t4", len(xs), "vectors")
 summary["t4.jsonl"] = {"checked against": None, "cases": len(xs)}
+
+# RL-1 summaries: payrolls on both sides of each limit, then random employers.
+rng = random.Random(2036)
+xs = []
+for year in (2025, 2026):
+    b = {"year": year, "A": 250000000, "HSFPAYROLL": 250000000, "labour": 240000000}
+    for p in (0, 99999999, 100000000, 100000001, 199999999, 200000000, 200000001, 779999999, 780000000, 780000001):
+        for sector in ("general", "primary", "public"):
+            xs.append({**b, "A": p, "HSFPAYROLL": p, "labour": p, "HSFSECTOR": sector})
+    xs += [{**b, "training": 2000000, "trainingCarried": 300000}, {**b, "training": 2500000}, {**b, "training": 2500001}, {**b, "certificate": True, "training": 5},
+           {**b, "trainingPay": 200000000, "training": 300000, "trainingCarried": 150000}, {**b, "project": 50000000}, {**b, "HSFPAY": 240000001, "HSFPAYROLL": 900000000}]
+    top = 9800000 if year == 2025 else 10300000
+    xs += [{**b, "labour": x} for x in ([], [top - 1, top, top + 1], [5000000, 20000000])]
+    if year == 2026:
+        xs += [{**b, "HSFEXEMPT": x, "HSFPAY": pay} for x in ("full", "half") for pay in (250000000, 250000001)]
+    for _ in range(40):
+        A = rng.randint(1000000, 1000000000)
+        x = {"year": year, "A": A, "BA": A * 6 // 100, "BB": rng.randint(0, A // 200), "H": A * 4 // 1000, "I": A * 9 // 10, "E": A // 8,
+             "tax25": rng.randint(0, 100000), "tax2": rng.randint(0, 100000), "HSFPAYROLL": A + rng.choice([0, rng.randint(0, 500000000)]),
+             "HSFSECTOR": rng.choice(["general", "primary", "public"]), "labour": A * 95 // 100, "training": rng.randint(0, A // 80), "trainingCarried": rng.randint(0, 500000)}
+        xs.append({**x, "paidQPP": 2 * x["BA"] + rng.randint(-1000, 1000), "paidQPIP": A // 100, "paidTax": x["E"], "paidHSF": A * rng.randint(1, 4) // 100, "paidLabour": rng.choice([0, 1000])})
+with open(out / "rl1-summary.jsonl", "w") as fh:
+    for x, o in zip(xs, run_tax(xs, "rl1-summary")):
+        fh.write(json.dumps({"input": x, "expected": o}) + "\n")
+print("rl1-summary", len(xs), "vectors")
+summary["rl1-summary.jsonl"] = {"checked against": None, "cases": len(xs)}
 (out / "disagreements.json").write_text(json.dumps(dict(sorted(disagreements.items(), key=lambda kv: -kv[1]["cases"])), indent=2) + "\n")
 # The files of errors are written by hand, and scripts/test_oracle.py checks them.
-for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl", "t4-errors.jsonl"):
+for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl", "t4-errors.jsonl", "rl1-summary-errors.jsonl"):
     summary[name] = {"checked against": None, "cases": len((out / name).read_text().splitlines())}
 (out / "summary.json").write_text(json.dumps({"specVersion": spec_version, "files": summary}, indent=2) + "\n")

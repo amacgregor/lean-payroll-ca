@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RL-1 summary request",
+  "description": "One employer's year in Quebec. What is refused is in `vectors/rl1-summary-errors.jsonl`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "year",
+    "A",
+    "HSFPAYROLL",
+    "labour"
+  ],
+  "properties": {
+    "year": {
+      "enum": [
+        2025,
+        2026
+      ],
+      "description": "The calendar year."
+    },
+    "A": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box A of the RL-1 slips. Cents."
+    },
+    "BA": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box B.A of the RL-1 slips. Cents."
+    },
+    "BB": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box B.B of the RL-1 slips. Cents."
+    },
+    "H": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box H of the RL-1 slips. Cents."
+    },
+    "I": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box I of the RL-1 slips. Cents."
+    },
+    "E": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box E of the RL-1 slips. Cents."
+    },
+    "tax25": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Quebec income tax on RL-25 slips (box I). Cents."
+    },
+    "tax2": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Quebec income tax on RL-2 slips (box J) and RL-32 slips (box D). Cents."
+    },
+    "paidQPP": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 44: QPP reported for the year. Cents."
+    },
+    "paidQPIP": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 45: QPIP reported for the year. Cents."
+    },
+    "paidTax": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 46: Quebec income tax reported for the year. Cents."
+    },
+    "paidHSF": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 56: health services fund contributions reported for the year. Cents."
+    },
+    "paidLabour": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "What was already paid of the contribution related to labour standards. Cents."
+    },
+    "HSFPAYROLL": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 50.1: total payroll, with that of associated employers. Cents."
+    },
+    "HSFPAY": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 51: pay that the health services fund is on. `A` if left out. Cents."
+    },
+    "HSFSECTOR": {
+      "enum": [
+        "general",
+        "primary",
+        "public"
+      ],
+      "default": "general",
+      "description": "The employer's sector for Quebec's health services fund."
+    },
+    "HSFEXEMPT": {
+      "enum": [
+        "none",
+        "half",
+        "full"
+      ],
+      "default": "none",
+      "description": "The health services fund exemption for agriculture, forestry and fishing, in 2026 and 2027."
+    },
+    "project": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 52 for a large investment project: pay that has no contribution. Cents."
+    },
+    "labour": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      ],
+      "description": "Pay for the contribution related to labour standards: a list with the pay of each employee, which is cut at the year's maximum, or line 34 of form LE-39.0.2-V. 0 for an employer that owes none. Cents."
+    },
+    "trainingPay": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 71: total payroll for the workforce skills fund. `A` if left out. Cents."
+    },
+    "training": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Eligible training expenditures this year. Cents."
+    },
+    "trainingCarried": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Eligible training expenditures left from earlier years. Cents."
+    },
+    "certificate": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the employer has a training initiative quality certificate, and so owes nothing to the workforce skills fund."
+    }
+  }
+}

@@ -3,6 +3,7 @@ import TaxLean.Editions
 import TaxLean.Payroll
 import TaxLean.PayrollTax
 import TaxLean.Pier
+import TaxLean.RL1
 import TaxLean.T4
 
 /-!
@@ -147,7 +148,7 @@ The result has what is required (`C`, `C2` and `EI`), how far the slip is below 
 (`shortC`, `shortC2`, `shortEI`) or above it (`overC`, `overC2`, `overEI`), and `owed`,
 the employee's and employer's shares of what is short.
 
-# T4 slips
+# T4 and RL-1 slips
 
 `oracle t4` reads one employee's year with one employer on each line.
 
@@ -162,6 +163,10 @@ the employee's and employer's shares of what is short.
   * `alone`: `true` for a bonus or retroactive increase paid with no regular pay.
   * `codes`: amounts for "Other information", such as `{"40": 5000}`. `I` has those that are
     in box 14 too. The codes for self-employed workers are refused.
+  * In Quebec, for the RL-1 slip, `QI`: income for box A, if it is not `I`. `boxes`: amounts by
+    box, such as `{"J": 5000}`, for boxes J to M, P to T, V and W. `O`: amounts for box O by
+    kind, such as `{"RJ": 500000}`. `rl1Codes`: amounts for the blank boxes, such as
+    `{"G-1": 5000}`.
 * `plans`: the employer's pension plans, for box 52. Each has a `type`:
   * `MP`, a money purchase plan: `contributions` of employee and employer, `forfeitures` and
     `surplus` allocated to the employee.
@@ -175,6 +180,31 @@ the employee's and employer's shares of what is short.
 The result has `slips`, one for each province, without the boxes to leave blank, and `check`,
 the result of `oracle pier` for them all. In `slips`, `box28` lists the exemptions to mark and
 `codes` has the amounts for "Other information".
+
+With a pay in Quebec there is also `rl1`, the RL-1 slip. `codeO` is the code for box O, and
+`codes` has what goes in the blank boxes. Four fit on one slip, and the rest go on another.
+
+# RL-1 summary
+
+`oracle rl1-summary` reads one employer's year in Quebec on each line, for 2025 or 2026.
+
+* `year`.
+* `A`, `BA`, `BB`, `H`, `I`, `E`: the totals of those boxes on all the RL-1 slips. `A` is required.
+* `tax25` and `tax2`: Quebec income tax on RL-25 slips, and on RL-2 and RL-32 slips.
+* `HSFPAYROLL`: total payroll for line 50.1, with that of associated employers. `HSFPAY`: pay for
+  line 51 (default `A`). `HSFSECTOR` and `HSFEXEMPT`, as for a pay. `project`: pay for a large
+  investment project, for line 52.
+* `labour`: pay for the contribution related to labour standards. Either a list with the pay of
+  each employee, which is cut at the year's maximum, or line 34 of form LE-39.0.2-V. 0 for an
+  employer that owes no contribution.
+* `trainingPay`: payroll for line 71 (default `A`). `training`: what was spent on eligible
+  training this year, and `trainingCarried` what is left from earlier years. `certificate`:
+  `true` with a training initiative quality certificate.
+* `paidQPP`, `paidQPIP`, `paidTax`, `paidHSF`: what was reported for the year, for lines 44, 45, 46
+  and 56. `paidLabour`: what was already paid for labour standards.
+
+The result has the summary's lines by number. Line 54 is in hundredths of a percent. `trainingLeft`
+is line 79.5, the training expenditures for later years. A negative line 80 is a refund.
 -/
 
 open Lean TaxLean TaxLean.Payroll
@@ -182,7 +212,7 @@ open Lean TaxLean TaxLean.Payroll
 /-- The version of the test vectors, the amounts and the request and result fields.
 Raise the first number when a library must change its code to read them or to give the
 same results, the second for a new edition or field, and the third for anything else. -/
-def specVersion : String := "3.3.0"
+def specVersion : String := "4.0.0"
 
 def pad2 (n : Nat) : String := if n < 10 then s!"0{n}" else s!"{n}"
 
@@ -479,8 +509,13 @@ def t4Fields : List String := ["year", "P", "PM", "ER"]
 
 def t4Others : List String := ["pays", "plans", "died", "CPT30"]
 
+/-- The fields of a pay in Quebec, for the RL-1 slip. -/
+def rl1Objects : List String := ["boxes", "O", "rl1Codes"]
+
+def t4PayOthers : List String := ["province", "alone", "codes"] ++ rl1Objects
+
 def t4PayFields : List String :=
-  ["I", "PI", "IE", "IP", "fedTax", "provTax", "C", "C2", "EI", "QPIP", "RPP", "U1", "DONATIONS"]
+  ["I", "PI", "IE", "IP", "fedTax", "provTax", "C", "C2", "EI", "QPIP", "RPP", "U1", "DONATIONS", "QI"]
 
 /-- Checks that the numbers in an object are whole and not negative. -/
 def checkNumbers (j : Json) (numbers others : List String) (what : String) : Except String Unit := do
@@ -523,8 +558,18 @@ def readPlan (j : Json) : Except String Pension.Plan := do
     pure (.definedBenefit (← need j "benefit") ((opt j "offset").getD 60000))
   | _ => throw "type must be MP, DPSP or DB"
 
-def readPay (j : Json) : Except String T4.Pay := do
-  checkNumbers j t4PayFields ["province", "alone", "codes"] "a pay"
+/-- An object of amounts, with only these names. -/
+def readAmounts (j : Json) (field : String) (names : List String) : Except String (List (String × Int)) := do
+  let .ok v := j.getObjVal? field | return []
+  let .ok o := v.getObj? | throw s!"{field} must be an object"
+  o.toList.mapM fun (k, v) => do
+    if !names.contains k then throw s!"unknown name {k} in {field}"
+    let .ok x := v.getInt? | throw s!"{k} must be a whole number"
+    if x < 0 then throw s!"{k} must not be negative"
+    pure (k, x)
+
+def readPay (j : Json) : Except String RL1.Pay := do
+  checkNumbers j t4PayFields t4PayOthers "a pay"
   let .ok p := j.getObjVal? "province" | throw "missing field province"
   let .ok pname := p.getStr? | throw "province must be a string"
   let some place := placeByName pname | throw s!"unknown province {pname}"
@@ -532,7 +577,7 @@ def readPay (j : Json) : Except String T4.Pay := do
   let codes ← readCodes j
   let quebec := match place with | .quebec => true | .other _ => false
   if !quebec then
-    for k in ["IP", "QPIP"] do
+    for k in ["IP", "QPIP", "QI"] ++ rl1Objects do
       if has j k then throw s!"{k} is for Quebec only"
   let income ← need j "I"
   let IE := (opt j "IE").getD income
@@ -540,7 +585,10 @@ def readPay (j : Json) : Except String T4.Pay := do
          IP := if quebec then (opt j "IP").getD IE else 0
          tax := int j "fedTax" + (if quebec then 0 else int j "provTax")
          C := int j "C", C2 := int j "C2", EI := int j "EI", QPIP := int j "QPIP"
-         RPP := int j "RPP", dues := int j "U1", donations := int j "DONATIONS", alone, codes }
+         RPP := int j "RPP", dues := int j "U1", donations := int j "DONATIONS", alone, codes
+         income' := (opt j "QI").getD income, quebecTax := if quebec then int j "provTax" else 0
+         boxes := ← readAmounts j "boxes" RL1.boxNames, otherIncome := ← readAmounts j "O" RL1.kinds
+         quebecCodes := ← readAmounts j "rl1Codes" RL1.codeNames }
 
 def placeName : Place → String
   | .quebec => "QC"
@@ -556,6 +604,14 @@ def slipJson (s : T4.Slip) : Json :=
     ++ box "box44" s.box44 ++ box "box46" s.box46 ++ box "box52" s.box52 ++ box "box55" s.box55 ++ box "box56" s.box56
     ++ (if s.exempt.isEmpty then [] else [("box28", toJson s.exempt)])
     ++ (if s.other.isEmpty then [] else [("codes", Json.mkObj (s.other.map fun (c, x) => (toString c, toJson x)))]))
+
+def rl1Json (s : RL1.Slip) : Json :=
+  let box (k : String) (v : Option Int) : List (String × Json) := (v.map fun v => [("box" ++ k, toJson v)]).getD []
+  Json.mkObj ([("boxG", toJson s.G), ("boxI", toJson s.I)]
+    ++ box "A" s.A ++ box "BA" s.BA ++ box "BB" s.BB ++ box "C" s.C ++ box "D" s.D ++ box "E" s.E ++ box "F" s.F
+    ++ box "H" s.H ++ box "N" s.N ++ box "O" s.O ++ (s.codeO.map fun c => [("codeO", toJson c)]).getD []
+    ++ s.boxes.map (fun (k, x) => ("box" ++ k, toJson x))
+    ++ (if s.codes.isEmpty then [] else [("codes", Json.mkObj (s.codes.map fun (k, x) => (k, toJson x)))]))
 
 def runT4 (line : String) : Except String Json := do
   let j ← Json.parse line
@@ -573,8 +629,52 @@ def runT4 (line : String) : Except String Json := do
   let died ← readFlag j "died"
   let kept ← readFlag j "CPT30"
   let (slips, check) ← T4.calculate {
-    year := year.toNat, P, PM := (opt j "PM").getD 12, ER := (opt j "ER").getD 14000, pays, plans, died, kept }
-  pure (Json.mkObj [("slips", Json.arr (slips.map slipJson).toArray), ("check", pierJson check)])
+    year := year.toNat, P, PM := (opt j "PM").getD 12, ER := (opt j "ER").getD 14000, pays := pays.map (·.toPay), plans, died, kept }
+  let rl1 ← RL1.calculate year.toNat pays
+  pure (Json.mkObj ([("slips", Json.arr (slips.map slipJson).toArray), ("check", pierJson check)]
+    ++ (rl1.map fun s => [("rl1", rl1Json s)]).getD []))
+
+/-! ## The RL-1 summary -/
+
+def rl1Fields : List String :=
+  ["year", "A", "BA", "BB", "H", "I", "E", "tax25", "tax2", "paidQPP", "paidQPIP", "paidTax", "paidHSF", "paidLabour",
+   "HSFPAYROLL", "HSFPAY", "project", "trainingPay", "training", "trainingCarried"]
+
+def rl1Others : List String := ["HSFSECTOR", "HSFEXEMPT", "certificate", "labour"]
+
+def runRl1 (line : String) : Except String Json := do
+  let j ← Json.parse line
+  checkNumbers j rl1Fields rl1Others "a request"
+  let A ← need j "A"
+  let year := (← need j "year").toNat
+  let .ok v := j.getObjVal? "labour" | throw "missing field labour"
+  let wrong := "labour must be a whole number or a list of them, and not negative"
+  let labour ← match v.getArr? with
+    | .ok xs =>
+      let xs ← xs.toList.mapM fun x => match x.getInt? with
+        | .ok x => if x < 0 then throw wrong else pure x
+        | .error _ => throw wrong
+      pure (RL1.labourPay ((RL1.labourMax year).getD 0) xs)
+    | .error _ => match v.getInt? with
+      | .ok x => if x < 0 then throw wrong else pure x
+      | .error _ => throw wrong
+  let s ← RL1.summary {
+    year, A, BA := int j "BA", BB := int j "BB", H := int j "H", I := int j "I", E := int j "E"
+    tax25 := int j "tax25", tax2 := int j "tax2", paidQPP := int j "paidQPP", paidQPIP := int j "paidQPIP"
+    paidTax := int j "paidTax", paidHSF := int j "paidHSF", paidLabour := int j "paidLabour"
+    payroll := ← need j "HSFPAYROLL", fundPay := (opt j "HSFPAY").getD A, trainingPay := (opt j "trainingPay").getD A
+    sector := ← pickSector j, relief := ← pickRelief j, project := int j "project", labour
+    training := int j "training", carried := int j "trainingCarried", certificate := ← readFlag j "certificate" }
+  let opt (k : String) (v : Option Int) : List (String × Json) := (v.map fun v => [(k, toJson v)]).getD []
+  pure (Json.mkObj ([("line21", toJson s.line21), ("line22", toJson s.line22), ("line23", toJson s.line23),
+    ("line24", toJson s.line24), ("line25", toJson s.line25), ("line28", toJson s.line28), ("line29", toJson s.line29),
+    ("line30", toJson s.line30), ("line35", toJson s.line35), ("line37", toJson s.line37), ("line53", toJson s.line53),
+    ("line65", toJson s.line65),
+    ("line36", toJson s.line36), ("line38", toJson s.line38), ("line47", toJson s.line47), ("line48", toJson s.line48),
+    ("line51", toJson s.line51), ("line52", toJson s.line52), ("line54", toJson s.line54), ("line55", toJson s.line55),
+    ("line57", toJson s.line57), ("line63", toJson s.line63), ("line75", toJson s.line75), ("line80", toJson s.line80)]
+    ++ (s.code52.map fun c => [("code52", toJson c)]).getD []
+    ++ opt "line71" s.line71 ++ opt "line73" s.line73 ++ opt "line74" s.line74 ++ opt "trainingLeft" s.carry))
 
 partial def loop (run : String → Except String Json) (stdin stdout : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
@@ -690,13 +790,14 @@ def fieldsJson : Json :=
   Json.mkObj [("counts", toJson counts), ("money", toJson moneyFields), ("flags", toJson flags), ("others", toJson others),
     ("payrollTax", toJson ("province" :: payrollTaxMoney ++ payrollTaxFlags)),
     ("pier", toJson ("province" :: pierNumbers)),
-    ("t4", toJson (t4Others ++ t4Fields)), ("t4Pay", toJson (["province", "alone", "codes"] ++ t4PayFields))]
+    ("t4", toJson (t4Others ++ t4Fields)), ("t4Pay", toJson (t4PayOthers ++ t4PayFields)), ("rl1Summary", toJson (rl1Others ++ rl1Fields)),
+    ("rl1Names", Json.mkObj [("boxes", toJson RL1.boxNames), ("O", toJson RL1.kinds), ("rl1Codes", toJson RL1.codeNames)])]
 
 /-- `oracle` reads cases on standard input. `oracle amounts` prints every
 edition's amounts in cents, with rates in basis points. `oracle editions` prints the
 edition for a list of dates, and `oracle fields` the names of the request fields.
-`oracle payroll-tax` reads employers and not pays, `oracle pier` reads T4 slips, and
-`oracle t4` a year of pays. -/
+`oracle payroll-tax` reads employers and not pays, `oracle pier` reads T4 slips, `oracle t4`
+a year of pays, and `oracle rl1-summary` employers in Quebec. -/
 def main (args : List String) : IO Unit := do
   match args with
   | ["amounts"] => IO.println (Json.mkObj [("specVersion", toJson specVersion),
@@ -709,6 +810,7 @@ def main (args : List String) : IO Unit := do
   | ["fields"] => IO.println fieldsJson.pretty
   | ["payroll-tax"] => loop runPayrollTax (← IO.getStdin) (← IO.getStdout)
   | ["t4"] => loop runT4 (← IO.getStdin) (← IO.getStdout)
+  | ["rl1-summary"] => loop runRl1 (← IO.getStdin) (← IO.getStdout)
   | ["pier"] => loop runPier (← IO.getStdin) (← IO.getStdout)
   | [] => loop run (← IO.getStdin) (← IO.getStdout)
-  | _ => IO.eprintln "usage: oracle [payroll-tax | pier | t4 | amounts | editions | fields]"
+  | _ => IO.eprintln "usage: oracle [payroll-tax | pier | t4 | rl1-summary | amounts | editions | fields]"

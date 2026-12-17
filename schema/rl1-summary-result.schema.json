@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RL-1 summary result",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line21",
+        "line22",
+        "line23",
+        "line24",
+        "line25",
+        "line28",
+        "line29",
+        "line30",
+        "line35",
+        "line36",
+        "line37",
+        "line38",
+        "line47",
+        "line48",
+        "line51",
+        "line52",
+        "line53",
+        "line54",
+        "line55",
+        "line57",
+        "line63",
+        "line65",
+        "line75",
+        "line80"
+      ],
+      "properties": {
+        "line21": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employees' QPP. Cents."
+        },
+        "line22": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employer's QPP. Cents."
+        },
+        "line23": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employees' QPP2. Cents."
+        },
+        "line24": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employer's QPP2. Cents."
+        },
+        "line25": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total of QPP. Cents."
+        },
+        "line28": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employees' QPIP. Cents."
+        },
+        "line29": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employer's QPIP. Cents."
+        },
+        "line30": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total of QPIP. Cents."
+        },
+        "line35": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Quebec income tax on RL-1 and RL-25 slips. Cents."
+        },
+        "line36": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Quebec income tax on RL-2 and RL-32 slips. Cents."
+        },
+        "line37": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total of Quebec income tax. Cents."
+        },
+        "line38": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total of lines 21 to 36. Cents."
+        },
+        "line47": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total reported for the year. Cents."
+        },
+        "line48": {
+          "type": "integer",
+          "description": "Line 38 less line 47. Cents."
+        },
+        "line51": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Pay that the health services fund is on. Cents."
+        },
+        "line52": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Pay with a credit or an exemption from it. Cents."
+        },
+        "line53": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Line 51 less line 52. Cents."
+        },
+        "line54": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Contribution rate of the health services fund, in hundredths of a percent."
+        },
+        "line55": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Contribution to the health services fund. Cents."
+        },
+        "line57": {
+          "type": "integer",
+          "description": "Balance of the health services fund. Cents."
+        },
+        "line63": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Contribution related to labour standards. Cents."
+        },
+        "line65": {
+          "type": "integer",
+          "description": "Balance of the contribution related to labour standards. Cents."
+        },
+        "line71": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Payroll for the workforce skills fund. Cents."
+        },
+        "line73": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "1% of line 71. Cents."
+        },
+        "line74": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Training expenditures used. Cents."
+        },
+        "line75": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Contribution to the workforce skills fund. Cents."
+        },
+        "line80": {
+          "type": "integer",
+          "description": "Balance due, or the refund if it is negative. A balance under $2 doesn't have to be paid. Cents."
+        },
+        "code52": {
+          "enum": [
+            "01",
+            "02",
+            "06"
+          ],
+          "description": "The code for box 52.1."
+        },
+        "trainingLeft": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Training expenditures for later years. Cents."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

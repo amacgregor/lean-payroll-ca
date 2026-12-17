@@ -221,7 +221,7 @@ for v in years[2:]:
     c = v["expected"]["check"]
     assert c.get("shortC", 0) <= 14 and c.get("shortC2", 0) <= 14 and c["shortEI"] <= 14, (v["input"]["year"], c)
 # A move from Quebec: QPP, converted to the CPP rate, comes off the CPP maximum. An employee
-# at the QPP maximum owes no CPP, and one who moved twice has no check of CPP.
+# at the QPP maximum owes no CPP.
 q = {"year": 2027, "P": 2}
 def moved(*pays):
     return taxes([{**q, "pays": [{"province": a, "I": i, "C": c} for a, i, c in pays]}], "t4")[0]["check"]
@@ -230,7 +230,9 @@ assert moved(("QC", 8740000, 461160 // 2), ("ON", 8740000, 0)).get("C") == 0  # 
 a = moved(("QC", 2000000, 115000), ("ON", 2000000, 0))
 assert a["C"] == (2 * 575 * (2000000 - 175000) + 10000) // 20000 and a["shortC"] == a["C"], a
 assert moved(("QC", 5000000, 304000), ("ON", 3740000, 0))["C"] == round(420900 - 304000 * 575 / 630)
-assert "C" not in moved(("QC", 100000, 0), ("ON", 100000, 0), ("QC", 100000, 0))
+# Two moves with the full QPP and CPP, as the Act divides them: nothing is short.
+a = moved(("QC", 3000000, 100000), ("ON", 3000000, 100000), ("QC", 3000000, 100000))
+assert a["C"] == min(420900 - round(200000 * 575 / 630), (2 * 575 * (3000000 - 175000) + 10000) // 20000), a
 assert "C" not in moved(("QC", 100000, 0))
 # A second slip with nothing left under the EI maximum is not exempt.
 a, = taxes([{**q, "pays": [{"province": "ON", "I": 7080000}, {"province": "BC", "I": 100000}]}], "t4")
@@ -238,4 +240,33 @@ assert a["slips"][1]["box24"] == 0 and "box28" not in a["slips"][1], a
 # Box 52: 9 times $861 less $600, divided by income in whole dollars.
 a, = taxes([{**q, "plans": [{"type": "DB", "benefit": 86100}], "pays": [{"province": p, "I": i} for p, i in (("ON", 100000), ("BC", 200000))]}], "t4")
 assert [s["box52"] for s in a["slips"]] == [238300, 476600], a
+# RL-1 slips: the two examples of box G in the guide for 2026, the example of box O, and a move.
+def rl1(*pays, year=2026):
+    return taxes([{"year": year, "P": 26, "pays": [{"province": "QC", **p} for p in pays]}], "t4")[0].get("rl1")
+a = rl1({"I": 760000, "PI": 341095, "C": 5000, "rl1Codes": {"G-1": 418905}})
+assert (a["boxA"], a["boxG"], a["boxBA"], a["codes"]) == (760000, 341095, 5000, {"G-1": 418905}), a
+assert rl1({"I": 9000000, "PI": 3524603, "C": 200000})["boxG"] == 3524603
+a = rl1({"I": 0, "O": {"RJ": 1000000, "RC": 500000}})
+assert (a["boxO"], a["codeO"], a["codes"], a["boxG"]) == (1500000, "RZ", {"RZ-RJ": 1000000, "RZ-RC": 500000}, 0), a
+assert [rl1({"I": 20000000, **x})["boxG"] for x in ({"C": 1}, {"C": 1, "C2": 1})] == [7460000, 8500000]
+assert rl1({"I": 20000000})["boxI"] == 10300000
+a = rl1({"I": 5000000, "C": 1}, {"province": "ON", "I": 4000000, "C": 200, "C2": 30})
+assert (a["boxA"], a["boxG"], a["codes"]) == (5000000, 5000000, {"B-1": 200, "B-2": 30, "G-2": 3500000}), a
+assert rl1({"province": "ON", "I": 5000000}) is None
+# Every year of pays: the slip adds up to the pays in Quebec.
+for v in years:
+    here = [x for x in v["input"]["pays"] if x["province"] == "QC"]
+    for k, b in (("I", "boxA"), ("C", "boxBA"), ("C2", "boxBB"), ("EI", "boxC"), ("provTax", "boxE"), ("U1", "boxF"), ("QPIP", "boxH")) if here else ():
+        assert sum(x.get(k, 0) for x in here) == v["expected"]["rl1"].get(b, 0), (k, v)
+# The RL-1 summary. The guide's example of training: $2,000 for 2026.
+bad = [json.loads(l) for l in (root / "vectors/rl1-summary-errors.jsonl").read_text().splitlines()]
+for case, a in zip(bad, taxes([c["input"] for c in bad], "rl1-summary"), strict=True):
+    assert a == {"error": case["error"]}, (case, a)
+refused += bad
+b = {"year": 2026, "A": 250000000, "HSFPAYROLL": 250000000, "labour": 100000000}
+a, c = taxes([{**b, "training": 2000000, "trainingCarried": 300000, "I": 100000000, "BA": 100, "BB": 10, "H": 7, "E": 1000}, {**b, "HSFEXEMPT": "half"}], "rl1-summary")
+assert (a["line75"], a["line73"], a["trainingLeft"]) == (200000, 2500000, 0), a
+# At $2,500,000 the rate is 1.2662 + 0.3838 x 2.5 = 2.2257, so 2.23%. Labour standards are 0.06%.
+assert (a["line54"], a["line55"], a["line29"], a["line63"], a["line38"]) == (223, 5575000, 602000, 60000, 220 + 7 + 602000 + 1000), a
+assert a["line80"] == a["line38"] + a["line55"] + 60000 + 200000 and 2 * c["line55"] == a["line55"] and c["code52"] == "02", (a, c)
 print(len(refused), "refused,", len(accepted), "accepted, and the known results: all as expected")

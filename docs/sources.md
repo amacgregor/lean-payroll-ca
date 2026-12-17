@@ -71,7 +71,7 @@ The rule that the maximum isn't reduced for part of a year is from
 [Alberta](https://www.wcb.ab.ca/assets/pdfs/employers/EFS_Reporting_Payroll_(Assessable_Earnings).pdf) and
 [New Brunswick](https://www.worksafenb.ca/policy-and-legal/policy/view-our-policies/assessable-earnings).
 
-## T4 slips
+## T4 and RL-1 slips
 
 The boxes are from
 [T4 slip – Information for employers](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/completing-filing-information-returns/t4-information-employers/t4-slip.html),
@@ -83,6 +83,19 @@ The pension adjustment is from CRA's
 [guide T4084](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4084/pension-adjustment-guide.html)
 of 2023, with CRA's
 [table of limits](https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html).
+
+The RL-1 slip and summary are from Revenu Québec's guides
+[RL-1.G-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/rl-1-g-v/) and
+[RLZ-1.S.G-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/rlz-1-s-g-v/), versions
+2026-10. We compared the rates and maximums for 2025 with versions 2025-10. The line numbers are from form
+[RLZ-1.S-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/rlz-1-s-v/) (2026-10), and the
+labour standards maximums from form
+[LE-39.0.2-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/le-39-0-2-v/) for 2025 to
+2027.
+
+The check of CPP after a move is from the [Canada Pension Plan](https://laws-lois.justice.gc.ca/PDF/C-8.pdf), sections 4, 8 and
+12, and its [Regulations](https://laws-lois.justice.gc.ca/PDF/C.R.C.,_c._385.pdf), sections 5 to 6.1, both current to November
+29, 2026.
 
 The yearly check is from the "Verification" steps on CRA's pages for
 [CPP](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums.html),
