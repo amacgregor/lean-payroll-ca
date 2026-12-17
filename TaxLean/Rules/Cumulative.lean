@@ -14,8 +14,9 @@ replayed below. Where the text does not say how to round, the rounding is the
 one found for Option 1: each product of a rate and an amount to the cent. The
 annual tax formulas are the same definitions as for Option 1.
 
-CPP, CPP2 and EI are the usual ones for the pay. All pay is taken as
-pensionable and insurable, so `PE` and `IE` are `I + IYTD`.
+CPP, CPP2 and EI are the usual ones for the pay. `PE` and `IE`, pensionable and
+insurable earnings so far, are `I + IYTD` unless the pay has amounts that are
+not both (`Deduction.Input.adjPI` and the fields after it).
 
 T4127 gives one amount `T` for federal and provincial tax together. It
 compares it with all the tax withheld so far, so there is no separate federal
@@ -53,8 +54,13 @@ structure Input where
   M : Int := 0
   /-- `M1`: tax withheld so far on bonuses. -/
   M1 : Int := 0
+  /-- What pensionable, insurable and QPIP-eligible earnings before this pay
+  have more than `IYTD`. -/
+  adjPIYTD : Int := 0
+  adjIEYTD : Int := 0
+  adjIPYTD : Int := 0
 
-/-- Pay so far with this pay: `I`, `PE` and `IE` of Chapter 5. -/
+/-- Pay so far with this pay: `I` of Chapter 5. -/
 def pay (z : Input) : Int := z.now.pay.I + z.IYTD
 
 /-- Taxable pay so far: `I − F − F2 − F5A − U1`, with the year-to-date
@@ -73,17 +79,19 @@ def AB (e : Edition) (z : Input) : Int :=
   max 0 (project z.total z.n (taxable e z) + (z.now.B1 - z.now.F4 - z.now.F5BYTD)
     - z.now.pay.extras.deductions + (z.now.B - z.now.F3 - Bonus.F5B e z.now))
 
-/-- Projected annual pay, with `bonus` on top. -/
-def annualPay (z : Input) (bonus : Int) : Int := project z.total z.n (pay z) + bonus
+/-- Projected annual pay, with `bonus` on top. `adj` is what the earnings that
+are wanted have more than the pay: zero for the pay itself. -/
+def annualPay (z : Input) (bonus : Int) (adj : Int := 0) : Int :=
+  project z.total z.n (pay z + adj) + bonus
 
 /-- CPP credit base on projected annual pay. -/
 def cppBase (e : Edition) (z : Input) (bonus : Int) : Int :=
   min (Deduction.cppMaxBase e z.now.pay)
-    (max 0 (roundDiv (e.cpp.baseRate * (annualPay z bonus - e.cpp.exemption)) 10000))
+    (max 0 (roundDiv (e.cpp.baseRate * (annualPay z bonus (z.now.pay.adjPI + z.adjPIYTD) - e.cpp.exemption)) 10000))
 
 /-- EI credit base on projected annual pay. -/
 def eiBase (e : Edition) (z : Input) (bonus : Int) : Int :=
-  min e.ei.maxPremium (roundDiv (e.ei.rate * annualPay z bonus) 10000)
+  min e.ei.maxPremium (roundDiv (e.ei.rate * annualPay z bonus (z.now.pay.adjIE + z.adjIEYTD)) 10000)
 
 /-- `T1 + T2` on annual taxable income `a`, with `bonus` in the year's pay. -/
 def annualTax (e : Edition) (z : Input) (a bonus : Int) : Int :=
@@ -94,7 +102,7 @@ def annualTax (e : Edition) (z : Input) (a bonus : Int) : Int :=
 /-- `T1` for an employee in Quebec, federal tax only. -/
 def quebecAnnualTax (e : Edition) (z : Input) (a bonus : Int) : Int :=
   Quebec.T1 e z.now.pay.TC a (cppBase e.forQuebec z bonus) (eiBase e.forQuebec z bonus)
-    (Quebec.qpipBase e (Quebec.qpipOn e (annualPay z bonus))) (annualPay z bonus) z.now.pay.extras
+    (Quebec.qpipBase e (Quebec.qpipOn e (annualPay z bonus (z.now.pay.adjIP + z.adjIPYTD)))) (annualPay z bonus) z.now.pay.extras
 
 /-- `T` without `L`: `(annual tax − M1) / S1 − M`, never negative. -/
 def periodTax (total n annual M M1 : Int) : Int :=

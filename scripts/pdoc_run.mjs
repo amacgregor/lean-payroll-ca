@@ -24,6 +24,20 @@
 //   CHILD, DIS numbers of children under 19 and of dependants with an impairment
 //   RETRO, RETRON, F3       a retroactive pay increase, the pay periods it
 //              applies to (a count), and deductions from it
+//   VAC        vacation pay paid with this pay
+//   TBC, TBI, TBN   taxable benefits: in cash, not in cash but insurable, and
+//              not in cash and not insurable
+//   RRSPER, LOCKED   the employer's contribution to the employee's RRSP, and
+//              true if the employee cannot withdraw it
+//   RES, RESP  income from the pay that is situated on a reserve and exempt from
+//              tax, and true if it counts as pensionable. For a commission, RES
+//              is for this payment and RESA for the year
+//   TIPS       Quebec only: tips and gratuities declared by the employee
+//   QTB        Quebec only: benefits taxable in Quebec but not federally
+//   CPPX, EIX, QPIPX   true if exempt from CPP or QPP, EI, QPIP (Quebec only)
+//   CPPMAX, EIMAX      true to tick "maximum reached" for CPP or EI
+//   PENSION    true for PDOC's pension calculation; I is the pension
+//   CLERGY     BENEFIT, ALLOWANCE or NONE: member of the clergy and their housing
 // A commission case has no P and I. It has:
 //   I1, E      total remuneration and commission expenses for the year (TD1X)
 //   G, N       the commission payment, and days since the last payment (a count)
@@ -59,7 +73,8 @@ const PROVINCES = {
 };
 const INPUTS = ['province', 'P', 'I', 'F', 'U1', 'TC', 'TCP', 'PIYTD', 'D', 'D2', 'IEYTD', 'D1', 'PM', 'ER',
   'B', 'F3', 'B1', 'F4', 'F5BYTD', 'RETRO', 'RETRON', 'I1', 'E', 'G', 'N', 'FA',
-  'L', 'HD', 'F1', 'F2', 'K3A', 'K3PA', 'CHILD', 'DIS', 'DT', 'D2T'];
+  'L', 'HD', 'F1', 'F2', 'K3A', 'K3PA', 'CHILD', 'DIS', 'DT', 'D2T',
+  'VAC', 'TBC', 'TBI', 'TBN', 'RRSPER', 'LOCKED', 'RES', 'RESP', 'RESA', 'TIPS', 'QTB', 'CPPX', 'EIX', 'QPIPX', 'CPPMAX', 'EIMAX', 'PENSION', 'CLERGY'];
 const fmt = (c) => (c / 100).toFixed(2);
 
 function findBrowser() {
@@ -83,10 +98,17 @@ async function runCase(page, c) {
   };
   const tick = (re) => page.evaluate((src) => { const r = new RegExp(src); const cb = [...document.querySelectorAll('main input[type=checkbox]')].find((e) => e.labels && e.labels[0] && r.test(e.labels[0].innerText.replace(/\s+/g, ' '))); if (cb && !cb.checked) cb.labels[0].click(); }, re);
 
+  const tickName = async (name) => {
+    const ok = await page.evaluate((n) => { const e = document.querySelector(`main input[name=${n}]`); if (!e) return false; if (!e.checked) e.labels[0].click(); return true; }, name);
+    if (!ok) throw new Error('checkbox not found: ' + name);
+    await page.waitForTimeout(400);
+  };
+
   const commission = c.G !== undefined;
   const radio = (sel) => page.evaluate((q) => document.querySelector(q).labels[0].click(), sel);
   await page.goto(ENTRY); await page.waitForTimeout(700);
   if (commission) await radio('main input[type=radio][value=COMMISSION]');
+  if (c.PENSION) await radio('main input[type=radio][value=PENSION]');
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step1/);
   await page.getByLabel(/Province or territory/).selectOption({ label: PROVINCES[c.province] });
   if (!commission) await page.getByLabel(/Pay period frequency/).selectOption({ label: FREQ[c.P] });
@@ -102,7 +124,7 @@ async function runCase(page, c) {
     await fillBy('^Commission income for this pay period', fmt(c.G));
     if (c.N !== undefined) await fillBy('^Number of days since last payment', String(c.N));
   } else {
-    await fillBy('^Salary or wages income per pay period', fmt(c.I));
+    await fillBy(c.PENSION ? '^Pension income per pay period' : '^Salary or wages income per pay period', fmt(c.I));
   }
   if (c.B !== undefined) {
     await radio('#WITH_BONUS_ID'); await page.waitForTimeout(500);
@@ -135,14 +157,46 @@ async function runCase(page, c) {
     if (c.K3PA) await fillBy('^Other provincial or territorial non-refundable', fmt(c.K3PA));
   }
   if (c.DT !== undefined) { await radio('main input[name=cppEqualizationOption][value=TRUE]'); await page.waitForTimeout(400); }
+  if (c.VAC) await fillBy('^Vacation pay', fmt(c.VAC));
+  if (c.TBC || c.TBI || c.TBN) {
+    await tickName('taxableBenefitsFlag');
+    if (c.TBC) await fillBy('^Cash, insurable for EI', fmt(c.TBC));
+    if (c.TBI) await fillBy('^Non-cash, insurable for EI', fmt(c.TBI));
+    if (c.TBN) await fillBy('^Non-cash, not insurable for EI', fmt(c.TBN));
+  }
+  if (c.QTB) { await tickName('quebecTaxableBenefitsFlag'); await fillBy('^Quebec taxable benefits', fmt(c.QTB)); }
+  if (c.TIPS) { await tickName('tipsFlag'); await fillBy('^Tips and gratuities', fmt(c.TIPS)); }
+  if (c.RRSPER) {
+    await tickName('contributionEmployerRrspFlag'); await fillBy("^Employer's contributions to the employee's RRSP", fmt(c.RRSPER));
+    if (c.LOCKED) await tickName('employeeCannotWithdrawAmountsFlag');
+  }
+  if (c.RES || c.RESA) {
+    await tickName('taxIndigenousFlag');
+    if (commission) {
+      if (c.RESA) await fillBy('total annual remuneration situated on a reserve', fmt(c.RESA));
+      if (c.RES) await fillBy('commission income situated on a reserve', fmt(c.RES));
+      if (c.RESP) for (const k of ['AnnualRemuneration', 'CommissionIncome']) await tickName(`pensionableForIndigenousExempt${k}AmountFlag`);
+    } else {
+      await fillBy('income situated on a reserve for this pay period', fmt(c.RES));
+      if (c.RESP) await tickName('pensionableForIndigenousExemptAmountFlag');
+    }
+  }
+  if (c.CLERGY) {
+    await radio('main input[name=clergyBenefitOption][value=TRUE]'); await page.waitForTimeout(400);
+    await radio(`main input[name=clergyType][value=${{ BENEFIT: 'HOUSING_BENEFIT', ALLOWANCE: 'HOUSING_ALLOWANCE', NONE: 'NO_HOUSING' }[c.CLERGY]}]`); await page.waitForTimeout(400);
+  }
   if (process.env.PDOC_DEBUG) console.log(await page.evaluate(() => document.querySelector('main').innerText.replace(/\n\s*\n/g, '\n')));
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step3/);
-  if (c.TC !== undefined) await fillBy("^Total claim amount from employee's federal", fmt(c.TC));
-  if (c.TCP !== undefined) await fillBy("^Total claim amount from employee's provincial", fmt(c.TCP));
+  if (c.TC !== undefined) await fillBy("^Total claim amount from (employee|recipient)'s federal", fmt(c.TC));
+  if (c.TCP !== undefined) await fillBy("^Total claim amount from (employee|recipient)'s provincial", fmt(c.TCP));
   const readBy = async (re) => page.evaluate((src) => { const r = new RegExp(src); const e = [...document.querySelectorAll('main input[type=text]')].find((x) => x.labels && x.labels[0] && r.test(x.labels[0].innerText.replace(/\s+/g, ' ').trim())); return e ? Math.round(parseFloat(e.value.replace(/,/g, '')) * 100) : null; }, re);
-  const TC = await readBy("^Total claim amount from employee's federal");
-  const TCP = await readBy("^Total claim amount from employee's provincial");
+  const TC = await readBy("^Total claim amount from (employee|recipient)'s federal");
+  const TCP = await readBy("^Total claim amount from (employee|recipient)'s provincial");
   if (c.L) await fillBy('^Requested additional tax deductions', fmt(c.L));
+  if (c.CPPX) { await radio('main input[name=cppQppType][value=CPP_QPP_EXEMPT]'); await page.waitForTimeout(400); }
+  if (c.CPPMAX) { await radio('main input[name=cppQppType][value=CPP_QPP_MAX_ANNUAL_CONTRIBUTION_REACHED]'); await page.waitForTimeout(400); }
+  const ei = c.EIX && c.QPIPX ? 'EI_AND_QPIP_EXEMPT' : c.EIX ? 'EI_EXEMPT' : c.QPIPX ? 'QPIP_EXEMPT' : c.EIMAX ? 'EI_MAX_ANNUAL_CONTRIBUTION_REACHED' : null;
+  if (ei) { await radio(`main input[name=employmentInsuranceType][value=${ei}]`); await page.waitForTimeout(400); }
   if (c.PM !== undefined) await fillBy('^Number of pensionable months', String(c.PM));
   if (c.PIYTD) await fillBy('^Pensionable earnings year-to-date', fmt(c.PIYTD));
   const [own, other] = c.province === 'QC' ? ['QPP', 'CPP'] : ['CPP', 'QPP'];
@@ -160,6 +214,7 @@ async function runCase(page, c) {
   const r = { TC, TCP, fed: g(/Federal tax deduction\s+([\d,.]+)/), prov: g(/(?:Provincial|Territorial) tax deduction\s+([\d,.]+)/), cpp: g(/[CQ]PP deductions?(?: \(1\))?\s+([\d,.]+)/), cpp2: g(/[CQ]PP2 deductions(?: \(1\))?\s+([\d,.]+)/), ei: g(/EI deductions?\s+([\d,.]+)/) };
   const extra = { fedB: g(/Federal tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), provB: g(/(?:Provincial|Territorial) tax deduction on (?:bonus|retroactive[ a-z]*)\s+([\d,.]+)/), f5: g(/Deductions for [CQ]PP additional contribution\s+([\d,.]+)/), taxable: g(/Taxable income for the pay period\s+([\d,.]+)/), f5b: g(/previous bonus\(es\) and retroactive payment\(s\) \*\s+[\d,.]+\s+([\d,.]+)/) };
   for (const [k, v] of Object.entries(extra)) if (v !== null) r[k] = v;
+  if (c.PENSION) { if (process.env.PDOC_DEBUG) r.text = t.replace(/\n\s*\n/g, '\n').slice(0, 6000); return r; }
   const summary = /^Employer Remittance Summary$/i;
   await page.getByRole('button', { name: summary }).or(page.getByRole('link', { name: summary })).first().click();
   await page.waitForURL(/summary/i, { timeout: 12000 }); await page.waitForTimeout(300);

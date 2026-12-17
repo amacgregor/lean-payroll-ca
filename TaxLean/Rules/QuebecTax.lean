@@ -89,13 +89,17 @@ def regular (e : Edition) (c : Claims) (x : Deduction.Input) : Int :=
 
 /-! ## Lump sums -/
 
+/-- `S3 − B2`: pensionable pay without the lump sum. It is the same as the pay
+unless some of it is not pensionable or not taxed (`Deduction.Input.adjPI`). -/
+def pensionable (y : Bonus.Input) : Int := y.pay.I + y.pay.adjPI
+
 /-- `CSA`: the part of `CS` on the regular pay when a lump sum is paid. -/
 def CSA (e : Edition) (y : Bonus.Input) : Int :=
-  roundDiv (CS e y.pay (y.pay.I + y.B) * y.pay.I) (y.pay.I + y.B)
+  roundDiv (CS e y.pay (y.pay.I + y.B) * pensionable y) (pensionable y + y.B)
 
 /-- `CSB`: the part of `CS` on the lump sum. -/
 def CSB (e : Edition) (y : Bonus.Input) : Int :=
-  roundDiv (CS e y.pay (y.pay.I + y.B) * y.B) (y.pay.I + y.B)
+  roundDiv (CS e y.pay (y.pay.I + y.B) * y.B) (pensionable y + y.B)
 
 /-- The rate for taxable income `i`. Basis points. -/
 def rateAt (t : Table) (i : Int) : Int :=
@@ -168,6 +172,26 @@ structure Cumulative where
   CSB : Int := 0
   /-- `M`: Quebec tax already withheld, without `L`. -/
   M : Int := 0
+
+/-- What a commission adds to `G` for an employee with form
+TP-1015.R.13.1-V: the commission times the percentage on that form, in
+hundredths of a percent, which leaves out the employee's expenses. QPP, QPIP
+and the health services fund are on the whole commission. The guide does not
+say how to round; this is to the cent, and WebRAS's results agree. -/
+def commissionPay (commission percentage : Int) : Int := roundDiv (commission * percentage) 10000
+
+/-- `CSA` for a period with such a commission, as WebRAS works it out. Its help
+has two runs, one for contributions on the whole commission and one for tax,
+and in the second the commission with the percentage is all the pay there is. So
+the additional QPP taken off income is on that smaller pay, and is less than
+the additional QPP that is withheld (`webras/gaps-1.csv`, cases 10 and 11).
+`other` is the rest of the period's pay. -/
+def commissionCSA (e : Edition) (x : Deduction.Input) (other commission percentage : Int) : Int :=
+  CS e x (other + commissionPay commission percentage)
+
+/-- The same by the guide's text, where `CS` comes from the QPP withheld. -/
+def commissionCSAGuide (e : Edition) (x : Deduction.Input) (other commission : Int) : Int :=
+  CS e x (other + commission)
 
 /-- `H` on a cumulative average, for total pay `pay`. -/
 def cumulativeH (e : Edition) (u : Cumulative) (pay : Int) : Int :=
@@ -301,7 +325,7 @@ theorem CS_eq (e : Edition) (y : Bonus.Input) :
 
 /-- If no QPP is withheld, none is deducted from income. -/
 theorem no_qpp_no_deduction (e : Edition) (y : Bonus.Input) (h : qpp e y = 0) (h2 : qpp2 e y = 0)
-    (hr : 0 < e.forQuebec.cpp.rate) (hi : 0 < y.pay.I + y.B) : CSA e y = 0 ∧ CSB e y = 0 := by
+    (hr : 0 < e.forQuebec.cpp.rate) (hi : 0 < pensionable y + y.B) : CSA e y = 0 ∧ CSB e y = 0 := by
   have z : ∀ d : Int, 0 < d → roundDiv 0 d = 0 := by
     intro d hd
     unfold roundDiv
@@ -335,6 +359,12 @@ theorem regular_nonneg (e : Edition) (c : Claims) (x : Deduction.Input) : 0 ≤ 
 theorem webras_regular_nonneg (e : Edition) (c : Claims) (y : Bonus.Input) :
     0 ≤ Webras.regular e c y := by
   unfold Webras.regular
+  omega
+
+/-- The percentage never adds more than the commission itself. -/
+theorem commissionPay_le (c p : Int) (hc : 0 ≤ c) (h : p ≤ 10000) : commissionPay c p ≤ c := by
+  have : c * p ≤ c * 10000 := Int.mul_le_mul_of_nonneg_left h hc
+  unfold commissionPay roundDiv
   omega
 
 /-- Quebec tax on a cumulative average is never negative. -/

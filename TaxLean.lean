@@ -18,6 +18,7 @@ import TaxLean.Rules.Retro
 import TaxLean.Rules.Extras
 import TaxLean.Rules.Cumulative
 import TaxLean.Rules.Transfer
+import TaxLean.Rules.Exempt
 import TaxLean.Editions.Transfer
 import TaxLean.Editions.Employer
 import TaxLean.Verified

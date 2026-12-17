@@ -4,6 +4,7 @@ import TaxLean.Rules.Commission
 import TaxLean.Rules.Quebec
 import TaxLean.Rules.Employer
 import TaxLean.Rules.Retro
+import TaxLean.Rules.Exempt
 import TaxLean.Editions.Jul2026.Amounts
 
 /-!
@@ -72,6 +73,140 @@ example : deductions jul2026 { province := .BC, P := 26, I := 175003, TC := 1645
 
 example : deductions jul2026 { province := .BC, P := 24, I := 187301, TC := 1645200, TCP := 1321600 } =
     { fed := 13883, prov := 6760, cpp := 10277, cpp2 := 0, ei := 3053 } := by decide
+
+/-! ## earnings1.json -/
+
+example : Employer.ei 14000 0 = 0 := by decide
+
+example : deductions jul2026.noCpp.noEi { province := .ON, P := 24, I := 108651, TC := 1645200, TCP := 1298900, adjIE := 92456, adjIP := 92456, adjGross := 92456 } =
+    { fed := 4739, prov := 4004, cpp := 0, cpp2 := 0, ei := 0 } := by decide
+
+example : Employer.ei 14000 0 = 0 := by decide
+
+example : Bonus.deductions jul2026.noEi { pay := { province := .NT, P := 52, I := 268315, TC := 1645200, TCP := 1819800 }, B := 433230 } =
+    { fed := 43596, prov := 19856, fedB := 111524, provB := 52331, cpp := 41341, cpp2 := 0, ei := 0 } := by decide
+
+example : Employer.ei 14000 11344 = 15882 := by decide
+
+example : Retro.quebec jul2026.noQpip { pay := { province := .ON, P := 52, I := 269134, TC := 1645200, TCP := 0, adjIE := -17131, adjIP := -17131 }, R := 620609, N := 3 } =
+    { fed := 35816, fedB := 142976, cpp := 55629, cpp2 := 0, ei := 11344 } := by decide
+
+example : Employer.ei 14000 3071 = 4299 := by decide
+
+example : Commission.deductions jul2026 { province := .SK, TC := 1645200, TCP := 2038100, I1 := 4522270, E := 101029, G := 188427, N := some 19 } =
+    { fed := 13440, prov := 9018, cpp := 10127, cpp2 := 0, ei := 3071 } := by decide
+
+example : Employer.ei 14000 1887 = 2642 := by decide
+
+example : deductions jul2026 { province := .NU, P := 52, I := 117305, TC := 1645200, TCP := 1965900, F := 9649, PIYTD := 7563243, D := 378162, D1 := 104004, IEYTD := 6500283, adjIE := -1517, adjIP := -1517 } =
+    { fed := 8199, prov := 2211, cpp := 6579, cpp2 := 4692, ei := 1887 } := by decide
+
+example : Employer.ei 14000 10057 = 14080 := by decide
+
+example : Quebec.bonus jul2026.noCpp { pay := { province := .ON, P := 24, I := 523519, TC := 1645200, TCP := 0, adjPI := 72808, adjGross := 72808 }, B := 250080 } =
+    { fed := 68629, fedB := 54292, cpp := 0, cpp2 := 0, ei := 10057 } := by decide
+
+example : Employer.ei 14000 1759 = 2463 := by decide
+
+example : deductions jul2026 { province := .NB, P := 52, I := 95683, TC := 1645200, TCP := 1366400, PIYTD := 8396008, D := 380000, D1 := 109823, IEYTD := 6863972, adjIE := 12250, adjIP := 12250, adjGross := 12250 } =
+    { fed := 6583, prov := 5195, cpp := 5293, cpp2 := 4317, ei := 1759 } := by decide
+
+example : deductions jul2026.pension { province := .PE, P := 12, I := 640993, TC := 1645200, TCP := 1500000, adjIE := 213664, adjIP := 213664, adjGross := 213664, extras := { HD := 73463 } } =
+    { fed := 79255, prov := 65122, cpp := 0, cpp2 := 0, ei := 0 } := by decide
+
+example : Employer.ei 14000 1908 = 2671 := by decide
+
+example : Quebec.deductions jul2026 { province := .ON, P := 52, I := 146764, TC := 1645200, TCP := 0, PIYTD := 7095773, D := 354788, D1 := 77785, IEYTD := 6222857 } =
+    { fed := 13616, cpp := 8822, cpp2 := 0, ei := 1908 } := by decide
+
+example : Employer.ei 14000 12856 = 17998 := by decide
+
+example : Bonus.deductions jul2026 { pay := { province := .PE, P := 52, I := 31458, TC := 1645200, TCP := 1500000 }, B := 757257 } =
+    { fed := 0, prov := 54, fedB := 60747, provB := 66492, cpp := 46528, cpp2 := 0, ei := 12856 } := by decide
+
+example : Employer.ei 14000 13287 = 18602 := by decide
+
+example : Retro.deductions jul2026 { pay := { province := .SK, P := 26, I := 143054, TC := 1645200, TCP := 2038100, adjIE := 129471, adjIP := 129471, adjGross := 129471 }, R := 542658, N := 8 } =
+    { fed := 8104, prov := 5098, fedB := 67809, provB := 50857, cpp := 39999, cpp2 := 0, ei := 13287 } := by decide
+
+example : Employer.ei 14000 4436 = 6210 := by decide
+
+example : Quebec.commission jul2026.noCpp { province := .ON, TC := 1645200, TCP := 0, I1 := 7521258, E := 20892, G := 335443, adjPI := 5811, adjIE := 5811, adjGross := 5811, adjPI1 := 2375134, adjIE1 := 2375134, adjIP1 := 2375134, N := some 9 } =
+    { fed := 33045, cpp := 0, cpp2 := 0, ei := 4436 } := by decide
+
+example : Employer.ei 14000 0 = 0 := by decide
+
+example : deductions jul2026.noEi { province := .MB, P := 26, I := 500611, TC := 1645200, TCP := 1578000, F := 41717 } =
+    { fed := 67095, prov := 49572, cpp := 28985, cpp2 := 0, ei := 0 } := by decide
+
+example : Employer.ei 14000 0 = 0 := by decide
+
+example : Bonus.deductions jul2026.noEi { pay := { province := .NU, P := 26, I := 537903, TC := 1645200, TCP := 1965900 }, B := 1065422 } =
+    { fed := 87517, prov := 29342, fedB := 274263, provB := 94938, cpp := 94597, cpp2 := 0, ei := 0 } := by decide
+
+example : Employer.ei 14000 5747 = 8046 := by decide
+
+example : Quebec.deductions jul2026 { province := .ON, P := 24, I := 442103, TC := 1645200, TCP := 0, PIYTD := 6996671, D := 349833, D1 := 77541, IEYTD := 6203329 } =
+    { fed := 50478, cpp := 26934, cpp2 := 0, ei := 5747 } := by decide
+
+example : deductions jul2026.pension { province := .MB, P := 24, I := 453901, TC := 1645200, TCP := 1578000 } =
+    { fed := 67603, prov := 48682, cpp := 0, cpp2 := 0, ei := 0 } := by decide
+
+example : Employer.ei 14000 7932 = 11105 := by decide
+
+example : deductions jul2026 { province := .NB, P := 26, I := 486636, TC := 1645200, TCP := 1366400, PIYTD := 7034697, D := 351734, D1 := 102800, IEYTD := 6425003 } =
+    { fed := 73102, prov := 52782, cpp := 28154, cpp2 := 2453, ei := 7932 } := by decide
+
+example : Employer.ei 14000 22433 = 31406 := by decide
+
+example : Quebec.bonus jul2026 { pay := { province := .ON, P := 26, I := 345798, TC := 1645200, TCP := 0, adjPI := 41167, adjIE := -41729, adjIP := -41729, adjGross := 41167 }, B := 1421573 } =
+    { fed := 35996, fedB := 240208, cpp := 113090, cpp2 := 0, ei := 22433 } := by decide
+
+example : Employer.ei 14000 14660 = 20524 := by decide
+
+example : Retro.deductions jul2026.noCpp { pay := { province := .SK, P := 12, I := 493842, TC := 1645200, TCP := 2038100 }, R := 405510, N := 3 } =
+    { fed := 47465, prov := 33960, fedB := 82580, provB := 50276, cpp := 0, cpp2 := 0, ei := 14660 } := by decide
+
+example : Employer.ei 14000 0 = 0 := by decide
+
+example : Commission.deductions jul2026.noEi { province := .YT, TC := 1645200, TCP := 1645200, I1 := 7327584, E := 84675, G := 244252, N := some 36 } =
+    { fed := 26346, prov := 11879, cpp := 12479, cpp2 := 0, ei := 0 } := by decide
+
+example : Employer.ei 14000 0 = 0 := by decide
+
+example : Bonus.deductions jul2026.noEi { pay := { province := .NU, P := 12, I := 1043258, TC := 1645200, TCP := 1965900 }, B := 882162 } =
+    { fed := 158183, prov := 52692, fedB := 227103, provB := 78612, cpp := 112827, cpp2 := 0, ei := 0 } := by decide
+
+example : Quebec.deductions jul2026.pension { province := .ON, P := 52, I := 109377, TC := 1645200, TCP := 0, adjIE := 36458, adjIP := 36458, adjGross := 36458 } =
+    { fed := 9088, cpp := 0, cpp2 := 0, ei := 0 } := by decide
+
+example : Employer.ei 14000 18398 = 25757 := by decide
+
+example : Bonus.deductions jul2026 { pay := { province := .SK, P := 24, I := 283091, TC := 1645200, TCP := 2038100, adjPI := 90651, adjIE := 90651, adjIP := 90651, adjGross := 90651 }, B := 754961 } =
+    { fed := 28247, prov := 19432, fedB := 153239, provB := 93439, cpp := 66290, cpp2 := 0, ei := 18398 } := by decide
+
+example : Employer.ei 14000 9395 = 13153 := by decide
+
+example : Commission.deductions jul2026 { province := .PE, TC := 1645200, TCP := 1500000, I1 := 7337441, E := 213120, G := 532724, adjIE := 43665, adjGross := 43665, adjPI1 := 3613963, adjIE1 := 3613963, adjIP1 := 3613963, N := some 38 } =
+    { fed := 53773, prov := 46221, cpp := 29529, cpp2 := 0, ei := 9395 } := by decide
+
+example : Employer.ei 14000 0 = 0 := by decide
+
+example : deductions jul2026.noEi { province := .NU, P := 12, I := 790710, TC := 1645200, TCP := 1965900, F := 58576, adjIE := -87794, adjIP := -87794 } =
+    { fed := 91775, prov := 29040, cpp := 45312, cpp2 := 0, ei := 0 } := by decide
+
+example : Employer.ei 14000 12670 = 17738 := by decide
+
+example : Quebec.bonus jul2026.noCpp { pay := { province := .ON, P := 12, I := 69707, TC := 1645200, TCP := 0 }, B := 904935 } =
+    { fed := 0, fedB := 0, cpp := 0, cpp2 := 0, ei := 12670 } := by decide
+
+example : Employer.ei 14000 1190 = 1666 := by decide
+
+example : deductions jul2026 { province := .BC, P := 52, I := 58179, TC := 1645200, TCP := 1321600, PIYTD := 7676651, D := 380000, D1 := 109081, IEYTD := 6817568, adjPI := 31287, adjIE := 14842, adjIP := 14842, adjGross := 31287 } =
+    { fed := 1445, prov := 0, cpp := 4923, cpp2 := 3579, ei := 1190 } := by decide
+
+example : deductions jul2026.pension { province := .PE, P := 24, I := 326068, TC := 1645200, TCP := 1500000, extras := { HD := 83162 } } =
+    { fed := 40687, prov := 33419, cpp := 0, cpp2 := 0, ei := 0 } := by decide
 
 /-! ## employer1.json -/
 

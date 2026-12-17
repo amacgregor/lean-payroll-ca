@@ -1,49 +1,50 @@
 {
   "2024-01.jsonl": {
     "checked against": "PDOC",
-    "cases": 561,
+    "cases": 589,
     "left out": {
-      "known difference": 2,
-      "refused by PDOC": 10
+      "known difference": 3,
+      "refused by PDOC": 21
     }
   },
   "2025-01.jsonl": {
     "checked against": "PDOC",
-    "cases": 333,
+    "cases": 359,
     "left out": {
       "known difference": 1,
-      "refused by PDOC": 3
+      "refused by PDOC": 9
     }
   },
   "2025-07.jsonl": {
     "checked against": "PDOC",
-    "cases": 336,
+    "cases": 360,
+    "left out": {
+      "known difference": 2,
+      "refused by PDOC": 12
+    }
+  },
+  "2026-01.jsonl": {
+    "checked against": "PDOC",
+    "cases": 550,
+    "left out": {
+      "known difference": 5,
+      "refused by PDOC": 6
+    }
+  },
+  "2026-07.jsonl": {
+    "checked against": "PDOC",
+    "cases": 246,
     "left out": {
       "known difference": 1,
       "refused by PDOC": 5
     }
   },
-  "2026-01.jsonl": {
-    "checked against": "PDOC",
-    "cases": 513,
-    "left out": {
-      "known difference": 5,
-      "refused by PDOC": 3
-    }
-  },
-  "2026-07.jsonl": {
-    "checked against": "PDOC",
-    "cases": 218,
-    "left out": {
-      "refused by PDOC": 2
-    }
-  },
   "2027-01.jsonl": {
     "checked against": "PDOC",
-    "cases": 1515,
+    "cases": 1749,
     "left out": {
-      "known difference": 4,
-      "refused by PDOC": 90
+      "known difference": 9,
+      "refused by PDOC": 108
     }
   },
   "formula-claims.jsonl": {
@@ -52,11 +53,11 @@
   },
   "t4127-only.jsonl": {
     "checked against": null,
-    "cases": 384
+    "cases": 492
   },
   "quebec-webras.jsonl": {
     "checked against": "WebRAS",
-    "cases": 82
+    "cases": 96
   },
   "quebec-rules.jsonl": {
     "checked against": null,

@@ -76,7 +76,7 @@ structure Output where
 /-- `T1` for a salaried pay period. -/
 def salaryT1 (e : Edition) (x : Deduction.Input) : Int :=
   T1 e x.TC (Deduction.A e.forQuebec x) (Deduction.cppCreditBase e.forQuebec x)
-    (Deduction.eiCreditBase e.forQuebec x) (qpipBase e (x.P * qpipOn e x.I)) (x.P * x.I) x.extras
+    (Deduction.eiCreditBase e.forQuebec x) (qpipBase e (x.P * qpipOn e (x.I + x.adjIP))) (x.P * x.I) x.extras
 
 /-- A salaried pay period. -/
 def deductions (e : Edition) (x : Deduction.Input) : Output :=
@@ -86,7 +86,7 @@ def deductions (e : Edition) (x : Deduction.Input) : Output :=
 /-- `T1` for a commission payment. -/
 def commissionT1 (e : Edition) (x : Commission.Input) : Int :=
   T1 e x.TC (Commission.A e.forQuebec x) (Commission.cppBase e.forQuebec x)
-    (Commission.eiBase e.forQuebec x) (qpipBase e (qpipOn e x.I1)) x.I1 x.extras
+    (Commission.eiBase e.forQuebec x) (qpipBase e (qpipOn e (x.I1 + x.adjIP1))) x.I1 x.extras
 
 /-- A commission payment. -/
 def commission (e : Edition) (x : Commission.Input) : Output :=
@@ -107,14 +107,14 @@ structure BonusOutput where
 /-- `T1` on the regular pay when a bonus is paid with it. -/
 def bonusRegT1 (e : Edition) (y : Bonus.Input) : Int :=
   T1 e y.pay.TC (Bonus.Areg e.forQuebec y) (Bonus.regCppBase e.forQuebec y)
-    (Bonus.regEiBase e.forQuebec y) (qpipBase e (y.pay.P * qpipOn e y.pay.I)) (y.pay.P * y.pay.I) y.pay.extras
+    (Bonus.regEiBase e.forQuebec y) (qpipBase e (y.pay.P * qpipOn e (y.pay.I + y.pay.adjIP))) (y.pay.P * y.pay.I) y.pay.extras
 
 /-- `T1` without the bonus payable now (step 2). -/
 def bonusStep2 (e : Edition) (y : Bonus.Input) : Int :=
   T1 e y.pay.TC (Bonus.A2 e.forQuebec y)
     (Bonus.stepCppBase e.forQuebec y (Bonus.bonusCppBase e.forQuebec y.B1))
     (Bonus.stepEiBase e.forQuebec y (Bonus.eiOn e.forQuebec y.B1))
-    (qpipBase e (y.pay.P * qpipOn e y.pay.I + qpipOn e y.B1)) (y.pay.P * y.pay.I + y.B1) y.pay.extras
+    (qpipBase e (y.pay.P * qpipOn e (y.pay.I + y.pay.adjIP) + qpipOn e y.B1)) (y.pay.P * y.pay.I + y.B1) y.pay.extras
 
 /-- `T1` with the bonus payable now (step 1). -/
 def bonusStep1 (e : Edition) (y : Bonus.Input) : Int :=
@@ -122,7 +122,7 @@ def bonusStep1 (e : Edition) (y : Bonus.Input) : Int :=
     (Bonus.stepCppBase e.forQuebec y
       (Bonus.bonusCppBase e.forQuebec y.B1 + Bonus.bonusCppBase e.forQuebec y.B))
     (Bonus.stepEiBase e.forQuebec y (Bonus.eiOn e.forQuebec y.B1 + Bonus.eiOn e.forQuebec y.B))
-    (qpipBase e (y.pay.P * qpipOn e y.pay.I + qpipOn e y.B1 + qpipOn e y.B))
+    (qpipBase e (y.pay.P * qpipOn e (y.pay.I + y.pay.adjIP) + qpipOn e y.B1 + qpipOn e y.B))
     (y.pay.P * y.pay.I + y.B1 + y.B) y.pay.extras
 
 /-- A pay with a bonus. -/

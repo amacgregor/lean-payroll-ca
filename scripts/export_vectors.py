@@ -30,6 +30,7 @@ each file, what they were checked against, and how many PDOC results were left
 out and why.
 """
 import collections, json, pathlib, random, subprocess, sys
+import pdoc_cases
 
 root = pathlib.Path(__file__).resolve().parent.parent
 oracle = str(root / ".lake/build/bin/oracle")
@@ -73,11 +74,20 @@ for ydir in sorted((root / "pdoc").iterdir()):
                 x.update({"P": v["P"], "I": cents(v["I"])})
             x.update({name: cents(v[k]) for k, name in KEYS if v.get(k) is not None})
             x.update({k: v[k] for k in COUNTS if v.get(k) is not None})
+            if "G" in v:
+                due = pdoc_cases.inputs(v, v["G"])
+                x.update({**due, "G": due["I"], **pdoc_cases.commission_year(v)})
+                del x["I"]
+            else:
+                x.update(pdoc_cases.inputs(v, x["I"]))
+                if v.get("QTB"):
+                    x["QI"] = x["I"] + v["QTB"]
+            x.update({k: True for k in pdoc_cases.EXEMPT if v.get(k)})
             if "CHILD" in v or "DIS" in v:
                 x["DEPENDANTS"] = v.get("CHILD", 0) + v.get("DIS", 0)
             inputs.append(x)
             pdoc.append({k: cents(v[k]) for k, _ in PAIRS + (BONUS_PAIRS if "B" in v or "RETRO" in v else []) + (EMPLOYER_PAIRS if "eiR" in v else [])
-                         if not (v.get("province") == "QC" and k in ("prov", "provB"))})
+                         if not (v.get("province") == "QC" and k in ("prov", "provB")) and v.get(k) is not None})
     if not inputs:
         continue
     expected = run(inputs)
@@ -140,6 +150,26 @@ for e in amounts:
     for prov in ("MB", "NB", "NS", "SK", "ON", "QC"):
         for cost in (200000, 2000000):
             cases.append({"edition": e["effective"][:7], "province": prov, "P": 26, "I": 300000, "FUND": cost, "FUNDP": cost})
+# Pay that is not all taxed, pensionable and insurable, by T4127's rules: no GROSS,
+# so CPP is on pensionable earnings only. And the same, and exemptions, in Option 2.
+own = random.Random(2030)
+for e in amounts:
+    for prov in ("ON", "YT", "QC"):
+        for i in range(6):
+            P = own.choice([12, 24, 26, 52])
+            I = own.randint(3000000, 12000000) // P
+            away = I * own.randint(10, 40) // 100
+            x = {"edition": e["effective"][:7], "province": prov, "P": P, "I": I - away, "PI": I - away + own.choice([0, I // 20]), "IE": I,
+                 "PIYTD": own.randint(0, 8000000)}
+            x["D"] = min(x["PIYTD"] // 20, 380000)
+            if i == 1: x["B"] = own.randint(50000, 900000)
+            if i == 2: x.update(RETRO=own.randint(50000, 500000), RETRON=own.randint(2, 9))
+            if i >= 3:
+                n = own.randint(2, P)
+                x.update(option2=True, n=n, IYTD=(n - 1) * x["I"], PEYTD=(n - 1) * x["PI"], IEYTD=(n - 1) * I, M=(n - 1) * I // 8)
+            if i == 4: x["CPPX"] = True
+            if i == 5: x["EIX"] = True
+            cases.append(x)
 with open(out / "t4127-only.jsonl", "w") as fh:
     for x, o in zip(cases, run(cases)):
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
@@ -158,6 +188,9 @@ for case in webras_cases.cases():
         xs.append(x); seen.append({k: w[k] for k in ("QPP", "QPP2", "QPIP")})
         x = {"edition": x["edition"], "province": "QC", "P": x["P"], "n": v["n"], "GYTD": v["GYTD"],
              "CSAYTD": v["CSA1"] + run([x])[0]["F5"], "M": v["M"]}
+        w = {"qcTax": w["qcTax"]}
+    if whole := case.get("contributions"):
+        xs.append(whole); seen.append({k: w[k] for k in ("QPP", "QPP2", "QPIP")})
         w = {"qcTax": w["qcTax"]}
     xs.append(x); seen.append(w)
 outs = run(xs)

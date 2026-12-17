@@ -11,6 +11,7 @@ A record with no province is Ontario. A record with no TC / TCP gets the
 edition's basic claim amounts.
 """
 import json, pathlib
+import pdoc_cases
 
 root = pathlib.Path(__file__).resolve().parent.parent
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -37,6 +38,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
     tc0, basics = basic_amounts(ydir.name)
     out = ["import TaxLean.Rules.Deduction", "import TaxLean.Rules.Bonus", "import TaxLean.Rules.Commission",
            "import TaxLean.Rules.Quebec", "import TaxLean.Rules.Employer", "import TaxLean.Rules.Retro",
+           "import TaxLean.Rules.Exempt",
            f"import TaxLean.Editions.{folder}.Amounts", "",
            "/-!", f"# {folder}: PDOC reference results", "",
            "Each `example` is one run of CRA's Payroll Deductions Online Calculator",
@@ -56,6 +58,8 @@ for ydir in sorted((root / "pdoc").iterdir()):
                 skipped += 1
                 continue
             prov = v.get("province", "ON")
+            v = {**v, **{k: 0 for k in ("cpp", "cpp2", "ei") if v.get(k) is None}}  # a pension has none
+            ed = pdoc_cases.lean_edition(v, name)
             if v.get("eiR") is not None:
                 assert (v["cppR"], v["cpp2R"]) == (v["cpp"], v["cpp2"]), v
                 out += [f"example : Employer.ei {v.get('ER', 14000)} {v['ei']} = {v['eiR']} := by decide", ""]
@@ -73,16 +77,22 @@ for ydir in sorted((root / "pdoc").iterdir()):
             res = ", ".join(f"{k} := {cents(v[k])}" for k in outs)
             if "G" in v:
                 args = [f"province := .{prov}"] + claims
-                args += [f"{k} := {amount(k)}" for k in COMMISSION if v.get(k) is not None]
+                year = pdoc_cases.commission_year(v)
+                due, adj = pdoc_cases.lean_pay(v, v["G"])
+                use = {**v, "I1": year["I1"], "G": due}
+                args += [f"{k} := {use[k]}" for k in COMMISSION if use.get(k) is not None] + adj
+                if "PI1" in year:
+                    args += [f"{a} := {year['PI1'] - year['I1']}" for a in ("adjPI1", "adjIE1", "adjIP1")]
                 if v.get("N") is not None:
                     args.append(f"N := some {v['N']}")
                 args += extras
-                out += [f"example : {"Quebec.commission" if qc else "Commission.deductions"} {name} {{ {', '.join(args)} }} =",
+                out += [f"example : {"Quebec.commission" if qc else "Commission.deductions"} {ed} {{ {', '.join(args)} }} =",
                         f"    {{ {res} }} := by decide", ""]
                 n += 1
                 continue
-            args = [f"province := .{prov}", f"P := {v['P']}", f"I := {cents(v['I'])}"] + claims
-            args += [f"{lean} := {amount(k)}" for k, lean in FIELDS if k in v] + extras
+            due, adj = pdoc_cases.lean_pay(v, cents(v["I"]))
+            args = [f"province := .{prov}", f"P := {v['P']}", f"I := {due}"] + claims
+            args += [f"{lean} := {amount(k)}" for k, lean in FIELDS if k in v] + adj + extras
             if "B" in v or "RETRO" in v:
                 retro = "RETRO" in v
                 bonus = ", ".join(f"{k} := {cents(v[k])}" for k in BONUS if v.get(k) is not None)
@@ -90,10 +100,10 @@ for ydir in sorted((root / "pdoc").iterdir()):
                     bonus = ", ".join([f"R := {cents(v['RETRO'])}", f"N := {v['RETRON']}"] + ([bonus] if bonus else []))
                 rule = ("Retro.quebec" if qc else "Retro.deductions") if retro else "Quebec.bonus" if qc else "Bonus.deductions"
                 res = ", ".join(f"{k} := {cents(v[k])}" for k in (("fed", "fedB") if qc else ("fed", "prov", "fedB", "provB")) + ("cpp", "cpp2", "ei"))
-                out += [f"example : {rule} {name} {{ pay := {{ {', '.join(args)} }}, {bonus} }} =",
+                out += [f"example : {rule} {ed} {{ pay := {{ {', '.join(args)} }}, {bonus} }} =",
                         f"    {{ {res} }} := by decide", ""]
             else:
-                out += [f"example : {"Quebec.deductions" if qc else "deductions"} {name} {{ {', '.join(args)} }} =",
+                out += [f"example : {"Quebec.deductions" if qc else "deductions"} {ed} {{ {', '.join(args)} }} =",
                         f"    {{ {res} }} := by decide", ""]
             n += 1
     out += [f"end TaxLean.{folder}.Pdoc", ""]

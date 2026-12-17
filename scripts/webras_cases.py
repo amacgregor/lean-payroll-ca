@@ -56,6 +56,11 @@ def cases():
     """Yields name, note, oracle input, WebRAS's results. Pay that varies has
     `variable`: the year-to-date totals for the tax."""
     for f in sorted((root / "webras").glob("*.csv")):
+        if f.stem.startswith("gaps"):
+            for r in csv.DictReader(f.open()):
+                if r["WebRAS: tax on pay"]:
+                    yield gap(f.stem, r)
+            continue
         more = f.stem.startswith("more")
         for r in csv.DictReader(f.open()):
             if not r.get("WebRAS: tax on pay" if not f.stem.endswith("fund-rate") else "WebRAS: health services fund rate"):
@@ -67,6 +72,21 @@ def cases():
                 yield read(f.stem, more, r)
             except ValueError as err:
                 raise SystemExit(f"{f.name}, case {r['case']}: {err}")
+
+def gap(stem, r):
+    """A row that has its own oracle input. With a commission there are two runs:
+    `contributions` is the oracle input for QPP and QPIP."""
+    x = json.loads(r["oracle input"])
+    w = {k: cents(r["WebRAS: " + c]) for k, c in RESULTS.items() if r["WebRAS: " + c]}
+    if "HSFPAYROLL" in x:
+        m = re.search(r"fund rate (\d+\.\d\d)% \(\$(\d+\.\d\d)\)", r["WebRAS: notes"])
+        if not m:
+            raise SystemExit(f"{stem}, case {r['case']}: no fund rate in the notes")
+        w.update(HSFRATE=cents(m[1]), HSF=cents(m[2]))
+    case = {"name": f"{stem}, case {r['case']}", "note": r["what it checks"], "input": x, "webras": w}
+    if "COM" in x:
+        case["contributions"] = {k: x[k] for k in ("edition", "province", "P", "PIYTD", "D") if k in x} | {"I": x["PAY"] + x["COM"]}
+    return case
 
 def fund_rate(stem, r):
     """A row where only the health services fund rate was entered."""

@@ -68,6 +68,17 @@ and the health services fund.
 the health services fund rate. Its `rules` column has the rates from before that
 rounding was known. So does case 6 of the employer file.
 
+## `gen_webras_gaps.py`
+
+Writes `webras/gaps-1.csv`: 12 WebRAS cases for benefits, reserve income,
+exemptions, pensions, commissions with expenses, moves to Quebec and the primary
+sector's fund rate.
+
+    python3 scripts/gen_webras_gaps.py
+
+Each row has its own oracle input. For cases 10 and 11, the `rules` column is from
+before it was known how WebRAS works out the additional QPP on a commission.
+
 ## `gen_webras_tests.py`
 
 Writes `TaxLean/Editions/QuebecWebras.lean` from the results in `webras/`:
@@ -156,6 +167,10 @@ Every other file was run headless with `pdoc_run.mjs`, pay date January 15
 | `2027-01/extras1.json`, `extras2.json` | 82 | Extra tax, prescribed zone, other deductions and credits, alimony, and Ontario dependants, alone and together, for every kind of pay. PDOC refused one |
 | `2027-01/transfer1.json` to `transfer6.json` | 186 | Moves between Quebec and another province, both ways, for every kind of pay. PDOC refused four; three result pages could not be read |
 | `<every other edition>/transfer*.json` | 155 | The same. Six result pages could not be read. One known difference, in January 2026 |
+| `2027-01/earnings1.json`, `earnings2.json` | 135 | Benefits, employer RRSP, vacation pay, tips, income on a reserve, exemptions and pensions, one at a time. PDOC refused 15; one result page could not be read |
+| `2027-01/earnings3.json` | 96 | The same in random combinations, for every kind of pay. One result page could not be read |
+| `2027-01/earnings4.json`, `earnings5.json` | 26 | Pay near the CPP maximum, with and without income on a reserve. PDOC refused one |
+| `<every other edition>/earnings1.json` | 176 | The same in random combinations. PDOC refused 30, for year-to-date amounts above the year's limits |
 | `<every other edition>/extras1.json` | 35 | The same, seven for each edition |
 | `<every other edition>/retro1.json` | 46 | Retroactive pay increases. One known difference, in July 2025 |
 | `2027-01/kinds2.json` | 114 | Bonus and commission, many at the CPP and EI ceilings |

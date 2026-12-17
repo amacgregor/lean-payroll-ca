@@ -18,7 +18,8 @@ from CRA's calculator (`pdoc/*/bonus*.json`):
 * If the regular pay is not more than the basic exemption for the period,
   the calculator deducts no CPP at all, not even on the bonus.
 * `F5` is split between regular pay (`F5A`) and bonus (`F5B`) in proportion
-  to the two amounts.
+  to the two amounts. T4127 uses pensionable earnings for this; the calculator
+  uses the whole pay, with income that is not pensionable (`Input.adjGross`).
 * Tax on the regular pay is the salaried calculation with `F5A` in place of
   `F5`.
 * In the two bonus steps the CPP credit base is `P` times the base share of
@@ -71,26 +72,35 @@ def eiOn (e : Edition) (amount : Int) : Int := max 0 (roundDiv (e.ei.rate * amou
 /-- The base-rate share of a CPP contribution. -/
 def baseShare (e : Edition) (c : Int) : Int := roundDiv (e.cpp.baseRate * c) e.cpp.rate
 
+/-- CPP on the bonus: not more than the room that the regular pay leaves under
+the annual maximum. The calculator works out that room with the whole pay
+(`Input.adjGross`), so income on a reserve can use it up without being
+pensionable. -/
+def cppOnBonus (e : Edition) (y : Input) : Int :=
+  min (cppOn e y.B) (max 0 (cppMaxTotal e y.pay - y.pay.D
+    - cppRegular e (y.pay.I + y.pay.adjGross - cppExemption e y.pay.P)))
+
 /-- `C`: CPP for the period, on regular pay and bonus. -/
 def C (e : Edition) (y : Input) : Int :=
-  if cppRegular e (y.pay.I - cppExemption e y.pay.P) ≤ 0 then 0
+  if cppRegular e (y.pay.I + y.pay.adjPI - cppExemption e y.pay.P) ≤ 0 then 0
   else max 0 (min (cppMaxTotal e y.pay - y.pay.D)
-    (cppRegular e (y.pay.I - cppExemption e y.pay.P) + cppOn e y.B))
+    (cppRegular e (y.pay.I + y.pay.adjPI - cppExemption e y.pay.P) + cppOnBonus e y))
 
 /-- `C2`: CPP2 for the period, on regular pay and bonus. -/
 def C2 (e : Edition) (y : Input) : Int :=
   max 0 (min (cppMax2 e y.pay - y.pay.D2)
-    (roundDiv (e.cpp.rate2 * (y.pay.PIYTD + y.pay.I + y.B - W e y.pay)) 10000))
+    (roundDiv (e.cpp.rate2 * (y.pay.PIYTD + (y.pay.I + y.pay.adjGross) + y.B - W e y.pay)) 10000))
 
 /-- `EI`: the premium for the period, on regular pay and bonus. -/
 def EI (e : Edition) (y : Input) : Int :=
-  max 0 (min (e.ei.maxPremium - y.pay.D1) (max 0 (centUp (e.ei.rate * y.pay.I) 10000) + eiOn e y.B))
+  max 0 (min (e.ei.maxPremium - y.pay.D1) (max 0 (centUp (e.ei.rate * (y.pay.I + y.pay.adjIE)) 10000) + eiOn e y.B))
 
 /-- `F5`: the CPP additional contributions, deductible from income. -/
 def F5 (e : Edition) (y : Input) : Int := roundDiv (e.cpp.addRate * C e y) e.cpp.rate + C2 e y
 
 /-- `F5A`: the share of `F5` that belongs to the regular pay. -/
-def F5A (e : Edition) (y : Input) : Int := roundDiv (F5 e y * y.pay.I) (y.pay.I + y.B)
+def F5A (e : Edition) (y : Input) : Int :=
+  roundDiv (F5 e y * (y.pay.I + y.pay.adjGross)) (y.pay.I + y.pay.adjGross + y.B)
 
 /-- `F5B`: the share of `F5` that belongs to the bonus. -/
 def F5B (e : Edition) (y : Input) : Int := F5 e y - F5A e y
@@ -103,7 +113,7 @@ def Areg (e : Edition) (y : Input) : Int :=
 regular pay: pensionable earnings with this pay, and in some editions with
 the bonus, have reached the YMPE. -/
 def cppAtCeiling (e : Edition) (y : Input) : Bool :=
-  e.ceilingCredit && decide (y.pay.PIYTD + y.pay.I
+  e.ceilingCredit && decide (y.pay.PIYTD + (y.pay.I + y.pay.adjPI)
     + (if e.pdoc.bonusInCppCeiling then y.B else 0) ≥ cppYmpe e y.pay)
 
 /-- The CPP credit base for the tax on the regular pay, without the ceiling
@@ -120,8 +130,8 @@ def regCppBase (e : Edition) (y : Input) : Int :=
 /-- EI credit base for the tax on the regular pay. The bonus does not count
 in the ceiling test. -/
 def regEiBase (e : Edition) (y : Input) : Int :=
-  if e.ceilingCredit && decide (y.pay.IEYTD + y.pay.I > e.ei.maxInsurable) then e.ei.maxPremium
-  else if e.ceilingCredit && decide (y.pay.IEYTD + y.pay.I = e.ei.maxInsurable) then y.pay.D1
+  if e.ceilingCredit && decide (y.pay.IEYTD + (y.pay.I + y.pay.adjIE) > e.ei.maxInsurable) then e.ei.maxPremium
+  else if e.ceilingCredit && decide (y.pay.IEYTD + (y.pay.I + y.pay.adjIE) = e.ei.maxInsurable) then y.pay.D1
   else min e.ei.maxPremium (max (y.pay.P * EIuncapped e y.pay) y.pay.D1)
 
 /-- Annual federal tax on the regular pay. -/
@@ -136,12 +146,13 @@ def regT2 (e : Edition) (y : Input) : Int :=
 /-- Base CPP contribution on a bonus, for the credit. -/
 def bonusCppBase (e : Edition) (amount : Int) : Int := baseShare e (cppOn e amount)
 
-/-- CPP on the regular pay alone, as the bonus steps count it: not more
-than the room left under the annual maximum, and negative when the pay is
-below the exemption for the period. The calculator does not take the other
-plan's contributions off that room after a move. -/
+/-- CPP on the regular pay alone, as the bonus steps count it: negative when
+the pay is below the exemption for the period, and not limited by what is left
+under the annual maximum (`pdoc/2027-01/earnings5.json`). The calculator also
+counts income on a reserve here, even when that income is not pensionable
+(`Input.adjGross`). -/
 def stepRegularC (e : Edition) (y : Input) : Int :=
-  min (prorate e.cpp.maxTotal y.pay.PM - y.pay.D) (cppOn e (y.pay.I - cppExemption e y.pay.P))
+  (cppOn e (y.pay.I + y.pay.adjGross - cppExemption e y.pay.P))
 
 /-- The lower limit on the CPP credit base in a bonus step. -/
 def stepCppFloor (e : Edition) (y : Input) : Int :=
@@ -152,7 +163,8 @@ def stepCppFloor (e : Edition) (y : Input) : Int :=
 
 /-- Annual EI premium on the regular pay, as the bonus steps count it. -/
 def stepRegularEi (e : Edition) (y : Input) : Int :=
-  if e.pdoc.bonusEiPerPeriod then y.pay.P * eiOn e y.pay.I else eiOn e (y.pay.P * y.pay.I)
+  if e.pdoc.bonusEiPerPeriod then y.pay.P * eiOn e (y.pay.I + y.pay.adjIE)
+  else eiOn e (y.pay.P * (y.pay.I + y.pay.adjIE))
 
 /-- CPP credit base in a bonus step. `extra` is the base contribution on the
 bonuses counted in that step. The ceiling rule of the salaried calculation
@@ -251,6 +263,16 @@ theorem EI_cap (e : Edition) (y : Input) (h1 : y.pay.D1 ≤ e.ei.maxPremium) :
     0 ≤ EI e y ∧ y.pay.D1 + EI e y ≤ e.ei.maxPremium := by
   unfold EI
   omega
+
+/-- With all the pay pensionable, `C` is the lesser of the room left and the
+contribution on the pay and the bonus together. -/
+theorem C_plain (e : Edition) (y : Input) (h : y.pay.adjGross = y.pay.adjPI)
+    (hc : 0 < cppRegular e (y.pay.I + y.pay.adjPI - cppExemption e y.pay.P)) (hb : 0 ≤ cppOn e y.B) :
+    C e y = max 0 (min (cppMaxTotal e y.pay - y.pay.D)
+      (cppRegular e (y.pay.I + y.pay.adjPI - cppExemption e y.pay.P) + cppOn e y.B)) := by
+  unfold C cppOnBonus
+  rw [h]
+  split <;> omega
 
 /-- `F5A` and `F5B` add up to `F5`: nothing is lost in the split. -/
 theorem F5_split (e : Edition) (y : Input) : F5A e y + F5B e y = F5 e y := by

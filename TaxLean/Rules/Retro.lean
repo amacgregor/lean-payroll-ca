@@ -53,7 +53,7 @@ def asBonus (y : Input) : Bonus.Input :=
 
 /-- `F5B`: the part of `F5` on the increase. -/
 def F5B (e : Edition) (y : Input) : Int :=
-  roundDiv (Bonus.F5 e (asBonus y) * y.R) (y.N * y.pay.I + y.R)
+  roundDiv (Bonus.F5 e (asBonus y) * y.R) (y.N * (y.pay.I + y.pay.adjGross) + y.R)
 
 /-- `F5A`: the part of `F5` on the regular pay. -/
 def F5A (e : Edition) (y : Input) : Int := Bonus.F5 e (asBonus y) - F5B e y
@@ -119,12 +119,12 @@ def deductions (e : Edition) (y : Input) : Bonus.Output :=
 
 def quebecT0 (e : Edition) (y : Input) : Int :=
   Quebec.T1 e y.pay.TC (A0 e.forQuebec y) (Bonus.regCppBase e.forQuebec (asBonus y))
-    (Bonus.regEiBase e.forQuebec (asBonus y)) (Quebec.qpipBase e (y.pay.P * Quebec.qpipOn e y.pay.I))
+    (Bonus.regEiBase e.forQuebec (asBonus y)) (Quebec.qpipBase e (y.pay.P * Quebec.qpipOn e (y.pay.I + y.pay.adjIP)))
     (y.pay.P * y.pay.I) y.pay.extras
 
 def quebecT1 (e : Edition) (y : Input) : Int :=
   Quebec.T1 e y.pay.TC (A1 e.forQuebec y) (cppBase1 e.forQuebec y) (eiBase1 e.forQuebec y)
-    (Quebec.qpipBase e (y.pay.P * Quebec.qpipOn e y.pay.I + Quebec.qpipOn e (annualShare y)))
+    (Quebec.qpipBase e (y.pay.P * Quebec.qpipOn e (y.pay.I + y.pay.adjIP) + Quebec.qpipOn e (annualShare y)))
     (y.pay.P * y.pay.I + annualShare y) y.pay.extras
 
 /-- What PDOC reports for a Quebec pay with a retroactive increase. Quebec

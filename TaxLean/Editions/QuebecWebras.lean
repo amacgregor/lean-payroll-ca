@@ -1,3 +1,4 @@
+import TaxLean.Rules.Exempt
 import TaxLean.Rules.Employer
 import TaxLean.Editions
 
@@ -7,7 +8,7 @@ import TaxLean.Editions
 Each group is one case entered in WebRAS, Revenu Québec's calculator: Quebec
 tax on the pay, tax on the bonus, QPP, QPP2, QPIP and some employer amounts. Lean checks that the
 rules give the same results to the cent. Cases have the basic personal
-amount and are for the first pay period, except case 17. Cases from `more-1`
+amount and are for the first pay period, except case 17 and some of `gaps-1`. Cases from `more-1`
 have bonuses later in the year, extra credits and deductions, and pay that
 varies.
 
@@ -392,6 +393,82 @@ example : qpp2 jan2027 { pay := { province := .ON, P := 52, I := 5000, F := 0, T
 example : qpip jan2027 3005000 0 = 12922 := by decide
 example : Employer.qpip jan2027 12922 3005000 (Employer.qpipYtd jan2027 0) = 18091 := by decide
 example : Employer.hsf jan2027 .general 50000000 3005000 = 49583 := by decide
+
+/-! gaps-1, case 1: $310.00 benefit that is not in cash -/
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 24843 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 14965 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 220000 0 = 946 := by decide
+
+/-! gaps-1, case 2: the same, with a bonus -/
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 400000, F3 := 0, B1 := 0, F5BYTD := 0 } = 24827 := by decide
+example : Webras.lumpSum jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 400000, F3 := 0, B1 := 0, F5BYTD := 0 } { PR := 26, G1 := 0, H1 := 0, CSA1 := 0 } = 75256 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 400000, F3 := 0, B1 := 0, F5BYTD := 0 } = 40165 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 251000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 400000, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 620000 0 = 2666 := by decide
+
+/-! gaps-1, case 3: part of the pay is on a reserve -/
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 300000, F := 90000, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0, adjPI := -90000, adjGross := -90000 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 17794 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 90000, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0, adjPI := -90000, adjGross := -90000 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 12382 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 90000, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0, adjPI := -90000, adjGross := -90000 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 300000 0 = 1290 := by decide
+
+/-! gaps-1, case 4: exempt from QPP -/
+example : Webras.regular jan2027.noCpp { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 32259 := by decide
+example : qpp jan2027.noCpp { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpp2 jan2027.noCpp { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027.noCpp 287654 0 = 1237 := by decide
+
+/-! gaps-1, case 5: exempt from QPP, with a bonus -/
+example : Webras.regular jan2027.noCpp { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 350000, F3 := 0, B1 := 0, F5BYTD := 0 } = 32259 := by decide
+example : Webras.lumpSum jan2027.noCpp { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 350000, F3 := 0, B1 := 0, F5BYTD := 0 } { PR := 26, G1 := 0, H1 := 0, CSA1 := 0 } = 66500 := by decide
+example : qpp jan2027.noCpp { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 350000, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpp2 jan2027.noCpp { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 350000, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027.noCpp 637654 0 = 2742 := by decide
+
+/-! gaps-1, case 6: exempt from QPIP -/
+example : Webras.regular jan2027.noQpip { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 31738 := by decide
+example : qpp jan2027.noQpip { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 17274 := by decide
+example : qpp2 jan2027.noQpip { pay := { province := .ON, P := 26, I := 287654, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027.noQpip 287654 0 = 0 := by decide
+
+/-! gaps-1, case 7: pension -/
+example : Webras.regular jan2027.pension { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 245678, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 25376 := by decide
+example : qpp jan2027.pension { pay := { province := .ON, P := 26, I := 245678, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpp2 jan2027.pension { pay := { province := .ON, P := 26, I := 245678, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027.pension 245678 0 = 0 := by decide
+
+/-! gaps-1, case 8: moved to Quebec, under the maximums -/
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 310000, F := 0, TC := 0, TCP := 0, PIYTD := 4030000, D := 0, D2 := 0, DT := 206000 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 35941 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 310000, F := 0, TC := 0, TCP := 0, PIYTD := 4030000, D := 0, D2 := 0, DT := 206000 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 18682 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 310000, F := 0, TC := 0, TCP := 0, PIYTD := 4030000, D := 0, D2 := 0, DT := 206000 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 310000 0 = 1333 := by decide
+
+/-! gaps-1, case 9: moved to Quebec, QPP reaches its maximum -/
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 350000, F := 0, TC := 0, TCP := 0, PIYTD := 7650000, D := 0, D2 := 0, DT := 419000 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 41534 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 350000, F := 0, TC := 0, TCP := 0, PIYTD := 7650000, D := 0, D2 := 0, DT := 419000 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 2082 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 350000, F := 0, TC := 0, TCP := 0, PIYTD := 7650000, D := 0, D2 := 0, DT := 419000 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 13200 := by decide
+example : qpip jan2027 350000 0 = 1505 := by decide
+
+/-! gaps-1, case 10: commission with 80% counted, first period -/
+example : Webras.cumulative jan2027 { E := 1954900 } { P := 26, n := 1, G := 100000 + commissionPay 250000 8000, CSA := 0 + commissionCSA jan2027 { province := .ON, P := 26, I := 350000, TC := 0, TCP := 0, PIYTD := 0, D := 0 } 100000 250000 8000, M := 0 } = 31732 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 350000, TC := 0, TCP := 0, PIYTD := 0, D := 0 }, B := 0 } = 21202 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 350000, TC := 0, TCP := 0, PIYTD := 0, D := 0 }, B := 0 } = 0 := by decide
+example : qpip jan2027 350000 0 = 1505 := by decide
+
+/-! gaps-1, case 11: commission with 66.67% counted, period 5 -/
+example : Webras.cumulative jan2027 { E := 1954900 } { P := 26, n := 5, G := 900000 + commissionPay 234567 6667, CSA := 11111 + commissionCSA jan2027 { province := .ON, P := 26, I := 234567, TC := 0, TCP := 0, PIYTD := 1200000, D := 70000 } 0 234567 6667, M := 40000 } = 44633 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 234567, TC := 0, TCP := 0, PIYTD := 1200000, D := 70000 }, B := 0 } = 13930 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 234567, TC := 0, TCP := 0, PIYTD := 1200000, D := 70000 }, B := 0 } = 0 := by decide
+example : qpip jan2027 234567 0 = 1009 := by decide
+
+/-! gaps-1, case 12: fund rate, primary sector -/
+example : Employer.hsfRate jan2027 .primary 150600000 = 148 := by decide
+example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 34060 := by decide
+example : qpp jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 18052 := by decide
+example : qpp2 jan2027 { pay := { province := .ON, P := 26, I := 300000, F := 0, TC := 0, TCP := 0, PIYTD := 0, D := 0, D2 := 0 }, B := 0, F3 := 0, B1 := 0, F5BYTD := 0 } = 0 := by decide
+example : qpip jan2027 300000 0 = 1290 := by decide
+example : Employer.hsf jan2027 .primary 150600000 300000 = 4440 := by decide
 
 /-! more-1, case 11: same pay all year -/
 example : Webras.regular jan2027 { E := 1954900, Q := 0, L := 0, J := 0, K1 := 0 } { pay := { province := .ON, P := 26, I := 250000, F := 0, TC := 0, TCP := 0, PIYTD := 3000000, D := 178824, D2 := 0 }, B := 500000, F3 := 0, B1 := 0, F5BYTD := 0 } = 24638 := by decide

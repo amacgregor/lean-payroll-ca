@@ -50,6 +50,13 @@ refused = [
     ("n must be", [{**var, "n": 27}, {**var, "n": 0}]),
     ("ER must be", [{**on, "ER": 14001}]),
     ("HSFSECTOR", [{**qc, "HSFPAYROLL": 1, "HSFSECTOR": "other"}, {**qc, "HSFSECTOR": "general"}]),
+    ("must be true or false", [{**on, "CPPX": 1}, {**on, "PENSION": "yes"}]),
+    ("is for Quebec only", [{**on, "QPIPX": True}, {**on, "IP": 5}, {**on, "QI": 5}]),
+    ("GROSS must not", [{**on, "PI": 250000, "GROSS": 200000}]),
+    ("go together", [{**var, "COM": 5}, {**var, "COMPCT": 5}, {**qc, "COM": 5, "COMPCT": 5}]),
+    ("PAY", [{**var, "PAY": 5}, {**var, "COM": 5, "COMPCT": 5, "PAY": 1200001}]),
+    ("COMPCT must be", [{**var, "COM": 5, "COMPCT": 10001}]),
+    ("needs G", [{**on, "PI1": 5}]),
     ("no such date", [dated(2027, 2, 29), dated(2027, 13, 1), dated(2027, 4, 31), dated(2027, 1, 0)]),
     ("no edition on file", [dated(2023, 1, 15)]),
     ("unknown province", [{**on, "province": "XX"}]),
@@ -115,6 +122,25 @@ assert (a["EI"], a["EIMoved"]) == (42132, 52632), a
 for prov, full in (("ON", 461160), ("QC", 420900)):
     a = ask({"edition": "2027-01", "province": prov, "P": 12, "I": 900000, "PIYTD": 8740000, "DT": full, "D2T": 42800})
     assert (a["C"], a["C2"]) == (0, 0) and "EIMoved" not in a, a
+
+# Exemptions and pension income. An exempt employee's year-to-date amounts for the
+# plan change nothing, for every kind of pay.
+for x in (on, qc, com, {**com, "province": "QC"}, ret, {**on, "B": 100000}, opt, {**opt, "province": "QC"}):
+    a = ask({**x, "CPPX": True, "EIX": True})
+    b = ask({**x, "CPPX": True, "EIX": True, "D": 100000, "D2": 5000, "PIYTD": 8000000, "D1": 40000})
+    assert a == b and (a["C"], a["C2"], a["EI"], a["employerEI"]) == (0, 0, 0, 0), (x, a, b)
+    a = ask({**x, "PENSION": True})
+    assert (a["C"], a["C2"], a["EI"], a.get("QPIP", 0)) == (0, 0, 0, 0), (x, a)
+# Saying what is already the default changes nothing.
+for x in (on, qc, ret, {**on, "B": 100000}, {**qc, "B": 100000}):
+    assert ask(x) == ask({**x, "PI": x["I"], "IE": x["I"], "GROSS": x["I"], "CASH": x["I"]} if "B" in x or "RETRO" in x or x is on else {**x, "PI": x["I"], "IE": x["I"], "IP": x["I"], "QI": x["I"], "GROSS": x["I"], "HSFPAY": x["I"]}), x
+# A benefit that is not cash is taxed, and is not part of the take-home pay.
+a, b = ask({**on, "I": 220000}), ask({**on, "I": 220000, "CASH": 200000})
+assert a["T"] == b["T"] and a["netPay"] - b["netPay"] == 20000, (a, b)
+# Form TP-1015.R.13.1-V: 80% of the commission is counted.
+a, b = ask({**var, "GYTD": 1000000, "COM": 250000, "COMPCT": 8000}), ask({**var, "GYTD": 1200000})
+b = ask({**var, "GYTD": 1200000, "CSAYTD": a["CSAYTD"]})
+assert a["qcTax"] == b["qcTax"] and a["GYTD"] == 1200000, (a, b)
 
 # Results confirmed by WebRAS, and formula claims on a commission.
 a = ask({**qc, "I": 441197, "B": 100})

@@ -63,6 +63,20 @@ structure Input where
   L : Int := 0
   /-- Annual deductions and credits that most employees do not have. -/
   extras : Extras := {}
+  /-- What pensionable and insurable earnings have more than `G`. See
+  `Deduction.Input`. -/
+  adjPI : Int := 0
+  adjIE : Int := 0
+  /-- The same as `adjPI`, or what the whole payment has more than `G` to copy
+  CRA's calculator, which uses that for `C2`. -/
+  adjGross : Int := 0
+  /-- What pensionable and insurable earnings for the year have more than
+  `I1`. For income on a reserve CRA's calculator counts all of it in both, also
+  when it is not pensionable. -/
+  adjPI1 : Int := 0
+  adjIE1 : Int := 0
+  /-- The same for QPIP. -/
+  adjIP1 : Int := 0
 
 /-- The CPP basic exemption for this payment: the annual exemption times
 `N / 365`, third decimal dropped, and at least the weekly exemption. With no
@@ -75,24 +89,24 @@ def exemption (e : Edition) (x : Input) : Int :=
 /-- `C`: CPP on the payment. -/
 def C (e : Edition) (x : Input) : Int :=
   max 0 (min (lessOther e (prorate e.cpp.maxTotal x.PM) x.DT - x.D)
-    (cppRegular e (x.G - exemption e x)))
+    (cppRegular e (x.G + x.adjPI - exemption e x)))
 
 /-- `C2`: CPP2 on the payment. -/
 def C2 (e : Edition) (x : Input) : Int :=
   max 0 (min (prorate e.cpp.max2 x.PM - x.D2T - x.D2)
-    (roundDiv (e.cpp.rate2 * (x.PIYTD + x.G - max x.PIYTD (prorate e.cpp.ympe x.PM))) 10000))
+    (roundDiv (e.cpp.rate2 * (x.PIYTD + (x.G + x.adjGross) - max x.PIYTD (prorate e.cpp.ympe x.PM))) 10000))
 
 /-- `EI`: the premium on the payment. -/
 def EI (e : Edition) (x : Input) : Int :=
-  max 0 (min (e.ei.maxPremium - x.D1) (centUp (e.ei.rate * x.G) 10000))
+  max 0 (min (e.ei.maxPremium - x.D1) (centUp (e.ei.rate * (x.G + x.adjIE)) 10000))
 
 /-- `F5`: the CPP additional contributions for the year, estimated from
 `I1`: the first additional contribution up to its maximum, plus CPP2. -/
 def F5 (e : Edition) (x : Input) : Int :=
   min (prorate e.cpp.maxTotal x.PM - prorate e.cpp.maxBase x.PM)
-      (max 0 (roundDiv (e.cpp.addRate * (x.I1 - e.cpp.exemption)) 10000))
+      (max 0 (roundDiv (e.cpp.addRate * (x.I1 + x.adjPI1 - e.cpp.exemption)) 10000))
   + min (prorate e.cpp.max2 x.PM)
-      (max 0 (roundDiv (e.cpp.rate2 * (x.I1 - prorate e.cpp.ympe x.PM)) 10000))
+      (max 0 (roundDiv (e.cpp.rate2 * (x.I1 + x.adjPI1 - prorate e.cpp.ympe x.PM)) 10000))
 
 /-- `A = I1 − F − F2 − F5 − U1 − HD − F1 − E`. -/
 def A (e : Edition) (x : Input) : Int := 
@@ -103,12 +117,12 @@ calculator takes year-to-date contributions if they are more. -/
 def cppBase (e : Edition) (x : Input) : Int :=
   min (baseAfterMove e (prorate e.cpp.maxBase x.PM) x.DT)
     (max (if e.pdoc.commissionCppFloor then x.D + x.DT else 0)
-      (max 0 (roundDiv (e.cpp.baseRate * (x.I1 - e.cpp.exemption)) 10000)))
+      (max 0 (roundDiv (e.cpp.baseRate * (x.I1 + x.adjPI1 - e.cpp.exemption)) 10000)))
 
 /-- Annual EI premium on `I1`, for the credit, or the year-to-date premiums
 if they are more. -/
 def eiBase (e : Edition) (x : Input) : Int :=
-  min e.ei.maxPremium (max x.D1 (roundDiv (e.ei.rate * x.I1) 10000))
+  min e.ei.maxPremium (max x.D1 (roundDiv (e.ei.rate * (x.I1 + x.adjIE1)) 10000))
 
 /-- `T1`: annual federal tax. -/
 def T1 (e : Edition) (x : Input) : Int :=
