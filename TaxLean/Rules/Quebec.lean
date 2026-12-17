@@ -24,14 +24,17 @@ credit is here. The rounding matches results from CRA's calculator
 
 namespace TaxLean
 
-/-- The edition with Quebec's QPP and EI amounts in place of CPP and EI. -/
+/-- The edition with Quebec's QPP and EI amounts in place of CPP and EI. The
+rates in `quebec` become those of CPP, which is the other plan for an
+employee who moved to Quebec (`Deduction.lessOther`). -/
 def Edition.forQuebec (e : Edition) : Edition :=
   { e with
     cpp := { e.cpp with
       rate := e.quebec.qppRate, baseRate := e.quebec.qppBaseRate,
       maxTotal := e.quebec.qppMaxTotal, maxBase := e.quebec.qppMaxBase,
       minCent := false }
-    ei := { e.ei with rate := e.quebec.eiRate, maxPremium := e.quebec.eiMaxPremium } }
+    ei := { e.ei with rate := e.quebec.eiRate, maxPremium := e.quebec.eiMaxPremium }
+    quebec := { e.quebec with qppRate := e.cpp.rate, qppBaseRate := e.cpp.baseRate } }
 
 namespace Quebec
 

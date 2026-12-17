@@ -154,6 +154,8 @@ Every other file was run headless with `pdoc_run.mjs`, pay date January 15
 | `2027-01/retro2.json`, `retro3.json` | 32 | Increases that apply to 60 to 99 pay periods, which magnifies the rounding |
 | `2027-01/retro4.json` | 57 | More increases: year-to-date amounts, Quebec, `F`, annual income near `$5,000`, Yukon at low pay. Four are bonuses. One known difference |
 | `2027-01/extras1.json`, `extras2.json` | 82 | Extra tax, prescribed zone, other deductions and credits, alimony, and Ontario dependants, alone and together, for every kind of pay. PDOC refused one |
+| `2027-01/transfer1.json` to `transfer6.json` | 186 | Moves between Quebec and another province, both ways, for every kind of pay. PDOC refused four; three result pages could not be read |
+| `<every other edition>/transfer*.json` | 155 | The same. Six result pages could not be read. One known difference, in January 2026 |
 | `<every other edition>/extras1.json` | 35 | The same, seven for each edition |
 | `<every other edition>/retro1.json` | 46 | Retroactive pay increases. One known difference, in July 2025 |
 | `2027-01/kinds2.json` | 114 | Bonus and commission, many at the CPP and EI ceilings |

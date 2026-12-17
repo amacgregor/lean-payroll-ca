@@ -36,6 +36,7 @@ refused = [
     ("RETRO cannot be given", [{**ret, "B": 100}, {**ret, "B1": 100}]),
     ("option2 cannot be", [{**opt, "RETRO": 100, "RETRON": 2}, {**opt, "formulaClaims": True}]),
     ("n must be from 1 to the number", [{**opt, "n": 0}, {**opt, "n": 27}]),
+    ("GYTD cannot be given with DT", [{**var, "DT": 5}]),
     ("needs option2", [{**on, "IYTD": 5}, {**on, "M1": 5}]),
     ("missing field IYTD", [{k: v for k, v in opt.items() if k != "IYTD"}]),
     ("RETRON must be", [{**ret, "RETRON": 0}]),
@@ -106,6 +107,14 @@ for prov in ("ON", "BC", "AB", "YT", "QC"):
     assert total == annual and abs(total - 26 * (one["fedTax"] + one.get("provTax", 0))) <= 100, (prov, total, annual, one)
     total, annual = year(base, [150000 + 20000 * (n % 9) for n in range(24)], {12: 300000})
     assert total == annual, (prov, total, annual)
+
+# A move between Quebec and another province: T4127's example for EI, and an
+# employee who paid the first plan's whole maximum pays nothing into the second.
+a = ask({"edition": "2027-01", "province": "QC", "P": 1, "I": 5000000, "IEYTD": 3000000, "D1": 49200, "DT": 1})
+assert (a["EI"], a["EIMoved"]) == (42132, 52632), a
+for prov, full in (("ON", 461160), ("QC", 420900)):
+    a = ask({"edition": "2027-01", "province": prov, "P": 12, "I": 900000, "PIYTD": 8740000, "DT": full, "D2T": 42800})
+    assert (a["C"], a["C2"]) == (0, 0) and "EIMoved" not in a, a
 
 # Results confirmed by WebRAS, and formula claims on a commission.
 a = ask({**qc, "I": 441197, "B": 100})

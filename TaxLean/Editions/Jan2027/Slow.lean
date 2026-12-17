@@ -49,7 +49,7 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2027 .ON 26 := by
   generalize hx : basic jan2027 .ON 26 i = x
   have hC : 0 ≤ C jan2027 x ∧ 20000 * C jan2027 x ≤ 2 * 575 * i + 10000 ∨ C jan2027 x ≤ 1 ∧ 13461 < i ∧ 0 ≤ C jan2027 x := by
     subst hx
-    simp only [C, basic, jan2027, cppRegular, centUp_eq, cppExemption, cppMaxTotal, prorate, ↓reduceIte, roundDiv]
+    simp only [C, basic, jan2027, cppRegular, centUp_eq, cppExemption, cppMaxTotal, lessOther, prorate, ↓reduceIte, roundDiv]
     omega
   have hC2 : 0 ≤ C2 jan2027 x ∧ 20000 * C2 jan2027 x ≤ 800 * i + 10000 ∧ (i ≤ 1000000 → C2 jan2027 x = 0) := by
     subst hx
@@ -75,7 +75,7 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2027 .ON 26 := by
         have hr : jan2027.cpp.rate = 575 ∧ jan2027.cpp.baseRate = 475 := ⟨rfl, rfl⟩
         simp only [cppRunning, eiRunning, EIuncapped, hP, hb, hm, hr, roundDiv]
         omega
-      have hb : cppMaxBase jan2027 x = 347700 := by subst hx; rfl
+      have hb : ∀ r, cppCeilingBase jan2027 x 0 r = 347700 := by subst hx; intro r; rfl
       have hm : jan2027.ei.maxPremium = 116112 := rfl
       have hd : x.D1 = 0 := by subst hx; rfl
       have hcc : jan2027.ceilingCredit = true := rfl
@@ -149,7 +149,7 @@ theorem netPay_nonneg_biweekly_bc : NetPayNonneg jan2027 .BC 26 := by
   generalize hx : basic jan2027 .BC 26 i = x
   have hC : 0 ≤ C jan2027 x ∧ 20000 * C jan2027 x ≤ 2 * 575 * i + 10000 ∨ C jan2027 x ≤ 1 ∧ 13461 < i ∧ 0 ≤ C jan2027 x := by
     subst hx
-    simp only [C, basic, jan2027, cppRegular, centUp_eq, cppExemption, cppMaxTotal, prorate, ↓reduceIte, roundDiv]
+    simp only [C, basic, jan2027, cppRegular, centUp_eq, cppExemption, cppMaxTotal, lessOther, prorate, ↓reduceIte, roundDiv]
     omega
   have hC2 : 0 ≤ C2 jan2027 x ∧ 20000 * C2 jan2027 x ≤ 800 * i + 10000 ∧ (i ≤ 1000000 → C2 jan2027 x = 0) := by
     subst hx
@@ -175,7 +175,7 @@ theorem netPay_nonneg_biweekly_bc : NetPayNonneg jan2027 .BC 26 := by
         have hr : jan2027.cpp.rate = 575 ∧ jan2027.cpp.baseRate = 475 := ⟨rfl, rfl⟩
         simp only [cppRunning, eiRunning, EIuncapped, hP, hb, hm, hr, roundDiv]
         omega
-      have hb : cppMaxBase jan2027 x = 347700 := by subst hx; rfl
+      have hb : ∀ r, cppCeilingBase jan2027 x 0 r = 347700 := by subst hx; intro r; rfl
       have hm : jan2027.ei.maxPremium = 116112 := rfl
       have hd : x.D1 = 0 := by subst hx; rfl
       have hcc : jan2027.ceilingCredit = true := rfl

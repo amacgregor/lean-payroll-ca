@@ -44,6 +44,21 @@ depends on the edition (`Edition.ceilingCredit`):
 maximums and the YMPE are multiplied by `PM / 12` and rounded to the cent.
 PDOC results for `PM` from 1 to 11 confirm the rounding.
 
+## Moves between Quebec and another province
+
+For an employee that the same employer moved during the year, `DT` and `D2T`
+are the contributions to the other plan: QPP and QPP2 for an employee now
+outside Quebec, CPP and CPP2 for one now in Quebec. `D` and `D2` are then
+those to the present plan only. `PIYTD`, `IEYTD` and `D1` count both places.
+
+* `C` and `C2`: T4127 takes the other plan's contributions, converted to this
+  plan's rate, off the annual maximum.
+* `K2R`, `K2RP` and `K2RQ`: the maximum of the credit base changes by the same
+  contributions times the difference between the two base rates.
+* When earnings have reached the YMPE, CRA's calculator does something T4127
+  does not say: see `cppCeilingBase`.
+* The EI maximum: see `EIMoved`.
+
 ## Factors that are always zero here
 
 The bonus factors `B` and `B1`.
@@ -79,6 +94,12 @@ structure Input where
   D : Int := 0
   /-- `D2`: CPP2 contributions, year to date. -/
   D2 : Int := 0
+  /-- Contributions to the other plan, year to date, for an employee that this
+  employer moved between Quebec and another province: `DQ` in T4127 for an
+  employee now outside Quebec, `D` for one now in Quebec. -/
+  DT : Int := 0
+  /-- The same for the second additional contributions: `D2Q` or `D2`. -/
+  D2T : Int := 0
   /-- `D1`: EI premiums, year to date. -/
   D1 : Int := 0
   /-- Insurable earnings, year to date. -/
@@ -119,14 +140,28 @@ theorem prorate_le (amount pm : Int) (ha : 0 ≤ amount) (h : pm ≤ 12) : prora
   unfold prorate roundDiv
   omega
 
-/-- Maximum total CPP contribution for the employee's pensionable months. -/
-def cppMaxTotal (e : Edition) (x : Input) : Int := prorate e.cpp.maxTotal x.PM
+/-- The annual maximum `m` of this plan less `dt` contributed to the other
+plan, converted to this plan's rate: `m − dt × rate / other rate`. Rounded
+once, at the end. In `e.forQuebec` the other plan is CPP. -/
+def lessOther (e : Edition) (m dt : Int) : Int :=
+  if dt = 0 then m else roundDiv (m * e.quebec.qppRate - dt * e.cpp.rate) e.quebec.qppRate
+
+/-- The maximum of the credit base in `K2R`, `K2RP` and `K2RQ`:
+`m − dt × base rate / other rate + dt × other base rate / other rate`. -/
+def baseAfterMove (e : Edition) (m dt : Int) : Int :=
+  if dt = 0 then m
+  else roundDiv (m * e.quebec.qppRate + dt * (e.quebec.qppBaseRate - e.cpp.baseRate)) e.quebec.qppRate
+
+/-- Maximum total CPP contribution for the employee's pensionable months, less
+what the other plan has had. -/
+def cppMaxTotal (e : Edition) (x : Input) : Int := lessOther e (prorate e.cpp.maxTotal x.PM) x.DT
 
 /-- Maximum base CPP contribution for the employee's pensionable months. -/
-def cppMaxBase (e : Edition) (x : Input) : Int := prorate e.cpp.maxBase x.PM
+def cppMaxBase (e : Edition) (x : Input) : Int := baseAfterMove e (prorate e.cpp.maxBase x.PM) x.DT
 
-/-- Maximum CPP2 contribution for the employee's pensionable months. -/
-def cppMax2 (e : Edition) (x : Input) : Int := prorate e.cpp.max2 x.PM
+/-- Maximum CPP2 contribution for the employee's pensionable months, less what
+the other plan has had. CPP2 and QPP2 have the same rate. -/
+def cppMax2 (e : Edition) (x : Input) : Int := prorate e.cpp.max2 x.PM - x.D2T
 
 /-- The YMPE for the employee's pensionable months. -/
 def cppYmpe (e : Edition) (x : Input) : Int := prorate e.cpp.ympe x.PM
@@ -157,6 +192,15 @@ does this and T4127 does not say it. -/
 def EI (e : Edition) (x : Input) : Int :=
   max 0 (min (e.ei.maxPremium - x.D1) (centUp (e.ei.rate * x.I) 10000))
 
+/-- `EI` after a move between Quebec and another province, as T4127 Chapter 7
+describes it, on insurable pay `ie` after `iytd` in both places: the annual maximum depends on where the first insurable earnings
+up to the ceiling were paid, so this pay is insurable only for what is left of
+the ceiling. CRA's calculator does not do this. It compares `D1` with the
+full maximum of the present province, which is too much or too little for an
+employee who reaches the ceiling. -/
+def EIMoved (e : Edition) (ie iytd : Int) : Int :=
+  max 0 (centUp (e.ei.rate * min ie (max 0 (e.ei.maxInsurable - iytd))) 10000)
+
 /-! ## Step 1: annual taxable income -/
 
 /-- `F5 = C × (additional rate / total rate) + C2`. -/
@@ -177,7 +221,7 @@ def EIuncapped (e : Edition) (x : Input) : Int := max 0 (roundDiv (e.ei.rate * x
 greater of the annualised contribution and the year-to-date contribution, up
 to the maximum base contribution. -/
 def cppRunning (e : Edition) (x : Input) : Int :=
-  min (cppMaxBase e x) (roundDiv (e.cpp.baseRate * max (x.P * C e x) x.D) e.cpp.rate)
+  min (cppMaxBase e x) (roundDiv (e.cpp.baseRate * max (x.P * C e x) (x.D + x.DT)) e.cpp.rate)
 
 /-- The EI credit base without the ceiling rule: the greater of the
 annualised premium and the year-to-date premium, up to the maximum. The
@@ -185,11 +229,31 @@ annualised premium uses `EIuncapped`, not `EI`. -/
 def eiRunning (e : Edition) (x : Input) : Int :=
   min e.ei.maxPremium (max (x.P * EIuncapped e x) x.D1)
 
+/-- The credit base once pensionable earnings reach the YMPE: the maximum.
+`running` is the base without this rule, and `lump` a bonus or retroactive
+increase that counts in the test.
+
+It is not that simple after a move between Quebec and another province.
+CRA's calculator does this (`pdoc/*/transfer*.json`):
+
+* If the pay before this one, with `lump`, had reached the YMPE: the plain
+  maximum of the present plan.
+* If not, so that the regular pay is what reaches it: `running`, if that is
+  more than the plain maximum.
+* Never more than `cppMaxBase`.
+
+T4127 has only `cppMaxBase`, which is more than the plain maximum outside
+Quebec and less in Quebec. -/
+def cppCeilingBase (e : Edition) (x : Input) (lump running : Int) : Int :=
+  if x.DT = 0 then cppMaxBase e x
+  else min (cppMaxBase e x) (if cppYmpe e x ≤ x.PIYTD + lump then prorate e.cpp.maxBase x.PM
+    else max (prorate e.cpp.maxBase x.PM) running)
+
 /-- Annual base CPP contribution for the credit. With the ceiling rule, the
 maximum is used once pensionable earnings reach the YMPE. -/
 def cppCreditBase (e : Edition) (x : Input) : Int :=
   match e.ceilingCredit with
-  | true => if x.PIYTD + x.I ≥ cppYmpe e x then cppMaxBase e x else cppRunning e x
+  | true => if x.PIYTD + x.I ≥ cppYmpe e x then cppCeilingBase e x 0 (cppRunning e x) else cppRunning e x
   | false => cppRunning e x
 
 /-- Annual EI premium for the credit. With the ceiling rule, the maximum is

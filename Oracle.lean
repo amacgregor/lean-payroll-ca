@@ -70,6 +70,12 @@ Input fields:
   pay and on bonuses), and `NTOTAL` (periods in `S1`, default `P`). `B` and the
   inputs with it may be given. The output has `tax` and `bonusTax`, federal and
   provincial together; for Quebec they are federal only.
+* For an employee that this employer moved between Quebec and another province
+  this year, give `DT` and `D2T`: contributions to the other plan (QPP and QPP2
+  outside Quebec, CPP and CPP2 in Quebec). `D` and `D2` are then those to the
+  present plan; `PIYTD`, `IEYTD` and `D1` count both places. The output gains
+  `EIMoved`, the premium by T4127's rule for a move. `EI` is what CRA's
+  calculator gives, which does not follow that rule. `EIMoved` needs `IEYTD`.
 * Employer amounts: `employerC`, `employerC2` and `employerEI`; for Quebec also
   `employerQPP`, `employerQPP2`, `employerQPIP` (as WebRAS) and
   `employerQPIPGuide`. Optional input `ER`: the employer's EI multiple in parts
@@ -139,7 +145,7 @@ def checkInput (j : Json) (qc : Bool) : Except String Unit := do
   if 366 < (← fieldOr j "P" 1) then throw "P must be at most 366"
   if has j "GYTD" then
     if !qc then throw "GYTD is for Quebec only"
-    for k in ["I", "B", "G", "I1", "RETRO"] do
+    for k in ["I", "B", "G", "I1", "RETRO", "DT", "D2T"] do
       if has j k then throw s!"GYTD cannot be given with {k}"
   if has j "G" then
     for k in ["P", "I", "B", "RETRO"] do
@@ -259,6 +265,8 @@ def runCommission (j : Json) (e : Edition) (province : Province) (qc : Bool) : E
     PIYTD := ← fieldOr j "PIYTD" 0
     D := ← fieldOr j "D" 0
     D2 := ← fieldOr j "D2" 0
+    DT := ← fieldOr j "DT" 0
+    D2T := ← fieldOr j "D2T" 0
     D1 := ← fieldOr j "D1" 0
     PM := ← fieldOr j "PM" 12
     F2 := ← fieldOr j "F2" 0
@@ -380,7 +388,7 @@ def checkBonusDeduction (e : Edition) (y : Bonus.Input) (qc : Bool) : Except Str
   if 0 < y.F3 ∧ y.B - cpp - ei - tax < y.F3 then
     throw "F3 must not be more than the bonus less the CPP, EI and tax on it"
 
-def run (line : String) : Except String Json := do
+def calculate (line : String) : Except String Json := do
   let j ← Json.parse line
   let e ← pickEdition j
   let pname ← (← j.getObjVal? "province").getStr?
@@ -404,6 +412,8 @@ def run (line : String) : Except String Json := do
     PIYTD := ← fieldOr j "PIYTD" 0
     D := ← fieldOr j "D" 0
     D2 := ← fieldOr j "D2" 0
+    DT := ← fieldOr j "DT" 0
+    D2T := ← fieldOr j "D2T" 0
     D1 := ← fieldOr j "D1" 0
     IEYTD := ← fieldOr j "IEYTD" 0
     PM := ← fieldOr j "PM" 12
@@ -473,6 +483,16 @@ def run (line : String) : Except String Json := do
     ("T4", toJson b.T4), ("V1", toJson b.V1), ("V2", toJson b.V2), ("S", toJson b.S),
     ("T2", toJson b.T2), ("fedTax", toJson b.fedTax), ("provTax", toJson b.provTax),
     ("T", toJson b.T), ("netPay", toJson b.netPay)]) employer
+
+def run (line : String) : Except String Json := do
+  let out ← calculate line
+  let j ← Json.parse line
+  if !(has j "DT" || has j "D2T") then return out
+  if !has j "IEYTD" then return out
+  let e ← pickEdition j
+  let r := if (← (← j.getObjVal? "province").getStr?) == "QC" then e.forQuebec else e
+  let ie := (← fieldOr j "I" 0) + (← fieldOr j "B" 0) + (← fieldOr j "RETRO" 0) + (← fieldOr j "G" 0)
+  return withFields out (Json.mkObj [("EIMoved", toJson (Deduction.EIMoved r ie (← field j "IEYTD")))])
 
 partial def loop (stdin stdout : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine

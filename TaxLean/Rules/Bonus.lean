@@ -106,10 +106,16 @@ def cppAtCeiling (e : Edition) (y : Input) : Bool :=
   e.ceilingCredit && decide (y.pay.PIYTD + y.pay.I
     + (if e.pdoc.bonusInCppCeiling then y.B else 0) ≥ cppYmpe e y.pay)
 
+/-- The CPP credit base for the tax on the regular pay, without the ceiling
+rule. -/
+def regCppRunning (e : Edition) (y : Input) : Int :=
+  min (cppMaxBase e y.pay) (baseShare e (max (y.pay.P * Deduction.C e y.pay) (y.pay.D + y.pay.DT)))
+
 /-- CPP credit base for the tax on the regular pay. -/
 def regCppBase (e : Edition) (y : Input) : Int :=
-  if cppAtCeiling e y then cppMaxBase e y.pay
-  else min (cppMaxBase e y.pay) (baseShare e (max (y.pay.P * Deduction.C e y.pay) y.pay.D))
+  if cppAtCeiling e y then
+    cppCeilingBase e y.pay (if e.pdoc.bonusInCppCeiling then y.B else 0) (regCppRunning e y)
+  else regCppRunning e y
 
 /-- EI credit base for the tax on the regular pay. The bonus does not count
 in the ceiling test. -/
@@ -132,16 +138,17 @@ def bonusCppBase (e : Edition) (amount : Int) : Int := baseShare e (cppOn e amou
 
 /-- CPP on the regular pay alone, as the bonus steps count it: not more
 than the room left under the annual maximum, and negative when the pay is
-below the exemption for the period. -/
+below the exemption for the period. The calculator does not take the other
+plan's contributions off that room after a move. -/
 def stepRegularC (e : Edition) (y : Input) : Int :=
-  min (cppMaxTotal e y.pay - y.pay.D) (cppOn e (y.pay.I - cppExemption e y.pay.P))
+  min (prorate e.cpp.maxTotal y.pay.PM - y.pay.D) (cppOn e (y.pay.I - cppExemption e y.pay.P))
 
 /-- The lower limit on the CPP credit base in a bonus step. -/
 def stepCppFloor (e : Edition) (y : Input) : Int :=
   match e.pdoc.bonusCppFloor with
   | .ignored => 0
-  | .whole => y.pay.D
-  | .baseShare => baseShare e y.pay.D
+  | .whole => y.pay.D + y.pay.DT
+  | .baseShare => baseShare e (y.pay.D + y.pay.DT)
 
 /-- Annual EI premium on the regular pay, as the bonus steps count it. -/
 def stepRegularEi (e : Edition) (y : Input) : Int :=
@@ -149,9 +156,11 @@ def stepRegularEi (e : Edition) (y : Input) : Int :=
 
 /-- CPP credit base in a bonus step. `extra` is the base contribution on the
 bonuses counted in that step. The ceiling rule of the salaried calculation
-is not used here. -/
+is not used here. The limit is the plain maximum, also after a move between
+Quebec and another province: the calculator does not use `K2R` in these steps
+(`pdoc/2027-01/transfer2.json`, `transfer3.json`). -/
 def stepCppBase (e : Edition) (y : Input) (extra : Int) : Int :=
-  min (cppMaxBase e y.pay)
+  min (prorate e.cpp.maxBase y.pay.PM)
     (max (y.pay.P * baseShare e (stepRegularC e y) + extra) (stepCppFloor e y))
 
 /-- EI credit base in a bonus step. `extra` is the premium on the bonuses

@@ -32,7 +32,7 @@ same factors as the oracle on the conformance vectors.
    statutory tax and never below it. See `TaxLean/Editions/QuebecTax.lean`.
 3. **Findings about one edition's amounts.** For example, the largest drop
    in computed tax when income rises. See `TaxLean/Editions/*/Findings.lean`.
-4. **Agreement with CRA's online calculator (PDOC).** 3,149 recorded PDOC
+4. **Agreement with CRA's online calculator (PDOC).** 3,476 recorded PDOC
    results are replayed against the rules, to the cent. See `pdoc/` and
    `TaxLean/Editions/*/Pdoc.lean`.
 5. **Agreement with Revenu Québec's worked examples.** The regular-pay and
@@ -57,6 +57,7 @@ same factors as the oracle on the conformance vectors.
 | `TaxLean/Rules/Commission.lean` | A commission payment (Form TD1X) |
 | `TaxLean/Rules/Extras.lean` | Deductions and credits from Form TD1 or a tax services office: `HD`, `F1`, `K3`, `K3P`, `LCF`, `LCP`, and Ontario dependants |
 | `TaxLean/Rules/Cumulative.lean` | Pay that varies: T4127 Option 2 |
+| `TaxLean/Rules/Transfer.lean` | Moves between Quebec and another province |
 | `TaxLean/Rules/Employer.lean` | What the employer pays: EI, QPIP and Quebec's health services fund |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
 | `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |
@@ -206,7 +207,19 @@ When one gets a new surtax, premium, reduction or credit:
 * TP-1015.F says a QPP or QPIP amount above zero but under one cent is one
   cent. The QPIP rule does this. The QPP rule follows PDOC and WebRAS, which
   round such an amount to zero.
-* Employees who move between Quebec and another province are not covered.
+* For an employee who moves between Quebec and another province with the same
+  employer, the pension contributions follow T4127 and TP-1015.F, and PDOC agrees.
+  PDOC differs from T4127 in three ways, and the rules follow PDOC in the first
+  two:
+  * Outside Quebec, when the year's pay had reached the YMPE before this pay, the
+    credit for contributions stops at the CPP maximum, not at the higher limit
+    in `K2R`. See `cppCeilingBase` in `TaxLean/Rules/Deduction.lean`.
+  * The tax on a bonus or a retroactive increase does not use `K2R` or `K2RQ`.
+  * PDOC compares EI premiums with the full maximum of the present province. T4127
+    says the maximum depends on where the first insurable earnings were paid. In
+    its 2027 example PDOC stops $105.00 too early. The oracle gives both: `EI` (as
+    PDOC) and `EIMoved` (as T4127).
+* Quebec income tax after such a move has not been checked in WebRAS.
 * Employer EI is the employee's rounded premium times 1.4, rounded, as PDOC
   does. Over a year the total can differ by a few cents from the maximum
   employer premium that T4127 prints.

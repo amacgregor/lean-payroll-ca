@@ -17,6 +17,10 @@
 //   F2         alimony or maintenance payments from this pay
 //   K3A, K3PA  other federal and provincial credit amounts for the year, as
 //              typed in the form (medical expenses, donations)
+//   DT, D2T    for an employee that this employer moved between Quebec and
+//              another province this year: the contributions to the other plan
+//              (QPP and QPP2 outside Quebec, CPP and CPP2 in Quebec). D and D2
+//              are then the contributions to the plan of `province` only
 //   CHILD, DIS numbers of children under 19 and of dependants with an impairment
 //   RETRO, RETRON, F3       a retroactive pay increase, the pay periods it
 //              applies to (a count), and deductions from it
@@ -55,7 +59,7 @@ const PROVINCES = {
 };
 const INPUTS = ['province', 'P', 'I', 'F', 'U1', 'TC', 'TCP', 'PIYTD', 'D', 'D2', 'IEYTD', 'D1', 'PM', 'ER',
   'B', 'F3', 'B1', 'F4', 'F5BYTD', 'RETRO', 'RETRON', 'I1', 'E', 'G', 'N', 'FA',
-  'L', 'HD', 'F1', 'F2', 'K3A', 'K3PA', 'CHILD', 'DIS'];
+  'L', 'HD', 'F1', 'F2', 'K3A', 'K3PA', 'CHILD', 'DIS', 'DT', 'D2T'];
 const fmt = (c) => (c / 100).toFixed(2);
 
 function findBrowser() {
@@ -130,6 +134,7 @@ async function runCase(page, c) {
     if (c.K3A) await fillBy('^Other federal non-refundable', fmt(c.K3A));
     if (c.K3PA) await fillBy('^Other provincial or territorial non-refundable', fmt(c.K3PA));
   }
+  if (c.DT !== undefined) { await radio('main input[name=cppEqualizationOption][value=TRUE]'); await page.waitForTimeout(400); }
   if (process.env.PDOC_DEBUG) console.log(await page.evaluate(() => document.querySelector('main').innerText.replace(/\n\s*\n/g, '\n')));
   await page.getByRole('button', { name: 'Next' }).click(); await page.waitForURL(/step3/);
   if (c.TC !== undefined) await fillBy("^Total claim amount from employee's federal", fmt(c.TC));
@@ -140,8 +145,11 @@ async function runCase(page, c) {
   if (c.L) await fillBy('^Requested additional tax deductions', fmt(c.L));
   if (c.PM !== undefined) await fillBy('^Number of pensionable months', String(c.PM));
   if (c.PIYTD) await fillBy('^Pensionable earnings year-to-date', fmt(c.PIYTD));
-  if (c.D) await fillBy('^[CQ]PP contributions deducted year-to-date', fmt(c.D));
-  if (c.D2) await fillBy('^Second additional [CQ]PP contributions deducted', fmt(c.D2));
+  const [own, other] = c.province === 'QC' ? ['QPP', 'CPP'] : ['CPP', 'QPP'];
+  if (c.D) await fillBy(`^${own} contributions deducted year-to-date`, fmt(c.D));
+  if (c.D2) await fillBy(`^Second additional ${own} contributions deducted`, fmt(c.D2));
+  if (c.DT) await fillBy(`^${other} contributions deducted year-to-date`, fmt(c.DT));
+  if (c.D2T) await fillBy(`^Second additional ${other} contributions deducted`, fmt(c.D2T));
   if (c.IEYTD) await fillBy('^Insurable earnings year-to-date', fmt(c.IEYTD));
   if (c.D1) await fillBy('^EI premiums deducted year-to-date', fmt(c.D1));
   if (c.ER !== undefined) await fillBy("^The employer's EI premium", String(c.ER / 10000));

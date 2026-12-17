@@ -15,10 +15,10 @@ import json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 FIELDS = [("F", "F"), ("U1", "U1"), ("PIYTD", "PIYTD"), ("D_", "D"), ("D", "D"),
-          ("D2", "D2"), ("D1", "D1"), ("IEYTD", "IEYTD"), ("PM", "PM"), ("F2", "F2")]
+          ("D2", "D2"), ("DT", "DT"), ("D2T", "D2T"), ("D1", "D1"), ("IEYTD", "IEYTD"), ("PM", "PM"), ("F2", "F2")]
 COUNTS = ("PM", "N")  # counts, not money
 BONUS = ("B", "F3", "B1", "F4", "F5BYTD")
-COMMISSION = ("I1", "E", "G", "FA", "PIYTD", "D", "D2", "D1", "PM")
+COMMISSION = ("I1", "E", "G", "FA", "PIYTD", "D", "D2", "DT", "D2T", "D1", "PM")
 EXTRAS = (("HD", "HD"), ("F1", "F1"), ("K3A", "K3"), ("K3PA", "K3P"))  # annual
 OUT = ("fed", "prov", "cpp", "cpp2", "ei")
 

@@ -49,7 +49,7 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2026 .ON 26 := by
   generalize hx : basic jan2026 .ON 26 i = x
   have hC : 0 ≤ C jan2026 x ∧ 20000 * C jan2026 x ≤ 2 * 595 * i + 10000 ∨ C jan2026 x ≤ 1 ∧ 13461 < i ∧ 0 ≤ C jan2026 x := by
     subst hx
-    simp only [C, basic, jan2026, cppRegular, centUp_eq, cppExemption, cppMaxTotal, prorate, ↓reduceIte, roundDiv]
+    simp only [C, basic, jan2026, cppRegular, centUp_eq, cppExemption, cppMaxTotal, lessOther, prorate, ↓reduceIte, roundDiv]
     omega
   have hC2 : 0 ≤ C2 jan2026 x ∧ 20000 * C2 jan2026 x ≤ 800 * i + 10000 ∧ (i ≤ 1000000 → C2 jan2026 x = 0) := by
     subst hx
@@ -75,7 +75,7 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2026 .ON 26 := by
         have hr : jan2026.cpp.rate = 595 ∧ jan2026.cpp.baseRate = 495 := ⟨rfl, rfl⟩
         simp only [cppRunning, eiRunning, EIuncapped, hP, hb, hm, hr, roundDiv]
         omega
-      have hb : cppMaxBase jan2026 x = 351945 := by subst hx; rfl
+      have hb : ∀ r, cppCeilingBase jan2026 x 0 r = 351945 := by subst hx; intro r; rfl
       have hm : jan2026.ei.maxPremium = 112307 := rfl
       have hd : x.D1 = 0 := by subst hx; rfl
       have hcc : jan2026.ceilingCredit = true := rfl

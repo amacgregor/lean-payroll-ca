@@ -34,7 +34,7 @@ import collections, json, pathlib, random, subprocess, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 oracle = str(root / ".lake/build/bin/oracle")
 KEYS = [("F", "F"), ("U1", "U1"), ("PIYTD", "PIYTD"), ("D_", "D"), ("D", "D"),
-        ("D2", "D2"), ("D1", "D1"), ("IEYTD", "IEYTD"), ("TC", "TC"), ("TCP", "TCP"),
+        ("D2", "D2"), ("DT", "DT"), ("D2T", "D2T"), ("D1", "D1"), ("IEYTD", "IEYTD"), ("TC", "TC"), ("TCP", "TCP"),
         ("B", "B"), ("F3", "F3"), ("B1", "B1"), ("F4", "F4"), ("F5BYTD", "F5BYTD"), ("RETRO", "RETRO"), ("L", "L"), ("HD", "HD"), ("F1", "F1"), ("F2", "F2"),
         ("K3A", "K3"), ("K3PA", "K3P"),
         ("I1", "I1"), ("E", "E"), ("G", "G"), ("FA", "FA")]
