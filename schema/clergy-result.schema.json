@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Clergy residence deduction result",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line2",
+        "line4",
+        "line5",
+        "line8",
+        "line10",
+        "deduction",
+        "taxable"
+      ],
+      "properties": {
+        "line2": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "A third of the income. Cents."
+        },
+        "line4": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "$1,000 a month, up to $10,000. Cents."
+        },
+        "line5": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The larger of the two. Cents."
+        },
+        "line8": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The cost less what is claimed. Cents."
+        },
+        "line10": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The deduction for a home that the employee rents or owns. Cents."
+        },
+        "deduction": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The whole deduction. Cents."
+        },
+        "taxable": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The year's income that tax and CPP are on. Cents."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

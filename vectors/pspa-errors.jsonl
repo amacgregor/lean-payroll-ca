@@ -1,0 +1,18 @@
+{"input": {"years": [{"year": 2020, "after": 100000}]}, "error": "missing field year"}
+{"input": {"year": 2026}, "error": "missing field years"}
+{"input": {"year": 2023, "years": [{"year": 2020, "after": 100000}]}, "error": "no pension limit for 2023"}
+{"input": {"year": 2026, "years": []}, "error": "years must not be empty"}
+{"input": {"year": 2026, "years": 5}, "error": "years must be a list"}
+{"input": {"year": 2026, "years": [{"year": 1994}]}, "error": "years before 1995 aren't covered"}
+{"input": {"year": 2026, "years": [{"year": 2027}]}, "error": "a past year is after the event"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}, {"year": 2020, "after": 100000}]}, "error": "a past year is given twice"}
+{"input": {"year": 2026, "years": [{"year": 2020, "x": 1}]}, "error": "unknown field x"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}], "method": "foreign"}, "error": "method must be basic, modified or individual"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}], "paid": 5}, "error": "paid isn't for the basic method"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}], "method": "modified", "excess": 5}, "error": "excess isn't for the modified method"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}], "method": "individual", "transfers": 5}, "error": "transfers isn't for the individual method"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}], "withdrawals": 5}, "error": "withdrawals needs room"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}], "room": 1.5}, "error": "room must be a whole number"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}], "method": "individual"}, "error": "missing field room"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}], "method": "individual", "room": 0, "age": 18}, "error": "age must be 19 or more"}
+{"input": {"year": 2026, "years": [{"year": 2020, "after": 100000}], "method": "individual", "room": 0, "age": 50}, "error": "missing field assets"}

@@ -1,5 +1,5 @@
 {
-  "specVersion": "4.1.0",
+  "specVersion": "5.0.0",
   "files": {
     "2024-01.jsonl": {
       "checked against": "PDOC",
@@ -91,7 +91,7 @@
     },
     "t4.jsonl": {
       "checked against": null,
-      "cases": 443
+      "cases": 487
     },
     "t4-summary.jsonl": {
       "checked against": null,
@@ -99,7 +99,15 @@
     },
     "rl1-summary.jsonl": {
       "checked against": null,
-      "cases": 164
+      "cases": 248
+    },
+    "clergy.jsonl": {
+      "checked against": null,
+      "cases": 63
+    },
+    "pspa.jsonl": {
+      "checked against": null,
+      "cases": 160
     },
     "errors.jsonl": {
       "checked against": null,
@@ -115,7 +123,7 @@
     },
     "t4-errors.jsonl": {
       "checked against": null,
-      "cases": 79
+      "cases": 86
     },
     "t4-summary-errors.jsonl": {
       "checked against": null,
@@ -123,7 +131,15 @@
     },
     "rl1-summary-errors.jsonl": {
       "checked against": null,
-      "cases": 19
+      "cases": 22
+    },
+    "clergy-errors.jsonl": {
+      "checked against": null,
+      "cases": 6
+    },
+    "pspa-errors.jsonl": {
+      "checked against": null,
+      "cases": 18
     }
   }
 }

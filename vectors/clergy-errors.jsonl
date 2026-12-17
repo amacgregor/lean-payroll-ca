@@ -1,0 +1,6 @@
+{"input": {"months": 5}, "error": "missing field income"}
+{"input": {"income": 5}, "error": "missing field months"}
+{"input": {"income": 5, "months": 13}, "error": "months is at most 12"}
+{"input": {"income": 5, "months": 1, "provided": 6}, "error": "provided is part of income"}
+{"input": {"income": 5, "months": 1, "rent": 6}, "error": "unknown field rent"}
+{"input": {"income": -5, "months": 1}, "error": "income must not be negative"}

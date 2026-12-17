@@ -1,10 +1,11 @@
 import TaxLean.T4
 import TaxLean.Rules.Employer
+import TaxLean.Rules.WorkersComp
 
 /-!
 # The RL-1 slip and the employer's RL-1 summary
 
-From Revenu Québec's guides for 2026, RL-1.G-V (the slip) and RLZ-1.S.G-V (the summary), and its
+From Revenu Québec's guides for 2024 to 2026, RL-1.G-V (the slip) and RLZ-1.S.G-V (the summary), and its
 forms RLZ-1.S-V and LE-39.0.2-V.
 
 The slip has the pays in Quebec of one employee:
@@ -124,6 +125,22 @@ def calculate (year : Nat) (pays : List Pay) : Except String (Option Slip) := do
   if let some m := problem s then throw m
   return some s
 
+/-- What is wrong with a pay in Quebec to a worker who is not an employee, if anything. -/
+def workProblem (work : Nat) (x : Pay) : Option String :=
+  if x.quebecTax = 0 ∧ x.otherIncome.isEmpty then none
+  else if work = 11 then some "the RL-1 guide doesn't say how to report work 11"
+  else if x.otherIncome.any (fun o => o.1 != "RD" && o.1 != "RM") then some "with work 12, 13 or 17, O has only RD and RM"
+  else if (x.otherIncome.map (·.2)).sum = 0 then some "with Quebec tax, give the income in O"
+  else none
+
+/-- The slip for a worker who is not an employee. There is one if fees had Quebec tax withheld (RD)
+or there were commissions (RM). QPIP earnings are on it only if there was a premium. -/
+def worker (year work : Nat) (pays : List Pay) : Except String (Option Slip) := do
+  let here := pays.filter (decide <| ·.place = .quebec)
+  if let some m := here.findSome? (workProblem work) then throw m
+  if here.all (·.otherIncome.isEmpty) then return none
+  calculate year (pays.map fun x => if x.QPIP = 0 then { x with IP := 0 } else x)
+
 /-! ## The summary -/
 
 /-- One employer's year. Amounts are in cents. -/
@@ -154,6 +171,8 @@ structure Employer where
   project : Int := 0
   /-- Line 61, and what was already paid on it. -/
   labour : Int
+  /-- Whether line 60.1 has a code. -/
+  lower : Bool := false
   paidLabour : Int := 0
   /-- Eligible training expenditures this year, and carried from earlier years. -/
   training : Int := 0
@@ -197,10 +216,12 @@ structure Summary where
   line80 : Int
 
 /-- The years whose guides we have. -/
-def summaryYears : List Nat := [2025, 2026]
+def summaryYears : List Nat := [2024, 2025, 2026]
 
-/-- The most that counts for one employee for labour standards (line 29 of form LE-39.0.2-V). -/
+/-- The most that counts for one employee for labour standards (line 29 of form LE-39.0.2-V).
+We don't have the form for 2024. Its maximum is the one for workers' compensation, as in every other year. -/
 def labourMax : Nat → Option Int
+  | 2024 => some 9400000
   | 2025 => some 9800000
   | 2026 => some 10300000
   | 2027 => some 10600000
@@ -214,8 +235,9 @@ def labourForm (top : Int) (pays : List Int) : Int :=
   let over := pays.filter (top < ·)
   pays.sum - (over.sum - top * over.length)
 
-/-- The contribution related to labour standards: 0.06%. -/
-def labourStandards (x : Int) : Int := roundDiv (6 * x) 10000
+/-- The contribution related to labour standards: 0.06%, or 0.05% in 2024 for public employers and
+daycare centres (line 60.1). -/
+def labourStandards (lower : Bool) (x : Int) : Int := roundDiv ((if lower then 5 else 6) * x) 10000
 
 /-- The payroll above which an employer must spend on training or pay. -/
 def trainingThreshold : Int := 200000000
@@ -240,7 +262,8 @@ def exemptPay (x : TaxLean.Employer.Relief) (project pay : Int) : Int :=
   | .full => pay
 
 def summary (x : Employer) : Except String Summary := do
-  if !summaryYears.contains x.year then throw "the RL-1 summary is for 2025 and 2026 only"
+  if !summaryYears.contains x.year then throw "the RL-1 summary is for 2024 to 2026 only"
+  if x.lower ∧ x.year ≠ 2024 then throw "labourType is for 2024 only"
   let some e := editions.find? (·.effective.year == x.year) | throw s!"no edition for {x.year}"
   if x.relief ≠ .none ∧ !TaxLean.Employer.reliefYears.contains x.year then
     throw "HSFEXEMPT is for 2026 and 2027 only"
@@ -257,7 +280,7 @@ def summary (x : Employer) : Except String Summary := do
   let line52 := exemptPay x.relief x.project x.fundPay
   let rate := TaxLean.Employer.hsfRateGuide e x.sector x.payroll
   let line55 := roundDiv (rate * (x.fundPay - line52)) 10000
-  let line63 := labourStandards x.labour
+  let line63 := labourStandards x.lower x.labour
   let t := if x.certificate ∨ x.trainingPay ≤ trainingThreshold then none
     else some (training x.trainingPay x.training x.carried)
   let line75 := (t.map fun t => t.required - t.used).getD 0
@@ -317,7 +340,10 @@ theorem labour_form (top : Int) (pays : List Int) : labourForm top pays = labour
     · simp only [h, decide_false, Bool.false_eq_true, ite_false]
       omega
 
-/-- The guide's example of the training contribution: $2,000 for 2026. -/
+/-- The labour standards maximum is the one for workers' compensation. -/
+example : [2024, 2025, 2026, 2027].all (fun y => labourMax y == WorkersComp.maximum y none) = true := by decide
+
+/-- The guides' example of the training contribution: $2,000. -/
 example : let t := training 250000000 2000000 300000
     (t.required - t.used, t.left) = (200000, 0) := by decide
 

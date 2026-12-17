@@ -287,4 +287,23 @@ assert (a["box24"], a["codes"]) == (29700, {"78": 100000, "79": 29700}), a
 # An agency's worker that the client pays: CPP and tax, and no EI.
 a = worker(11, PI=150000, C=8000, fedTax=100, codes={"81": 150000})
 assert (a["box26"], a["box16"], a["box22"], a["box28"]) == (150000, 8000, 100, ["EI"]), a
+# The clergy residence deduction and past service adjustments.
+for kind in ("clergy", "pspa"):
+    bad = [json.loads(l) for l in (root / f"vectors/{kind}-errors.jsonl").read_text().splitlines()]
+    for case, a in zip(bad, taxes([c["input"] for c in bad], kind), strict=True):
+        assert a == {"error": case["error"]}, (case, a)
+    refused += bad
+a, c = taxes([{"income": 5450000, "months": 12, "provided": 1950000}, {"income": 6000000, "months": 6, "cost": 2500000, "claimed": 100000}], "clergy")
+assert (a["taxable"], c["line10"], c["deduction"]) == (3500000, 2000000, 2000000), (a, c)
+e = {"year": 2026, "years": [{"year": y, "before": b, "after": 3 * b // 2} for y, b in ((2018, 35000), (2019, 36000), (2020, 37000))]}
+a, c = taxes([e, {**e, "room": -500000}], "pspa")
+assert a == {"after": 1278000, "before": 792000, "pspa": 486000}, a
+assert (c["most"], c["certified"], c["withdrawal"]) == (300000, False, 186000), c
+# A worker abroad who stays in the CPP, a leave that the employee saved for, and fees with Quebec tax.
+a = taxes([{"year": 2026, "P": 52, "work": 16, "pays": [{"province": "ZZ", "I": 0, "PI": 200000, "C": 11000}]}], "t4")[0]["slips"][0]
+assert a == {"box10": "ZZ", "box16": 11000, "box24": 0, "box26": 200000, "box28": ["EI"], "box29": 16}, a
+a = taxes([{"year": 2026, "P": 52, "work": 14, "pays": [{"province": "ON", "I": 80000, "IE": 100000}, {"province": "ON", "I": 100000, "IE": 0}]}], "t4")[0]["slips"][0]
+assert (a["box14"], a["box24"], a["box26"], a["box29"]) == (180000, 100000, 180000, 14), a
+a = taxes([{"year": 2026, "P": 52, "work": 12, "pays": [{"province": "QC", "I": 0, "IE": 60000, "provTax": 9000, "O": {"RD": 80000}}]}], "t4")[0]["rl1"]
+assert a == {"boxE": 9000, "boxG": 0, "boxI": 0, "boxO": 80000, "codeO": "RD"}, a
 print(len(refused), "refused,", len(accepted), "accepted, and the known results: all as expected")

@@ -60,7 +60,7 @@
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "boxes": {"J": 5}, "rl1Codes": {"211": 5}}]}, "error": "code 211 is for a slip with only benefits in box A, and is the same amount"}
 {"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0}], "dental": 6}, "error": "dental must be from 1 to 5"}
 {"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0}], "dental": "2"}, "error": "dental must be from 1 to 5"}
-{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0}], "work": 14}, "error": "work must be 11, 12, 13 or 17"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0}], "work": 18}, "error": "work must be from 11 to 17"}
 {"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "codes": {"82": 5}}], "work": 13}, "error": "code 82 is not for work 13"}
 {"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "codes": {"88": 5}}], "work": 11}, "error": "code 88 is not for work 11"}
 {"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 5}], "work": 12}, "error": "with work, box 14 is blank: give the income in codes, and I as 0"}
@@ -77,3 +77,10 @@
 {"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": {"type": 2, "gross": 5, "crew": 1}}], "work": 17}, "error": "crew and wages are for type 1"}
 {"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": {"type": 2, "gross": 5, "share": 10001}}], "work": 17}, "error": "share is at most 10000"}
 {"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": 5}], "work": 17}, "error": "catch must be an object"}
+{"input": {"year": 2026, "P": 52, "work": 16, "pays": [{"province": "QC", "I": 0}]}, "error": "with work 16, province is US or ZZ"}
+{"input": {"year": 2026, "P": 52, "work": 16, "pays": [{"province": "US", "I": 0}, {"province": "ZZ", "I": 0}]}, "error": "with work 16, make a request for US and another for ZZ"}
+{"input": {"year": 2026, "P": 52, "work": 15, "pays": [{"province": "US", "I": 0}]}, "error": "unknown province US"}
+{"input": {"year": 2026, "P": 52, "work": 14, "pays": [{"province": "ON", "I": 0, "codes": {"82": 5}}]}, "error": "code 82 is not for work 14"}
+{"input": {"year": 2026, "P": 52, "work": 11, "pays": [{"province": "QC", "I": 0, "provTax": 5}]}, "error": "the RL-1 guide doesn't say how to report work 11"}
+{"input": {"year": 2026, "P": 52, "work": 12, "pays": [{"province": "QC", "I": 0, "provTax": 5}]}, "error": "with Quebec tax, give the income in O"}
+{"input": {"year": 2026, "P": 52, "work": 13, "pays": [{"province": "QC", "I": 0, "O": {"RJ": 5}}]}, "error": "with work 12, 13 or 17, O has only RD and RM"}

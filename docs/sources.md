@@ -93,10 +93,22 @@ The pension adjustment is from CRA's
 of 2023, with CRA's
 [table of limits](https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html).
 
+The past service adjustment is from CRA's
+[guide T4104](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4104/past-service-pension-adjustment-guide.html) of 2023.
+
+The clergy residence deduction is from form [T1223](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf)
+(25) and CRA's page on
+[clergy residences](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/benefits-allowances/boarding-lodging/housing-utilities/clergy-residence.html). The rules for leaves that an
+employee saves for are from its page on
+[prescribed salary deferral plans](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/special-payments/prescribed-salary-deferral-plans-arrangements.html).
+All were read on December 17, 2026.
+
 The RL-1 slip and summary are from Revenu Québec's guides
 [RL-1.G-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/rl-1-g-v/) and
 [RLZ-1.S.G-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/rlz-1-s-g-v/), versions
-2026-10. We compared the rates and maximums for 2025 with versions 2025-10. The line numbers are from form
+2026-10. We compared the rates and maximums for 2025 with versions 2025-10. The summary for
+2024 is from version 2024-10 of its guide, in
+[a copy on another site](https://vsps123.com/en/Guide%20RL-1%20Summary%20English%20RLZ-1.S.G-V(2024-10).pdf). The line numbers are from form
 [RLZ-1.S-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/rlz-1-s-v/) (2026-10), and the
 labour standards maximums from form
 [LE-39.0.2-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/le-39-0-2-v/) for 2025 to

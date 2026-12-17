@@ -21,7 +21,9 @@
 | `TaxLean/Pier.lean` | CRA's yearly review of the CPP and EI on T4 slips |
 | `TaxLean/Pension.lean` | The pension adjustment, with the defined benefit limit by year |
 | `TaxLean/T4.lean` | T4 slips from a year of pays, and the T4 Summary |
-| `TaxLean/SelfEmployed.lean` | Fishers, barbers, taxi drivers and agency workers, who have an employment code in box 29 |
+| `TaxLean/SelfEmployed.lean` | Employment codes in box 29, with the rules for fishers, barbers and taxi drivers |
+| `TaxLean/Clergy.lean` | The clergy residence deduction |
+| `TaxLean/Pspa.lean` | Past service pension adjustments |
 | `TaxLean/RL1.lean` | Quebec's RL-1 slip, and the employer's RL-1 summary |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
 | `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |

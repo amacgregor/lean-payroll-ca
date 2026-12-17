@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Past service pension adjustment request",
+  "description": "One employee and one past service event. What is refused is in `vectors/pspa-errors.jsonl`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "year",
+    "years"
+  ],
+  "properties": {
+    "year": {
+      "enum": [
+        2024,
+        2025,
+        2026,
+        2027
+      ],
+      "description": "The year of the event."
+    },
+    "years": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The past years.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 1995
+          },
+          "before": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Benefit earned in the year, before the event. Cents."
+          },
+          "after": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Benefit earned in the year, after the event. Cents."
+          }
+        }
+      }
+    },
+    "method": {
+      "enum": [
+        "basic",
+        "modified",
+        "individual"
+      ],
+      "default": "basic",
+      "description": "`modified` is for a transfer between defined benefit plans, or a membership that ended before 1997. `individual` is for an individual pension plan."
+    },
+    "transfers": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Qualifying transfers. Cents."
+    },
+    "excess": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Excess money purchase transfers, for the basic method. Cents."
+    },
+    "nonVested": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The pension credit that the rule for the year of termination took off, for the modified method. Cents."
+    },
+    "paid": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Benefits since 1990 already paid or transferred elsewhere, for the modified method. Cents."
+    },
+    "assets": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Assets in the employee's RRSPs, RRIFs and money purchase plans, for an individual plan. Cents."
+    },
+    "service": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Years of past service, for an individual plan."
+    },
+    "age": {
+      "type": "integer",
+      "minimum": 19,
+      "description": "Age, for an individual plan."
+    },
+    "liability": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The actuarial liability of the past service, for an individual plan. Cents."
+    },
+    "room": {
+      "type": "integer",
+      "description": "Unused RRSP room at the end of the year before. It can be negative. Cents."
+    },
+    "accumulated": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "PSPAs already counted this year. Cents."
+    },
+    "withdrawals": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Qualifying withdrawals. Cents."
+    },
+    "reversal": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Pension adjustment reversal. Cents."
+    }
+  }
+}

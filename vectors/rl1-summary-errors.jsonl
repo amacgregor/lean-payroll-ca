@@ -2,18 +2,21 @@
 {"input": {"year": 2026, "HSFPAYROLL": 100, "labour": 0}, "error": "missing field A"}
 {"input": {"year": 2026, "A": 100, "labour": 0}, "error": "missing field HSFPAYROLL"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100}, "error": "missing field labour"}
-{"input": {"year": 2024, "A": 100, "HSFPAYROLL": 100, "labour": 0}, "error": "the RL-1 summary is for 2025 and 2026 only"}
-{"input": {"year": 2027, "A": 100, "HSFPAYROLL": 100, "labour": 0}, "error": "the RL-1 summary is for 2025 and 2026 only"}
+{"input": {"year": 2027, "A": 100, "HSFPAYROLL": 100, "labour": 0}, "error": "the RL-1 summary is for 2024 to 2026 only"}
+{"input": {"year": 2023, "A": 100, "HSFPAYROLL": 100, "labour": 0}, "error": "the RL-1 summary is for 2024 to 2026 only"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": 0, "G": 5}, "error": "unknown field G"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": 0, "E": -5}, "error": "E must not be negative"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": 0, "E": 1.5}, "error": "E must be a whole number"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": 0, "HSFSECTOR": "x"}, "error": "HSFSECTOR must be general, primary or public"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": 0, "HSFEXEMPT": "x"}, "error": "HSFEXEMPT must be none, half or full"}
 {"input": {"year": 2025, "A": 100, "HSFPAYROLL": 100, "labour": 0, "HSFEXEMPT": "full"}, "error": "HSFEXEMPT is for 2026 and 2027 only"}
-{"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": 0, "HSFEXEMPT": "half", "project": 5}, "error": "for both HSFEXEMPT and project, the guide says to contact Revenu Québec"}
+{"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": 0, "HSFEXEMPT": "half", "project": 5}, "error": "for both HSFEXEMPT and project, the guide says to contact Revenu Qu\u00e9bec"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": 0, "project": 101}, "error": "project is part of HSFPAY"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": 0, "certificate": 1}, "error": "certificate must be true or false"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": [5, -1]}, "error": "labour must be a whole number or a list of them, and not negative"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": [1.5]}, "error": "labour must be a whole number or a list of them, and not negative"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": "5"}, "error": "labour must be a whole number or a list of them, and not negative"}
 {"input": {"year": 2026, "A": 100, "HSFPAYROLL": 100, "labour": -5}, "error": "labour must be a whole number or a list of them, and not negative"}
+{"input": {"year": 2025, "A": 100, "HSFPAYROLL": 100, "labour": 0, "labourType": 1}, "error": "labourType is for 2024 only"}
+{"input": {"year": 2024, "A": 100, "HSFPAYROLL": 100, "labour": 0, "labourType": 5}, "error": "labourType must be from 1 to 4"}
+{"input": {"year": 2024, "A": 100, "HSFPAYROLL": 100, "labour": 0, "labourType": 0}, "error": "labourType must be from 1 to 4"}

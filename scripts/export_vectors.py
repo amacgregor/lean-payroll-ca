@@ -27,8 +27,8 @@ amounts, vectors/summary.json the number of cases in each file, and
 vectors/disagreements.json how often and by how much each departure matters.
 vectors/payroll-tax.jsonl has employers and years for `oracle payroll-tax`, and `calculator`
 is what British Columbia's calculator gave. vectors/editions.json has the edition for dates around each change. The requests to refuse,
-in vectors/errors.jsonl, payroll-tax-errors.jsonl, pier-errors.jsonl, t4-summary-errors.jsonl, rl1-summary-errors.jsonl and
-t4-errors.jsonl, are written by hand.
+in vectors/errors.jsonl, payroll-tax-errors.jsonl, pier-errors.jsonl, t4-summary-errors.jsonl, rl1-summary-errors.jsonl,
+clergy-errors.jsonl, pspa-errors.jsonl and t4-errors.jsonl, are written by hand.
 """
 import collections, json, pathlib, random, subprocess, sys
 import pdoc_cases
@@ -502,7 +502,7 @@ for e in amounts:
     # Dental benefits, and workers who are not employees.
     xs += [{**y, "dental": d, "pays": [part("ON", 100000), part("BC", 100000)]} for d in (1, 2, 3, 4, 5)]
     for prov in ("ON", "QC"):
-        w = lambda work, *pays, **k: xs.append({"year": y["year"], "P": 52, "work": work, **k, "pays": [part(prov, 0, **p) for p in pays]})
+        w = lambda work, *pays, **k: xs.append({"year": y["year"], "P": 52, "work": work, **k, "pays": [{**part(prov, 0), **p} for p in pays]})
         w(11, {"codes": {"81": 150000}, "PI": 150000, "IE": 150000, "C": 8000, "EI": 2000})
         w(11, {"codes": {"81": 150000}, "PI": 150000, "C": 8000, "fedTax": 20000})
         for work, code in ((12, "82"), (13, "83")):
@@ -513,6 +513,15 @@ for e in amounts:
         w(17, *({"catch": {"type": 1, "gross": 100000, "crew": 25500, "share": s}} for s in (6000, 4000)), {"catch": {"type": 2, "gross": 85000, "share": 1500}})
         w(17, {"catch": {"type": 2, "gross": 10000}, "codes": {"78": 10000}, "fedTax": 2000}, {"catch": {"type": 1, "gross": 10001, "wages": 1, "share": 3333}})
         w(17, {"catch": {"type": 1, "gross": 1000, "crew": 700, "wages": 100}}, {"codes": {"78": 30000000, "79": 20000000}})
+        # Employees with an employment code, and in Quebec the RL-1 slips of workers who are not employees.
+        w(14, {"I": 80000, "IE": 100000, "C": 4000, "EI": 1600}, {"I": 100000, "IE": 0, "C": 5000})
+        w(15, {"I": 80000, "C": 4000, "EI": 1300})
+    for place in ("US", "ZZ"):
+        xs.append({"year": y["year"], "P": 52, "work": 16, "pays": [{"province": place, "I": 0, "PI": 200000, "C": 11000}] * 3})
+        xs.append({"year": y["year"], "P": 52, "work": 16, "pays": [{"province": place, "I": 200000, "IE": 0, "C": 11000, "fedTax": 100}]})
+    w(12, {"codes": {"82": 90000}, "O": {"RD": 80000}, "provTax": 9000}, {"codes": {"82": 90000}})
+    w(13, {"codes": {"83": 90000}, "O": {"RD": 80000, "RM": 1000}, "EI": 900})
+    w(17, {"catch": {"type": 1, "gross": 120000}, "O": {"RD": 120000}, "provTax": 100, "QPIP": 400, "EI": 1200})
 with open(out / "t4.jsonl", "w") as fh:
     for x, o in zip(xs, run_tax(xs, "t4")):
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
@@ -536,14 +545,16 @@ summary["t4-summary.jsonl"] = {"checked against": None, "cases": len(xs)}
 # RL-1 summaries: payrolls on both sides of each limit, then random employers.
 rng = random.Random(2036)
 xs = []
-for year in (2025, 2026):
+for year in (2025, 2026, 2024):
     b = {"year": year, "A": 250000000, "HSFPAYROLL": 250000000, "labour": 240000000}
     for p in (0, 99999999, 100000000, 100000001, 199999999, 200000000, 200000001, 779999999, 780000000, 780000001):
         for sector in ("general", "primary", "public"):
             xs.append({**b, "A": p, "HSFPAYROLL": p, "labour": p, "HSFSECTOR": sector})
     xs += [{**b, "training": 2000000, "trainingCarried": 300000}, {**b, "training": 2500000}, {**b, "training": 2500001}, {**b, "certificate": True, "training": 5},
            {**b, "trainingPay": 200000000, "training": 300000, "trainingCarried": 150000}, {**b, "project": 50000000}, {**b, "HSFPAY": 240000001, "HSFPAYROLL": 900000000}]
-    top = 9800000 if year == 2025 else 10300000
+    top = {2024: 9400000, 2025: 9800000, 2026: 10300000}[year]
+    if year == 2024:
+        xs += [{**b, "labourType": t, "labour": x} for t, x in ((1, 240000000), (2, 1000), (3, 999), (4, [top + 1]))]
     xs += [{**b, "labour": x} for x in ([], [top - 1, top, top + 1], [5000000, 20000000])]
     if year == 2026:
         xs += [{**b, "HSFEXEMPT": x, "HSFPAY": pay} for x in ("full", "half") for pay in (250000000, 250000001)]
@@ -558,8 +569,34 @@ with open(out / "rl1-summary.jsonl", "w") as fh:
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
 print("rl1-summary", len(xs), "vectors")
 summary["rl1-summary.jsonl"] = {"checked against": None, "cases": len(xs)}
+
+# The clergy residence deduction, and past service pension adjustments.
+rng = random.Random(2038)
+xs = [{"income": 5300000, "months": m, "cost": x} for m in (0, 1, 10, 12) for x in (0, 100000, 1766666, 1766667, 1766668)]
+xs += [{"income": 5450000, "months": 12, "provided": 1950000}, {"income": 1000000, "months": 12, "provided": 800000, "cost": 900000}, {"income": 500000, "months": 12, "cost": 5000, "claimed": 6000}]
+for _ in range(40):
+    i = rng.randint(0, 9000000)
+    xs.append({"income": i, "months": rng.randint(0, 12), "cost": rng.randint(0, 3000000), "claimed": rng.choice([0, rng.randint(0, 500000)]), "provided": rng.choice([0, rng.randint(0, i)])})
+many = {"clergy": xs}
+xs = []
+for year in (2024, 2025, 2026, 2027):
+    e = {"year": year, "years": [{"year": y, "before": 40000 + y, "after": 60000 + y} for y in (1995, 1996, 1997, 2010, 2023)]}
+    up = {**e, "years": [{"year": y, "after": 500000} for y in range(1996, 2020)]}
+    xs += [e, {**e, "transfers": 100000, "excess": 5}, {**e, "transfers": 10**9}, up, {**up, "method": "modified", "paid": 850000, "nonVested": 350000}]
+    xs += [{**e, "years": [{"year": 2010, "before": 198000, "after": 180000}], "method": "modified", "paid": p, "nonVested": 350000} for p in (850000, 5)]
+    xs += [{**up, "method": "individual", "room": r, "assets": a, "service": 24, "age": g, "liability": l} for r in (2000000, -5000000) for a in (90000000, 200000000) for g, l in ((59, 92938700), (30, 50000000))]
+    for _ in range(25):
+        ys = [{"year": y, "before": rng.randint(0, 200000), "after": rng.randint(100000, 450000)} for y in range(rng.randint(1995, 2023), 2024)]
+        xs.append({"year": year, "years": ys, "transfers": rng.choice([0, rng.randint(0, 5000000)]), "room": rng.randint(-1000000, 6000000), "accumulated": rng.choice([0, 100000]), "withdrawals": rng.choice([0, 50000]), "reversal": rng.choice([0, 70000])})
+many["pspa"] = xs
+for kind, xs in many.items():
+    with open(out / f"{kind}.jsonl", "w") as fh:
+        for x, o in zip(xs, run_tax(xs, kind)):
+            fh.write(json.dumps({"input": x, "expected": o}) + "\n")
+    print(kind, len(xs), "vectors")
+    summary[f"{kind}.jsonl"] = {"checked against": None, "cases": len(xs)}
 (out / "disagreements.json").write_text(json.dumps(dict(sorted(disagreements.items(), key=lambda kv: -kv[1]["cases"])), indent=2) + "\n")
 # The files of errors are written by hand, and scripts/test_oracle.py checks them.
-for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl", "t4-errors.jsonl", "t4-summary-errors.jsonl", "rl1-summary-errors.jsonl"):
+for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl", "t4-errors.jsonl", "t4-summary-errors.jsonl", "rl1-summary-errors.jsonl", "clergy-errors.jsonl", "pspa-errors.jsonl"):
     summary[name] = {"checked against": None, "cases": len((out / name).read_text().splitlines())}
 (out / "summary.json").write_text(json.dumps({"specVersion": spec_version, "files": summary}, indent=2) + "\n")

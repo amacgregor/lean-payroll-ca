@@ -13,6 +13,7 @@
   "properties": {
     "year": {
       "enum": [
+        2024,
         2025,
         2026
       ],
@@ -151,6 +152,15 @@
       "type": "boolean",
       "default": false,
       "description": "Whether the employer has a training initiative quality certificate, and so owes nothing to the workforce skills fund."
+    },
+    "labourType": {
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "description": "Line 60.1, for 2024 only: 1 municipality, metropolitan community or public transit authority, 2 school service centre, school board or educational institution, 3 daycare centre, 4 public health and social services institution. The rate is then 0.05%."
     }
   }
 }

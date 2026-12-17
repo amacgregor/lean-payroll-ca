@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Past service pension adjustment result",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "after",
+        "before",
+        "pspa"
+      ],
+      "properties": {
+        "after": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Pension credits with the benefits after the event. Cents."
+        },
+        "before": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Pension credits with the benefits before it. Cents."
+        },
+        "pspa": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The adjustment. Cents."
+        },
+        "transfer": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The qualifying transfer that an individual plan needs. Cents."
+        },
+        "most": {
+          "type": "integer",
+          "description": "The most that CRA can certify. Cents."
+        },
+        "certified": {
+          "type": "boolean",
+          "description": "Whether the adjustment is within it."
+        },
+        "withdrawal": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The smallest qualifying withdrawal that would get it certified. Cents."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

@@ -59,9 +59,11 @@
               "PE",
               "QC",
               "SK",
-              "YT"
+              "YT",
+              "US",
+              "ZZ"
             ],
-            "description": "The province of employment on the slip."
+            "description": "The province of employment on the slip. `US`, or `ZZ` for another country, only with `work` 16."
           },
           "I": {
             "type": "integer",
@@ -859,9 +861,12 @@
         11,
         12,
         13,
+        14,
+        15,
+        16,
         17
       ],
-      "description": "Box 29, for a worker who isn't an employee: 11 placement agency, 12 taxi or other passenger vehicle, 13 barber or hairdresser, 17 fisher."
+      "description": "Box 29, the employment code. Not an employee: 11 placement agency, 12 taxi or other passenger vehicle, 13 barber or hairdresser, 17 fisher. Employee: 14 prescribed salary deferral plan, 15 Seasonal Agricultural Workers Program, 16 works abroad and stays in the CPP."
     }
   }
 }

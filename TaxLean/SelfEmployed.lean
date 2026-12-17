@@ -1,7 +1,7 @@
 import TaxLean.Basic
 
 /-!
-# Workers with an employment code in box 29 of the T4
+# Employment codes in box 29 of the T4
 
 Some workers get a T4 although they are not the payer's employees. From CRA's pages on special
 situations, read on December 17, 2026. The code in box 29 is:
@@ -12,7 +12,14 @@ situations, read on December 17, 2026. The code in box 29 is:
 * 17: a self-employed fisher.
 
 Box 14 is blank. The gross income is under "Other information" instead. The payer withholds CPP
-for code 11 only. For 12, 13 and 17 it pays both shares of EI.
+for code 11 only. For 12 and 13 it pays both shares of EI.
+
+Three codes are for employees, whose other boxes are as usual:
+
+* 14: pay under a prescribed salary deferral plan, such as a leave that the employee saves for.
+* 15: the Seasonal Agricultural Workers Program.
+* 16: an employee who works abroad and stays in the CPP under a social security agreement. Box 10 is
+  US or ZZ. Box 14 is blank if the slip has no other income.
 -/
 
 namespace TaxLean.SelfEmployed
@@ -26,7 +33,10 @@ def codesFor : Nat → List Nat
   | 17 => [78, 79, 80, 88]
   | _ => []
 
-/-- All of them. -/
+/-- Codes for workers who are not employees. -/
+def notEmployees : List Nat := [11, 12, 13, 17]
+
+/-- All the codes for gross income. -/
 def all : List Nat := [78, 79, 80, 81, 82, 83, 88]
 
 /-- A week's insurable earnings of a driver or a barber whose real earnings and expenses are

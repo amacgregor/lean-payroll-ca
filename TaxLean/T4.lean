@@ -17,7 +17,7 @@ on CRA's page "T4 slip – Information for employers":
 * A box with nothing in it is blank, but 24 and 26, and 56 in Quebec, show 0.
 
 * Box 28 marks CPP or QPP, EI and QPIP exempt if no pay was subject to it.
-* Box 29 is the code for workers who are not employees (`SelfEmployed.lean`), and box 45 the dental
+* Box 29 is the employment code (`SelfEmployed.lean`), and box 45 the dental
   benefits offered on December 31. They are given, and are on every slip.
 * Box 52 is the pension adjustment (`Pension.lean`), divided between the slips by income.
 * The codes under "Other information" have their own limits: see `codeProblem`.
@@ -118,6 +118,8 @@ structure Slip where
   box52 : Option Int := none
   other : List (Nat × Int) := []
   box29 : Option Nat := none
+  /-- Box 10 for code 16: US or ZZ. -/
+  abroad : Option String := none
   box45 : Option Nat := none
 
 def filled (x : Int) : Option Int := if x = 0 then none else some x
@@ -181,6 +183,7 @@ structure Year where
   /-- Boxes 29 and 45. -/
   work : Option Nat := none
   dental : Option Nat := none
+  abroad : Option String := none
 
 /-- What is wrong with a pay for the code in box 29, if anything. -/
 def workProblem (work : Option Nat) (x : Pay) : Option String :=
@@ -189,8 +192,8 @@ def workProblem (work : Option Nat) (x : Pay) : Option String :=
   | some w =>
     if let some c := x.codes.find? fun c => SelfEmployed.all.contains c.1 && !(SelfEmployed.codesFor w).contains c.1 then
       some s!"code {c.1} is not for work {w}"
-    else if x.income ≠ 0 then some "with work, box 14 is blank: give the income in codes, and I as 0"
-    else if w ≠ 11 ∧ (x.PI ≠ 0 ∨ x.C ≠ 0 ∨ x.C2 ≠ 0) then some "CPP is not withheld for work 12, 13 or 17"
+    else if SelfEmployed.notEmployees.contains w ∧ x.income ≠ 0 then some "with work, box 14 is blank: give the income in codes, and I as 0"
+    else if [12, 13, 17].contains w ∧ (x.PI ≠ 0 ∨ x.C ≠ 0 ∨ x.C2 ≠ 0) then some "CPP is not withheld for work 12, 13 or 17"
     else none
 
 /-- The part of the pays outside Quebec that is above `top`, when `p` was paid before them. -/
@@ -237,7 +240,7 @@ def calculate (y : Year) : Except String (List Slip × Pier.Output) := do
   let pa := if y.died then 0 else Pension.adjustment limit y.plans
   let weights := slips.map fun s => s.box14.getD 0
   let parts := if weights.sum = 0 then pa :: weights.tail else Pension.shares pa weights.sum 0 weights
-  pure ((slips.zip parts).map (fun (s, p) => { s with box52 := filled p }), out)
+  pure ((slips.zip parts).map (fun (s, p) => { s with box52 := filled p, abroad := y.abroad }), out)
 
 /-! ## The T4 Summary -/
 

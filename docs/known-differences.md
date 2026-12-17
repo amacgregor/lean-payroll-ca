@@ -5,19 +5,19 @@ For the places where the calculators and the published formulas give different a
 
 ## Not covered
 
-* The clergy housing deduction.
 * Workers' compensation rates, which each board sets for each employer.
 * Deciding which benefits are taxable, pensionable or insurable. Use CRA's benefits chart and enter the parts as
   `I`, `PI` and `IE`.
 
 * RL-1 slips for a corporation (code CE), and the RL-1 codes that aren't an amount: A-14 (a rate) and 200 (a currency).
-* The RL-1 summary for 2024 and 2027. We have the guides for 2025 and 2026.
+* The RL-1 summary for 2027. Revenu Québec publishes the guide at the end of that year.
 * The work chart in the RL-1 summary's guide, for employers with staff abroad, staff on a reserve or employee trusts. Work
   out lines 50.1, 51 and 71 first.
-* RL-1 slips for workers who aren't employees, such as fishers, taxi drivers and barbers (`work`).
-* Employment codes 14 to 16 in box 29.
-* The pension you promised an employee in a defined benefit plan. Enter the `benefit` earned in the year. Past service
-  adjustments and specified multi-employer plans aren't covered.
+* RL-1 slips for agency workers (`work` 11). The guide doesn't mention them.
+* Employees in Quebec who work abroad and stay in the QPP.
+* The pension you promised an employee in a defined benefit plan. Enter the `benefit` earned in the year.
+* Past service adjustments for specified multi-employer plans, for years before 1995, and for money purchase plans (the
+  permitted corrective contribution). Work out first which part of an increase CRA lets you leave out.
 * QPP in the check of T4 slips. Revenu Québec reviews it.
 
 ## Not checked against a calculator
@@ -55,6 +55,14 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these
   EI from pays in Quebec.
 * **Workers who aren't employees.** We get the amounts in CRA's examples for fishers, barbers and taxi drivers. CRA's example of
   a fisher alone has code 78 and its rule has code 80, so we give 80 and you can add 78. CRA doesn't say how to round.
+* **RL-1 slips for drivers, barbers and fishers.** The guide wants one for fees that had Quebec tax withheld, and for all
+  commissions. It says nothing about EI or QPIP on that slip, so we show what you withheld, as on the T4.
+* **The clergy residence deduction.** We follow form T1223, and get the tax and CPP income in CRA's examples. The form doesn't say
+  how to round.
+* **Past service adjustments.** We get the amounts in the examples of CRA's guide T4104 that we tried. It doesn't say how to
+  round, so we round each year's credit to the dollar, as the examples do.
+* **The labour standards contribution for 2024.** We don't have that year's form. We use $94,000 as the most for one employee,
+  which is the workers' compensation maximum. The two are the same in 2025, 2026 and 2027.
 * **The T4 Summary.** The employer's CPP is the employees' total, and its EI is their total times its multiple. CRA's page
   says only "your share" for CPP.
 * **The pension adjustment.** We get the amounts in the examples of CRA's guide T4084 that we tried. The guide says to divide
@@ -88,6 +96,11 @@ The proofs about take-home pay in `Slow.lean` cover Ontario and British Columbia
   a construction or parity committee. It also adds pay in lieu of notice.
 * **Give `dental` on every T4 request.** It fills box 45, which CRA let employers leave blank only for 2023 and 2024, and only
   for code 1. The oracle leaves the box out without it.
+* **Take the clergy residence deduction off before you withhold.** If you provide the home, leave the benefit out of `I` and
+  `PI` on each pay. If the employee owns or rents it, you need CRA's letter of authority: enter its yearly amount as `F1`, and
+  take each pay's share off `PI`. On the T4, `I` still has the benefit or allowance, and EI isn't reduced.
+* **A past service adjustment doesn't go in box 52.** The plan's administrator reports it on a T215 slip or form T1004. CRA's
+  guide says one under $50 doesn't have to be reported.
 * **Line 19 of the T4 Summary can be a few cents off what you paid.** It is worked out once for the year, and each pay's EI
   is rounded.
 * **Compare the pension adjustment with the year's limits.** We don't. CRA can revoke the registration of a plan that goes

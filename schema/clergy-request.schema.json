@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Clergy residence deduction request",
+  "description": "One employee's year, for form T1223. What is refused is in `vectors/clergy-errors.jsonl`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "income",
+    "months"
+  ],
+  "properties": {
+    "income": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 1: income from the employment, with any housing benefit or allowance. Cents."
+    },
+    "months": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12,
+      "description": "Line 3: months in the employment."
+    },
+    "cost": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 6: rent or fair rental value, with utilities, of a home that the employee rents or owns. Cents."
+    },
+    "claimed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 7: other amounts claimed for the same home. Cents."
+    },
+    "provided": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The benefit, if the employer provides the home. Part of `income`. Cents."
+    }
+  }
+}

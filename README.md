@@ -71,6 +71,9 @@ For the employer's T4 Summary, give the totals of the slips to `oracle t4-summar
 With pays in Quebec you also get the RL-1 slip, as `rl1`. For the employer's RL-1 summary, give the totals of the slips to
 `oracle rl1-summary`.
 
+`oracle clergy` works out the clergy residence deduction, and `oracle pspa` the past service pension adjustment of a defined
+benefit plan.
+
 ## Coverage
 
 | | |
@@ -79,6 +82,7 @@ With pays in Quebec you also get the RL-1 slip, as `rl1`. For the employer's RL-
 | Situations | Year-to-date maximums, part-year CPP, exemptions from CPP, EI or QPIP, moves between Quebec and another province |
 | Territories | The 2% payroll tax that employees in the Northwest Territories and Nunavut pay |
 | Year-end | T4 slips from a year of pays, with the pension adjustment, the T4 Summary, RL-1 slips and the RL-1 summary, and CRA's review of their CPP and EI (PIER) |
+| Other | The clergy residence deduction and past service pension adjustments |
 | Employer | CPP, QPP, EI, QPIP, Quebec's health services fund, workers' compensation premiums, and the yearly payroll taxes of Ontario, British Columbia, Manitoba, and Newfoundland and Labrador |
 
 It doesn't cover the clergy housing deduction. You decide which benefits are taxable, and you supply the

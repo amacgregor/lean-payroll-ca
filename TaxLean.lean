@@ -26,6 +26,8 @@ import TaxLean.PayrollTax
 import TaxLean.Pension
 import TaxLean.Pier
 import TaxLean.RL1
+import TaxLean.Clergy
+import TaxLean.Pspa
 import TaxLean.SelfEmployed
 import TaxLean.T4
 import TaxLean.Editions.Transfer
