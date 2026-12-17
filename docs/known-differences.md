@@ -1,54 +1,41 @@
 # Limits
 
-What the rules do not cover, and what could not be checked. Where the calculators
-and the published formulas disagree is in [disagreements.md](disagreements.md). PDOC is
-CRA's Payroll Deductions Online Calculator. WebRAS is Revenu Québec's calculator. T4127
-and TP-1015.F are the published formulas.
+For the places where the calculators and the published formulas give different amounts, see
+[disagreements.md](disagreements.md).
 
 ## Not covered
 
 * The clergy housing deduction.
-* The exemptions from the health services fund for agriculture, forestry and
-  fishing.
+* Health services fund exemptions for agriculture, forestry and fishing.
 * Payroll taxes of other provinces, such as Ontario's Employer Health Tax.
-* Which benefit is taxable, pensionable or insurable. You give those parts of the pay (`I`, `PI`
-  and `IE`), from CRA's benefits chart.
+* Deciding which benefits are taxable, pensionable or insurable. Use CRA's benefits chart and enter the parts as
+  `I`, `PI` and `IE`.
 
-## Rules that no calculator checks
+## Not checked against a calculator
 
-* PDOC has no fields for labour-sponsored fund credits (`LCF`, `LCP`) and does
-  not have Option 2, the method for pay that varies. Those rules follow the
-  T4127 text only. T4127 does not say how to round Option 2, so the rules round
-  as in Option 1.
-* The basic personal amounts that depend on income (`BPAF`, Manitoba's
-  `BPAMB`, Yukon's `BPAYT`, Nova Scotia's until June 2025) follow the T4127 text
-  only (`TaxLean/Rules/Claims.lean`). PDOC uses the claim amount typed in
-  and does not apply them, so they are not checked against PDOC. T4127 does not
-  say which income to use for them when a bonus is paid, so the oracle refuses
-  `formulaClaims` with a bonus.
-* An employee who is exempt from CPP or EI gets no credit for that plan, as in
-  PDOC. PDOC has no field for contributions from before an exemption started,
-  so an exemption that starts during the year was not checked.
-* WebRAS has no field for income on a reserve. The one result for it was
-  entered as another deduction that is not pensionable.
-* Quebec income tax on a retroactive increase is the same as on a bonus. It
-  has not been checked in WebRAS as a separate case.
-* The take-home proofs in `Slow.lean` cover Ontario and British Columbia
-  for some editions only.
+PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these against either, or only in part:
 
-## Choices to know about
+* **Pay that varies (T4127 Option 2).** PDOC doesn't have it. T4127 doesn't say how to round it, so we round as in Option 1.
+* **Labour-sponsored fund credits** (`LCF`, `LCP`). PDOC has no field for them.
+* **Basic personal amounts that depend on income**, which are `BPAF`, Manitoba's `BPAMB`, Yukon's `BPAYT` and Nova Scotia's
+  until June 2025. PDOC uses the claim amount you type. T4127 doesn't say which income to use when there is a bonus, so
+  `formulaClaims` with a bonus is refused.
+* **A CPP or EI exemption that starts during the year.** PDOC has no field for the contributions from before it. An exempt
+  employee gets no credit for that plan, as in PDOC.
+* **Quebec tax on income on a reserve.** WebRAS has no field for it. We entered the one case as another deduction that
+  isn't pensionable.
+* **Quebec tax on a retroactive increase.** We treat it as a bonus and didn't try it separately in WebRAS.
+* **Quebec tax in 2024 and 2025.** WebRAS no longer offers those years, so we used the guides' worked examples.
 
-* With no regular pay in the period, T4127 says to use the most recent regular pay to work out the
-  tax on a bonus. The rules do not do this: with `I` of 0 they tax the bonus as the only income,
-  which withholds too little.
-* `K3` and `K3P` are amounts of tax credit, as in PDOC. For an amount of
-  medical expenses or donations, work out the credit first.
-* Employer EI is the employee's rounded premium times 1.4, rounded, as in PDOC. Over a year
-  the total can differ by a few cents from the maximum employer premium that T4127 prints.
-* TP-1015.F says that a benefit not paid in cash is usually not eligible for QPIP, even when it
-  is insurable. Give `IP` to leave it out.
-* To copy PDOC, the settings in `CalculatorRules` were fitted to its results and
-  changed in January 2025, July 2025 and January 2026. A new edition needs new PDOC results before
-  `"rules": "pdoc"` can be trusted for it. The published rules do not depend on them.
-* WebRAS no longer offers 2024 or 2025. Those years are checked against the guides' worked
-  examples only.
+The proofs about take-home pay in `Slow.lean` cover Ontario and British Columbia only, for some editions.
+
+## Before you use it
+
+* **A bonus with no regular pay withholds too little.** T4127 says to use the most recent regular pay. The rules don't,
+  and with `I` of 0 they tax the bonus as the only income.
+* **`K3` and `K3P` are credits, not expenses.** Work out the credit on medical expenses or donations first.
+* **Employer EI can be a few cents off T4127's yearly maximum.** It is the employee's rounded premium times 1.4, rounded,
+  as in PDOC.
+* **A benefit not paid in cash usually isn't eligible for QPIP**, even if it is insurable. Enter `IP` to leave it out.
+* **`"rules": "pdoc"` needs new PDOC results for each edition.** Its settings (`CalculatorRules`) were fitted to PDOC's
+  results, and changed in January 2025, July 2025 and January 2026. The published rules don't use them.

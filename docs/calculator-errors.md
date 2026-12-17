@@ -1,18 +1,13 @@
 # Calculator errors to report
 
-Errors in the government calculators, with what is needed to report each one. **Nothing has
-been filed, and no agency has confirmed any of them.**
+**We haven't filed any of these, and neither agency has confirmed them.**
 
-This is the short list from [disagreements.md](disagreements.md): only where the published text is
-clear and the calculator does something else. Where the calculator uses another method that
-may be on purpose, such as for retroactive pay, it is not here.
+PDOC is CRA's calculator and WebRAS is Revenu Québec's. An error is listed here only if the published text is clear.
+Differences that may be on purpose are in [disagreements.md](disagreements.md).
 
-* **PDOC** is CRA's Payroll Deductions Online Calculator. Results are from version 2026-12-03 or
-  recorded on 2026-12-17.
-* **WebRAS** is Revenu Québec's calculator. Its results were entered by hand.
-* Quotes are from T4127, 124th edition (January 2027), and TP-1015.F (January 2027), unless noted.
-* Every example has the basic claim amounts and 12 pensionable months. The pay date is January 15, 2027,
-  unless noted.
+Unless noted, each example uses the basic claim amounts, 12 pensionable months and a pay date of January 15, 2027, and
+quotes are from T4127's 124th edition and TP-1015.F, both for January 2027. PDOC results are from version 2026-12-03 or
+recorded on 2026-12-17. We entered the WebRAS cases by hand.
 
 | # | Agency | Error | Effect | Ready | Filed |
 |---|---|---|---|---|---|
@@ -28,7 +23,7 @@ may be on purpose, such as for retroactive pay, it is not here.
 | 10 | Revenu Québec | No tax on a small lump sum | $35.00 too little tax | Yes | |
 | 11 | CRA | Quebec-only benefits left out of the QPP credit | Up to $8.21 too much tax | No | |
 
-The effect is for the example, not the largest possible.
+The effect is the example's. Other pays can be further off.
 
 ## For CRA (PDOC)
 
@@ -168,8 +163,8 @@ The error was not seen in other editions.
 The rates table in chapter 8 of T4127 for January 2026 has a threshold of $142,520 and a constant
 of $6,464, marked "Updated May 2026". PDOC's results fit $142,250 and $6,460.
 
-For a pay date of July 15, 2026 the same entry gives $943.03. It looks as if the page was corrected in
-May and PDOC's January table was not.
+For a pay date of July 15, 2026 the same entry gives $943.03. CRA probably corrected the page in May and not
+PDOC's January table.
 
 ## For Revenu Québec (WebRAS)
 
@@ -192,14 +187,14 @@ The total here is 52 × $250.00 + $500.00 = $13,500.00, and 7% of $500.00 is $35
 ### 11. Quebec-only benefits left out of the QPP credit
 
 PDOC's federal tax on a bonus or an increase is higher than the rules give in three results with a benefit that is taxable
-in Quebec but not federally: by $1.51, $3.55 and $8.21. The cause was inferred. A
-simple entry ($2,000.00 biweekly, $500.00 benefit, $5,000.00 bonus) differs by one cent only. Before it is
-reported, it needs an entry that shows the cause as clearly as the others.
+in Quebec but not federally: by $1.51, $3.55 and $8.21. We inferred the cause. A simple
+entry ($2,000.00 biweekly, $500.00 benefit, $5,000.00 bonus) is only one cent off, so this needs a better example
+before we report it.
 
 ## Before filing
 
 1. Enter the example again. The calculators change, usually in January and July.
-2. Write the version that the calculator shows, and the date.
-3. Put the date and any reference number in the *Filed* column. Add the agency's answer under the entry.
-4. If the agency says that the calculator is right, move the entry to `disagreements.md` with the reason,
-   and correct the rule if the text was misread.
+2. Write down the date and the version that the calculator shows.
+3. Put the filing date and any reference number in the *Filed* column, and the agency's answer under the entry.
+4. If the agency says the calculator is right, move the entry to `disagreements.md` with the reason. If we misread
+   the text, correct the rule.

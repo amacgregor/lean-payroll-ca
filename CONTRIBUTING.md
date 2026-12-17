@@ -1,21 +1,14 @@
 # Contributing
 
-[Maintaining the rules](docs/maintaining.md) explains the files, and how to add an edition or a province rule.
+The published formulas decide every rule. When CRA's or Revenu Québec's calculator gives another amount, we
+[record the difference](docs/maintaining.md#when-a-calculator-disagrees) and keep the rule.
 
-## What decides a rule
-
-The published formulas do. If CRA's or Revenu Québec's calculator gives another result, the rule does
-not change. The calculator's behaviour goes behind a switch in `Quirks`, and
-[disagreements.md](docs/disagreements.md) describes it. A result that looks like a calculator error also goes in
-[calculator-errors.md](docs/calculator-errors.md).
-
-A pull request that changes a rule needs the passage in T4127 or TP-1015.F that supports it, with the edition and the
-chapter or section.
+To change a rule, quote the passage in T4127 or TP-1015.F, with the edition and the chapter or section.
 
 ## Reporting a wrong amount
 
-Open an issue with the request as JSON, the result you got, the result you expected, and where the expected one
-comes from. Change the amounts if they come from a real person's pay.
+Open an issue with the request as JSON, the result you got, the result you expected, and its source. Don't post a
+real person's pay. Change the amounts first.
 
 ## Before you open a pull request
 
@@ -29,10 +22,9 @@ python3 scripts/test_oracle.py
 uv run --no-project --with jsonschema python scripts/check_schemas.py
 ```
 
-Commit the generated files with your change. CI runs the same checks and fails if a generated file is
-out of date. Proofs must not use `sorry` or `native_decide`.
+Commit the generated files. CI fails if one is out of date, or if a proof uses `sorry` or `native_decide`.
 
-## Calculators
+## Running the calculators
 
-`scripts/pdoc_run.mjs` runs CRA's calculator. Keep the pause between cases, and run one session at a time. Do not
-script Revenu Québec's WebRAS, because the site does not allow automated access. Enter those cases by hand.
+Run one PDOC session at a time with `scripts/pdoc_run.mjs`, and keep the pause between cases. Never script
+WebRAS. Revenu Québec doesn't allow it, so enter those cases by hand.

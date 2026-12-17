@@ -1,40 +1,30 @@
 # Where the calculators and the published formulas disagree
 
-The rules follow the published text: T4127 for CRA, and TP-1015.F for Revenu Québec.
-This page lists every place where a government calculator gives another answer. PDOC
-is CRA's Payroll Deductions Online Calculator. WebRAS is Revenu Québec's calculator.
+PDOC is CRA's calculator and WebRAS is Revenu Québec's. The rules follow T4127 and TP-1015.F, so each difference
+is a switch in `Quirks` (`TaxLean/Params.lean`) that is off by default. Turn one on by name:
 
-Each entry has the name of a switch in `Quirks` (`TaxLean/Params.lean`). All switches
-are off by default. To see what one does, give its name to the oracle:
+```sh
+echo '{"edition":"2027-01","province":"ON","P":52,"I":6730,"B":1000000,"rules":["noBonusCppUnderExemption"]}' | .lake/build/bin/oracle
+```
 
-    echo '{"edition":"2027-01","province":"ON","P":52,"I":6730,"B":1000000,"rules":["noBonusCppUnderExemption"]}' | .lake/build/bin/oracle
-
-`"rules": "pdoc"` and `"rules": "webras"` turn on everything that one calculator does.
+`"rules": "pdoc"` or `"rules": "webras"` turns on all of one calculator's.
 
 ## How often it matters
 
-| | Recorded results | Same as the published rules | Same with the switches on |
-|---|---:|---:|---:|
-| PDOC | 3,868 | 2,839 | 3,868 |
-| WebRAS | 89 | 47 | 89 |
+PDOC differs from the formulas in 1,029 of 3,868 recorded results, by one cent in 227 and by more than $10 in 452.
+WebRAS differs in 42 of 89. These aren't rates for real payrolls. We chose most cases to find differences, at annual
+maximums, with bonuses or after a move.
 
-Of the 1,029 PDOC results that are not the published ones, 227 differ by one cent and
-452 by more than $10. These are not rates for real payrolls: most of the cases were
-chosen to find disagreements, at annual maximums, with bonuses or after a move.
+For regular pay well below the annual maximums, with no bonus or move, only these apply: `oneCent`, `qppToZero`,
+`peiThreshold`, `wholePay`, `bcReductionBeforeHD`, and in 2024 `creditByEarnings` if the employee's pay went down.
 
-For regular pay with no bonus and no move, while contributions are well below the annual
-maximum, only these matter: `oneCent`, `qppToZero`, `peiThreshold`, `wholePay`,
-`bcReductionBeforeHD`, and in 2024 `creditByEarnings` for an employee whose pay went down.
-
-In the tables, *Cases* is how many recorded results the switch changes and *Largest* is
-its largest effect on one amount in them. A case can have more than one switch.
-`vectors/disagreements.json` has the same numbers, with an input for each switch.
+In the tables, *Cases* counts the recorded results that a switch changes, and *Largest* is its largest effect on one
+amount. `vectors/disagreements.json` has an example input for each.
 
 ## Probably calculator errors
 
-The published text is clear, and the calculator does something else. Nobody at CRA or
-Revenu Québec has confirmed any of these. [calculator-errors.md](calculator-errors.md) has what is
-needed to report them.
+The text is clear and the calculator does something else. Neither agency has confirmed any of these. The
+[reports](calculator-errors.md) have quotes and steps to reproduce them.
 
 | Switch | Calculator | Cases | Largest |
 |---|---|---:|---:|
@@ -74,9 +64,8 @@ not pensionable, such as income on a reserve, in these places:
 * the division of `F5` between the pay and the bonus
 * the year's CPP for a commission
 
-For example, take biweekly pay near the 2024 ceiling in Quebec, with $2,607.32 of ordinary pay and
-$2,482.35 that is not pensionable. T4127 gives a second contribution of $104.29 and PDOC
-gives $188.00.
+For biweekly pay near the 2024 ceiling in Quebec, with $2,607.32 of ordinary pay and $2,482.35 that is not
+pensionable, T4127 gives $104.29 of QPP2 and PDOC gives $188.00.
 
 To copy PDOC here, give `GROSS` (and `GROSS1` for a commission).
 
@@ -104,7 +93,7 @@ gives $0.00.
 
 ## A different method
 
-The text describes one method and the calculator uses another. It may be on purpose.
+The calculator uses another method than the text, maybe on purpose.
 
 | Switch | Calculator | Cases | Largest |
 |---|---|---:|---:|
@@ -122,18 +111,18 @@ T4127 taxes a retroactive increase like a bonus, and has a worked example of it.
 the increase by the pay periods that it is for, finds the tax on one period's share, and
 multiplies by the number of periods.
 
-Take pay of $2,951.49 twice a month in Yukon, and an increase of $28,124.19 for 3
-periods, in 2027. T4127 gives $5,669.09 of federal tax on the increase. PDOC gives $7,427.77.
+For pay of $2,951.49 twice a month in Yukon and an increase of $28,124.19 for 3 periods in 2027, T4127 gives
+$5,669.09 of federal tax on the increase and PDOC gives $7,427.77.
 
 ### bonusStepCredit
 
 In T4127 the CPP and EI credits for the tax on a bonus are at the annual maximum when the
 contributions reach it. From 2025 they are also never based on less than the contributions
-so far. PDOC has other rules in the two steps for a bonus, and they change from edition to
-edition (`CalculatorRules`).
+so far. PDOC's limits in the two steps for a bonus are different, and change between editions
+(`CalculatorRules`).
 
-Take pay of $435.26 twice a month in Alberta in January 2025, with a $14,926.27 bonus and
-$3,245.09 of CPP so far. T4127 gives $546.36 of federal tax on the bonus. PDOC gives $887.36.
+For pay of $435.26 twice a month in Alberta in January 2025, with a $14,926.27 bonus and $3,245.09 of CPP so far,
+T4127 gives $546.36 of federal tax on the bonus and PDOC gives $887.36.
 
 ### commissionCredit
 
@@ -156,16 +145,16 @@ their maximum. From 2025 it also recommends using at least the contributions so 
 In PDOC, from 2025, the credits go to the maximum when the year's *earnings* reach the ceiling.
 For 2024 PDOC does not have that rule, but it already uses at least the contributions so far.
 
-One part of this looks like an error. In January 2027, when insurable earnings land on exactly the
+One case looks like an error. In January 2027, when insurable earnings land on exactly the
 ceiling, PDOC leaves this pay's premium out of the credit. One cent more or less of pay
 changes the tax by $2.61. `ei_ceiling_anomaly` in `TaxLean/Editions/Jan2027/Findings.lean`
-proves it, and `no_ei_ceiling_anomaly` proves that the published rules do not do it.
+proves it, and `no_ei_ceiling_anomaly` proves that the published rules don't have the jump.
 
 ### moveCredit
 
 After a move, T4127's limit on the CPP credit counts both plans (`K2R`, `K2RQ`). PDOC uses the
-present plan's own maximum in two cases, which are the tax on a bonus or an increase, and any
-pay after earnings had reached the ceiling.
+present plan's own maximum for the tax on a bonus or an increase, and for any pay after earnings
+reached the ceiling.
 
 ### commissionCsa
 
@@ -186,19 +175,19 @@ with form TP-1015.R.13.1-V, WebRAS works it out on the commission after the form
 `oneCent` and `qppToZero` also decide whether PDOC sees the regular pay as under the exemption. So with
 `noBonusCppUnderExemption` one cent can decide all the CPP on a bonus.
 
-## An amount
+## A wrong threshold
 
 ### peiThreshold
 
 T4127 for January 2026 prints $142,520 as Prince Edward Island's fifth threshold, with
 a constant of $6,464. PDOC's results fit $142,250 and $6,460. For a July 2026 pay date PDOC uses T4127's
-numbers. The page was marked as updated in May 2026, so PDOC's January table was probably not
-corrected with it. It changed 7 results, by up to $0.47.
+numbers. T4127's page was updated in May 2026, and PDOC's January table probably wasn't. This changes 7 results, by
+up to $0.47.
 
-## Not copied
+## Not explained
 
-23 PDOC results match neither the published rules nor `"rules": "pdoc"`. They have a
-`knownDifference` note in `pdoc/` and are in no test.
+23 PDOC results match neither the published rules nor `"rules": "pdoc"`. They have a `knownDifference` note in
+`pdoc/`, and the tests skip them.
 
 * **Tips in Quebec (5 results, up to $292.31).** PDOC leaves tips out of the year's income when
   it works out the tax on a bonus or an increase. This looks like an error.
@@ -206,9 +195,9 @@ corrected with it. It changed 7 results, by up to $0.47.
   for the tax on a bonus or an increase. This looks like an error.
 * **One cent over the CPP maximum (3 results).** In January 2026, when a bonus reaches the
   maximum, PDOC sometimes deducts one cent more than it.
-* **A cent or two of tax on a bonus or an increase (12 results).** The cause is not known.
+* **A cent or two of tax on a bonus or an increase (12 results).** We don't know why.
 
-## Where the text needed a decision
+## Where the text is unclear
 
 * T4127 recommends a credit on the greater of `P × C × (base rate ÷ total rate)` and `D`. `D` is all
   the CPP, and the first amount is only the base part. The rules use the base part

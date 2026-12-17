@@ -1,12 +1,12 @@
 # Sources
 
-The documents that the amounts and formulas were taken from. They belong to CRA and Revenu Québec and are
-not in this repository. If you keep copies, put them in `spec/`, which git ignores.
+The guides belong to CRA and Revenu Québec and aren't in this repository. Git ignores `spec/`, so you can keep copies
+there.
 
 ## T4127, Payroll Deductions Formulas (CRA)
 
-CRA publishes these as web pages. The checksum is of the text that `scripts/fetch_text.mjs` saved, so it
-changes if CRA edits the page or its layout. CRA does edit pages. The 122nd edition is marked as revised in May 2026.
+These are web pages, and CRA edits them. It revised the 122nd edition in May 2026, for example. The checksums are
+of the text that `scripts/fetch_text.mjs` saves, so a change of layout also changes them.
 
 | Edition | In force from | Revision |
 |---|---|---|
@@ -17,8 +17,7 @@ changes if CRA edits the page or its layout. CRA does edit pages. The 122nd edit
 | [123rd](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas/t4127-jul-123rd-edition-effective-july-1-2026/t4127-jul-payroll-deductions-formulas.html) | July 1, 2026 | 26/06 |
 | [124th](https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html) | January 1, 2027 | 26/11 |
 
-The address of the 124th edition is CRA's page for the current January edition, so a later one will replace
-it there.
+The link for the 124th edition is CRA's page for the current January edition, so the next one will replace it.
 
 ```text
 44ba2c774eb946708c54b0c3ccbe863de5a26fda82ca00c19711fd14e2256705  t4127-2024-01.txt
@@ -31,8 +30,7 @@ bbf0eb9b16b4fc6a91bd47fd7cee6c082cef3ee677d690bf1d8c32a6b278f450  t4127-2027.txt
 
 ## TP-1015.F-V, Formulas to Calculate Source Deductions and Contributions (Revenu Québec)
 
-Revenu Québec publishes these as PDF files, for 2024-01, 2025-01, 2026-01 and 2027-01. Its site refuses
-automated downloads, so save them by hand from the
+Revenu Québec's site refuses automated downloads. Save the PDF files by hand from the
 [current](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/tp-1015-f-v/) and
 [previous](https://www.revenuquebec.ca/en/online-services/forms-and-publications/previous-details/tp-1015-f-v/)
 versions.

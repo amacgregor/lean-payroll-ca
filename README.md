@@ -3,40 +3,25 @@
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0-blue.svg)](lean-toolchain)
 
-Canadian payroll deductions as formal rules in [Lean 4](https://lean-lang.org/).
+Canadian payroll deductions in [Lean 4](https://lean-lang.org/). It calculates federal and provincial
+income tax, CPP, QPP, EI and QPIP for every province and territory, for pay dates from 2024 to 2027.
 
-Give it a pay, a province and a date. It returns income tax, CPP or QPP, EI and
-QPIP, with every step of the calculation. It covers every province and territory,
-for pay dates from January 2024.
+The rules are the formulas in CRA's T4127 and Revenu Québec's TP-1015.F. Neither agency publishes code for
+them, the documents leave some rounding open, and the official calculators sometimes give a different answer.
 
-The rules follow the formulas that CRA and Revenu Québec publish. Lean proves
-properties of them, such as that CPP never passes its yearly maximum. Scripts then
-compare the results to the cent with the two agencies' own calculators.
-
-## Why
-
-CRA and Revenu Québec publish payroll formulas as documents, with no reference
-implementation. The documents leave some rounding open, and the official
-calculators do not always follow them. Every payroll library has to work that out
-again.
-
-This project is meant to be the reference. Libraries in Ruby, Elixir, Rust, Go and
-other languages are planned, each tested against the results produced here. None of
-them exists yet.
+This repository is the reference for payroll libraries in Ruby, Elixir, Rust, Go and other languages. None of
+those is written yet.
 
 ## Quick start
 
-Install [elan](https://github.com/leanprover/elan), the Lean version manager. The
-project has no other dependencies. From the project folder, build the command-line
-program and give it a pay as JSON:
+Install [elan](https://github.com/leanprover/elan), then run this from the project folder:
 
 ```sh
 lake build oracle
 echo '{"edition":"2027-01","province":"ON","P":26,"I":300000}' | .lake/build/bin/oracle
 ```
 
-This is $3,000.00 every two weeks in Ontario. `I` is the pay in cents, and `P` is the
-number of pays in a year. The answer includes:
+That is $3,000.00 (`I`, in cents) paid 26 times a year (`P`) in Ontario. The result includes:
 
 | Field | Cents | Meaning |
 |---|---:|---|
@@ -48,16 +33,15 @@ number of pays in a year. The answer includes:
 | `netPay` | 227199 | Take-home pay |
 | `employerEI` | 6888 | The employer's EI |
 
-Other kinds of pay use the same request with more fields:
+Add fields for other kinds of pay:
 
 | Add | To get |
 |---|---|
 | `"B":100000` | A $1,000.00 bonus with the pay |
 | `"province":"QC"` | Quebec income tax, QPP and QPIP |
-| `"rules":"pdoc"` | What CRA's calculator gives, where it departs from the formulas |
+| `"rules":"pdoc"` | The answer CRA's calculator gives |
 
-Field names are the symbols in CRA's formulas. The top of
-[`Oracle.lean`](Oracle.lean) describes every field, and [`schema/`](schema) has them as JSON Schemas.
+Fields are named after the symbols in CRA's formulas. [`schema/`](schema) defines them all.
 
 ## Coverage
 
@@ -67,40 +51,38 @@ Field names are the symbols in CRA's formulas. The top of
 | Situations | Year-to-date maximums, part-year CPP, exemptions from CPP, EI or QPIP, moves between Quebec and another province |
 | Employer | CPP, QPP, EI, QPIP, Quebec's health services fund |
 
-It does not cover the clergy housing deduction or the payroll taxes of other
-provinces, such as Ontario's Employer Health Tax. It does not decide which
-benefits are taxable. [Limits](docs/known-differences.md) has the full list.
+It doesn't cover the clergy housing deduction or other provinces' payroll taxes, such as Ontario's Employer
+Health Tax. You decide which benefits are taxable. See [Limits](docs/known-differences.md).
 
-## How far to trust it
+## Checks
 
-Lean proves these for every possible input:
+Lean proves that, for every input:
 
-* CPP, EI and QPIP never pass their yearly maximum, over any sequence of regular
-  pays. A bonus cannot push them past it either.
+* CPP, EI and QPIP stay within their yearly maximums. For EI, this leaves out employees who moved to or
+  from Quebec during the year.
 * Tax is never negative.
-* CRA's shortcut formula stays within 50 cents a year of the tax that the brackets
-  give, before credits. Quebec's stays within a dollar.
+* Before credits, CRA's shortcut formula is within 50 cents a year of the tax from the brackets.
+  Quebec's is within a dollar.
 
-The proofs do not show that the rules are the law. For that, the results are
-compared with CRA's calculator (PDOC) and Revenu Québec's (WebRAS):
+A proof can't show that a formula was copied correctly from the document. For that, we ran the same pays
+through CRA's calculator (PDOC) and Revenu Québec's (WebRAS) and compared every amount to the cent:
 
-| Calculator | Recorded results | Match the published rules | Match with its departures copied |
+| Calculator | Pays compared | Same as the published formulas | Same after copying the calculator's differences |
 |---|---:|---:|---:|
 | PDOC | 3,868 | 2,839 | 3,868 |
 | WebRAS | 89 | 47 | 89 |
 
-The middle column is low because most cases were chosen to find disagreements. The
-calculators depart from the published formulas in 20 known ways, and
-[one page](docs/disagreements.md) describes them all. Ten look like mistakes
-and are [ready to report](docs/calculator-errors.md).
+We picked most of these pays to make the calculators disagree with the formulas, so don't read the
+table as an error rate. We found [20 differences](docs/disagreements.md), and
+[some look like calculator bugs](docs/calculator-errors.md). We haven't reported them yet.
 
-Another 23 PDOC results match neither column, and no test uses them. Fifteen are off by a
-cent or two. In the other eight, PDOC seems to leave an amount out of its own
-calculation.
+We left out 23 more PDOC results that we can't explain. Fifteen are off by a cent or two. In the other eight,
+PDOC seems to drop an amount from its own calculation.
 
-Some rounding was settled with the calculators' results, so a case unlike those
-tested could be off by a cent. No calculator has CRA's method for pay that varies,
-so those rules rest on the published text.
+Where the documents don't say how to round, we followed the calculators, so an unusual pay could be off
+by a cent. Neither calculator has CRA's method for pay that varies, so only the document backs those rules.
+
+`lake build` checks every proof and replays every recorded result in a few minutes.
 
 ## Documentation
 
@@ -113,12 +95,8 @@ so those rules rest on the published text.
 * [Sources](docs/sources.md)
 * [Contributing](CONTRIBUTING.md)
 
-To check every proof and replay every recorded result, run `lake build`. It takes a
-few minutes.
-
 ## Licence
 
-The code and documentation are under the [MIT licence](LICENSE). The published
-guides belong to CRA and Revenu Québec and are not included. [Sources](docs/sources.md) lists them.
+[MIT](LICENSE). The guides belong to CRA and Revenu Québec and [aren't included](docs/sources.md).
 
 This is not an official product of CRA or Revenu Québec, and it is not tax advice.
