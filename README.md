@@ -1,35 +1,44 @@
 # lean-payroll-ca
 
-Canadian payroll deductions, written as formal rules in [Lean 4](https://lean-lang.org/)
-and checked two ways: properties are proved, and results are compared to the cent
-with the government's own calculators. The rules follow the published formulas. Where
-a calculator does something else, that is [listed](docs/disagreements.md).
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0-blue.svg)](lean-toolchain)
+
+Canadian payroll deductions as formal rules in [Lean 4](https://lean-lang.org/).
 
 Give it a pay, a province and a date. It returns income tax, CPP or QPP, EI and
-QPIP, with every step of the calculation.
+QPIP, with every step of the calculation. It covers every province and territory,
+for pay dates from January 2024.
+
+The rules follow the formulas that CRA and Revenu Québec publish. Lean proves
+properties of them, such as that CPP never passes its yearly maximum. Scripts then
+compare the results to the cent with the two agencies' own calculators.
 
 ## Why
 
-CRA and Revenu Québec publish payroll formulas as documents. They do not publish
-a reference implementation, and the documents leave things out, mostly how to
-round between steps. Each payroll library has to work that out again.
+CRA and Revenu Québec publish payroll formulas as documents, with no reference
+implementation. The documents leave some rounding open, and the official
+calculators do not always follow them. Every payroll library has to work that out
+again.
 
-This project is meant to be that reference. The plan is to write libraries in
-Ruby, Elixir, Rust, Go and other languages, and to test each against the results
-produced here. None of those libraries exists yet.
+This project is meant to be the reference. Libraries in Ruby, Elixir, Rust, Go and
+other languages are planned, each tested against the results produced here. None of
+them exists yet.
 
-## Try it
+## Quick start
 
-You need [elan](https://github.com/leanprover/elan), which installs Lean. There
-are no other dependencies. `lean-toolchain` pins Lean 4.37.0.
+Install [elan](https://github.com/leanprover/elan), the Lean version manager. The
+project has no other dependencies. From the project folder, build the command-line
+program and give it a pay as JSON:
 
-    lake build oracle
-    echo '{"edition":"2027-01","province":"ON","P":26,"I":300000}' | .lake/build/bin/oracle
+```sh
+lake build oracle
+echo '{"edition":"2027-01","province":"ON","P":26,"I":300000}' | .lake/build/bin/oracle
+```
 
-This is $3,000.00 (`I`, in cents) every two weeks (`P`, 26 pays a year) in
-Ontario. The answer has these amounts and more than 20 others:
+This is $3,000.00 every two weeks in Ontario. `I` is the pay in cents, and `P` is the
+number of pays in a year. The answer includes:
 
-| Field | Cents | |
+| Field | Cents | Meaning |
 |---|---:|---|
 | `fedTax` | 33486 | Federal income tax |
 | `provTax` | 17919 | Ontario income tax |
@@ -39,31 +48,32 @@ Ontario. The answer has these amounts and more than 20 others:
 | `netPay` | 227199 | Take-home pay |
 | `employerEI` | 6888 | The employer's EI |
 
-One request covers any kind of pay: add `"B":100000` for a $1,000 bonus, or
-`"province":"QC"` for Quebec income tax, QPP and QPIP in the same fields. Add
-`"rules":"pdoc"` to get what CRA's calculator gives instead of the published formulas.
+Other kinds of pay use the same request with more fields:
 
-Field names are the symbols that CRA uses in its formulas. Every input is
-described at the top of [`Oracle.lean`](Oracle.lean).
+| Add | To get |
+|---|---|
+| `"B":100000` | A $1,000.00 bonus with the pay |
+| `"province":"QC"` | Quebec income tax, QPP and QPIP |
+| `"rules":"pdoc"` | What CRA's calculator gives, where it departs from the formulas |
 
-## What it covers
+Field names are the symbols in CRA's formulas. The top of
+[`Oracle.lean`](Oracle.lean) describes every field.
 
-* **Dates:** pay dates from January 2024, in six editions of CRA's formulas. The
-  latest is January 2027.
-* **Places:** every province and territory. Quebec includes Quebec income tax, QPP
-  and QPIP.
-* **Pay:** salary, bonuses, retroactive increases, commissions, pay that varies,
-  taxable benefits, pension income and income on a reserve.
-* **Situations:** year-to-date maximums, part-year CPP, exemptions from CPP, EI or
-  QPIP, and moves between Quebec and another province.
-* **Employer amounts:** CPP, QPP, EI, QPIP and Quebec's health services fund.
+## Coverage
 
-It does not cover the clergy housing deduction, other provinces' payroll taxes such
-as Ontario's Employer Health Tax, or which benefits are taxable.
+| | |
+|---|---|
+| Pay | Salary, bonuses, retroactive increases, commissions, pay that varies, taxable benefits, pension income, income on a reserve |
+| Situations | Year-to-date maximums, part-year CPP, exemptions from CPP, EI or QPIP, moves between Quebec and another province |
+| Employer | CPP, QPP, EI, QPIP, Quebec's health services fund |
+
+It does not cover the clergy housing deduction or the payroll taxes of other
+provinces, such as Ontario's Employer Health Tax. It does not decide which
+benefits are taxable. [Limits](docs/known-differences.md) has the full list.
 
 ## How far to trust it
 
-**Proved, for every possible input:**
+Lean proves these for every possible input:
 
 * CPP, EI and QPIP never pass their yearly maximum, over any sequence of regular
   pays. A bonus cannot push them past it either.
@@ -71,39 +81,42 @@ as Ontario's Employer Health Tax, or which benefits are taxable.
 * CRA's shortcut formula stays within 50 cents a year of the tax that the brackets
   give, before credits. Quebec's stays within a dollar.
 
-**Compared with the official calculators:**
+The proofs do not show that the rules are the law. For that, the results are
+compared with CRA's calculator (PDOC) and Revenu Québec's (WebRAS):
 
-| Calculator | Recorded results | Published rules match | Match with the calculator's departures |
+| Calculator | Recorded results | Match the published rules | Match with its departures copied |
 |---|---:|---:|---:|
-| CRA's PDOC | 3,868 | 2,839 | 3,868 |
-| Revenu Québec's WebRAS | 89 | 47 | 89 |
+| PDOC | 3,868 | 2,839 | 3,868 |
+| WebRAS | 89 | 47 | 89 |
 
-Most of these cases were chosen to find disagreements. Every mismatch is explained by one or more of
-20 named departures, such as PDOC taking no CPP from a bonus when the regular pay is
-under the exemption. [Where the calculators disagree](docs/disagreements.md) describes each one, and
-[Calculator errors to report](docs/calculator-errors.md) has those that look like mistakes.
+The middle column is low because most cases were chosen to find disagreements. The
+calculators depart from the published formulas in 20 known ways, and
+[one page](docs/disagreements.md) describes them all. Ten look like mistakes
+and are [ready to report](docs/calculator-errors.md).
 
-Another 23 PDOC results match neither: 15 differ by a cent or two, and in 8 PDOC appears
-to leave an amount out of its own calculation.
+Another 23 PDOC results match neither column, and no test uses them. Fifteen are off by a
+cent or two. In the other eight, PDOC seems to leave an amount out of its own
+calculation.
 
-**What this does not mean:** the proofs do not show that the rules are the law. They
-show that the rules have the properties above. The formulas leave some rounding open, and
-that was settled with the calculators' results, so a case unlike those tested could still
-be off by a cent. Some rules, such as CRA's method for pay that varies, are in no calculator
-and follow the published text only.
+Some rounding was settled with the calculators' results, so a case unlike those
+tested could be off by a cent. No calculator has CRA's method for pay that varies,
+so those rules rest on the published text.
 
-[Limits](docs/known-differences.md) has what is not covered and what no calculator can
-check.
+## Documentation
+
+* [Writing a library in another language](docs/writing-a-library.md)
+* [Where the calculators disagree with the formulas](docs/disagreements.md)
+* [Calculator errors to report](docs/calculator-errors.md)
+* [Limits](docs/known-differences.md)
+* [Maintaining the rules and adding an edition](docs/maintaining.md)
+* [Scripts](scripts/README.md)
+
+To check every proof and replay every recorded result, run `lake build`. It takes a
+few minutes.
+
+## Licence
+
+The code and documentation are under the [MIT licence](LICENSE). The guides in `spec/`
+belong to CRA and Revenu Québec, and the MIT licence does not cover them.
 
 This is not an official product of CRA or Revenu Québec, and it is not tax advice.
-
-## More
-
-* [Writing a library in another language](docs/writing-a-library.md): the test
-  vectors and what to port.
-* [Maintaining the rules](docs/maintaining.md): the files, what each check covers, and
-  how to add a new edition.
-* [Scripts](scripts/README.md): running the calculators and generating the tests.
-
-To check every proof and every recorded result, run `lake build`. It takes a few
-minutes.

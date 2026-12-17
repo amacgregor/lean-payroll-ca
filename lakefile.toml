@@ -1,4 +1,5 @@
 name = "TaxLean"
+license = "MIT"
 defaultTargets = ["TaxLean"]
 
 [[lean_lib]]
