@@ -89,3 +89,14 @@
 {"input": {"edition": "2027-01", "province": 5, "P": 26, "I": 200000}, "error": "province must be a string"}
 {"input": {"date": [2027, 1], "province": "ON", "P": 26, "I": 200000}, "error": "date must be [year, month, day]"}
 {"input": {"edition": "2027-01", "province": "NU", "P": 26, "I": 200000, "PTPAY": -1}, "error": "PTPAY must not be negative"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 0, "B": 100000}, "error": "with I of 0 give LASTI, the most recent regular pay, or 0 if there was none"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "B": 100000, "LASTI": 200000}, "error": "LASTI needs I of 0, with B or RETRO"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "LASTI": 200000}, "error": "LASTI needs I of 0, with B or RETRO"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 0, "B": 100000, "LASTI": 200000, "rules": "pdoc"}, "error": "LASTI is not in either calculator"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 0, "B": 100000, "LASTI": -1}, "error": "LASTI must not be negative"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "HSFEXEMPT": "half"}, "error": "HSFEXEMPT needs HSFPAYROLL"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "HSFPAYROLL": 5, "HSFEXEMPT": "some"}, "error": "HSFEXEMPT must be none, half or full"}
+{"input": {"edition": "2025-01", "province": "QC", "P": 26, "I": 200000, "HSFPAYROLL": 5, "HSFEXEMPT": "full"}, "error": "HSFEXEMPT is for 2026 and 2027 only"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "WCBPAY": 5}, "error": "WCBPAY needs WCBRATE"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "WCBRATE": -5}, "error": "WCBRATE must not be negative"}
+{"input": {"edition": "2027-01", "province": "SK", "P": 26, "I": 200000, "WCBRATE": 1300}, "error": "no maximum on file for workers' compensation there in that year: give WCBMAX"}

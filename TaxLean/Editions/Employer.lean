@@ -1,4 +1,5 @@
 import TaxLean.Rules.Employer
+import TaxLean.Rules.WorkersComp
 import TaxLean.Editions
 
 /-! # Employer amounts are consistent in every edition -/
@@ -26,5 +27,9 @@ theorem verified_jul2025 : Verified jul2025 := by verify_employer jul2025
 theorem verified_jan2026 : Verified jan2026 := by verify_employer jan2026
 theorem verified_jul2026 : Verified jul2026 := by verify_employer jul2026
 theorem verified_jan2027 : Verified jan2027 := by verify_employer jan2027
+
+/-- Quebec's maximum for workers' compensation is the QPIP maximum of TP-1015.F. -/
+theorem wcb_is_qpip : ∀ e ∈ editions,
+    WorkersComp.maximum e.effective.year none = some e.quebec.qpipMaxInsurable := by decide
 
 end TaxLean.Employer

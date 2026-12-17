@@ -13,14 +13,15 @@ line has:
   departures  only if `pdoc` is not the same as `expected`: why, by the names in
               docs/disagreements.md
 
-"PM", "N", "P", "n", "RETRON" and "DEPENDANTS" are counts, and "ER" and "COMPCT" are in
-parts per 10,000; everything else is cents.
+"PM", "N", "P", "n", "RETRON" and "DEPENDANTS" are counts, "ER" and "COMPCT" are in
+parts per 10,000, and "WCBRATE" is in parts per 100,000; everything else is cents.
 
 It runs every case twice: with "rules": "pdoc", which must give PDOC's result to the
 cent, and by the published rules, for `expected`.
 
 vectors/quebec-webras.jsonl is the same for Revenu Québec's calculator, with `webras`.
-vectors/formula-claims.jsonl, t4127-only.jsonl and quebec-rules.jsonl have cases that no
+vectors/formula-claims.jsonl, t4127-only.jsonl, quebec-rules.jsonl, lump-alone.jsonl and
+employer.jsonl have cases that no
 calculator was asked, with `expected` only. vectors/amounts.json has every edition's
 amounts, vectors/summary.json the number of cases in each file, and
 vectors/disagreements.json how often and by how much each departure matters.
@@ -298,6 +299,52 @@ with open(out / "quebec-rules.jsonl", "w") as fh:
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
 print("quebec-rules", len(xs), "vectors")
 summary["quebec-rules.jsonl"] = {"checked against": None, "cases": len(xs)}
+# A lump sum with no regular pay: the tax on it uses the most recent pay.
+rng = random.Random(2032)
+xs = []
+for e in amounts:
+    for prov in ("AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "SK", "YT", "QC"):
+        for i in range(4):
+            P = rng.choice([12, 24, 26, 52])
+            last = [0, rng.randint(2500000, 7000000), rng.randint(7000000, 12000000), rng.randint(12000000, 30000000)][i] // P
+            paid = rng.randint(0, P - 1)
+            x = {"edition": e["edition"], "province": prov, "P": P, "I": 0, "LASTI": last, "RETRO" if i == 2 else "B": rng.randint(20000, 3000000),
+                 "PIYTD": paid * last, "IEYTD": paid * last}
+            if i == 3: x.update(B1=300000, F4=20000, F5BYTD=3000, F3=10000)
+            if prov == "QC" and i: x.update(PR=P - paid, G1=paid * last)
+            xs.append(x)
+with open(out / "lump-alone.jsonl", "w") as fh:
+    for x, o in zip(xs, run(xs)):
+        fh.write(json.dumps({"input": x, "expected": o}) + "\n")
+print("lump-alone", len(xs), "vectors")
+summary["lump-alone.jsonl"] = {"checked against": None, "cases": len(xs)}
+
+# What employers pay: workers' compensation on both sides of the maximum, and the health
+# services fund with its exemption.
+rng = random.Random(2033)
+xs = []
+table = {y["year"]: y for y in json.loads((out / "amounts.json").read_text())["workersComp"]}
+for e in amounts:
+    for prov, top in table[int(e["edition"][:4])].items():
+        if prov == "year":
+            continue
+        own_max = {} if top else {"WCBMAX": 11000000}
+        top = top or own_max["WCBMAX"]
+        pay = rng.randint(200000, 900000)
+        for ytd in (0, top - pay - 1, top - pay, top - pay + 1, top - 1, top, top + 500):
+            xs.append({"edition": e["edition"], "province": prov, "P": 26, "I": pay, "WCBRATE": rng.randint(10, 1500) * 10, "WCBYTD": ytd, **own_max})
+        xs.append({"edition": e["edition"], "province": prov, "P": 12, "I": pay, "B": 250000, "WCBRATE": 1305, "WCBPAY": pay - 12345, **own_max})
+    if e["edition"] >= "2026":
+        for relief in ("none", "half", "full"):
+            for sector in ("general", "primary"):
+                xs.append({"edition": e["edition"], "province": "QC", "P": 26, "I": rng.randint(100000, 800001), "HSFPAYROLL": rng.randint(50000000, 900000000),
+                           "HSFSECTOR": sector, "HSFEXEMPT": relief})
+with open(out / "employer.jsonl", "w") as fh:
+    for x, o in zip(xs, run(xs)):
+        fh.write(json.dumps({"input": x, "expected": o}) + "\n")
+print("employer", len(xs), "vectors")
+summary["employer.jsonl"] = {"checked against": None, "cases": len(xs)}
+
 # Payroll taxes on employers: every case from British Columbia's calculator, then cases on
 # both sides of every limit, and random ones.
 def run_tax(xs):

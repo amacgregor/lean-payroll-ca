@@ -154,6 +154,27 @@ for x, want in ((nu, 4000), ({**nu, "province": "NT", "B": 100000}, 6000), ({**n
     a, b = ask(x), ask({**x, "PTPAY": 0})
     assert a.get("payrollTax") == want and b["netPay"] - a["netPay"] == (want or 0), (x, a)
 
+# A bonus with no regular pay has almost the same tax as one with the most recent pay:
+# the CPP exemption and F5A are different, which matters more if the bonus crosses a
+# bracket, so these do not. CPP is on all of the bonus.
+for prov in ("ON", "BC", "YT", "QC"):
+    for last, B in ((260000, 100000), (330000, 300000), (800000, 500000)):
+        base = {**on, "province": prov, "B": B}
+        a, b = ask({**base, "I": 0, "LASTI": last}), ask({**base, "I": last})
+        assert a["tax"] == 0 and abs(a["bonusTax"] - b["bonusTax"]) <= 400, (prov, last, B, a["bonusTax"], b["bonusTax"])
+        rate = 630 if prov == "QC" else 575
+        assert a["C"] == (2 * rate * B + 10000) // 20000, a
+        assert a["bonusTax"] > ask({**base, "I": 0, "LASTI": 0})["bonusTax"], a
+assert "error" not in ask({**on, "I": 0, "B": 100000, "rules": "pdoc"})
+# The fund's exemption: no change in the rate (2.4176%, rounded to 2.42%), and half or
+# none of the contribution.
+fund = {**qc, "HSFPAYROLL": 300000000}
+a = [ask({**fund, "HSFEXEMPT": k}) for k in ("none", "half", "full")]
+assert [x["HSF"] for x in a] == [4840, 2420, 0] and len({x["HSFRATE"] for x in a}) == 1 and a[0] == ask(fund), a
+# Workers' compensation: $1.30 for each $100 of $2,000, then up to the maximum. Only the employer pays.
+a, b = ask({**on, "WCBRATE": 1300}), ask({**on, "WCBRATE": 1300, "WCBYTD": 12670000 - 50000})
+assert (a["WCB"], b["WCB"], b["WCBBASE"], a["netPay"]) == (2600, 650, 50000, ask(on)["netPay"]), (a, b)
+
 p.stdin.close()
 assert p.wait(5) == 0
 

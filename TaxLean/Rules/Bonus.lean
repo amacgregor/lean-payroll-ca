@@ -13,6 +13,7 @@ By T4127:
 * CPP and EI are on the regular pay and the bonus together, with one basic
   exemption and one rounding. With no regular pay there is no exemption
   (`Input.noExemption`).
+* With no regular pay the two steps use the most recent one (`Input.last`).
 * `F5` is split between regular pay (`F5A`) and bonus (`F5B`) in proportion to
   pensionable earnings.
 * Tax on the regular pay is the salaried calculation with `F5A` in place of `F5`.
@@ -58,6 +59,9 @@ structure Input where
   F4 : Int := 0
   /-- `F5BYTD`: CPP additional contributions deducted from earlier bonuses. -/
   F5BYTD : Int := 0
+  /-- The most recent regular pay, when there is none now: "If I = 0, use the most
+  recent I". Only the tax on the bonus uses it, in both steps. -/
+  last : Int := 0
 
 /-- CPP at the full rate on an amount, with no exemption. -/
 def cppOn (e : Edition) (amount : Int) : Int := roundDiv (e.cpp.rate * amount) 10000
@@ -151,13 +155,18 @@ def regT2 (e : Edition) (y : Input) : Int :=
 /-- Base CPP contribution on a bonus, for the credit. -/
 def bonusCppBase (e : Edition) (amount : Int) : Int := baseShare e (cppOn e amount)
 
+/-- The basic exemption in the bonus steps. The most recent pay had one, even if this
+pay has none. -/
+def stepExemption (e : Edition) (y : Input) : Int :=
+  if y.last = 0 then exemptionFor e y.pay else cppExemption e y.pay.P
+
 /-- PDOC: CPP on the regular pay alone, as the bonus steps count it: negative when
 the pay is below the exemption for the period, and not limited by what is left
 under the annual maximum (`pdoc/2027-01/earnings5.json`). The calculator also
 counts income on a reserve here, even when that income is not pensionable
 (`Input.adjGross`). -/
 def stepRegularC (e : Edition) (y : Input) : Int :=
-  (cppOn e (y.pay.I + y.pay.adjGross - exemptionFor e y.pay))
+  (cppOn e (y.pay.I + y.last + y.pay.adjGross - stepExemption e y))
 
 /-- PDOC: the lower limit on the CPP credit base in a bonus step. -/
 def stepCppFloor (e : Edition) (y : Input) : Int :=
@@ -168,8 +177,8 @@ def stepCppFloor (e : Edition) (y : Input) : Int :=
 
 /-- PDOC: annual EI premium on the regular pay, as the bonus steps count it. -/
 def stepRegularEi (e : Edition) (y : Input) : Int :=
-  if e.pdoc.bonusEiPerPeriod then y.pay.P * eiOn e (y.pay.I + y.pay.adjIE)
-  else eiOn e (y.pay.P * (y.pay.I + y.pay.adjIE))
+  if e.pdoc.bonusEiPerPeriod then y.pay.P * eiOn e (y.pay.I + y.last + y.pay.adjIE)
+  else eiOn e (y.pay.P * (y.pay.I + y.last + y.pay.adjIE))
 
 /-- CPP credit base in a bonus step. `extra` is the base contribution on the
 bonuses counted in that step. PDOC does not use the maximum early here, and
@@ -178,7 +187,7 @@ and not `K2R` (`pdoc/2027-01/transfer2.json`, `transfer3.json`). -/
 def stepCppBase (e : Edition) (y : Input) (extra : Int) : Int :=
   if e.quirks.bonusStepCredit = false then
     cppBaseText e y.pay (C e y)
-      (y.pay.P * baseShare e (max 0 (cppOn e (y.pay.I + y.pay.adjPI - exemptionFor e y.pay))) + extra)
+      (y.pay.P * baseShare e (max 0 (cppOn e (y.pay.I + y.last + y.pay.adjPI - stepExemption e y))) + extra)
   else min (if e.quirks.moveCredit then prorate e.cpp.maxBase y.pay.PM else cppMaxBase e y.pay)
     (max (y.pay.P * baseShare e (stepRegularC e y) + extra) (stepCppFloor e y))
 
@@ -187,11 +196,12 @@ counted in that step. -/
 def stepEiBase (e : Edition) (y : Input) (extra : Int) : Int :=
   if e.quirks.bonusStepCredit = false then
     eiBaseText e y.pay (EI e y) (y.pay.I + y.pay.adjIE + y.B)
-      (y.pay.P * eiOn e (y.pay.I + y.pay.adjIE) + extra)
+      (y.pay.P * eiOn e (y.pay.I + y.last + y.pay.adjIE) + extra)
   else min e.ei.maxPremium (max (stepRegularEi e y + extra) y.pay.D1)
 
 /-- Step 2 income: annual taxable income without the bonus payable now. -/
-def A2 (e : Edition) (y : Input) : Int := max 0 (Areg e y) + max 0 (y.B1 - y.F4 - y.F5BYTD)
+def A2 (e : Edition) (y : Input) : Int :=
+  max 0 (Areg e y + y.pay.P * y.last) + max 0 (y.B1 - y.F4 - y.F5BYTD)
 
 /-- Step 1 income: annual taxable income with the bonus payable now. -/
 def A1 (e : Edition) (y : Input) : Int := A2 e y + max 0 (y.B - y.F3 - F5B e y)
@@ -199,23 +209,23 @@ def A1 (e : Edition) (y : Input) : Int := A2 e y + max 0 (y.B - y.F3 - F5B e y)
 /-- Annual federal tax without the bonus (step 2). -/
 def step2T1 (e : Edition) (y : Input) : Int :=
   Annual.fedTax e y.pay.TC (A2 e y) (stepCppBase e y (bonusCppBase e y.B1))
-    (stepEiBase e y (eiOn e y.B1)) (y.pay.P * y.pay.I + y.B1) y.pay.extras
+    (stepEiBase e y (eiOn e y.B1)) (y.pay.P * (y.pay.I + y.last) + y.B1) y.pay.extras
 
 /-- Annual federal tax with the bonus (step 1). -/
 def step1T1 (e : Edition) (y : Input) : Int :=
   Annual.fedTax e y.pay.TC (A1 e y) (stepCppBase e y (bonusCppBase e y.B1 + bonusCppBase e y.B))
-    (stepEiBase e y (eiOn e y.B1 + eiOn e y.B)) (y.pay.P * y.pay.I + y.B1 + y.B) y.pay.extras
+    (stepEiBase e y (eiOn e y.B1 + eiOn e y.B)) (y.pay.P * (y.pay.I + y.last) + y.B1 + y.B) y.pay.extras
 
 /-- Annual provincial tax without the bonus (step 2). -/
 def step2T2 (e : Edition) (y : Input) : Int :=
   Annual.provTax e y.pay.province y.pay.TCP (A2 e y) (stepCppBase e y (bonusCppBase e y.B1))
-    (stepEiBase e y (eiOn e y.B1)) (y.pay.P * y.pay.I + y.B1) y.pay.extras
+    (stepEiBase e y (eiOn e y.B1)) (y.pay.P * (y.pay.I + y.last) + y.B1) y.pay.extras
 
 /-- Annual provincial tax with the bonus (step 1). -/
 def step1T2 (e : Edition) (y : Input) : Int :=
   Annual.provTax e y.pay.province y.pay.TCP (A1 e y)
     (stepCppBase e y (bonusCppBase e y.B1 + bonusCppBase e y.B))
-    (stepEiBase e y (eiOn e y.B1 + eiOn e y.B)) (y.pay.P * y.pay.I + y.B1 + y.B) y.pay.extras
+    (stepEiBase e y (eiOn e y.B1 + eiOn e y.B)) (y.pay.P * (y.pay.I + y.last) + y.B1 + y.B) y.pay.extras
 
 /-- Annual taxable income at or below this gets the flat rate. `$5,000`,
 fixed in T4127 and not indexed. -/

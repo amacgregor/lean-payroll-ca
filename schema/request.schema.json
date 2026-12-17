@@ -553,6 +553,40 @@
       "type": "integer",
       "minimum": 0,
       "description": "The pay that the payroll tax of the Northwest Territories or Nunavut is on. By default, there, all the pay with any lump sum, but not pension income. Cents."
+    },
+    "LASTI": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The most recent regular pay, or 0 if there was none. Required with `B` or `RETRO` when `I` is 0. Cents."
+    },
+    "HSFEXEMPT": {
+      "enum": [
+        "none",
+        "half",
+        "full"
+      ],
+      "default": "none",
+      "description": "The health services fund exemption for agriculture, forestry and fishing, in 2026 and 2027."
+    },
+    "WCBRATE": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The employer's workers' compensation rate. Thousandths of a percent, so $1.30 for each $100 is 1300."
+    },
+    "WCBPAY": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The assessable part of this pay. By default all of it, with any lump sum. Cents."
+    },
+    "WCBYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The worker's assessable earnings with this employer before this pay. Cents."
+    },
+    "WCBMAX": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The year's maximum assessable earnings, if not the one on file. Cents."
     }
   }
 }

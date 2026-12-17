@@ -8,7 +8,8 @@
     "specVersion",
     "editions",
     "territorialRate",
-    "payrollTaxes"
+    "payrollTaxes",
+    "workersComp"
   ],
   "properties": {
     "specVersion": {
@@ -581,6 +582,141 @@
                 "description": "Thousandths of a percent."
               }
             }
+          }
+        }
+      }
+    },
+    "workersComp": {
+      "type": "array",
+      "description": "Maximum assessable earnings for workers' compensation, by calendar year. `null` if none was published.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year",
+          "AB",
+          "BC",
+          "MB",
+          "NB",
+          "NL",
+          "NS",
+          "NT",
+          "NU",
+          "ON",
+          "PE",
+          "QC",
+          "SK",
+          "YT"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The calendar year."
+          },
+          "AB": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "BC": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "MB": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "NB": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "NL": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "NS": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "NT": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "NU": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "ON": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "PE": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "QC": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "SK": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
+          },
+          "YT": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Cents."
           }
         }
       }

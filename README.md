@@ -39,6 +39,8 @@ Add fields for other kinds of pay:
 | Add | To get |
 |---|---|
 | `"B":100000` | A $1,000.00 bonus with the pay |
+| `"I":0,"B":100000,"LASTI":300000` | A bonus with no regular pay, when the last regular pay was $3,000.00 |
+| `"WCBRATE":1300` | The workers' compensation premium at $1.30 for each $100 |
 | `"province":"QC"` | Quebec income tax, QPP and QPIP |
 | `"rules":"pdoc"` | The answer CRA's calculator gives |
 
@@ -59,10 +61,10 @@ On a payroll of $1,800,000.00 the `tax` is 1560000, or $15,600.00.
 | Pay | Salary, bonuses, retroactive increases, commissions, pay that varies, taxable benefits, pension income, income on a reserve |
 | Situations | Year-to-date maximums, part-year CPP, exemptions from CPP, EI or QPIP, moves between Quebec and another province |
 | Territories | The 2% payroll tax that employees in the Northwest Territories and Nunavut pay |
-| Employer | CPP, QPP, EI, QPIP, Quebec's health services fund, and the yearly payroll taxes of Ontario, British Columbia, Manitoba, and Newfoundland and Labrador |
+| Employer | CPP, QPP, EI, QPIP, Quebec's health services fund, workers' compensation premiums, and the yearly payroll taxes of Ontario, British Columbia, Manitoba, and Newfoundland and Labrador |
 
-It doesn't cover the clergy housing deduction or workers' compensation premiums. You decide which benefits are
-taxable. See [Limits](docs/known-differences.md).
+It doesn't cover the clergy housing deduction. You decide which benefits are taxable, and you supply the
+workers' compensation rate. See [Limits](docs/known-differences.md).
 
 ## Checks
 

@@ -3,6 +3,7 @@ import TaxLean.Rules.Cumulative
 import TaxLean.Rules.Exempt
 import TaxLean.Rules.Territorial
 import TaxLean.Rules.Transfer
+import TaxLean.Rules.WorkersComp
 
 /-!
 # One pay: one request and one result
@@ -136,6 +137,16 @@ structure EmployerOnly where
   fund : Option (Int × Employer.Sector) := none
   /-- The pay that the fund is on, if not all of it. -/
   fundPay : Option Int := none
+  /-- The fund's exemption for agriculture, forestry and fishing. -/
+  relief : Employer.Relief := .none
+  /-- The workers' compensation rate, in thousandths of a percent. -/
+  wcbRate : Option Int := none
+  /-- The assessable part of this pay, if not all of it, and assessable earnings so far
+  this year. -/
+  wcbPay : Option Int := none
+  wcbYTD : Int := 0
+  /-- The maximum, if not the one on file. -/
+  wcbMax : Option Int := none
 
 /-- One pay. Money is in cents. -/
 structure Request where
@@ -184,6 +195,8 @@ structure Request where
   noQpip : Bool := false
   pension : Bool := false
   lump : Option Lump := none
+  /-- The most recent regular pay, for a lump sum with no regular pay. -/
+  last : Option Int := none
   /-- Earlier lump sums this year, deductions from them, and the additional CPP on
   them. -/
   B1 : Int := 0
@@ -222,6 +235,8 @@ structure Result where
   /-- The health services fund: the rate in hundredths of a percent, and the
   contribution. -/
   fund : Option (Int × Int)
+  /-- Workers' compensation: the assessable earnings in this pay, and the premium. -/
+  wcb : Option (Int × Int)
   /-- The payroll tax of the Northwest Territories or Nunavut, which the employee
   pays. -/
   payrollTax : Option Int
@@ -301,7 +316,17 @@ def salary (r : Request) (e : Edition) : Deduction.Input :=
 
 /-- As a pay with a lump sum, which is zero if there is none. -/
 def bonus (r : Request) (e : Edition) : Bonus.Input :=
-  { pay := r.salary e, B := r.B, F3 := r.F3, B1 := r.B1, F4 := r.F4, F5BYTD := r.F5BYTD }
+  { pay := r.salary e, B := r.B, F3 := r.F3, B1 := r.B1, F4 := r.F4, F5BYTD := r.F5BYTD
+    last := r.last.getD 0 }
+
+/-- Whether there is a lump sum and no regular pay, of any kind, with it. -/
+def lumpAlone (r : Request) : Bool :=
+  r.lump.isSome && r.varies.isNone && decide (r.pay = 0 ∧ r.pensionable = 0 ∧ r.insurable = 0)
+
+/-- The year's maximum for workers' compensation. -/
+def wcbMaximum (e : Edition) (r : Request) : Option Int :=
+  r.employer.wcbMax <|> WorkersComp.maximum e.effective.year
+    (match r.place with | .quebec => none | .other p => some p)
 
 /-- As a retroactive increase over `n` pay periods. -/
 def retro (r : Request) (e : Edition) (n : Int) : Retro.Input :=
@@ -521,8 +546,11 @@ def compute (e : Edition) (r : Request) : Result :=
   let all := max r.pay (max r.pensionable (max r.insurable r.quebecPay)) + r.B
   let fund := if r.qc then ein.fund.map fun (total, sector) =>
       (Employer.hsfRate q sector total,
-        Employer.hsf q sector total (ein.fundPay.getD (if r.pension then 0 else all)))
+        Employer.hsfAfter ein.relief q sector total (ein.fundPay.getD (if r.pension then 0 else all)))
     else none
+  let wcb := ein.wcbRate.bind fun rate => (wcbMaximum e r).map fun top =>
+    let a := WorkersComp.assessable top (ein.wcbPay.getD (if r.pension then 0 else all)) ein.wcbYTD
+    (a, WorkersComp.premium rate a)
   -- PDOC leaves this tax out.
   let payrollTax := match r.territorial with
     | some pay => some (Territorial.tax pay)
@@ -539,7 +567,7 @@ def compute (e : Edition) (r : Request) : Result :=
     employerC := r.C e, employerC2 := r.C2 e, employerEI := Employer.ei ein.ER (r.EI e)
     employerQPIP := if r.qc then
       Employer.qpip q qpip due (ein.qpipYTD.getD (Employer.qpipYtd q r.QPIPYTD)) else 0
-    fund, payrollTax
+    fund, wcb, payrollTax
     netPay := prov.map fun p => r.cash.getD r.pay + r.B - taken - r.L
       - (t.fed.pay + p.pay) - (t.fed.lump + p.lump) - r.C e - r.C2 e - r.EI e - qpip
       - payrollTax.getD 0
@@ -561,7 +589,8 @@ def amounts (r : Request) : List (String × Int) :=
   ++ o "P" r.P ++ o "n" r.n ++ o "PI" r.PI ++ o "IE" r.IE ++ o "IP" r.IP ++ o "GROSS" r.gross ++ o "CASH" r.cash
   ++ o "TC" r.TC ++ o "TCP" r.TCP ++ o "IEYTD" r.IEYTD ++ o "QE" q.E ++ o "QF" q.F ++ o "QI" q.QI ++ o "PR" q.PR
   ++ o "QIYTD" q.IYTD ++ o "QFYTD" q.FYTD ++ o "CSAYTD" q.CSAYTD ++ o "COM" q.COM ++ o "QPIPRYTD" m.qpipYTD
-  ++ o "HSFPAYROLL" (m.fund.map (·.1)) ++ o "HSFPAY" m.fundPay ++ o "PTPAY" r.territorial
+  ++ o "HSFPAYROLL" (m.fund.map (·.1)) ++ o "HSFPAY" m.fundPay ++ o "PTPAY" r.territorial ++ o "LASTI" r.last
+  ++ o "WCBRATE" m.wcbRate ++ o "WCBPAY" m.wcbPay ++ [("WCBYTD", m.wcbYTD)] ++ o "WCBMAX" m.wcbMax
   ++ (match r.lump with
     | some l => [("B", l.amount), ("F3", l.F3)] ++ o "RETRON" l.periods
     | none => [])
@@ -590,6 +619,15 @@ def check (e : Edition) (r : Request) : Except String Unit := do
     refuse (P ≤ 0) "P must be positive"
     refuse (366 < P) "P must be at most 366"
     if let some n := r.n then refuse (n ≤ 0 || P < n) "n must be from 1 to P"
+  let copies := r.source == .pdoc || r.source == .webras
+  refuse (r.last.isSome && !r.lumpAlone) "LASTI needs I of 0, with B or RETRO"
+  refuse (r.last.isSome && copies) "LASTI is not in either calculator"
+  refuse (r.last.isNone && r.lumpAlone && !copies)
+    "with I of 0 give LASTI, the most recent regular pay, or 0 if there was none"
+  refuse (r.employer.relief != .none && !Employer.reliefYears.contains e.effective.year)
+    "HSFEXEMPT is for 2026 and 2027 only"
+  refuse (r.employer.wcbRate.isSome && (wcbMaximum e r).isNone)
+    "no maximum on file for workers' compensation there in that year: give WCBMAX"
   if !r.qc then
     refuse (r.IP.isSome || r.quebec.QI.isSome || r.noQpip) "IP, QI and QPIPX are for Quebec only"
     refuse r.quebec.COM.isSome "COM is for Quebec only"

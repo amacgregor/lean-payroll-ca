@@ -39,7 +39,8 @@ insurable earnings), `D`, `D2` (CPP or QPP), `D1` (EI), `QPIPYTD`, and for lump 
 
 ## Kinds of pay
 
-* A bonus with the pay: `B`, and `F3`, deductions from it.
+* A bonus with the pay: `B`, and `F3`, deductions from it. If there is no regular pay, give
+  `I` as 0 and `LASTI`, the most recent regular pay (0 if there was none).
 * A retroactive increase: `RETRO`, and `F3`. By T4127 it is taxed like a bonus.
   `RETRON`, the pay periods it is for, is only needed for PDOC.
 * Pay that varies, T4127 Option 2: `"option2": true`, `n` (the number of this pay
@@ -82,7 +83,13 @@ year give `DT` and `D2T`, contributions to the other plan, and `IEYTD`. `PIYTD`,
 
 `ER`: the EI multiple in parts per 10,000 (default 14000). `QPIPRYTD`: the employer's
 QPIP so far. `HSFPAYROLL`, total payroll for the year, with `HSFSECTOR` `"general"`
-(default), `"primary"` or `"public"`, and `HSFPAY`, the pay the fund is on.
+(default), `"primary"` or `"public"`, and `HSFPAY`, the pay the fund is on. `HSFEXEMPT`,
+`"half"` or `"full"`, is the exemption for agriculture, forestry and fishing.
+
+`WCBRATE`: the workers' compensation rate in thousandths of a percent, so $1.30 for each
+$100 is 1300. With it, `WCBYTD`, assessable earnings before this pay, `WCBPAY`, the
+assessable part of it (default: all the pay), and `WCBMAX`, if the year's maximum is not
+on file.
 
 ## Northwest Territories and Nunavut
 
@@ -99,6 +106,7 @@ an employee who earned part of this pay in a territory, and 0 for one who owes n
 * `C`, `C2` (CPP, or QPP in Quebec), `EI`, `QPIP`, and the employer's `employerC`,
   `employerC2`, `employerEI`, `employerQPIP`. `HSF` and `HSFRATE`, in hundredths of a
   percent.
+* `WCB`, the workers' compensation premium, and `WCBBASE`, what it is on.
 * `payrollTax`: the payroll tax of the Northwest Territories or Nunavut.
 * `netPay`: what is paid in money less everything above.
 * Every step between, by its symbol in T4127 or TP-1015.F.
@@ -125,7 +133,7 @@ open Lean TaxLean TaxLean.Payroll
 /-- The version of the test vectors, the amounts and the request and result fields.
 Raise the first number when a library must change its code to read them or to give the
 same results, the second for a new edition or field, and the third for anything else. -/
-def specVersion : String := "2.0.0"
+def specVersion : String := "3.0.0"
 
 def pad2 (n : Nat) : String := if n < 10 then s!"0{n}" else s!"{n}"
 
@@ -167,18 +175,19 @@ def departure (q : Quirks) : String → Except String Quirks
 
 /-! ## Reading a request -/
 
-def counts : List String := ["P", "n", "N", "PM", "NTOTAL", "PR", "RETRON", "DEPENDANTS", "ER", "COMPCT"]
+def counts : List String := ["P", "n", "N", "PM", "NTOTAL", "PR", "RETRON", "DEPENDANTS", "ER", "COMPCT", "WCBRATE"]
 
 def moneyFields : List String :=
   ["I", "G", "I1", "E", "FA", "TC", "TCP", "F", "U1", "F2", "L", "HD", "F1", "K3", "K3P", "FUND", "FUNDP",
    "PIYTD", "IEYTD", "D", "D2", "D1", "QPIPYTD", "B1", "F4", "F5BYTD", "B", "RETRO", "F3", "DT", "D2T",
    "IYTD", "FYTD", "F2YTD", "F5AYTD", "U1YTD", "M", "M1", "PI", "IE", "IP", "QI", "CASH", "PEYTD", "IPYTD",
    "PI1", "IE1", "IP1", "GROSS", "GROSS1", "QE", "QF", "QQ", "QL", "QJ", "QK1", "G1", "QF1", "H1", "CSA1",
-   "QM", "QIYTD", "QFYTD", "CSAYTD", "COM", "QPIPRYTD", "HSFPAYROLL", "HSFPAY", "PTPAY"]
+   "QM", "QIYTD", "QFYTD", "CSAYTD", "COM", "QPIPRYTD", "HSFPAYROLL", "HSFPAY", "PTPAY", "LASTI",
+   "WCBPAY", "WCBYTD", "WCBMAX"]
 
 def flags : List String := ["option2", "formulaClaims", "CPPX", "EIX", "QPIPX", "PENSION"]
 
-def others : List String := ["edition", "date", "province", "rules", "HSFSECTOR"]
+def others : List String := ["edition", "date", "province", "rules", "HSFSECTOR", "HSFEXEMPT"]
 
 def has (j : Json) (k : String) : Bool := (j.getObjVal? k).isOk
 
@@ -224,7 +233,8 @@ def checkTogether (j : Json) : Except String Unit := do
   only (has j "B" || has j "RETRO") ["PR", "G1", "QF1", "H1", "CSA1"] "B or RETRO"
   only (has j "B" || has j "RETRO" || varies) ["B1", "F4", "F5BYTD"] "B, RETRO or option2"
   only (has j "RETRO") ["RETRON"] "RETRO"
-  only (has j "HSFPAYROLL") ["HSFSECTOR", "HSFPAY"] "HSFPAYROLL"
+  only (has j "HSFPAYROLL") ["HSFSECTOR", "HSFPAY", "HSFEXEMPT"] "HSFPAYROLL"
+  only (has j "WCBRATE") ["WCBPAY", "WCBYTD", "WCBMAX"] "WCBRATE"
   only (opt j "COM" != none || has j "G") ["COMPCT"] "COM or G"
 
 def daysIn (y m : Nat) : Nat :=
@@ -271,6 +281,14 @@ def pickSector (j : Json) : Except String Employer.Sector :=
   | .ok (.str "public") => pure .publicSector
   | .ok _ => throw "HSFSECTOR must be general, primary or public"
 
+def pickRelief (j : Json) : Except String Employer.Relief :=
+  match j.getObjVal? "HSFEXEMPT" with
+  | .error _ => pure .none
+  | .ok (.str "none") => pure .none
+  | .ok (.str "half") => pure .half
+  | .ok (.str "full") => pure .full
+  | .ok _ => throw "HSFEXEMPT must be none, half or full"
+
 def readRequest (j : Json) : Except String Request := do
   checkFields j
   checkTogether j
@@ -279,6 +297,7 @@ def readRequest (j : Json) : Except String Request := do
   let some place := placeByName pname | throw s!"unknown province {pname}"
   let source ← pickSource j
   let sector ← pickSector j
+  let relief ← pickRelief j
   let form := has j "G"
   let lump : Option Lump ←
     if let some b := opt j "B" then pure (some { amount := b, F3 := int j "F3" })
@@ -316,8 +335,9 @@ def readRequest (j : Json) : Except String Request := do
                 CSA1 := int j "CSA1", IYTD := opt j "QIYTD", FYTD := opt j "QFYTD", CSAYTD := opt j "CSAYTD"
                 M := int j "QM", COM := opt j "COM", COMPCT := int j "COMPCT" 10000 }
     employer := { ER := int j "ER" Employer.eiMultiple, qpipYTD := opt j "QPIPRYTD"
-                  fund := (opt j "HSFPAYROLL").map (·, sector), fundPay := opt j "HSFPAY" }
-    territorial := opt j "PTPAY" }
+                  fund := (opt j "HSFPAYROLL").map (·, sector), fundPay := opt j "HSFPAY", relief
+                  wcbRate := opt j "WCBRATE", wcbPay := opt j "WCBPAY", wcbYTD := int j "WCBYTD", wcbMax := opt j "WCBMAX" }
+    territorial := opt j "PTPAY", last := opt j "LASTI" }
 
 /-! ## Writing the result -/
 
@@ -330,7 +350,7 @@ def resultJson (r : Request) (x : Result) : Json :=
     ++ [("C", toJson x.C), ("C2", toJson x.C2), ("EI", toJson x.EI), ("employerC", toJson x.employerC),
         ("employerC2", toJson x.employerC2), ("employerEI", toJson x.employerEI)]
     ++ (if r.qc then [("QPIP", toJson x.QPIP), ("employerQPIP", toJson x.employerQPIP)] else [])
-    ++ maybe "HSFRATE" (x.fund.map (·.1)) ++ maybe "HSF" (x.fund.map (·.2)) ++ maybe "payrollTax" x.payrollTax
+    ++ maybe "HSFRATE" (x.fund.map (·.1)) ++ maybe "HSF" (x.fund.map (·.2)) ++ maybe "WCBBASE" (x.wcb.map (·.1)) ++ maybe "WCB" (x.wcb.map (·.2)) ++ maybe "payrollTax" x.payrollTax
     ++ maybe "netPay" x.netPay
 
 def run (line : String) : Except String Json := do
@@ -459,6 +479,12 @@ def payrollTaxesJson : Json :=
     ("BC", notch a.bc), ("BCcharity", notch a.bcCharity), ("MB", notch a.mb),
     ("NL", Json.mkObj [("exemption", toJson a.nl.exemption), ("rate", toJson a.nl.rate)])]).toArray
 
+def workersCompJson : Json :=
+  Json.arr ([2024, 2025, 2026, 2027].map fun y => Json.mkObj (("year", toJson y) ::
+    ["AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"].map fun p =>
+      let place := match placeByName p with | some (.other q) => some q | _ => none
+      (p, ((WorkersComp.maximum y place).map toJson).getD Json.null))).toArray
+
 /-- Pay dates on both sides of every change of edition, and the edition for each. -/
 def boundaryDates : List Date :=
   let years := (editions.map (·.effective.year)).eraseDups
@@ -485,7 +511,8 @@ def main (args : List String) : IO Unit := do
   match args with
   | ["amounts"] => IO.println (Json.mkObj [("specVersion", toJson specVersion),
       ("editions", Json.arr (editions.map editionJson).toArray),
-      ("territorialRate", toJson Territorial.rate), ("payrollTaxes", payrollTaxesJson)]).pretty
+      ("territorialRate", toJson Territorial.rate), ("payrollTaxes", payrollTaxesJson),
+      ("workersComp", workersCompJson)]).pretty
   | ["editions"] => IO.println (Json.mkObj [("specVersion", toJson specVersion), ("dates", datesJson)]).pretty
   | ["fields"] => IO.println fieldsJson.pretty
   | ["payroll-tax"] => loop runPayrollTax (← IO.getStdin) (← IO.getStdout)

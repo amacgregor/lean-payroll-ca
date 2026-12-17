@@ -134,17 +134,19 @@ structure Accrued where
 
 /-- Method 1: `H2`, the deduction for workers for the period. -/
 def H2 (e : Edition) (y : Bonus.Input) (g : Accrued) : Int :=
-  min (roundDiv (6 * (y.B1 + y.B + g.G1 + y.pay.I)) 100) (roundDiv (e.quebec.workersMax - g.H1) g.PR)
+  min (roundDiv (6 * (y.B1 + y.B + g.G1 + y.pay.I + y.last)) 100) (roundDiv (e.quebec.workersMax - g.H1) g.PR)
 
-/-- Method 1: `I1`, annual taxable income without lump sums. -/
+/-- Method 1: `I1`, annual taxable income without lump sums. The guide says it has "the
+estimated income for the rest of the year". With no regular pay now, the estimate is
+from the most recent one (`Bonus.Input.last`), as T4127 says for federal tax. -/
 def lump1Income (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
   max 0 ((g.G1 - g.F1 - g.H1 - g.CSA1)
-    + g.PR * (y.pay.I - y.pay.F - H2 e y g - CSA e y) - c.J)
+    + g.PR * (y.pay.I + y.last - y.pay.F - H2 e y g - CSA e y) - c.J)
 
 /-- Method 1: the annual tax with the lump sum less the tax without it. If
 annual pay and lump sums do not pass the basic personal amount, 7%. -/
 def lumpSum1 (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
-  if e.quirks.noFlatLump = false ∧ g.G1 + g.PR * y.pay.I + y.B1 + y.B ≤ e.quebec.basicAmount then flat y
+  if e.quirks.noFlatLump = false ∧ g.G1 + g.PR * (y.pay.I + y.last) + y.B1 + y.B ≤ e.quebec.basicAmount then flat y
   else
     let before := lump1Income e c y g + (y.B1 - y.F4) - y.F5BYTD
     max 0 (annualTax e c (before + (y.B - y.F3) - CSB e y) (y.pay.P * c.Q)
@@ -273,12 +275,12 @@ def regular (e : Edition) (c : Claims) (y : Bonus.Input) : Int :=
 
 /-- Method 1: annual income without lump sums, in hundredths of a cent. -/
 def lumpIncome (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
-  max 0 (100 * ((g.G1 - g.F1 - g.H1 - g.CSA1) + g.PR * (y.pay.I - y.pay.F - CSA e y) - c.J)
-    - min (6 * g.PR * (y.B1 + y.B + g.G1 + y.pay.I)) (100 * (e.quebec.workersMax - g.H1)))
+  max 0 (100 * ((g.G1 - g.F1 - g.H1 - g.CSA1) + g.PR * (y.pay.I + y.last - y.pay.F - CSA e y) - c.J)
+    - min (6 * g.PR * (y.B1 + y.B + g.G1 + y.pay.I + y.last)) (100 * (e.quebec.workersMax - g.H1)))
 
 /-- Quebec tax on the lump sum, by method 1. -/
 def lumpSum (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
-  if e.quirks.noFlatLump = false ∧ g.G1 + g.PR * y.pay.I + y.B1 + y.B ≤ e.quebec.basicAmount then flat y else
+  if e.quirks.noFlatLump = false ∧ g.G1 + g.PR * (y.pay.I + y.last) + y.B1 + y.B ≤ e.quebec.basicAmount then flat y else
   let before := lumpIncome e c y g + 100 * ((y.B1 - y.F4) - y.F5BYTD)
   let fund := y.pay.P * c.Q
   max 0 (roundTwice (annualTax e c (before + 100 * ((y.B - y.F3) - CSB e y)) fund

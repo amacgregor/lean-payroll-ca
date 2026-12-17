@@ -79,6 +79,16 @@
           "type": "integer",
           "description": "Health services fund rate. Basis points, so 165 is 1.65%."
         },
+        "WCBBASE": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "What the workers' compensation premium is on. Cents."
+        },
+        "WCB": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Workers' compensation premium, which the employer pays. Cents."
+        },
         "payrollTax": {
           "type": "integer",
           "minimum": 0,

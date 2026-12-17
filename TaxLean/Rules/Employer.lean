@@ -91,6 +91,24 @@ how to round it; WebRAS rounds half up. -/
 def hsf (e : Edition) (s : Sector) (payroll pay : Int) : Int :=
   roundDiv (hsfRate e s payroll * pay) 10000
 
+/-- The temporary exemption for agriculture, forestry and fishing, in 2026 and 2027:
+full if more than 50% of the employer's own payroll is for eligible activities, and
+half from 25% to 50% (TP-1015.F for 2027, section 5). -/
+inductive Relief where
+  | none
+  | half
+  | full
+  deriving DecidableEq, Repr
+
+def reliefYears : List Nat := [2026, 2027]
+
+/-- The contribution with the exemption. The rate stays the one for the whole payroll. -/
+def hsfAfter (x : Relief) (e : Edition) (s : Sector) (payroll pay : Int) : Int :=
+  match x with
+  | .none => hsf e s payroll pay
+  | .half => roundDiv (hsfRate e s payroll * pay) 20000
+  | .full => 0
+
 /-! ## Theorems for every edition -/
 
 /-- The employer's EI premium is within half a cent of the exact multiple. -/

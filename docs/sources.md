@@ -56,3 +56,17 @@ We read these on December 17, 2026.
 | Northwest Territories | [Payroll Tax Act](https://gnwt.ca/resources/payroll-tax-act), s. 1 and 3, and [Regulations](https://gnwt.ca/node/138925?justice=en), s. 2 to 7 | [Payroll tax](https://www.fin.gov.nt.ca/en/services/payroll-tax/payroll-tax-employees) |
 
 Ontario's laws site and Nunavut's government site refuse automated downloads.
+
+## Workers' compensation
+
+The maximums are from the table of the
+[Association of Workers' Compensation Boards of Canada](https://awcbc.org/data-and-statistics/assessments-and-premiums/maximum-assessable-insurable-earnings),
+read on December 17, 2026. We checked it against [Ontario](https://www.wsib.ca/en/2027premiumrates),
+[Yukon](https://www.wcb.yk.ca/web-0021/web-0022/web-0029/web-0030) and the
+[Northwest Territories and Nunavut](https://www.wscc.nt.ca/employer-services/employer-rates). Quebec's are the same as
+the QPIP maximum in TP-1015.F.
+
+The rule that the maximum isn't reduced for part of a year is from
+[British Columbia](https://worksafebc.com/en/resources/law-policy/assessment-practice-directives/5-245-2-a?direct=&lang=en),
+[Alberta](https://www.wcb.ab.ca/assets/pdfs/employers/EFS_Reporting_Payroll_(Assessable_Earnings).pdf) and
+[New Brunswick](https://www.worksafenb.ca/policy-and-legal/policy/view-our-policies/assessable-earnings).

@@ -16,6 +16,7 @@
 | `TaxLean/Rules/Exempt.lean` | Employees exempt from CPP, EI or QPIP, and pension income |
 | `TaxLean/Rules/Employer.lean` | What the employer pays: EI, QPIP and Quebec's health services fund |
 | `TaxLean/Rules/Territorial.lean` | The payroll tax that employees pay in the Northwest Territories and Nunavut |
+| `TaxLean/Rules/WorkersComp.lean` | Workers' compensation premiums, with each province's maximum by year |
 | `TaxLean/PayrollTax.lean` | Yearly payroll taxes on employers in Ontario, British Columbia, Manitoba, and Newfoundland and Labrador, with their amounts |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
 | `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |
@@ -55,7 +56,9 @@
 7. Add the document to `docs/sources.md`.
 
 For a new calendar year, also add the year to `years` in `TaxLean/PayrollTax.lean`. Check each province's page for new
-thresholds first. Ontario adjusts its exemption for inflation in 2029.
+thresholds first. Ontario adjusts its exemption for inflation in 2029. Add
+the year to `maximum` in `TaxLean/Rules/WorkersComp.lean`, and check whether Quebec extended the health services fund
+exemption (`reliefYears` in `TaxLean/Rules/Employer.lean`).
 
 ## When a calculator disagrees
 
@@ -105,6 +108,9 @@ largest drop in tax when income rises.
 
 **Proofs for payroll taxes on employers** (`TaxLean/PayrollTax.lean`). In British Columbia, Manitoba, and Newfoundland and
 Labrador a larger payroll never has a smaller tax. Ontario's tax rises by $19,500 when payroll passes $5 million.
+
+**Proof for workers' compensation** (`TaxLean/Rules/WorkersComp.lean`). However the year's pay is split, the assessable
+earnings are the total pay or the maximum, whichever is less.
 
 **Recorded results**, matched to the cent:
 

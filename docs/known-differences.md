@@ -6,8 +6,7 @@ For the places where the calculators and the published formulas give different a
 ## Not covered
 
 * The clergy housing deduction.
-* Health services fund exemptions for agriculture, forestry and fishing.
-* Workers' compensation premiums.
+* Workers' compensation rates, which each board sets for each employer.
 * Deciding which benefits are taxable, pensionable or insurable. Use CRA's benefits chart and enter the parts as
   `I`, `PI` and `IE`.
 
@@ -29,6 +28,12 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these
 
 * **Payroll taxes of Ontario, Manitoba, and Newfoundland and Labrador.** They follow the Acts and the governments' pages.
   The Acts don't say how to round, so we round to the cent as British Columbia's calculator does.
+* **Quebec tax on a bonus with no regular pay.** TP-1015.F asks for the estimated income for the rest of the year. We
+  estimate it from `LASTI`, and haven't tried it in WebRAS.
+* **The health services fund exemption.** We round half of the contribution once, to the cent.
+* **Workers' compensation.** The maximums are from the boards' national association, which says some are preliminary. We
+  confirmed Ontario for 2026 and 2027, and Yukon, the Northwest Territories and Nunavut for all four years, on the boards'
+  own pages. No board we read says how to round one pay's premium, so we round to the cent.
 * **The payroll tax of the Northwest Territories and Nunavut.** PDOC leaves it out, so its take-home pay is 2% of the pay
   higher than ours. For Nunavut we read the Act as consolidated in 2016, and the site lists later amendments that we haven't
   read.
@@ -37,8 +42,14 @@ The proofs about take-home pay in `Slow.lean` cover Ontario and British Columbia
 
 ## Before you use it
 
-* **A bonus with no regular pay withholds too little.** T4127 says to use the most recent regular pay. The rules don't,
-  and with `I` of 0 they tax the bonus as the only income.
+* **A bonus with no regular pay needs `LASTI`, the most recent regular pay.** T4127 says to use it, and without it the bonus
+  would be taxed as the only income of the year. With `"rules"` set to `"pdoc"` or `"webras"` there is no `LASTI`, so that tax
+  is too low. The tax isn't always the same as on a bonus paid with that regular pay: T4127 changes only `I`, so the CPP
+  deduction `F5A` is zero, and near a tax bracket that can add some tens of dollars.
+* **Decide whether the health services fund exemption applies, and set `HSFEXEMPT`.** It is for agriculture, forestry and
+  fishing in 2026 and 2027, and depends on the share of your payroll for eligible activities.
+* **Set `WCBPAY` if some pay isn't assessable for workers' compensation.** Each board has its own list.
+* **Saskatchewan has no 2027 workers' compensation maximum yet.** Give `WCBMAX` when the board publishes it.
 * **Set `PTPAY` for an employee who works both inside and outside the Northwest Territories or Nunavut.** One who normally
   works outside owes the 2% tax only on the share of days worked there, and nothing if that pay is $5,000 or less in the year.
   The oracle doesn't work out either one.

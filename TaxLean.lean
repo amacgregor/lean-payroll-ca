@@ -20,6 +20,7 @@ import TaxLean.Rules.Cumulative
 import TaxLean.Rules.Transfer
 import TaxLean.Rules.Exempt
 import TaxLean.Rules.Territorial
+import TaxLean.Rules.WorkersComp
 import TaxLean.Payroll
 import TaxLean.PayrollTax
 import TaxLean.Editions.Transfer
