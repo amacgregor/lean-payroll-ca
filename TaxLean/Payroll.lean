@@ -1,6 +1,7 @@
 import TaxLean.Rules.Claims
 import TaxLean.Rules.Cumulative
 import TaxLean.Rules.Exempt
+import TaxLean.Rules.Territorial
 import TaxLean.Rules.Transfer
 
 /-!
@@ -192,6 +193,9 @@ structure Request where
   commission : Option Commission := none
   quebec : QuebecOnly := {}
   employer : EmployerOnly := {}
+  /-- The pay that the payroll tax of the Northwest Territories or Nunavut is on, if
+  not all of it. Elsewhere, what an employee earned in either one. -/
+  territorial : Option Int := none
 
 /-- Everything for one pay. -/
 structure Result where
@@ -218,11 +222,17 @@ structure Result where
   /-- The health services fund: the rate in hundredths of a percent, and the
   contribution. -/
   fund : Option (Int × Int)
+  /-- The payroll tax of the Northwest Territories or Nunavut, which the employee
+  pays. -/
+  payrollTax : Option Int
   netPay : Option Int
   /-- The steps between, by the names in the guides. -/
   factors : List (String × Int)
 
 namespace Request
+
+/-- Whether the territory has a payroll tax on employees. -/
+def hasPayrollTax (r : Request) : Bool := decide (r.place = .other .NT ∨ r.place = .other .NU)
 
 /-- Whether this is for Quebec. -/
 def qc (r : Request) : Bool := decide (r.place = .quebec)
@@ -513,6 +523,11 @@ def compute (e : Edition) (r : Request) : Result :=
       (Employer.hsfRate q sector total,
         Employer.hsf q sector total (ein.fundPay.getD (if r.pension then 0 else all)))
     else none
+  -- PDOC leaves this tax out.
+  let payrollTax := match r.territorial with
+    | some pay => some (Territorial.tax pay)
+    | none => if r.hasPayrollTax && r.source != .pdoc then
+        some (Territorial.tax (if r.pension then 0 else all)) else none
   -- On Form TD1X these deductions are for the year, not from this payment.
   let taken := if r.commission.isSome then 0 else r.F + r.F2 + r.U1 + r.F3
   { tax, bonusTax := if lump then bonusTax else none
@@ -524,9 +539,10 @@ def compute (e : Edition) (r : Request) : Result :=
     employerC := r.C e, employerC2 := r.C2 e, employerEI := Employer.ei ein.ER (r.EI e)
     employerQPIP := if r.qc then
       Employer.qpip q qpip due (ein.qpipYTD.getD (Employer.qpipYtd q r.QPIPYTD)) else 0
-    fund
+    fund, payrollTax
     netPay := prov.map fun p => r.cash.getD r.pay + r.B - taken - r.L
       - (t.fed.pay + p.pay) - (t.fed.lump + p.lump) - r.C e - r.C2 e - r.EI e - qpip
+      - payrollTax.getD 0
     factors := claimFactors e r ++ t.fed.factors ++ (prov.map (·.factors)).getD [] }
 
 /-! ## What is refused -/
@@ -545,7 +561,7 @@ def amounts (r : Request) : List (String × Int) :=
   ++ o "P" r.P ++ o "n" r.n ++ o "PI" r.PI ++ o "IE" r.IE ++ o "IP" r.IP ++ o "GROSS" r.gross ++ o "CASH" r.cash
   ++ o "TC" r.TC ++ o "TCP" r.TCP ++ o "IEYTD" r.IEYTD ++ o "QE" q.E ++ o "QF" q.F ++ o "QI" q.QI ++ o "PR" q.PR
   ++ o "QIYTD" q.IYTD ++ o "QFYTD" q.FYTD ++ o "CSAYTD" q.CSAYTD ++ o "COM" q.COM ++ o "QPIPRYTD" m.qpipYTD
-  ++ o "HSFPAYROLL" (m.fund.map (·.1)) ++ o "HSFPAY" m.fundPay
+  ++ o "HSFPAYROLL" (m.fund.map (·.1)) ++ o "HSFPAY" m.fundPay ++ o "PTPAY" r.territorial
   ++ (match r.lump with
     | some l => [("B", l.amount), ("F3", l.F3)] ++ o "RETRON" l.periods
     | none => [])

@@ -1,4 +1,93 @@
-{"specVersion": "1.0.0",
+{"territorialRate": 200,
+ "specVersion": "2.0.0",
+ "payrollTaxes":
+ [{"year": 2024,
+   "ON":
+   {"tiers":
+    [{"upTo": 20000000, "rate": 980},
+     {"upTo": 23000000, "rate": 1101},
+     {"upTo": 26000000, "rate": 1223},
+     {"upTo": 29000000, "rate": 1344},
+     {"upTo": 32000000, "rate": 1465},
+     {"upTo": 35000000, "rate": 1586},
+     {"upTo": 38000000, "rate": 1708},
+     {"upTo": 40000000, "rate": 1829}],
+    "rate": 1950,
+    "limit": 500000000,
+    "exemption": 100000000},
+   "NL": {"rate": 2000, "exemption": 200000000},
+   "MB":
+   {"top": 450000000, "rate": 2150, "notchRate": 4300, "exemption": 225000000},
+   "BCcharity":
+   {"top": 450000000, "rate": 1950, "notchRate": 2925, "exemption": 150000000},
+   "BC":
+   {"top": 150000000, "rate": 1950, "notchRate": 5850, "exemption": 100000000}},
+  {"year": 2025,
+   "ON":
+   {"tiers":
+    [{"upTo": 20000000, "rate": 980},
+     {"upTo": 23000000, "rate": 1101},
+     {"upTo": 26000000, "rate": 1223},
+     {"upTo": 29000000, "rate": 1344},
+     {"upTo": 32000000, "rate": 1465},
+     {"upTo": 35000000, "rate": 1586},
+     {"upTo": 38000000, "rate": 1708},
+     {"upTo": 40000000, "rate": 1829}],
+    "rate": 1950,
+    "limit": 500000000,
+    "exemption": 100000000},
+   "NL": {"rate": 2000, "exemption": 200000000},
+   "MB":
+   {"top": 450000000, "rate": 2150, "notchRate": 4300, "exemption": 225000000},
+   "BCcharity":
+   {"top": 450000000, "rate": 1950, "notchRate": 2925, "exemption": 150000000},
+   "BC":
+   {"top": 150000000, "rate": 1950, "notchRate": 5850, "exemption": 100000000}},
+  {"year": 2026,
+   "ON":
+   {"tiers":
+    [{"upTo": 20000000, "rate": 980},
+     {"upTo": 23000000, "rate": 1101},
+     {"upTo": 26000000, "rate": 1223},
+     {"upTo": 29000000, "rate": 1344},
+     {"upTo": 32000000, "rate": 1465},
+     {"upTo": 35000000, "rate": 1586},
+     {"upTo": 38000000, "rate": 1708},
+     {"upTo": 40000000, "rate": 1829}],
+    "rate": 1950,
+    "limit": 500000000,
+    "exemption": 100000000},
+   "NL": {"rate": 2000, "exemption": 200000000},
+   "MB":
+   {"top": 500000000, "rate": 2150, "notchRate": 4300, "exemption": 250000000},
+   "BCcharity":
+   {"top": 450000000, "rate": 1950, "notchRate": 2925, "exemption": 150000000},
+   "BC":
+   {"top": 150000000, "rate": 1950, "notchRate": 5850, "exemption": 100000000}},
+  {"year": 2027,
+   "ON":
+   {"tiers":
+    [{"upTo": 20000000, "rate": 980},
+     {"upTo": 23000000, "rate": 1101},
+     {"upTo": 26000000, "rate": 1223},
+     {"upTo": 29000000, "rate": 1344},
+     {"upTo": 32000000, "rate": 1465},
+     {"upTo": 35000000, "rate": 1586},
+     {"upTo": 38000000, "rate": 1708},
+     {"upTo": 40000000, "rate": 1829}],
+    "rate": 1950,
+    "limit": 500000000,
+    "exemption": 100000000},
+   "NL": {"rate": 2000, "exemption": 200000000},
+   "MB":
+   {"top": 500000000, "rate": 2150, "notchRate": 4300, "exemption": 250000000},
+   "BCcharity":
+   {"top": 450000000, "rate": 1950, "notchRate": 2925, "exemption": 150000000},
+   "BC":
+   {"top": 150000000,
+    "rate": 1950,
+    "notchRate": 5850,
+    "exemption": 100000000}}],
  "editions":
  [{"quebec":
    {"workersMax": 138000,

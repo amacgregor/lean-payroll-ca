@@ -15,6 +15,8 @@
 | `TaxLean/Rules/Transfer.lean` | Moves between Quebec and another province |
 | `TaxLean/Rules/Exempt.lean` | Employees exempt from CPP, EI or QPIP, and pension income |
 | `TaxLean/Rules/Employer.lean` | What the employer pays: EI, QPIP and Quebec's health services fund |
+| `TaxLean/Rules/Territorial.lean` | The payroll tax that employees pay in the Northwest Territories and Nunavut |
+| `TaxLean/PayrollTax.lean` | Yearly payroll taxes on employers in Ontario, British Columbia, Manitoba, and Newfoundland and Labrador, with their amounts |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
 | `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |
 | `TaxLean/Rules/Annual.lean` | Annual tax as a function of its inputs, shared by the three calculations |
@@ -27,10 +29,11 @@
 | `Oracle.lean` | The command-line program. Reads requests and writes results as JSON |
 | `vectors/` | Test cases and amounts as JSON, for other languages |
 | `pdoc/<yyyy-mm>/` | Recorded PDOC results. [Where they came from](../pdoc/README.md) |
+| `bc-eht/` | Results from British Columbia's employer health tax calculator. The file name is the date of the run |
 | `webras/` | Cases entered by hand in Revenu Québec's calculator, and its results. The `rules` columns are from the guide's rounding, before WebRAS's was known |
 | `scripts/` | The PDOC runner and the generators. [How to run them](../scripts/README.md) |
 | `schema/` | JSON Schemas for a request, a result and the amounts |
-| `docs/sources.md` | Links and checksums for the T4127 editions and TP-1015.F guides |
+| `docs/sources.md` | Links for every guide and Act, and checksums for the guides |
 | `.github/workflows/ci.yml` | The checks that run on every push and pull request |
 
 ## Add an edition
@@ -50,6 +53,9 @@
 6. Raise the second number of `specVersion` in `Oracle.lean`, run `lake build oracle`, and then
    `python3 scripts/export_vectors.py`.
 7. Add the document to `docs/sources.md`.
+
+For a new calendar year, also add the year to `years` in `TaxLean/PayrollTax.lean`. Check each province's page for new
+thresholds first. Ontario adjusts its exemption for inflation in 2029.
 
 ## When a calculator disagrees
 
@@ -97,10 +103,14 @@ Quebec drops the cents of its constants, so its formula is up to a dollar above 
 (`TaxLean/Editions/QuebecTax.lean`). `TaxLean/Editions/*/Findings.lean` has results about single editions, such as the
 largest drop in tax when income rises.
 
+**Proofs for payroll taxes on employers** (`TaxLean/PayrollTax.lean`). In British Columbia, Manitoba, and Newfoundland and
+Labrador a larger payroll never has a smaller tax. Ontario's tax rises by $19,500 when payroll passes $5 million.
+
 **Recorded results**, matched to the cent:
 
 | Source | Results | Covers | File |
 |---|---:|---|---|
 | PDOC | 3,868 | Every edition and province, with PDOC's switches on. Includes employer CPP and EI | `TaxLean/Editions/*/Pdoc.lean` |
 | WebRAS | 89 | Quebec in 2026 and 2027, with WebRAS's switches on. Includes 11 for employer QPIP and 22 for the health services fund | `TaxLean/Editions/QuebecWebras.lean` |
+| British Columbia | 35 | Its employer health tax, for employers, charities and associated employers | Checked by `scripts/export_vectors.py` |
 | TP-1015.F | | Its examples of regular and retroactive pay, 2024 to 2027 | `TaxLean/Editions/QuebecTax.lean` |

@@ -16,6 +16,9 @@ the top of [`Oracle.lean`](../Oracle.lean) explains the request fields at more l
 
 For a Quebec employee, `C` and `C2` are QPP, and `provTax` and `provBonus` are Quebec income tax.
 
+The yearly payroll taxes on employers are a separate calculation, in `TaxLean/PayrollTax.lean`. Their amounts are
+`payrollTaxes` in `vectors/amounts.json`.
+
 You can refuse `rules`. It only exists to copy the calculators.
 
 ## Arithmetic
@@ -47,7 +50,7 @@ Annual taxable income `A` can be negative, so the division must round down and n
 
 Don't round the CPP exemption for a period. Divide the annual exemption by `P` and drop the part under a cent.
 
-Most rates are in basis points. QPIP rates are parts per 100,000, the federal abatement is parts per 1,000, and
+Most rates are in basis points. QPIP rates and the rates in `payrollTaxes` are parts per 100,000, the federal abatement is parts per 1,000, and
 most `hsf` rates are ten-thousandths of a percent.
 
 ## Test cases
@@ -61,6 +64,8 @@ Each line of a `.jsonl` file is one case, with an `input` and the `expected` res
 | `quebec-rules.jsonl` | Quebec, random: pay that varies, commissions, extra credits and deductions, bonuses at bracket edges and on very low pay |
 | `t4127-only.jsonl` | Pay that varies (`option2`), labour-sponsored fund credits, and income on a reserve by T4127's rules |
 | `formula-claims.jsonl` | Employees with no TD1 (`formulaClaims`), where `TC` and `TCP` come from T4127's formulas |
+| `payroll-tax.jsonl` | Yearly payroll taxes on employers. `calculator` is what British Columbia's calculator returned |
+| `payroll-tax-errors.jsonl` | Payroll tax requests to refuse |
 | `errors.jsonl` | Requests to refuse. Your error messages can differ. Skip a line if your types already rule it out, such as `"I": 1.5` |
 | `editions.json` | The edition for pay dates around each change. Refuse a date with `null`; don't use another year's amounts |
 

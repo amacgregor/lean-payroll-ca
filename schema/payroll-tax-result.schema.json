@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Employer payroll tax result",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exemption",
+        "taxable",
+        "rate",
+        "tax"
+      ],
+      "properties": {
+        "exemption": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The exemption that was used. Cents."
+        },
+        "taxable": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "What the rate is on. Cents."
+        },
+        "rate": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Thousandths of a percent, so 1950 is 1.95%."
+        },
+        "tax": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The tax for the year. Cents."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

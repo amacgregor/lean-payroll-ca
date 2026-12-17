@@ -6,7 +6,9 @@
   "additionalProperties": false,
   "required": [
     "specVersion",
-    "editions"
+    "editions",
+    "territorialRate",
+    "payrollTaxes"
   ],
   "properties": {
     "specVersion": {
@@ -383,6 +385,200 @@
                     "$ref": "#/$defs/province"
                   }
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "territorialRate": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The payroll tax of the Northwest Territories and Nunavut. Basis points."
+    },
+    "payrollTaxes": {
+      "type": "array",
+      "description": "Payroll taxes on employers, by calendar year.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year",
+          "ON",
+          "BC",
+          "BCcharity",
+          "MB",
+          "NL"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The calendar year."
+          },
+          "ON": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "exemption",
+              "limit",
+              "rate",
+              "tiers"
+            ],
+            "properties": {
+              "exemption": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The largest payroll that has the exemption. Cents."
+              },
+              "rate": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Thousandths of a percent."
+              },
+              "tiers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "upTo",
+                    "rate"
+                  ],
+                  "properties": {
+                    "upTo": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "The largest payroll for this rate. Cents."
+                    },
+                    "rate": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Thousandths of a percent."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "BC": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "exemption",
+              "top",
+              "notchRate",
+              "rate"
+            ],
+            "properties": {
+              "exemption": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "top": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The payroll where the higher rate ends. Cents."
+              },
+              "notchRate": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Thousandths of a percent."
+              },
+              "rate": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Thousandths of a percent."
+              }
+            }
+          },
+          "BCcharity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "exemption",
+              "top",
+              "notchRate",
+              "rate"
+            ],
+            "properties": {
+              "exemption": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "top": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The payroll where the higher rate ends. Cents."
+              },
+              "notchRate": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Thousandths of a percent."
+              },
+              "rate": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Thousandths of a percent."
+              }
+            }
+          },
+          "MB": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "exemption",
+              "top",
+              "notchRate",
+              "rate"
+            ],
+            "properties": {
+              "exemption": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "top": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The payroll where the higher rate ends. Cents."
+              },
+              "notchRate": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Thousandths of a percent."
+              },
+              "rate": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Thousandths of a percent."
+              }
+            }
+          },
+          "NL": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "exemption",
+              "rate"
+            ],
+            "properties": {
+              "exemption": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "rate": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Thousandths of a percent."
               }
             }
           }

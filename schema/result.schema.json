@@ -79,6 +79,11 @@
           "type": "integer",
           "description": "Health services fund rate. Basis points, so 165 is 1.65%."
         },
+        "payrollTax": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The payroll tax of the Northwest Territories or Nunavut, which the employee pays. Cents."
+        },
         "netPay": {
           "type": "integer",
           "description": "What is paid in money, less every amount above that the employee pays. It can be negative. Cents."

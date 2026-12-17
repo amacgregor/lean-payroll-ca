@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Employer payroll tax request",
+  "description": "One employer and one calendar year. What is refused is in `vectors/payroll-tax-errors.jsonl`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "year",
+    "province",
+    "payroll"
+  ],
+  "dependentRequired": {
+    "groupPayroll": [
+      "exemptionShare"
+    ],
+    "exemptionShare": [
+      "groupPayroll"
+    ]
+  },
+  "properties": {
+    "year": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The calendar year."
+    },
+    "province": {
+      "enum": [
+        "BC",
+        "MB",
+        "NL",
+        "ON"
+      ],
+      "description": "The province of the tax. The others have none. Quebec's is with each pay, as `HSFPAYROLL`."
+    },
+    "payroll": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total remuneration in the province for the year. Cents."
+    },
+    "charity": {
+      "type": "boolean",
+      "default": false,
+      "description": "A registered charity in Ontario, or a charity or non-profit employer in British Columbia. There, give each qualifying location apart."
+    },
+    "eligible": {
+      "type": "boolean",
+      "default": true,
+      "description": "`false` for an employer that Ontario gives no exemption, such as a public body."
+    },
+    "groupPayroll": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The payroll of all the associated employers, with this one. Cents."
+    },
+    "exemptionShare": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "This employer's share of the group's exemption, 0 if there is no agreement. Cents."
+    },
+    "days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 366,
+      "description": "Days in the year with a permanent establishment in the province, if not all. A count."
+    }
+  }
+}

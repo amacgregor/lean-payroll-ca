@@ -23,4 +23,4 @@ Change the source and run the script:
 | `TaxLean/Editions/*/Amounts.lean` | `amounts/` | `scripts/gen_amounts.py` |
 | `TaxLean/Editions/*/Pdoc.lean` | `pdoc/` | `scripts/gen_pdoc_tests.py` |
 | `TaxLean/Editions/QuebecWebras.lean` | `webras/` | `scripts/gen_webras_tests.py` |
-| `vectors/`, except `errors.jsonl` | The oracle and the recorded results | `scripts/export_vectors.py` |
+| `vectors/`, except `errors.jsonl` and `payroll-tax-errors.jsonl` | The oracle and the recorded results | `scripts/export_vectors.py` |

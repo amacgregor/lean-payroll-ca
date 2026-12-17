@@ -24,8 +24,9 @@ vectors/formula-claims.jsonl, t4127-only.jsonl and quebec-rules.jsonl have cases
 calculator was asked, with `expected` only. vectors/amounts.json has every edition's
 amounts, vectors/summary.json the number of cases in each file, and
 vectors/disagreements.json how often and by how much each departure matters.
-vectors/editions.json has the edition for dates around each change. vectors/errors.jsonl,
-the requests to refuse, is written by hand.
+vectors/payroll-tax.jsonl has employers and years for `oracle payroll-tax`, and `calculator`
+is what British Columbia's calculator gave. vectors/editions.json has the edition for dates around each change. The requests to refuse,
+in vectors/errors.jsonl and payroll-tax-errors.jsonl, are written by hand.
 """
 import collections, json, pathlib, random, subprocess, sys
 import pdoc_cases
@@ -297,7 +298,48 @@ with open(out / "quebec-rules.jsonl", "w") as fh:
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
 print("quebec-rules", len(xs), "vectors")
 summary["quebec-rules.jsonl"] = {"checked against": None, "cases": len(xs)}
+# Payroll taxes on employers: every case from British Columbia's calculator, then cases on
+# both sides of every limit, and random ones.
+def run_tax(xs):
+    res = subprocess.run([oracle, "payroll-tax"], input="\n".join(json.dumps(x) for x in xs) + "\n",
+                         capture_output=True, text=True, check=True)
+    outs = [json.loads(l) for l in res.stdout.splitlines()]
+    assert len(outs) == len(xs)
+    for x, o in zip(xs, outs):
+        assert "error" not in o, (x, o)
+    return outs
+rows = []
+for f in sorted((root / "bc-eht").glob("*.json")):
+    for v in json.loads(f.read_text()):
+        rows.append(({"year": int(f.name[:4]), "province": "BC", **{k: w for k, w in v.items() if k != "tax"}}, v["tax"]))
+for (x, tax), o in zip(rows, run_tax([x for x, _ in rows])):
+    if o["tax"] != tax:
+        sys.exit(f"payroll-tax: British Columbia's calculator gave {tax} and the oracle {o['tax']} for {x}")
+checked = len(rows)
+rng = random.Random(2031)
+for y in json.loads((out / "amounts.json").read_text())["payrollTaxes"]:
+    for key in ("ON", "BC", "BCcharity", "MB", "NL"):
+        a, q = y[key], {"year": y["year"], "province": key[:2], **({"charity": True} if key == "BCcharity" else {})}
+        limits = [a[k] for k in ("exemption", "top", "limit") if k in a] + [t["upTo"] for t in a.get("tiers", [])]
+        for p in [0] + [v + d for v in limits for d in (-1, 0, 1)] + [rng.randint(1, 2 * max(limits)) for _ in range(6)]:
+            rows.append(({**q, "payroll": p}, None))
+            if key == "ON":
+                rows.append(({**q, "payroll": p, "eligible": False}, None))
+        if key == "ON":
+            rows += [({**q, "payroll": p, "charity": True}, None) for p in (90000000, 500000001, 800000000)]
+        if key != "NL":
+            rows += [({**q, "payroll": rng.randint(1, max(limits)), "days": d}, None) for d in (1, 100, 181, 364, 365)]
+        if key in ("ON", "BC", "NL"):
+            for share in (0, a["exemption"] // 3, a["exemption"]):
+                for group in (a["exemption"], a.get("top", a.get("limit", 300000000)), a.get("top", a.get("limit", 300000000)) + 1):
+                    rows.append(({**q, "payroll": rng.randint(1, group), "groupPayroll": group, "exemptionShare": share}, None))
+with open(out / "payroll-tax.jsonl", "w") as fh:
+    for (x, tax), o in zip(rows, run_tax([x for x, _ in rows])):
+        fh.write(json.dumps({"input": x, "expected": o, **({} if tax is None else {"calculator": tax})}) + "\n")
+print("payroll-tax", len(rows), "vectors")
+summary["payroll-tax.jsonl"] = {"checked against": "British Columbia's calculator", "cases": len(rows), "checked": checked}
 (out / "disagreements.json").write_text(json.dumps(dict(sorted(disagreements.items(), key=lambda kv: -kv[1]["cases"])), indent=2) + "\n")
-# errors.jsonl is written by hand, and scripts/test_oracle.py checks it.
-summary["errors.jsonl"] = {"checked against": None, "cases": len((out / "errors.jsonl").read_text().splitlines())}
+# The files of errors are written by hand, and scripts/test_oracle.py checks them.
+for name in ("errors.jsonl", "payroll-tax-errors.jsonl"):
+    summary[name] = {"checked against": None, "cases": len((out / name).read_text().splitlines())}
 (out / "summary.json").write_text(json.dumps({"specVersion": spec_version, "files": summary}, indent=2) + "\n")

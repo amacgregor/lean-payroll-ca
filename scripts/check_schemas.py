@@ -9,7 +9,7 @@ from jsonschema import Draft202012Validator
 root = pathlib.Path(__file__).resolve().parent.parent
 load = lambda p: json.loads((root / p).read_text())
 schema = {}
-for name in ("request", "result", "amounts"):
+for name in ("request", "result", "amounts", "payroll-tax-request", "payroll-tax-result"):
     s = load(f"schema/{name}.schema.json")
     Draft202012Validator.check_schema(s)
     schema[name] = Draft202012Validator(s)
@@ -19,10 +19,12 @@ def check(name, value, where):
         sys.exit(f"{where}: {e.json_path}: {e.message[:300]}")
 
 out = subprocess.run([root / ".lake/build/bin/oracle", "fields"], capture_output=True, text=True, check=True).stdout
-accepted = {k for v in json.loads(out).values() for k in v}
-written = set(schema["request"].schema["properties"])
-if accepted != written:
-    sys.exit(f"the oracle and schema/request.schema.json do not have the same fields: {sorted(accepted ^ written)}")
+fields = json.loads(out)
+tax = set(fields.pop("payrollTax"))
+for name, accepted in (("request", {k for v in fields.values() for k in v}), ("payroll-tax-request", tax)):
+    written = set(schema[name].schema["properties"])
+    if accepted != written:
+        sys.exit(f"the oracle and schema/{name}.schema.json do not have the same fields: {sorted(accepted ^ written)}")
 
 check("amounts", load("vectors/amounts.json"), "amounts.json")
 n = 0
@@ -30,11 +32,12 @@ for f in sorted((root / "vectors").glob("*.jsonl")):
     for i, line in enumerate(f.read_text().splitlines(), 1):
         v, where = json.loads(line), f"{f.name}, line {i}"
         n += 1
-        if f.name == "errors.jsonl":
-            check("result", {"error": v["error"]}, where)
+        kind = "payroll-tax-" if f.name.startswith("payroll-tax") else ""
+        if "error" in v:
+            check(kind + "result", {"error": v["error"]}, where)
         else:
-            check("request", v["input"], where)
-            check("result", v["expected"], where)
+            check(kind + "request", v["input"], where)
+            check(kind + "result", v["expected"], where)
 version = load("vectors/amounts.json")["specVersion"]
 for name in ("summary", "editions"):
     assert load(f"vectors/{name}.json")["specVersion"] == version, name

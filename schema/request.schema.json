@@ -548,6 +548,11 @@
       "type": "boolean",
       "default": false,
       "description": "Pension income."
+    },
+    "PTPAY": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The pay that the payroll tax of the Northwest Territories or Nunavut is on. By default, there, all the pay with any lump sum, but not pension income. Cents."
     }
   }
 }

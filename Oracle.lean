@@ -1,6 +1,7 @@
 import Lean.Data.Json
 import TaxLean.Editions
 import TaxLean.Payroll
+import TaxLean.PayrollTax
 
 /-!
 # Oracle
@@ -83,6 +84,12 @@ year give `DT` and `D2T`, contributions to the other plan, and `IEYTD`. `PIYTD`,
 QPIP so far. `HSFPAYROLL`, total payroll for the year, with `HSFSECTOR` `"general"`
 (default), `"primary"` or `"public"`, and `HSFPAY`, the pay the fund is on.
 
+## Northwest Territories and Nunavut
+
+`PTPAY`: the pay that the territory's 2% payroll tax is on (default there: all the pay,
+with benefits and any lump sum, but not pension income). Give it in another province for
+an employee who earned part of this pay in a territory, and 0 for one who owes no tax.
+
 ## Output
 
 * `tax`, `fedTax`, `provTax`, and `bonusTax`, `fedBonus`, `provBonus` with a lump sum.
@@ -92,9 +99,25 @@ QPIP so far. `HSFPAYROLL`, total payroll for the year, with `HSFSECTOR` `"genera
 * `C`, `C2` (CPP, or QPP in Quebec), `EI`, `QPIP`, and the employer's `employerC`,
   `employerC2`, `employerEI`, `employerQPIP`. `HSF` and `HSFRATE`, in hundredths of a
   percent.
+* `payrollTax`: the payroll tax of the Northwest Territories or Nunavut.
 * `netPay`: what is paid in money less everything above.
 * Every step between, by its symbol in T4127 or TP-1015.F.
 * Or `{"error": "..."}`.
+
+# Payroll taxes on employers
+
+`oracle payroll-tax` reads one employer and one calendar year on each line, for Ontario,
+British Columbia, Manitoba, and Newfoundland and Labrador.
+
+* `year`, `province`, `payroll`: total remuneration in the province for the year.
+* `charity`: `true` for a registered charity in Ontario, or a charity or non-profit
+  employer in British Columbia. Give each qualifying location in British Columbia apart.
+* `eligible`: `false` for an employer that Ontario gives no exemption.
+* `groupPayroll`, `exemptionShare`: for associated employers, the payroll of all of them
+  and this one's share of the exemption. Not in Manitoba: give their payroll together.
+* `days`: days in the year with a permanent establishment in the province, if not all.
+
+The result has `exemption`, `taxable`, `rate` in thousandths of a percent, and `tax`.
 -/
 
 open Lean TaxLean TaxLean.Payroll
@@ -102,7 +125,7 @@ open Lean TaxLean TaxLean.Payroll
 /-- The version of the test vectors, the amounts and the request and result fields.
 Raise the first number when a library must change its code to read them or to give the
 same results, the second for a new edition or field, and the third for anything else. -/
-def specVersion : String := "1.0.0"
+def specVersion : String := "2.0.0"
 
 def pad2 (n : Nat) : String := if n < 10 then s!"0{n}" else s!"{n}"
 
@@ -151,7 +174,7 @@ def moneyFields : List String :=
    "PIYTD", "IEYTD", "D", "D2", "D1", "QPIPYTD", "B1", "F4", "F5BYTD", "B", "RETRO", "F3", "DT", "D2T",
    "IYTD", "FYTD", "F2YTD", "F5AYTD", "U1YTD", "M", "M1", "PI", "IE", "IP", "QI", "CASH", "PEYTD", "IPYTD",
    "PI1", "IE1", "IP1", "GROSS", "GROSS1", "QE", "QF", "QQ", "QL", "QJ", "QK1", "G1", "QF1", "H1", "CSA1",
-   "QM", "QIYTD", "QFYTD", "CSAYTD", "COM", "QPIPRYTD", "HSFPAYROLL", "HSFPAY"]
+   "QM", "QIYTD", "QFYTD", "CSAYTD", "COM", "QPIPRYTD", "HSFPAYROLL", "HSFPAY", "PTPAY"]
 
 def flags : List String := ["option2", "formulaClaims", "CPPX", "EIX", "QPIPX", "PENSION"]
 
@@ -293,7 +316,8 @@ def readRequest (j : Json) : Except String Request := do
                 CSA1 := int j "CSA1", IYTD := opt j "QIYTD", FYTD := opt j "QFYTD", CSAYTD := opt j "CSAYTD"
                 M := int j "QM", COM := opt j "COM", COMPCT := int j "COMPCT" 10000 }
     employer := { ER := int j "ER" Employer.eiMultiple, qpipYTD := opt j "QPIPRYTD"
-                  fund := (opt j "HSFPAYROLL").map (·, sector), fundPay := opt j "HSFPAY" } }
+                  fund := (opt j "HSFPAYROLL").map (·, sector), fundPay := opt j "HSFPAY" }
+    territorial := opt j "PTPAY" }
 
 /-! ## Writing the result -/
 
@@ -306,7 +330,8 @@ def resultJson (r : Request) (x : Result) : Json :=
     ++ [("C", toJson x.C), ("C2", toJson x.C2), ("EI", toJson x.EI), ("employerC", toJson x.employerC),
         ("employerC2", toJson x.employerC2), ("employerEI", toJson x.employerEI)]
     ++ (if r.qc then [("QPIP", toJson x.QPIP), ("employerQPIP", toJson x.employerQPIP)] else [])
-    ++ maybe "HSFRATE" (x.fund.map (·.1)) ++ maybe "HSF" (x.fund.map (·.2)) ++ maybe "netPay" x.netPay
+    ++ maybe "HSFRATE" (x.fund.map (·.1)) ++ maybe "HSF" (x.fund.map (·.2)) ++ maybe "payrollTax" x.payrollTax
+    ++ maybe "netPay" x.netPay
 
 def run (line : String) : Except String Json := do
   let j ← Json.parse line
@@ -314,7 +339,37 @@ def run (line : String) : Except String Json := do
   let x ← calculate (← pickEdition j) r
   pure (resultJson r x)
 
-partial def loop (stdin stdout : IO.FS.Stream) : IO Unit := do
+/-! ## Payroll taxes on employers -/
+
+def payrollTaxMoney : List String := ["year", "payroll", "groupPayroll", "exemptionShare", "days"]
+
+def payrollTaxFlags : List String := ["charity", "eligible"]
+
+def runPayrollTax (line : String) : Except String Json := do
+  let j ← Json.parse line
+  for (k, v) in (← j.getObj?).toList do
+    if payrollTaxMoney.contains k then
+      if let .error _ := v.getInt? then throw s!"{k} must be a whole number"
+      if int j k < 0 then throw s!"{k} must not be negative"
+    else if payrollTaxFlags.contains k then
+      if let .bool _ := v then pure () else throw s!"{k} must be true or false"
+    else if k != "province" then throw s!"unknown field {k}"
+  let .ok p := j.getObjVal? "province" | throw "missing field province"
+  let .ok pname := p.getStr? | throw "province must be a string"
+  let some place := placeByName pname | throw s!"unknown province {pname}"
+  let .other province := place | throw "Quebec's health services fund is with each pay: give HSFPAYROLL"
+  let group ← match opt j "groupPayroll", opt j "exemptionShare" with
+    | some g, some s => pure (some (g, s))
+    | none, none => pure none
+    | _, _ => throw "groupPayroll and exemptionShare are given together"
+  let x ← PayrollTax.calculate {
+    year := (← need j "year").toNat, province, payroll := ← need j "payroll"
+    charity := flag j "charity", eligible := !(has j "eligible") || flag j "eligible"
+    group, days := opt j "days" }
+  pure (Json.mkObj [("exemption", toJson x.exemption), ("taxable", toJson x.taxable),
+    ("rate", toJson x.rate), ("tax", toJson x.tax)])
+
+partial def loop (run : String → Except String Json) (stdin stdout : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
   if line.isEmpty then return
   if !line.trimAscii.isEmpty then
@@ -324,7 +379,7 @@ partial def loop (stdin stdout : IO.FS.Stream) : IO Unit := do
     stdout.putStrLn out.compress
     -- A client may wait for this answer before it sends the next line.
     stdout.flush
-  loop stdin stdout
+  loop run stdin stdout
 
 /-! ## Amounts as JSON, for libraries in other languages -/
 
@@ -395,6 +450,15 @@ def editionJson (e : Edition) : Json :=
       ("NL", provJson e.nl), ("NS", provJson e.ns), ("NT", provJson e.nt), ("NU", provJson e.nu),
       ("ON", provJson e.on), ("PE", provJson e.pe), ("SK", provJson e.sk), ("YT", provJson e.yt)])]
 
+def payrollTaxesJson : Json :=
+  let notch (x : PayrollTax.Notch) := Json.mkObj [("exemption", toJson x.exemption), ("top", toJson x.top),
+    ("notchRate", toJson x.notchRate), ("rate", toJson x.rate)]
+  Json.arr (PayrollTax.years.map fun (y, a) => Json.mkObj [("year", toJson y),
+    ("ON", Json.mkObj [("exemption", toJson a.on.exemption), ("limit", toJson a.on.limit), ("rate", toJson a.on.rate),
+      ("tiers", Json.arr (a.on.tiers.map fun (t, r) => Json.mkObj [("upTo", toJson t), ("rate", toJson r)]).toArray)]),
+    ("BC", notch a.bc), ("BCcharity", notch a.bcCharity), ("MB", notch a.mb),
+    ("NL", Json.mkObj [("exemption", toJson a.nl.exemption), ("rate", toJson a.nl.rate)])]).toArray
+
 /-- Pay dates on both sides of every change of edition, and the edition for each. -/
 def boundaryDates : List Date :=
   let years := (editions.map (·.effective.year)).eraseDups
@@ -410,16 +474,20 @@ def datesJson : Json :=
 
 /-- Each kind of field that a request can have. The schema is tested against it. -/
 def fieldsJson : Json :=
-  Json.mkObj [("counts", toJson counts), ("money", toJson moneyFields), ("flags", toJson flags), ("others", toJson others)]
+  Json.mkObj [("counts", toJson counts), ("money", toJson moneyFields), ("flags", toJson flags), ("others", toJson others),
+    ("payrollTax", toJson ("province" :: payrollTaxMoney ++ payrollTaxFlags))]
 
 /-- `oracle` reads cases on standard input. `oracle amounts` prints every
 edition's amounts in cents, with rates in basis points. `oracle editions` prints the
-edition for a list of dates, and `oracle fields` the names of the request fields. -/
+edition for a list of dates, and `oracle fields` the names of the request fields.
+`oracle payroll-tax` reads employers and not pays. -/
 def main (args : List String) : IO Unit := do
   match args with
   | ["amounts"] => IO.println (Json.mkObj [("specVersion", toJson specVersion),
-      ("editions", Json.arr (editions.map editionJson).toArray)]).pretty
+      ("editions", Json.arr (editions.map editionJson).toArray),
+      ("territorialRate", toJson Territorial.rate), ("payrollTaxes", payrollTaxesJson)]).pretty
   | ["editions"] => IO.println (Json.mkObj [("specVersion", toJson specVersion), ("dates", datesJson)]).pretty
   | ["fields"] => IO.println fieldsJson.pretty
-  | [] => loop (← IO.getStdin) (← IO.getStdout)
-  | _ => IO.eprintln "usage: oracle [amounts | editions | fields]"
+  | ["payroll-tax"] => loop runPayrollTax (← IO.getStdin) (← IO.getStdout)
+  | [] => loop run (← IO.getStdin) (← IO.getStdout)
+  | _ => IO.eprintln "usage: oracle [payroll-tax | amounts | editions | fields]"

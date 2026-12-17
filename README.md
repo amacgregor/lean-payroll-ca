@@ -44,16 +44,25 @@ Add fields for other kinds of pay:
 
 Fields are named after the symbols in CRA's formulas. [`schema/`](schema) defines them all.
 
+For the yearly payroll tax on an employer, such as Ontario's Employer Health Tax:
+
+```sh
+echo '{"year":2027,"province":"ON","payroll":180000000}' | .lake/build/bin/oracle payroll-tax
+```
+
+On a payroll of $1,800,000.00 the `tax` is 1560000, or $15,600.00.
+
 ## Coverage
 
 | | |
 |---|---|
 | Pay | Salary, bonuses, retroactive increases, commissions, pay that varies, taxable benefits, pension income, income on a reserve |
 | Situations | Year-to-date maximums, part-year CPP, exemptions from CPP, EI or QPIP, moves between Quebec and another province |
-| Employer | CPP, QPP, EI, QPIP, Quebec's health services fund |
+| Territories | The 2% payroll tax that employees in the Northwest Territories and Nunavut pay |
+| Employer | CPP, QPP, EI, QPIP, Quebec's health services fund, and the yearly payroll taxes of Ontario, British Columbia, Manitoba, and Newfoundland and Labrador |
 
-It doesn't cover the clergy housing deduction or other provinces' payroll taxes, such as Ontario's Employer
-Health Tax. You decide which benefits are taxable. See [Limits](docs/known-differences.md).
+It doesn't cover the clergy housing deduction or workers' compensation premiums. You decide which benefits are
+taxable. See [Limits](docs/known-differences.md).
 
 ## Checks
 
@@ -73,7 +82,10 @@ through CRA's calculator (PDOC) and Revenu Québec's (WebRAS) and compared every
 | PDOC | 3,868 | 2,839 | 3,868 |
 | WebRAS | 89 | 47 | 89 |
 
-We picked most of these pays to make the calculators disagree with the formulas, so don't read the
+British Columbia's employer health tax calculator gave the same tax as our rules in all 35 cases we tried. We
+found no calculator for the other three provinces' payroll taxes, or for the territories' tax.
+
+We picked most of the PDOC and WebRAS pays to make the calculators disagree with the formulas, so don't read the
 table as an error rate. We found [20 differences](docs/disagreements.md), and
 [some look like calculator bugs](docs/calculator-errors.md). We have reported nine of them to CRA.
 

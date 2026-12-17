@@ -14,8 +14,8 @@ What the employer pays on top of the employee's deductions:
 * QPIP and the health services fund, for employees in Quebec: TP-1015.F,
   sections 4.2 and 5.
 
-Payroll taxes of other provinces, such as Ontario's Employer Health Tax, are
-not part of T4127 and are not here.
+Payroll taxes of other provinces, such as Ontario's Employer Health Tax, are by the
+year and not by the pay. They are in `TaxLean/PayrollTax.lean`.
 -/
 
 namespace TaxLean.Employer

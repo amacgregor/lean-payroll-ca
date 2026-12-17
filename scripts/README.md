@@ -7,6 +7,7 @@ Run these from the project folder. For those marked *oracle*, run `lake build or
 | Change an edition's amounts | Edit `amounts/<yyyy-mm>.json`, then `gen_amounts.py` |
 | Add PDOC results | [`pdoc_run.mjs`](#pdoc_runmjs), then `gen_pdoc_tests.py` |
 | Add WebRAS results | [Enter cases by hand](#webras-cases), then `gen_webras_tests.py` |
+| Run British Columbia's employer health tax calculator | [`bc_eht_run.mjs`](#bc_eht_runmjs) |
 | Update `vectors/` | `export_vectors.py` (oracle) |
 | Test the oracle | `test_oracle.py` (oracle) |
 | Check `vectors/` against `schema/` | `uv run --no-project --with jsonschema python scripts/check_schemas.py` (oracle) |
@@ -17,7 +18,7 @@ The `.py` files without a command above run as `python3 scripts/<name>`. `pdoc_c
 hold code that the others share.
 
 `export_vectors.py` stops if the oracle, with a calculator's switches on, doesn't give that calculator's recorded
-results. It leaves `vectors/errors.jsonl` alone. Add a line there by hand for each new kind of bad request, and
+results. It leaves `vectors/errors.jsonl` and `payroll-tax-errors.jsonl` alone. Add a line there by hand for each new kind of bad request, and
 `test_oracle.py` will check it.
 
 ## `pdoc_run.mjs`
@@ -48,6 +49,17 @@ For Quebec, write the cases with `gen_quebec_cases.py`:
 ```sh
 python3 scripts/gen_quebec_cases.py 2027-01 60 32 15 21 > scripts/cases.json
 ```
+
+## `bc_eht_run.mjs`
+
+Runs cases through British Columbia's employer health tax calculator in a headless browser:
+
+```sh
+cd scripts && node bc_eht_run.mjs cases.json ../bc-eht/2027-06-30.json
+```
+
+A case has the fields of an `oracle payroll-tax` request, without `year` and `province`. `export_vectors.py` takes the
+year from the file name and stops if a result doesn't match the rules.
 
 ## WebRAS cases
 

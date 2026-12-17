@@ -145,6 +145,23 @@ for rules, C in (("webras", 188891), ("published", 188891), ("pdoc", 0)):
 a, b = ask({**com, "formulaClaims": True}), ask({**com, "TC": 1521400, "TCP": 0})
 assert a == b and a["provTax"] == 161460, (a, b)
 
+# The payroll tax of the territories: on all the pay, with benefits and a lump sum. PDOC
+# leaves it out.
+nu = {**on, "province": "NU"}
+for x, want in ((nu, 4000), ({**nu, "province": "NT", "B": 100000}, 6000), ({**nu, "I": 0, "IE": 200000}, 4000), ({**nu, "PTPAY": 50000}, 1000),
+                ({**nu, "PTPAY": 0}, 0), ({**nu, "PENSION": True}, 0), ({**on, "PTPAY": 50000}, 1000), ({**nu, "I": 1025}, 21), (on, None),
+                ({**nu, "rules": "pdoc"}, None)):
+    a, b = ask(x), ask({**x, "PTPAY": 0})
+    assert a.get("payrollTax") == want and b["netPay"] - a["netPay"] == (want or 0), (x, a)
+
 p.stdin.close()
 assert p.wait(5) == 0
+
+def taxes(xs):
+    out = subprocess.run([oracle, "payroll-tax"], input="\n".join(map(json.dumps, xs)) + "\n", capture_output=True, text=True, check=True).stdout
+    return [json.loads(l) for l in out.splitlines()]
+bad = [json.loads(l) for l in (root / "vectors/payroll-tax-errors.jsonl").read_text().splitlines()]
+for case, a in zip(bad, taxes([c["input"] for c in bad]), strict=True):
+    assert a == {"error": case["error"]}, (case, a)
+refused += bad
 print(len(refused), "refused,", len(accepted), "accepted, and the known results: all as expected")

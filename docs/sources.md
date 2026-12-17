@@ -41,3 +41,18 @@ c8c88adad769ee9811967536e2e28e3edc52f5b4338f78e95c4b278116a5775b  tp-1015.f-2024
 bb013c8d2c4f3f27d5e2f031699e835ad7819bcea65365ebda19f406f4442853  tp-1015.f-2026-01.pdf
 8f60a0236bcc9c7dce356537177a2101aaa25df76636b86bb25b7f9708d85a1f  tp-1015.f-2027-01.pdf
 ```
+
+## Payroll taxes of the provinces and territories
+
+We read these on December 17, 2026.
+
+| Place | Act | Guide |
+|---|---|---|
+| Ontario | [Employer Health Tax Act](https://www.ontario.ca/laws/statute/90e11), s. 2 and 2.1 | [Employer Health Tax](https://www.ontario.ca/document/employer-health-tax-eht) |
+| British Columbia | [Employer Health Tax Act](https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/18042), s. 8 to 30 | [Overview](https://www2.gov.bc.ca/gov/content/taxes/employer-health-tax/employer-health-tax-overview) and [calculator](https://forms.gov.bc.ca/taxes/employer-health-tax-calculator) |
+| Manitoba | [Health and Post Secondary Education Tax Levy Act](https://web2.gov.mb.ca/laws/statutes/ccsm/h024.php), s. 2 and 3 | [Levy](https://gov.mb.ca/finance/taxation/taxes/payroll.html), and budget bulletins for [2024](https://gov.mb.ca/budget2023/tax-measures.html) and [2026](https://www.gov.mb.ca/finance/taxation/pubs/bulletins/2025budget.pdf) |
+| Newfoundland and Labrador | [Revenue Administration Act](http://www.assembly.nl.ca/Legislation/sr/statutes/r15-01.htm), s. 2 and 73 | [Payroll tax](https://www.gov.nl.ca/fin/tax-programs-incentives/business/education/) |
+| Nunavut | [Payroll Tax Act](https://www.nunavutlegislation.ca/en/consolidated-law/payroll-tax-act-consolidation), s. 3, consolidated to June 13, 2016 | |
+| Northwest Territories | [Payroll Tax Act](https://gnwt.ca/resources/payroll-tax-act), s. 1 and 3, and [Regulations](https://gnwt.ca/node/138925?justice=en), s. 2 to 7 | [Payroll tax](https://www.fin.gov.nt.ca/en/services/payroll-tax/payroll-tax-employees) |
+
+Ontario's laws site and Nunavut's government site refuse automated downloads.

@@ -88,3 +88,4 @@
 {"input": {"edition": 5, "province": "ON", "P": 26, "I": 200000}, "error": "edition must be a string"}
 {"input": {"edition": "2027-01", "province": 5, "P": 26, "I": 200000}, "error": "province must be a string"}
 {"input": {"date": [2027, 1], "province": "ON", "P": 26, "I": 200000}, "error": "date must be [year, month, day]"}
+{"input": {"edition": "2027-01", "province": "NU", "P": 26, "I": 200000, "PTPAY": -1}, "error": "PTPAY must not be negative"}
