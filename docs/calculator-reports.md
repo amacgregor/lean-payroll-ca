@@ -1,73 +1,74 @@
 # Text for the error reports
 
-Ready to send, for the errors in [calculator-errors.md](calculator-errors.md). Nothing has been sent. After you send one, fill
-in its *Filed* column there.
+For the errors in [calculator-errors.md](calculator-errors.md). We sent the nine PDOC comments on December 17, 2026. The service
+feedback and the letter to Revenu Québec are not sent.
 
 ## Comments on the PDOC page (CRA)
 
 CRA asks for PDOC problems in the form at the bottom of
 [the calculator's page](https://www.canada.ca/en/revenue-agency/services/e-services/digital-services-businesses/payroll-deductions-online-calculator.html).
 Choose *No* under "Did you find what you were looking for?". A comment can have 300 characters and gets no reply, so send
-one for each error. Leave out your contact details. Change "Chrome" if you checked the example in another browser.
+one for each error. Leave out your contact details. The form also rejects
+"CPP" and "ch. 6", because its privacy filter reads them as parts of an address. Change "Chrome" if you checked the example in another browser.
 
 ### 1. Bonus, no CPP
 
 ```text
-Salary, Ontario, weekly, paid 2027-01-15. Salary $67.30, bonus $10,000: PDOC deducts $0 CPP. T4127 ch. 6 gives $575.00, as PI includes bonuses. With salary $67.31 PDOC deducts $575.01. It skips all CPP on the bonus when salary is under the exemption. Same for QPP. Chrome.
+Salary, Ontario, weekly, paid 2027-01-15. Salary $67.30, bonus $10,000: PDOC deducts no Canada Pension Plan. T4127 chapter 6 gives $575.00, as PI includes bonuses. With salary $67.31, PDOC deducts $575.01. It skips the whole bonus when salary is under the exemption. Chrome.
 ```
 
 ### 2. EI after a move
 
 ```text
-Salary, Quebec, monthly, 2027-01-15, transferred from outside Quebec, same employer. Salary $50,000. YTD: insurable $30,000, EI $492, CPP $1,550. PDOC gives EI $421.32. T4127 ch. 7 example gives $526.32. PDOC uses Quebec's maximum, not the one for the first $70,800. Chrome.
+Salary, Quebec, monthly, 2027-01-15, moved from outside Quebec, same employer. Salary $50,000. Year to date: insurable $30,000, EI $492, pension $1,550. PDOC gives EI $421.32. T4127 chapter 7 example gives $526.32. PDOC uses Quebec's maximum, not the one for the first $70,800. Chrome.
 ```
 
 ### 3. CPP2 on reserve income
 
 ```text
-Salary, Ontario, biweekly, 2027-01-15. Salary $3,000, of which $1,000 is non-pensionable reserve income. YTD: pensionable $79,000, CPP $4,209, CPP2 $100, EI at max. PDOC gives CPP2 $120. T4127 ch. 6 gives $80 (4% of $2,000 pensionable). Chrome.
+Salary, Ontario, biweekly, 2027-01-15. Salary $3,000, of which $1,000 is non-pensionable reserve income. Year to date: pensionable $79,000, C $4,209, C2 $100, EI at maximum. PDOC gives C2 (second pension contribution) $120. T4127 chapter 6 gives $80, 4% of $2,000. Chrome.
 ```
 
 ### 4. Tips in Quebec
 
 ```text
-Salary, Quebec, biweekly, 2027-01-15. Salary $2,000, tips $400, bonus $5,000: federal tax on bonus is $537.74. Salary $2,400, no tips: $806.43, and all other amounts match. PDOC leaves tips out of annual income for the bonus tax (T4127 ch. 4). Chrome.
+Salary, Quebec, biweekly, 2027-01-15. Salary $2,000, tips $400, bonus $5,000: federal tax on bonus is $537.74. Salary $2,400, no tips: $806.43, and all other amounts match. PDOC leaves tips out of annual income for the bonus tax (T4127 chapter 4). Chrome.
 ```
 
 ### 5. BC tax reduction
 
 ```text
-Salary, British Columbia, biweekly, 2027-01-15. Salary $1,500, annual prescribed zone deduction $4,000. PDOC gives BC tax $32.51. T4127 ch. 4 step 5 gives $27.03. PDOC tests the BC tax reduction (S) on income before the zone deduction, not on A. Chrome.
+Salary, British Columbia, biweekly, 2027-01-15. Salary $1,500, annual prescribed zone deduction $4,000. PDOC gives BC tax $32.51. T4127 chapter 4 step 5 gives $27.03. PDOC tests the BC tax reduction (S) on income before the zone deduction, not on A. Chrome.
 ```
 
 ### 6. Yukon employment credit
 
 ```text
-Salary, Yukon, weekly, 2027-01-15. Salary $800, retroactive increase $360 for 9 periods. PDOC gives Yukon tax $29.29 on the increase. T4127 gives $21.34. The K4P credit seems to use one week's income, not annual income A (ch. 4 step 5). Chrome.
+Salary, Yukon, weekly, 2027-01-15. Salary $800, retroactive increase $360 for 9 periods. PDOC gives Yukon tax $29.29 on the increase. T4127 gives $21.34. The K4P credit seems to use one week's income, not annual income A (chapter 4 step 5). Chrome.
 ```
 
 ### 7. Tax at the EI maximum
 
 ```text
-Salary, Ontario, monthly, 2027-01-15. YTD: pensionable and insurable $61,305.78, CPP $3,323.83, EI $1,005.41. Salary $9,494.22 gives federal tax $1,335.02. Salary one cent lower or higher gives $1,333.20. Insurable earnings are then exactly $70,800. Chrome.
+Salary, Ontario, monthly, 2027-01-15. Year to date: pensionable and insurable $61,305.78, pension $3,323.83, EI $1,005.41. Salary $9,494.22 gives federal tax $1,335.02. One cent lower or higher gives $1,333.20. Insurable earnings are then exactly $70,800. Chrome.
 ```
 
 ### 8. CPP over the maximum
 
 ```text
-Salary, Ontario, monthly, paid 2026-01-15. Salary $6,760.49, bonus $71,152.52. PDOC deducts CPP $4,230.46. The 2026 maximum is $4,230.45. Chrome.
+Salary, Ontario, monthly, paid 2026-01-15. Salary $6,760.49, bonus $71,152.52. PDOC deducts $4,230.46 of Canada Pension Plan contributions. The 2026 maximum is $4,230.45. Chrome.
 ```
 
 ### 9. PEI threshold
 
 ```text
-Salary, PEI, biweekly, paid 2026-01-15. Salary $6,715.37: PDOC gives PEI tax $943.18. Paid 2026-07-15 it gives $943.03. PDOC seems to use a $142,250 threshold for January. T4127 (122nd ed., updated May 2026) has $142,520. Chrome.
+Salary, PEI, biweekly, paid 2026-01-15. Salary $6,715.37: PDOC gives PEI tax $943.18. Paid 2026-07-15 it gives $943.03. PDOC seems to use a $142,250 threshold for January. T4127 (122nd edition, updated May 2026) has $142,520. Chrome.
 ```
 
 ## Service feedback, to get a reply (CRA)
 
-The [service feedback form](https://www.canada.ca/en/revenue-agency/services/make-a-service-complaint.html) needs your name and
-contact details, and CRA aims to answer within 30 business days. The form is for problems with service, so CRA may redirect
+The [service feedback form](https://www.canada.ca/en/revenue-agency/services/make-a-service-complaint.html) needs your name,
+address, phone number and a Social Insurance Number or other CRA account number, and CRA aims to answer within 30 business days. The form is for problems with service, so CRA may redirect
 this.
 
 ```text

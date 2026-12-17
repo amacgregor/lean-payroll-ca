@@ -1,6 +1,7 @@
 # Calculator errors to report
 
-**We haven't filed any of these, and neither agency has confirmed them.**
+**We reported errors 1 to 9 to CRA on December 17, 2026. Neither agency has confirmed any of these.** CRA doesn't reply to
+comments on the PDOC page, so run the examples again after each PDOC update to see what was fixed.
 
 PDOC is CRA's calculator and WebRAS is Revenu Québec's. An error is listed here only if the published text is clear.
 Differences that may be on purpose are in [disagreements.md](disagreements.md).
@@ -11,15 +12,15 @@ again on 2026-12-17, and every result was the same. We entered the WebRAS cases 
 
 | # | Agency | Error | Effect | Ready | Filed |
 |---|---|---|---|---|---|
-| 1 | CRA | No CPP on a bonus when regular pay is under the exemption | $575.00 too little CPP | Yes | |
-| 2 | CRA | Wrong EI maximum after a move to or from Quebec | $105.00 too little EI | Yes | |
-| 3 | CRA | CPP2 on income that is not pensionable | $40.00 too much CPP2 | Yes | |
-| 4 | CRA | Tips in Quebec left out of the tax on a bonus | $268.69 too little tax | Yes | |
-| 5 | CRA | British Columbia's tax reduction ignores `HD` | $5.48 a pay too much tax | Yes | |
-| 6 | CRA | Yukon's employment credit on an increase uses one period | $7.76 too much tax | Yes | |
-| 7 | CRA | Tax jumps when insurable earnings are exactly at the maximum | $2.61 too much tax | Yes | |
-| 8 | CRA | CPP one cent over the maximum | 1 cent | Yes | |
-| 9 | CRA | Prince Edward Island's fifth threshold, January 2026 | $0.15 a pay too much tax | Yes | |
+| 1 | CRA | No CPP on a bonus when regular pay is under the exemption | $575.00 too little CPP | Yes | 2026-12-17 |
+| 2 | CRA | Wrong EI maximum after a move to or from Quebec | $105.00 too little EI | Yes | 2026-12-17 |
+| 3 | CRA | CPP2 on income that is not pensionable | $40.00 too much CPP2 | Yes | 2026-12-17 |
+| 4 | CRA | Tips in Quebec left out of the tax on a bonus | $268.69 too little tax | Yes | 2026-12-17 |
+| 5 | CRA | British Columbia's tax reduction ignores `HD` | $5.48 a pay too much tax | Yes | 2026-12-17 |
+| 6 | CRA | Yukon's employment credit on an increase uses one period | $7.76 too much tax | Yes | 2026-12-17 |
+| 7 | CRA | Tax jumps when insurable earnings are exactly at the maximum | $2.61 too much tax | Yes | 2026-12-17 |
+| 8 | CRA | CPP one cent over the maximum | 1 cent | Yes | 2026-12-17 |
+| 9 | CRA | Prince Edward Island's fifth threshold, January 2026 | $0.15 a pay too much tax | Yes | 2026-12-17 |
 | 10 | Revenu Québec | No tax on a small lump sum | $35.00 too little tax | Yes | |
 | 11 | CRA | Quebec-only benefits left out of the QPP credit | Up to $8.21 too much tax | No | |
 
@@ -193,7 +194,7 @@ before we report it.
 
 ## Before filing
 
-The [text to send](calculator-reports.md) and where to send it are ready for errors 1 to 10.
+Error 10 is next. The [text to send](calculator-reports.md) is ready.
 
 1. Enter the example again. The calculators change, usually in January and July.
 2. Write down the date and the version that the calculator shows.

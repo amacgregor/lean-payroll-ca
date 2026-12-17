@@ -75,7 +75,7 @@ through CRA's calculator (PDOC) and Revenu Québec's (WebRAS) and compared every
 
 We picked most of these pays to make the calculators disagree with the formulas, so don't read the
 table as an error rate. We found [20 differences](docs/disagreements.md), and
-[some look like calculator bugs](docs/calculator-errors.md). We haven't reported them yet.
+[some look like calculator bugs](docs/calculator-errors.md). We have reported nine of them to CRA.
 
 We left out 23 more PDOC results that we can't explain. Fifteen are off by a cent or two. In the other eight,
 PDOC seems to drop an amount from its own calculation.
