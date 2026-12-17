@@ -6,8 +6,8 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. An error is listed here
 Differences that may be on purpose are in [disagreements.md](disagreements.md).
 
 Unless noted, each example uses the basic claim amounts, 12 pensionable months and a pay date of January 15, 2027, and
-quotes are from T4127's 124th edition and TP-1015.F, both for January 2027. PDOC results are from version 2026-12-03 or
-recorded on 2026-12-17. We entered the WebRAS cases by hand.
+quotes are from T4127's 124th edition and TP-1015.F, both for January 2027. We entered the nine PDOC examples
+again on 2026-12-17, and every result was the same. We entered the WebRAS cases by hand.
 
 | # | Agency | Error | Effect | Ready | Filed |
 |---|---|---|---|---|---|
@@ -192,6 +192,8 @@ entry ($2,000.00 biweekly, $500.00 benefit, $5,000.00 bonus) is only one cent of
 before we report it.
 
 ## Before filing
+
+The [text to send](calculator-reports.md) and where to send it are ready for errors 1 to 10.
 
 1. Enter the example again. The calculators change, usually in January and July.
 2. Write down the date and the version that the calculator shows.
