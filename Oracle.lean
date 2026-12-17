@@ -2,6 +2,7 @@ import Lean.Data.Json
 import TaxLean.Editions
 import TaxLean.Payroll
 import TaxLean.PayrollTax
+import TaxLean.Pier
 
 /-!
 # Oracle
@@ -126,6 +127,24 @@ British Columbia, Manitoba, and Newfoundland and Labrador.
 * `days`: days in the year with a permanent establishment in the province, if not all.
 
 The result has `exemption`, `taxable`, `rate` in thousandths of a percent, and `tax`.
+
+# CRA's check of T4 slips (PIER)
+
+`oracle pier` reads one T4 slip on each line.
+
+* `year`, `province`.
+* `box24` and `box18`: insurable earnings and EI premiums.
+* `box26`, `box16` and `box16A`: pensionable earnings, CPP and CPP2. Not in Quebec.
+* `P` and `n`: pay periods in the year, and how many had pensionable earnings. Give both for
+  an employee who was not paid for the whole year, or had an extra pay. Don't count a bonus
+  paid on its own.
+* `PM`: months in the year for which CPP is required, if not 12. It stays 12 for an employee
+  hired or let go during the year. If it is less, give `P` and `n` too.
+* `ER`: the employer's EI multiple, if not 14000.
+
+The result has what is required (`C`, `C2` and `EI`), how far the slip is below it
+(`shortC`, `shortC2`, `shortEI`) or above it (`overC`, `overC2`, `overEI`), and `owed`,
+the employee's and employer's shares of what is short.
 -/
 
 open Lean TaxLean TaxLean.Payroll
@@ -133,7 +152,7 @@ open Lean TaxLean TaxLean.Payroll
 /-- The version of the test vectors, the amounts and the request and result fields.
 Raise the first number when a library must change its code to read them or to give the
 same results, the second for a new edition or field, and the third for anything else. -/
-def specVersion : String := "3.0.0"
+def specVersion : String := "3.1.0"
 
 def pad2 (n : Nat) : String := if n < 10 then s!"0{n}" else s!"{n}"
 
@@ -389,6 +408,37 @@ def runPayrollTax (line : String) : Except String Json := do
   pure (Json.mkObj [("exemption", toJson x.exemption), ("taxable", toJson x.taxable),
     ("rate", toJson x.rate), ("tax", toJson x.tax)])
 
+/-! ## CRA's check of T4 slips -/
+
+def pierCpp : List String := ["PM", "P", "n", "box16", "box16A", "box26"]
+
+def pierNumbers : List String := ["year", "box18", "box24", "ER"] ++ pierCpp
+
+def runPier (line : String) : Except String Json := do
+  let j ← Json.parse line
+  for (k, v) in (← j.getObj?).toList do
+    if pierNumbers.contains k then
+      if let .error _ := v.getInt? then throw s!"{k} must be a whole number"
+      if int j k < 0 then throw s!"{k} must not be negative"
+    else if k != "province" then throw s!"unknown field {k}"
+  let year ← need j "year"
+  let .ok p := j.getObjVal? "province" | throw "missing field province"
+  let .ok pname := p.getStr? | throw "province must be a string"
+  let some place := placeByName pname | throw s!"unknown province {pname}"
+  let quebec := match place with | .quebec => true | .other _ => false
+  if quebec then
+    for k in pierCpp do
+      if has j k then throw s!"{k} is for CPP, which Quebec does not have"
+  if has j "P" != has j "n" then throw "P and n are given together"
+  if has j "PM" && int j "PM" < 12 && int j "box26" != 0 && !has j "n" then throw "with PM below 12 give P and n"
+  let x ← Pier.check {
+    year := year.toNat, quebec, PM := (opt j "PM").getD 12, P := (opt j "P").getD 1, n := (opt j "n").getD 1, box16 := int j "box16", box16A := int j "box16A"
+    box18 := int j "box18", box24 := int j "box24", box26 := int j "box26", ER := (opt j "ER").getD 14000 }
+  let part (name : String) (l : Pier.Line) : List (String × Json) :=
+    [(name, toJson l.required), ("short" ++ name, toJson l.short), ("over" ++ name, toJson l.over)]
+  pure (Json.mkObj ((x.cpp.map fun (c, c2) => part "C" c ++ part "C2" c2).getD []
+    ++ part "EI" x.ei ++ [("owed", toJson x.owed)]))
+
 partial def loop (run : String → Except String Json) (stdin stdout : IO.FS.Stream) : IO Unit := do
   let line ← stdin.getLine
   if line.isEmpty then return
@@ -501,12 +551,13 @@ def datesJson : Json :=
 /-- Each kind of field that a request can have. The schema is tested against it. -/
 def fieldsJson : Json :=
   Json.mkObj [("counts", toJson counts), ("money", toJson moneyFields), ("flags", toJson flags), ("others", toJson others),
-    ("payrollTax", toJson ("province" :: payrollTaxMoney ++ payrollTaxFlags))]
+    ("payrollTax", toJson ("province" :: payrollTaxMoney ++ payrollTaxFlags)),
+    ("pier", toJson ("province" :: pierNumbers))]
 
 /-- `oracle` reads cases on standard input. `oracle amounts` prints every
 edition's amounts in cents, with rates in basis points. `oracle editions` prints the
 edition for a list of dates, and `oracle fields` the names of the request fields.
-`oracle payroll-tax` reads employers and not pays. -/
+`oracle payroll-tax` reads employers and not pays, and `oracle pier` reads T4 slips. -/
 def main (args : List String) : IO Unit := do
   match args with
   | ["amounts"] => IO.println (Json.mkObj [("specVersion", toJson specVersion),
@@ -516,5 +567,6 @@ def main (args : List String) : IO Unit := do
   | ["editions"] => IO.println (Json.mkObj [("specVersion", toJson specVersion), ("dates", datesJson)]).pretty
   | ["fields"] => IO.println fieldsJson.pretty
   | ["payroll-tax"] => loop runPayrollTax (← IO.getStdin) (← IO.getStdout)
+  | ["pier"] => loop runPier (← IO.getStdin) (← IO.getStdout)
   | [] => loop run (← IO.getStdin) (← IO.getStdout)
-  | _ => IO.eprintln "usage: oracle [payroll-tax | amounts | editions | fields]"
+  | _ => IO.eprintln "usage: oracle [payroll-tax | pier | amounts | editions | fields]"

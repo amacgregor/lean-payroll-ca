@@ -178,11 +178,27 @@ assert (a["WCB"], b["WCB"], b["WCBBASE"], a["netPay"]) == (2600, 650, 50000, ask
 p.stdin.close()
 assert p.wait(5) == 0
 
-def taxes(xs):
-    out = subprocess.run([oracle, "payroll-tax"], input="\n".join(map(json.dumps, xs)) + "\n", capture_output=True, text=True, check=True).stdout
+def taxes(xs, mode="payroll-tax"):
+    out = subprocess.run([oracle, mode], input="\n".join(map(json.dumps, xs)) + "\n", capture_output=True, text=True, check=True).stdout
     return [json.loads(l) for l in out.splitlines()]
 bad = [json.loads(l) for l in (root / "vectors/payroll-tax-errors.jsonl").read_text().splitlines()]
 for case, a in zip(bad, taxes([c["input"] for c in bad]), strict=True):
     assert a == {"error": case["error"]}, (case, a)
 refused += bad
+bad = [json.loads(l) for l in (root / "vectors/pier-errors.jsonl").read_text().splitlines()]
+for case, a in zip(bad, taxes([c["input"] for c in bad], "pier"), strict=True):
+    assert a == {"error": case["error"]}, (case, a)
+refused += bad
+# T4 slips, for $52,000 in 2027. The yearly CPP is (52000 - 3500) * 5.75% and EI is 1.63%.
+# 26 pays are a few cents from it. With 27 pays and the exemption for 26, the employee has
+# one exemption too many, and CPP is short by 5.75% of it, less rounding.
+for n, low, high in ((15, 0, 8), (26, 0, 13), (27, 760, 788)):
+    pay = 200000
+    one = json.loads(subprocess.run([oracle], input=json.dumps({"edition": "2027-01", "province": "ON", "P": 26, "I": pay}), capture_output=True, text=True, check=True).stdout)
+    slip = {"year": 2027, "province": "ON", "P": 26, "n": n, "box26": n * pay, "box24": n * pay, "box16": n * one["C"], "box18": n * one["EI"]}
+    a, = taxes([slip], "pier")
+    assert low <= a["shortC"] <= high and a["shortEI"] <= 13 and a["C"] == (2 * 575 * (n * pay - min(350000, n * 13461 if n < 26 else 350000)) + 10000) // 20000, (n, a)
+# Both shares are owed: CPP twice, and EI with the employer's 1.4 times.
+a, = taxes([{"year": 2027, "province": "ON", "box26": 5000000, "box24": 5000000}], "pier")
+assert a["owed"] == 2 * a["C"] + a["EI"] + (14 * a["EI"] + 5) // 10 and a["C"] == 267375, a
 print(len(refused), "refused,", len(accepted), "accepted, and the known results: all as expected")

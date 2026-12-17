@@ -9,7 +9,7 @@ from jsonschema import Draft202012Validator
 root = pathlib.Path(__file__).resolve().parent.parent
 load = lambda p: json.loads((root / p).read_text())
 schema = {}
-for name in ("request", "result", "amounts", "payroll-tax-request", "payroll-tax-result"):
+for name in ("request", "result", "amounts", "payroll-tax-request", "payroll-tax-result", "pier-request", "pier-result"):
     s = load(f"schema/{name}.schema.json")
     Draft202012Validator.check_schema(s)
     schema[name] = Draft202012Validator(s)
@@ -20,8 +20,8 @@ def check(name, value, where):
 
 out = subprocess.run([root / ".lake/build/bin/oracle", "fields"], capture_output=True, text=True, check=True).stdout
 fields = json.loads(out)
-tax = set(fields.pop("payrollTax"))
-for name, accepted in (("request", {k for v in fields.values() for k in v}), ("payroll-tax-request", tax)):
+tax, pier = set(fields.pop("payrollTax")), set(fields.pop("pier"))
+for name, accepted in (("request", {k for v in fields.values() for k in v}), ("payroll-tax-request", tax), ("pier-request", pier)):
     written = set(schema[name].schema["properties"])
     if accepted != written:
         sys.exit(f"the oracle and schema/{name}.schema.json do not have the same fields: {sorted(accepted ^ written)}")
@@ -32,7 +32,7 @@ for f in sorted((root / "vectors").glob("*.jsonl")):
     for i, line in enumerate(f.read_text().splitlines(), 1):
         v, where = json.loads(line), f"{f.name}, line {i}"
         n += 1
-        kind = "payroll-tax-" if f.name.startswith("payroll-tax") else ""
+        kind = next((k for k in ("payroll-tax-", "pier-") if f.name.startswith(k[:-1])), "")
         if "error" in v:
             check(kind + "result", {"error": v["error"]}, where)
         else:

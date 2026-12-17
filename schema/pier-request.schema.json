@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T4 slip to check",
+  "description": "One T4 slip, for CRA's yearly review of CPP and EI. What is refused is in `vectors/pier-errors.jsonl`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "year",
+    "province"
+  ],
+  "properties": {
+    "year": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The calendar year."
+    },
+    "province": {
+      "enum": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ],
+      "description": "The province of employment on the slip."
+    },
+    "PM": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12,
+      "default": 12,
+      "description": "Months in the year for which CPP is required. It stays 12 for an employee hired or let go during the year. If less, give `P` and `n`. Not in Quebec."
+    },
+    "P": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Pay periods in the year. Not in Quebec."
+    },
+    "n": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Pays with pensionable earnings, without a bonus paid on its own. With `P` left out, the whole year. Not in Quebec."
+    },
+    "box16": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Employee's CPP contributions. Not in Quebec. Cents."
+    },
+    "box16A": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Employee's CPP2 contributions. Not in Quebec. Cents."
+    },
+    "box18": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Employee's EI premiums. Cents."
+    },
+    "box24": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "EI insurable earnings. Cents."
+    },
+    "box26": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "CPP pensionable earnings. Not in Quebec. Cents."
+    },
+    "ER": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 14000,
+      "description": "The employer's EI premium as a multiple of the employee's. Parts per 10,000."
+    }
+  },
+  "dependentRequired": {
+    "P": [
+      "n"
+    ],
+    "n": [
+      "P"
+    ]
+  }
+}

@@ -54,6 +54,15 @@ echo '{"year":2027,"province":"ON","payroll":180000000}' | .lake/build/bin/oracl
 
 On a payroll of $1,800,000.00 the `tax` is 1560000, or $15,600.00.
 
+To check the CPP and EI on a T4 slip before you file it, as CRA does in its yearly review (PIER):
+
+```sh
+echo '{"year":2027,"province":"ON","box16":278000,"box18":84760,"box24":5200000,"box26":5200000}' | .lake/build/bin/oracle pier
+```
+
+`shortC` is how much CPP is missing, and `owed` is both shares of everything missing. For an employee hired or let go
+during the year, add `P` and `n`, the number of pays.
+
 ## Coverage
 
 | | |
@@ -61,6 +70,7 @@ On a payroll of $1,800,000.00 the `tax` is 1560000, or $15,600.00.
 | Pay | Salary, bonuses, retroactive increases, commissions, pay that varies, taxable benefits, pension income, income on a reserve |
 | Situations | Year-to-date maximums, part-year CPP, exemptions from CPP, EI or QPIP, moves between Quebec and another province |
 | Territories | The 2% payroll tax that employees in the Northwest Territories and Nunavut pay |
+| Year-end | CRA's review of the CPP and EI on T4 slips (PIER) |
 | Employer | CPP, QPP, EI, QPIP, Quebec's health services fund, workers' compensation premiums, and the yearly payroll taxes of Ontario, British Columbia, Manitoba, and Newfoundland and Labrador |
 
 It doesn't cover the clergy housing deduction. You decide which benefits are taxable, and you supply the
@@ -73,6 +83,8 @@ Lean proves that, for every input:
 * CPP, EI and QPIP stay within their yearly maximums. For EI, this leaves out employees who moved to or
   from Quebec during the year.
 * Tax is never negative.
+* CPP and EI that were right on every pay are short on the T4 slip by at most half a cent for each pay, and half a cent
+  more. For CPP, this is with no more pays than the year's pay periods.
 * Before credits, CRA's shortcut formula is within 50 cents a year of the tax from the brackets.
   Quebec's is within a dollar.
 

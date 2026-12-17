@@ -1,0 +1,16 @@
+{"input": {"box18": 100}, "error": "missing field year"}
+{"input": {"year": 2027}, "error": "missing field province"}
+{"input": {"year": 2027, "province": "XX"}, "error": "unknown province XX"}
+{"input": {"year": 2027, "province": 5}, "error": "province must be a string"}
+{"input": {"year": 2023, "province": "ON"}, "error": "no edition for 2023"}
+{"input": {"year": 2027, "province": "ON", "PM": 13}, "error": "PM must be from 0 to 12"}
+{"input": {"year": 2027, "province": "ON", "PM": 0, "P": 26, "n": 1, "box26": 100}, "error": "with PM of 0, box26 must be 0"}
+{"input": {"year": 2027, "province": "ON", "box24": -1}, "error": "box24 must not be negative"}
+{"input": {"year": 2027, "province": "ON", "box24": 1.5}, "error": "box24 must be a whole number"}
+{"input": {"year": 2027, "province": "ON", "box17": 100}, "error": "unknown field box17"}
+{"input": {"year": 2027, "province": "QC", "box26": 100}, "error": "box26 is for CPP, which Quebec does not have"}
+{"input": {"year": 2027, "province": "QC", "PM": 6}, "error": "PM is for CPP, which Quebec does not have"}
+{"input": {"year": 2027, "province": "ON", "P": 26}, "error": "P and n are given together"}
+{"input": {"year": 2027, "province": "ON", "P": 0, "n": 0}, "error": "P must be positive"}
+{"input": {"year": 2027, "province": "ON", "P": 26, "n": 0, "box26": 100}, "error": "with n of 0, box26 must be 0"}
+{"input": {"year": 2027, "province": "ON", "PM": 6, "box26": 100}, "error": "with PM below 12 give P and n"}

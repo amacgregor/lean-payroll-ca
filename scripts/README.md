@@ -18,7 +18,7 @@ The `.py` files without a command above run as `python3 scripts/<name>`. `pdoc_c
 hold code that the others share.
 
 `export_vectors.py` stops if the oracle, with a calculator's switches on, doesn't give that calculator's recorded
-results. It leaves `vectors/errors.jsonl` and `payroll-tax-errors.jsonl` alone. Add a line there by hand for each new kind of bad request, and
+results. It leaves `errors.jsonl`, `payroll-tax-errors.jsonl` and `pier-errors.jsonl` in `vectors/` alone. Add a line there by hand for each new kind of bad request, and
 `test_oracle.py` will check it.
 
 ## `pdoc_run.mjs`

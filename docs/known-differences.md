@@ -10,6 +10,9 @@ For the places where the calculators and the published formulas give different a
 * Deciding which benefits are taxable, pensionable or insurable. Use CRA's benefits chart and enter the parts as
   `I`, `PI` and `IE`.
 
+* T4 boxes other than 16, 16A, 18, 24 and 26, and RL-1 slips.
+* QPP in the check of T4 slips. Revenu Québec reviews it.
+
 ## Not checked against a calculator
 
 PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these against either, or only in part:
@@ -31,6 +34,9 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these
 * **Quebec tax on a bonus with no regular pay.** TP-1015.F asks for the estimated income for the rest of the year. We
   estimate it from `LASTI`, and haven't tried it in WebRAS.
 * **The health services fund exemption.** We round half of the contribution once, to the cent.
+* **CRA's review of T4 slips (PIER).** We follow the verification steps on CRA's payroll pages, and get the same amounts as
+  their examples. The steps leave out the maximum contribution and the shorter range of CPP2 earnings for a part-year
+  employee, and we apply both, as T4127 does. CRA states no amount that it ignores.
 * **Workers' compensation.** The maximums are from the boards' national association, which says some are preliminary. We
   confirmed Ontario for 2026 and 2027, and Yukon, the Northwest Territories and Nunavut for all four years, on the boards'
   own pages. No board we read says how to round one pay's premium, so we round to the cent.
@@ -42,6 +48,15 @@ The proofs about take-home pay in `Slow.lean` cover Ontario and British Columbia
 
 ## Before you use it
 
+* **A T4 slip can be short when every pay was right.** Rounding gives a few cents. An extra pay in the year gives more:
+  with 27 biweekly pays and the exemption for 26, CPP is short by the rate times one exemption, about $7.74 in 2027. Set
+  `P` to the real number of pays at the start of the year.
+* **Give `P` and `n` to `oracle pier` for an employee hired or let go during the year.** Without them it takes off the whole
+  year's exemption, and can miss a shortfall.
+* **`overC` isn't always a mistake.** An employee paid less than the exemption on some pays loses the rest of it, and so pays
+  more CPP than the yearly formula gives.
+* **For an employee that you moved between Quebec and another province, don't use `oracle pier` for CPP.** It gives each
+  slip a whole exemption. EI is right if box 24 on the two slips together is within the maximum.
 * **A bonus with no regular pay needs `LASTI`, the most recent regular pay.** T4127 says to use it, and without it the bonus
   would be taxed as the only income of the year. With `"rules"` set to `"pdoc"` or `"webras"` there is no `LASTI`, so that tax
   is too low. The tax isn't always the same as on a bonus paid with that regular pay: T4127 changes only `I`, so the CPP

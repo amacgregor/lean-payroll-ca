@@ -17,7 +17,7 @@ the top of [`Oracle.lean`](../Oracle.lean) explains the request fields at more l
 For a Quebec employee, `C` and `C2` are QPP, and `provTax` and `provBonus` are Quebec income tax.
 
 The yearly payroll taxes on employers are a separate calculation, in `TaxLean/PayrollTax.lean`. Their amounts are
-`payrollTaxes` in `vectors/amounts.json`.
+`payrollTaxes` in `vectors/amounts.json`. The check of a T4 slip is in `TaxLean/Pier.lean`.
 
 You can refuse `rules`. It only exists to copy the calculators.
 
@@ -68,6 +68,8 @@ Each line of a `.jsonl` file is one case, with an `input` and the `expected` res
 | `employer.jsonl` | Workers' compensation and the health services fund exemption |
 | `payroll-tax.jsonl` | Yearly payroll taxes on employers. `calculator` is what British Columbia's calculator returned |
 | `payroll-tax-errors.jsonl` | Payroll tax requests to refuse |
+| `pier.jsonl` | T4 slips for CRA's yearly review |
+| `pier-errors.jsonl` | T4 slips to refuse |
 | `errors.jsonl` | Requests to refuse. Your error messages can differ. Skip a line if your types already rule it out, such as `"I": 1.5` |
 | `editions.json` | The edition for pay dates around each change. Refuse a date with `null`; don't use another year's amounts |
 

@@ -70,3 +70,12 @@ The rule that the maximum isn't reduced for part of a year is from
 [British Columbia](https://worksafebc.com/en/resources/law-policy/assessment-practice-directives/5-245-2-a?direct=&lang=en),
 [Alberta](https://www.wcb.ab.ca/assets/pdfs/employers/EFS_Reporting_Payroll_(Assessable_Earnings).pdf) and
 [New Brunswick](https://www.worksafenb.ca/policy-and-legal/policy/view-our-policies/assessable-earnings).
+
+## T4 slips
+
+The yearly check is from the "Verification" steps on CRA's pages for
+[CPP](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums.html),
+[CPP2](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/how-to-calculate/calculate-second-cpp.html) and
+[EI](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rate-maximum.html),
+read on December 17, 2026. The exemption for a full year and the three part-year examples for 2025 are from
+[T4001](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4001/t4001-25e.pdf), which CRA has archived.

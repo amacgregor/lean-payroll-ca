@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T4 slip check result",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "EI",
+        "shortEI",
+        "overEI",
+        "owed"
+      ],
+      "properties": {
+        "C": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The employee's CPP that the earnings require. Not in Quebec. Cents."
+        },
+        "shortC": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How much the CPP on the slip is below it. Not in Quebec. Cents."
+        },
+        "overC": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How much it is above it. Not in Quebec. Cents."
+        },
+        "C2": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The employee's CPP2 that the earnings require. Not in Quebec. Cents."
+        },
+        "shortC2": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How much the CPP2 on the slip is below it. Not in Quebec. Cents."
+        },
+        "overC2": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How much it is above it. Not in Quebec. Cents."
+        },
+        "EI": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The employee's EI that the earnings require. Cents."
+        },
+        "shortEI": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How much the EI on the slip is below it. Cents."
+        },
+        "overEI": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How much it is above it. Cents."
+        },
+        "owed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The employee's and employer's shares of everything short. Amounts over are not taken off. Cents."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}
