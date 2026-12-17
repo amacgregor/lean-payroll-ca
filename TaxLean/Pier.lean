@@ -47,6 +47,32 @@ def cpp2 (e : Edition) (pm box26 : Int) : Int :=
 def ei (e : Edition) (box24 : Int) : Int :=
   min e.ei.maxPremium (max 0 (roundDiv (e.ei.rate * box24) 10000))
 
+/-! ## After a move from Quebec
+
+CRA does not describe this check. It follows from two of its rules: the verification steps
+count the exemption by pays, and T4127 takes the QPP paid before the move, converted to the
+CPP rate, off the CPP maximum. -/
+
+/-- CPP required outside Quebec, after `dq` of QPP. -/
+def cppAfter (e : Edition) (pm ex box26 dq : Int) : Int :=
+  min (max 0 (lessOther e (prorate e.cpp.maxTotal pm) dq))
+    (max 0 (roundDiv (e.cpp.rate * (box26 - ex)) 10000))
+
+/-- CPP2 required outside Quebec, after pensionable earnings of `before` and `d2q` of QPP2 in
+Quebec. -/
+def cpp2After (e : Edition) (pm box26 before d2q : Int) : Int :=
+  min (max 0 (prorate e.cpp.max2 pm - d2q))
+    (max 0 (roundDiv (e.cpp.rate2 * (before + box26 - max before (prorate e.cpp.ympe pm))) 10000))
+
+/-- With nothing paid in Quebec first, it is the usual check. -/
+theorem after_nothing (e : Edition) (pm ex box26 : Int) (h1 : 0 ≤ prorate e.cpp.maxTotal pm)
+    (h2 : 0 ≤ prorate e.cpp.max2 pm) (h3 : 0 ≤ prorate e.cpp.ympe pm) :
+    cppAfter e pm ex box26 0 = cpp e pm ex box26 ∧ cpp2After e pm box26 0 0 = cpp2 e pm box26 := by
+  have hm : max 0 (prorate e.cpp.ympe pm) = prorate e.cpp.ympe pm := by omega
+  have hl : lessOther e (prorate e.cpp.maxTotal pm) 0 = prorate e.cpp.maxTotal pm := by simp [lessOther]
+  simp only [cppAfter, cpp2After, cpp, cpp2, hm, hl, Int.zero_add, Int.sub_zero]
+  omega
+
 /-- A T4 slip. Money is in cents. -/
 structure Slip where
   year : Nat

@@ -1,4 +1,5 @@
 import TaxLean.Payroll
+import TaxLean.Pension
 import TaxLean.Pier
 
 /-!
@@ -14,9 +15,12 @@ on CRA's page "T4 slip – Information for employers":
 * Box 56 (QPIP) is blank if it is the same as box 14 or over the maximum.
 * A box with nothing in it is blank, but 24 and 26, and 56 in Quebec, show 0.
 
-Then it makes CRA's yearly check (`Pier.lean`). For an employee who worked in and outside
-Quebec, the check is for EI only. CRA does not say how the basic exemption is divided between
-CPP and QPP.
+* Box 28 marks CPP or QPP, EI and QPIP exempt if no pay was subject to it.
+* Box 52 is the pension adjustment (`Pension.lean`), divided between the slips by income.
+* The codes under "Other information" have their own limits: see `codeProblem`.
+
+Then it makes CRA's yearly check (`Pier.lean`). The check for Quebec is for EI only. An
+employee who moved between Quebec and another province more than once has no check of CPP.
 -/
 
 namespace TaxLean.T4
@@ -44,6 +48,30 @@ structure Pay where
   donations : Int := 0
   /-- Whether this is a bonus or retroactive increase paid on its own. -/
   alone : Bool := false
+  /-- Whether there were pensionable, EI insurable and QPIP insurable earnings. The maximums
+  do not change these. -/
+  pensionable : Bool := decide (0 < PI)
+  insurable : Bool := decide (0 < IE)
+  eligible : Bool := decide (0 < IP)
+  /-- Amounts for "Other information", by code. -/
+  codes : List (Nat × Int) := []
+
+/-- The amount for one code. -/
+def Pay.code (x : Pay) (c : Nat) : Int := ((x.codes.filter (·.1 == c)).map (·.2)).sum
+
+/-! ## Codes under "Other information" -/
+
+/-- Amounts that are in box 14 too. -/
+def inBox14 : List Nat := [30, 32, 34, 36, 38, 40, 42, 43, 90]
+
+/-- Amounts that are not in box 14, or in box 20 (74, 75, 94) or 44 (95). -/
+def apart : List Nat := [31, 33, 39, 41, 66, 67, 69, 71, 74, 75, 77, 85, 86, 87, 91, 92, 94, 95]
+
+/-- Codes for self-employed workers, who have a slip with an employment code in box 29. -/
+def selfEmployed : List Nat := [78, 79, 80, 81, 82, 83, 88]
+
+/-- Every code that a slip can have here. 96 is in box 14, in code 71, or in both. -/
+def codes : List Nat := inBox14 ++ apart ++ [96]
 
 /-- What is left of a maximum for an amount. -/
 def room (top used amount : Int) : Int := max 0 (min amount (top - used))
@@ -86,10 +114,39 @@ structure Slip where
   box46 : Option Int
   box55 : Option Int
   box56 : Option Int
+  /-- The marks in box 28: CPP or QPP, EI, and QPIP. -/
+  exempt : List String := []
+  box52 : Option Int := none
+  other : List (Nat × Int) := []
 
 def filled (x : Int) : Option Int := if x = 0 then none else some x
 
-def slip (e : Edition) (g : Group) : Slip :=
+/-- What is wrong with the codes on a slip, if anything. `box14`, `box20` are its amounts. -/
+def codeProblem (year : Nat) (place : Place) (box14 box20 : Int) (c : Nat → Int) : Option String :=
+  if let some k := inBox14.find? (fun k => decide (box14 < c k)) then
+    some s!"code {k} is part of box 14, so I must include it"
+  else if box14 + c 71 < c 96 then some "code 96 is part of box 14 or code 71"
+  else if c 32 < c 33 then some "code 33 is part of code 32"
+  else if c 38 < c 39 + c 41 then some "codes 39 and 41 are part of code 38"
+  else if c 90 < c 91 + c 92 then some "codes 91 and 92 are part of code 90"
+  else if box20 < c 74 + c 75 then some "codes 74 and 75 are part of box 20, so RPP must include them"
+  else if 100000 < c 87 then some "code 87 is at most $1,000"
+  else if c 90 ≠ 0 ∧ year ≠ 2024 ∧ year ≠ 2025 then some "codes 90 to 92 are for 2024 and 2025 only"
+  else if c 96 ≠ 0 ∧ (year < 2026 ∨ 2030 < year) then some "code 96 is for 2026 to 2030 only"
+  else if c 96 ≠ 0 ∧ (place = .other .BC ∨ place = .other .NL ∨ place = .other .NT) then
+    some "code 96 is not for British Columbia, Newfoundland and Labrador or the Northwest Territories"
+  else none
+
+/-- Box 28. `kept` is whether the employee filed form CPT30, or has work in types C to O of
+form CPT20: then CPP is not marked. Nor is it for a slip with only retiring allowances. -/
+def marks (kept : Bool) (g : Group) : List String :=
+  let none' (f : Pay → Bool) := g.pays.all (fun x => !f x)
+  let onlyRetiring := g.pays.all fun x => decide (x.income = 0) && x.codes.all fun k => [66, 67, 69].contains k.1
+  (if none' (·.pensionable) ∧ sum (·.C) g.pays = 0 ∧ sum (·.C2) g.pays = 0 ∧ !kept ∧ !onlyRetiring then ["CPP"] else [])
+  ++ (if none' (·.insurable) ∧ sum (·.EI) g.pays = 0 then ["EI"] else [])
+  ++ (if g.place = .quebec ∧ none' (·.eligible) ∧ sum (·.QPIP) g.pays = 0 then ["QPIP"] else [])
+
+def slip (e : Edition) (kept : Bool) (g : Group) : Slip :=
   let s f := sum f g.pays
   let quebec := decide (g.place = .quebec)
   let inQuebec (x : Option Int) := if quebec then x else none
@@ -102,7 +159,9 @@ def slip (e : Edition) (g : Group) : Slip :=
     box24 := s (·.IE), box26 := s (·.PI)
     box44 := filled (s (·.dues)), box46 := filled (s (·.donations))
     box55 := inQuebec (filled (s (·.QPIP)))
-    box56 := inQuebec (if ip ≠ 0 ∧ (ip = s (·.income) ∨ e.quebec.qpipMaxInsurable < ip) then none else some ip) }
+    box56 := inQuebec (if ip ≠ 0 ∧ (ip = s (·.income) ∨ e.quebec.qpipMaxInsurable < ip) then none else some ip)
+    exempt := marks kept g
+    other := (codes.mergeSort).filterMap fun c => (filled (s (·.code c))).map (c, ·) }
 
 structure Year where
   year : Nat
@@ -112,6 +171,23 @@ structure Year where
   /-- The employer's EI multiple, in parts per 10,000. -/
   ER : Int := 14000
   pays : List Pay
+  kept : Bool := false
+  /-- Pension plans, and whether the employee died in the year: then there is no pension
+  adjustment. -/
+  plans : List Pension.Plan := []
+  died : Bool := false
+
+/-- How many times the employee moved into or out of Quebec. -/
+def moves : List Pay → Nat
+  | x :: y :: rest => (if (x.place = .quebec) = (y.place = .quebec) then 0 else 1) + moves (y :: rest)
+  | _ => 0
+
+/-- The check of CPP outside Quebec, after the pays in Quebec if they came first. -/
+def movedCpp (e : Edition) (y : Year) (pays inside outside : List Pay) (n : Int) : Option (Pier.Line × Pier.Line) :=
+  if 1 < moves pays then none else
+  let before (f : Pay → Int) := if (pays.head?.map (·.place)) = some .quebec then sum f inside else 0
+  some (Pier.line (Pier.cppAfter e y.PM (Pier.exemption e y.P n) (sum (·.PI) outside) (before (·.C))) (sum (·.C) outside),
+    Pier.line (Pier.cpp2After e y.PM (sum (·.PI) outside) (before (·.PI)) (before (·.C2))) (sum (·.C2) outside))
 
 /-- The slips, and CRA's check of them. -/
 def calculate (y : Year) : Except String (List Slip × Pier.Output) := do
@@ -119,9 +195,10 @@ def calculate (y : Year) : Except String (List Slip × Pier.Output) := do
   if y.pays.isEmpty then throw "pays must not be empty"
   let pays := limit e.ei.maxInsurable e.cpp.yampe 0 0 y.pays
   let (inside, outside) := pays.partition (fun x => decide (x.place = .quebec))
+  let count (xs : List Pay) : Int := (xs.filter fun x => decide (0 < x.PI) && !x.alone).length
   let check (quebec : Bool) (xs : List Pay) := Pier.check {
     year := y.year, quebec, PM := y.PM, P := y.P, ER := y.ER
-    n := (xs.filter fun x => decide (0 < x.PI) && !x.alone).length
+    n := count xs
     box16 := sum (·.C) xs, box16A := sum (·.C2) xs, box18 := sum (·.EI) xs
     box24 := sum (·.IE) xs, box26 := sum (·.PI) xs }
   let a ← check false outside
@@ -130,8 +207,21 @@ def calculate (y : Year) : Except String (List Slip × Pier.Output) := do
   let ei : Pier.Line := { required := a.ei.required + b.ei.required
                           short := a.ei.short + b.ei.short, over := a.ei.over + b.ei.over }
   let eiOwed (l : Pier.Line) := l.short + roundDiv (y.ER * l.short) 10000
-  let out : Pier.Output := if inside.isEmpty then a else { cpp := none, ei, owed := eiOwed a.ei + eiOwed b.ei }
-  pure ((groups pays).map (slip e), out)
+  let cpp := if inside.isEmpty then a.cpp else if outside.isEmpty then none
+    else movedCpp e y pays inside outside (count outside)
+  let cppOwed := (cpp.map fun (c, c2) => 2 * (c.short + c2.short)).getD 0
+  let out : Pier.Output := { cpp, ei, owed := cppOwed + eiOwed a.ei + eiOwed b.ei }
+  let slips := (groups pays).map (slip e y.kept)
+  for s in slips do
+    let c k := ((s.other.filter (·.1 == k)).map (·.2)).sum
+    if let some m := codeProblem y.year s.box10 (s.box14.getD 0) (s.box20.getD 0) c then throw m
+  let some limit := Pension.benefitLimit y.year | throw s!"no pension limit for {y.year}"
+  let offsets : Int := (y.plans.map fun | .definedBenefit _ o => o | _ => (0 : Int)).sum
+  if 60000 < offsets then throw "the offsets of the plans add up to more than $600"
+  let pa := if y.died then 0 else Pension.adjustment limit y.plans
+  let weights := slips.map fun s => s.box14.getD 0
+  let parts := if weights.sum = 0 then pa :: weights.tail else Pension.shares pa weights.sum 0 weights
+  pure ((slips.zip parts).map (fun (s, p) => { s with box52 := filled p }), out)
 
 /-! ## Theorems -/
 

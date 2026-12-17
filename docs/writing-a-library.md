@@ -18,7 +18,8 @@ For a Quebec employee, `C` and `C2` are QPP, and `provTax` and `provBonus` are Q
 
 The yearly payroll taxes on employers are a separate calculation, in `TaxLean/PayrollTax.lean`. Their amounts are
 `payrollTaxes` in `vectors/amounts.json`. T4 slips are in
-`TaxLean/T4.lean`, and CRA's yearly check of them in `TaxLean/Pier.lean`.
+`TaxLean/T4.lean`, CRA's yearly check of them in `TaxLean/Pier.lean`, and the pension adjustment in
+`TaxLean/Pension.lean`.
 
 You can refuse `rules`. It only exists to copy the calculators.
 

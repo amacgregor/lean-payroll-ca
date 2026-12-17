@@ -73,7 +73,7 @@ already have, use `oracle pier`.
 | Pay | Salary, bonuses, retroactive increases, commissions, pay that varies, taxable benefits, pension income, income on a reserve |
 | Situations | Year-to-date maximums, part-year CPP, exemptions from CPP, EI or QPIP, moves between Quebec and another province |
 | Territories | The 2% payroll tax that employees in the Northwest Territories and Nunavut pay |
-| Year-end | T4 slips from a year of pays, and CRA's review of their CPP and EI (PIER) |
+| Year-end | T4 slips from a year of pays, with the pension adjustment, and CRA's review of their CPP and EI (PIER) |
 | Employer | CPP, QPP, EI, QPIP, Quebec's health services fund, workers' compensation premiums, and the yearly payroll taxes of Ontario, British Columbia, Manitoba, and Newfoundland and Labrador |
 
 It doesn't cover the clergy housing deduction. You decide which benefits are taxable, and you supply the

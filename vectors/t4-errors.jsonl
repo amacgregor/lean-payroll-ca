@@ -17,3 +17,30 @@
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 1, "tax": 1}]}, "error": "unknown field tax"}
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 1, "QPIP": 1}]}, "error": "QPIP is for Quebec only"}
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 1, "alone": 1}]}, "error": "alone must be true or false"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": 5}]}, "error": "codes must be an object"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"99": 5}}]}, "error": "unknown code 99"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"x": 5}}]}, "error": "unknown code x"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"040": 5}}]}, "error": "unknown code 040"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"81": 5}}]}, "error": "code 81 is for self-employed workers"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"40": 1.5}}]}, "error": "code 40 must be a whole number"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"40": -5}}]}, "error": "code 40 must not be negative"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"40": 100001}}]}, "error": "code 40 is part of box 14, so I must include it"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"71": 5, "96": 100006}}]}, "error": "code 96 is part of box 14 or code 71"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"32": 5, "33": 6}}]}, "error": "code 33 is part of code 32"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"38": 10, "39": 6, "41": 5}}]}, "error": "codes 39 and 41 are part of code 38"}
+{"input": {"year": 2025, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"90": 10, "91": 11}}]}, "error": "codes 91 and 92 are part of code 90"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"74": 5}}]}, "error": "codes 74 and 75 are part of box 20, so RPP must include them"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"87": 100001}}]}, "error": "code 87 is at most $1,000"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"90": 10}}]}, "error": "codes 90 to 92 are for 2024 and 2025 only"}
+{"input": {"year": 2025, "P": 26, "pays": [{"province": "ON", "I": 100000, "codes": {"96": 10}}]}, "error": "code 96 is for 2026 to 2030 only"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "BC", "I": 100000, "codes": {"96": 10}}]}, "error": "code 96 is not for British Columbia, Newfoundland and Labrador or the Northwest Territories"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "plans": 5}, "error": "plans must be a list"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "plans": [5]}, "error": "a plan must be an object"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "plans": [{}]}, "error": "missing field type"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "plans": [{"type": "RRSP"}]}, "error": "type must be MP, DPSP or DB"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "plans": [{"type": "DB"}]}, "error": "missing field benefit"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "plans": [{"type": "MP", "benefit": 5}]}, "error": "unknown field benefit"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "plans": [{"type": "MP", "contributions": -5}]}, "error": "contributions must not be negative"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "plans": [{"type": "DB", "benefit": 5}, {"type": "DB", "benefit": 5}]}, "error": "the offsets of the plans add up to more than $600"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "died": 1}, "error": "died must be true or false"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 100000}], "CPT30": "yes"}, "error": "CPT30 must be true or false"}

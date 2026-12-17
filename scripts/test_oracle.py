@@ -211,12 +211,31 @@ box = lambda v, k: [s.get(k, 0) for s in v["expected"]["slips"]]
 assert box(years[0], "box24") == [3000000, 3890000]
 assert (box(years[1], "box24"), box(years[1], "box26")) == ([4500000, 2070000], [4500000, 3620000])
 # Every year: the slips add up to the pays, and the check finds nothing short but rounding.
-for v in years[:-5]:
+years = years[:82]
+for v in years:
     pays = v["input"]["pays"]
     for k, boxes in (("I", ["box14"]), ("C", ["box16", "box17"]), ("C2", ["box16A", "box17A"]), ("EI", ["box18"]), ("QPIP", ["box55"]), ("U1", ["box44"])):
         assert sum(x.get(k, 0) for x in pays) == sum(sum(box(v, b)) for b in boxes), (k, v)
     assert sum(x.get("fedTax", 0) + (x.get("provTax", 0) if x["province"] != "QC" else 0) for x in pays) == sum(box(v, "box22")), v
-for v in years[2:-5]:
+for v in years[2:]:
     c = v["expected"]["check"]
     assert c.get("shortC", 0) <= 14 and c.get("shortC2", 0) <= 14 and c["shortEI"] <= 14, (v["input"]["year"], c)
+# A move from Quebec: QPP, converted to the CPP rate, comes off the CPP maximum. An employee
+# at the QPP maximum owes no CPP, and one who moved twice has no check of CPP.
+q = {"year": 2027, "P": 2}
+def moved(*pays):
+    return taxes([{**q, "pays": [{"province": a, "I": i, "C": c} for a, i, c in pays]}], "t4")[0]["check"]
+assert moved(("QC", 8740000, 461160), ("ON", 8740000, 0))["shortC"] == 0
+assert moved(("QC", 8740000, 461160 // 2), ("ON", 8740000, 0)).get("C") == 0  # no pensionable room is left in box 26
+a = moved(("QC", 2000000, 115000), ("ON", 2000000, 0))
+assert a["C"] == (2 * 575 * (2000000 - 175000) + 10000) // 20000 and a["shortC"] == a["C"], a
+assert moved(("QC", 5000000, 304000), ("ON", 3740000, 0))["C"] == round(420900 - 304000 * 575 / 630)
+assert "C" not in moved(("QC", 100000, 0), ("ON", 100000, 0), ("QC", 100000, 0))
+assert "C" not in moved(("QC", 100000, 0))
+# A second slip with nothing left under the EI maximum is not exempt.
+a, = taxes([{**q, "pays": [{"province": "ON", "I": 7080000}, {"province": "BC", "I": 100000}]}], "t4")
+assert a["slips"][1]["box24"] == 0 and "box28" not in a["slips"][1], a
+# Box 52: 9 times $861 less $600, divided by income in whole dollars.
+a, = taxes([{**q, "plans": [{"type": "DB", "benefit": 86100}], "pays": [{"province": p, "I": i} for p, i in (("ON", 100000), ("BC", 200000))]}], "t4")
+assert [s["box52"] for s in a["slips"]] == [238300, 476600], a
 print(len(refused), "refused,", len(accepted), "accepted, and the known results: all as expected")

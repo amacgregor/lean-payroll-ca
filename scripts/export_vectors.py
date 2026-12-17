@@ -464,6 +464,32 @@ xs += [{**y, "pays": [{"province": "QC", "I": 100000, "IP": 90000, "RPP": 500, "
        {**y, "pays": [{"province": "QC", "I": 100000, "IE": 0, "PI": 0}]},
        {**y, "PM": 0, "pays": [{"province": "ON", "I": 100000, "PI": 0, "EI": 1640}]},
        {**y, "pays": [{"province": "ON", "I": 100000, "C": 5750, "alone": True}]}]
+# Box 28, the codes, and box 52.
+part = lambda prov, I, **k: {"province": prov, "I": I, **k}
+for e in amounts:
+    if not e["edition"].endswith("-01"):
+        continue
+    y = {"year": int(e["edition"][:4]), "P": 26}
+    for prov in ("ON", "QC"):
+        xs += [{**y, "pays": [part(prov, 100000, **z)]} for z in ({"PI": 0}, {"IE": 0}, {"PI": 0, "IE": 0}, {"PI": 0, "C": 100})]
+        xs.append({**y, "CPT30": True, "pays": [part(prov, 100000, PI=0)]})
+        xs.append({**y, "pays": [part(prov, 0, codes={"66": 500000, "67": 10000})]})
+    top = e["ei"]["maxInsurable"]
+    xs.append({**y, "pays": [part("ON", top, EI=100), part("BC", 100000)]})
+    xs.append({**y, "pays": [part("ON", 100000, RPP=3000, codes={"40": 5000, "38": 2000, "39": 1000, "74": 3000, "87": 100000}),
+                             part("ON", 90000, codes={"40": 1, "42": 90000, "32": 700, "33": 700}), part("AB", 5000, codes={"30": 5000, "85": 12345})]})
+    xs.append({**y, "pays": [part("ON", 100000, codes={"90": 10000, "91": 5000} if y["year"] < 2026 else {"71": 20000, "96": 120000})]})
+    limit = next(l["limit"] for l in json.loads((out / "amounts.json").read_text())["benefitLimits"] if l["year"] == y["year"])
+    for plans in ([{"type": "MP", "contributions": 410049}], [{"type": "MP", "contributions": 410000, "forfeitures": 49, "surplus": 1}],
+                  [{"type": "DPSP", "contributions": 100000, "paidOut": 99951}], [{"type": "DPSP", "contributions": 100000, "forfeitures": 5, "paidOut": 200000}],
+                  *([{"type": "DB", "benefit": b}] for b in (0, 6666, 6667, 6673, 77777, limit - 1, limit, limit + 1)),
+                  [{"type": "DB", "benefit": 36000, "offset": 30000}, {"type": "DB", "benefit": 39000, "offset": 30000}, {"type": "MP", "contributions": 5000}]):
+        xs.append({**y, "plans": plans, "pays": [part("ON", 100000)]})
+        xs.append({**y, "plans": plans, "pays": [part("ON", 100000), part("BC", 200001), part("AB", 33333)]})
+    xs.append({**y, "plans": [{"type": "MP", "contributions": 50000}], "died": True, "pays": [part("ON", 100000)]})
+    xs.append({**y, "plans": [{"type": "MP", "contributions": 50000}], "pays": [part("ON", 0), part("BC", 0)]})
+    # One move each way, and two moves.
+    xs += [{**y, "pays": [part(a, 2500000) for a in z]} for z in (("ON", "QC"), ("QC", "ON"), ("ON", "QC", "ON"), ("QC", "QC", "ON", "ON"))]
 with open(out / "t4.jsonl", "w") as fh:
     for x, o in zip(xs, run_tax(xs, "t4")):
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")

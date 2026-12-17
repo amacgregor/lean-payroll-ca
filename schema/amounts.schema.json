@@ -9,7 +9,8 @@
     "editions",
     "territorialRate",
     "payrollTaxes",
-    "workersComp"
+    "workersComp",
+    "benefitLimits"
   ],
   "properties": {
     "specVersion": {
@@ -715,6 +716,30 @@
               "integer",
               "null"
             ],
+            "minimum": 0,
+            "description": "Cents."
+          }
+        }
+      }
+    },
+    "benefitLimits": {
+      "type": "array",
+      "description": "The most that a defined benefit can count for in the pension adjustment, by calendar year.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year",
+          "limit"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The calendar year."
+          },
+          "limit": {
+            "type": "integer",
             "minimum": 0,
             "description": "Cents."
           }

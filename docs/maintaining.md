@@ -19,6 +19,7 @@
 | `TaxLean/Rules/WorkersComp.lean` | Workers' compensation premiums, with each province's maximum by year |
 | `TaxLean/PayrollTax.lean` | Yearly payroll taxes on employers in Ontario, British Columbia, Manitoba, and Newfoundland and Labrador, with their amounts |
 | `TaxLean/Pier.lean` | CRA's yearly review of the CPP and EI on T4 slips |
+| `TaxLean/Pension.lean` | The pension adjustment, with the defined benefit limit by year |
 | `TaxLean/T4.lean` | T4 slips from a year of pays |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
 | `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |
@@ -60,7 +61,8 @@
 For a new calendar year, also add the year to `years` in `TaxLean/PayrollTax.lean`. Check each province's page for new
 thresholds first. Ontario adjusts its exemption for inflation in 2029. Add
 the year to `maximum` in `TaxLean/Rules/WorkersComp.lean`, and check whether Quebec extended the health services fund
-exemption (`reliefYears` in `TaxLean/Rules/Employer.lean`).
+exemption (`reliefYears` in `TaxLean/Rules/Employer.lean`). Add the limit to `benefitLimit` in `TaxLean/Pension.lean`, and
+read CRA's T4 page for new codes.
 
 ## When a calculator disagrees
 
@@ -115,7 +117,8 @@ Labrador a larger payroll never has a smaller tax. Ontario's tax rises by $19,50
 earnings are the total pay or the maximum, whichever is less.
 
 **Proofs for T4 slips** (`TaxLean/T4.lean`). The slips add up to the pays, for every amount. Boxes 24 and 26 on all the
-slips are the year's earnings or the maximum, whichever is less.
+slips are the year's earnings or the maximum, whichever is less. The shares of a pension adjustment add up to it
+(`TaxLean/Pension.lean`).
 
 **Proofs for CRA's yearly check** (`TaxLean/Pier.lean`). If CPP was right on every pay, and there were no more pays than the year's
 pay periods, CPP is short by at most half a cent a pay, and half a cent. EI has the same limit with no condition.

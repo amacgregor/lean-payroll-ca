@@ -141,9 +141,261 @@
             "type": "boolean",
             "default": false,
             "description": "Whether this is a bonus or retroactive increase paid with no regular pay."
+          },
+          "codes": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Amounts for \"Other information\", by code. `I` includes those that are in box 14 too.",
+            "properties": {
+              "30": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "31": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "32": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "33": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "34": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "36": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "38": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "39": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "40": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "41": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "42": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "43": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "66": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "67": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "69": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "71": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "74": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "75": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "77": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "85": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "86": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "87": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "90": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "91": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "92": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "94": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "95": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              },
+              "96": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents."
+              }
+            }
           }
         }
       }
+    },
+    "plans": {
+      "type": "array",
+      "description": "The employer's pension plans, for box 52.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "A money purchase plan.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "MP"
+              },
+              "contributions": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0,
+                "description": "The employee's and the employer's contributions for the year. Cents."
+              },
+              "forfeitures": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0,
+                "description": "Forfeited amounts allocated to the employee. Cents."
+              },
+              "surplus": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0,
+                "description": "Surplus allocated to the employee. Cents."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "A deferred profit sharing plan.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "DPSP"
+              },
+              "contributions": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0,
+                "description": "The employer's contributions for the year. Cents."
+              },
+              "forfeitures": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0,
+                "description": "Forfeited amounts allocated to the employee. Cents."
+              },
+              "paidOut": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0,
+                "description": "Amounts paid out that the guide T4084 lets you subtract. Cents."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "A defined benefit plan.",
+            "required": [
+              "type",
+              "benefit"
+            ],
+            "properties": {
+              "type": {
+                "const": "DB"
+              },
+              "benefit": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The yearly pension earned in the year, after the limit of 2% of earnings. Cents."
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 60000,
+                "description": "This plan's share of the $600 that is subtracted. Cents."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "died": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the employee died in the year. Then there is no box 52."
+    },
+    "CPT30": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the employee filed form CPT30, or has work in types C to O of form CPT20. Then box 28 has no mark for CPP."
     }
   }
 }
