@@ -9,17 +9,16 @@ and TP-1015.F are the published formulas.
 
 * The clergy housing deduction.
 * The exemptions from the health services fund for agriculture, forestry and
-  fishing are not applied. Payroll taxes of other provinces, such as Ontario's
-  Employer Health Tax, are not covered.
-* The rules take the taxable, pensionable and insurable parts of a pay (`I`, `PI`
-  and `IE`). They do not decide which benefit belongs in which part: CRA's
-  benefits chart does.
+  fishing.
+* Payroll taxes of other provinces, such as Ontario's Employer Health Tax.
+* Which benefit is taxable, pensionable or insurable. You give those parts of the pay (`I`, `PI`
+  and `IE`), from CRA's benefits chart.
 
 ## Rules that no calculator checks
 
 * PDOC has no fields for labour-sponsored fund credits (`LCF`, `LCP`) and does
   not have Option 2, the method for pay that varies. Those rules follow the
-  T4127 text only. T4127 does not say how to round Option 2; the rules round
+  T4127 text only. T4127 does not say how to round Option 2, so the rules round
   as in Option 1.
 * The basic personal amounts that depend on income (`BPAF`, Manitoba's
   `BPAMB`, Yukon's `BPAYT`, Nova Scotia's until June 2025) follow the T4127 text

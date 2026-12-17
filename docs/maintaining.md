@@ -1,11 +1,13 @@
 # Maintaining the rules
 
+Where things are, how to add an edition or a province rule, and what the checks prove.
+
 ## Files
 
 | Path | Contents |
 |---|---|
 | `TaxLean/Params.lean` | The `Edition` record: every amount CRA changes, keyed by effective date. `Quirks`: each departure of a calculator from the published formulas |
-| `TaxLean/Payroll.lean` | One pay: one request and one result. Defaults, exemptions, moves and Quebec, and what is refused |
+| `TaxLean/Payroll.lean` | The interface, with one request and one result for any pay. Defaults, exemptions, moves and Quebec, and what is refused |
 | `TaxLean/Rules/Deduction.lean` | The calculation. One definition per T4127 factor, named with CRA's symbol |
 | `TaxLean/Rules/Bonus.lean` | A pay with a bonus |
 | `TaxLean/Rules/Retro.lean` | A pay with a retroactive increase |
@@ -76,8 +78,8 @@ When one gets a new surtax, premium, reduction or credit:
 
 1. **For every edition, proved once.** Contributions never pass the annual
    maximum over any sequence of pay cheques. Tax is never negative, in every
-   province, on regular pay or on a bonus. These proofs use no yearly amount, so they hold for editions
-   that do not exist yet. See `TaxLean/Rules/`.
+   province, on regular pay or on a bonus. These proofs use no yearly amount, so they
+   hold for editions that do not exist yet. See `TaxLean/Rules/`.
 2. **For each edition, proved again by one shared tactic.** The published
    `R × A − K` formula stays within 50 cents of the statutory tax. Each
    published constant is the exact one rounded to the dollar. The published
@@ -95,10 +97,10 @@ When one gets a new surtax, premium, reduction or credit:
    cent. See `TaxLean/Editions/QuebecTax.lean`.
 6. **Agreement with Revenu Québec's calculator (WebRAS).** 89 results entered
    by hand, for 2026 and 2027, are replayed to the cent with WebRAS's departures
-   (`Edition.asWebras`): regular pay, bonuses,
-   pay that varies, extra credits and deductions, benefits, exemptions, pensions, commissions
-   with expenses, and moves to Quebec. See `webras/` and
+   (`Edition.asWebras`). They
+   cover regular pay, bonuses, pay that varies, extra credits and deductions, benefits,
+   exemptions, pensions, commissions with expenses, and moves to Quebec. See `webras/` and
    `TaxLean/Editions/QuebecWebras.lean`.
 7. **Employer amounts.** Employer CPP and EI are checked against PDOC's
-   remittance summary. Employer QPIP is checked
-   against 11 WebRAS results, and the health services fund rate against 22. See `TaxLean/Rules/Employer.lean`.
+   remittance summary. Employer QPIP is checked against 11 WebRAS results, and the
+   health services fund rate against 22. See `TaxLean/Rules/Employer.lean`.
