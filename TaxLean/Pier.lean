@@ -89,7 +89,6 @@ def check (s : Slip) : Except String Output := do
   if s.PM < 0 ∨ 12 < s.PM then throw "PM must be from 0 to 12"
   if s.PM = 0 ∧ s.box26 ≠ 0 then throw "with PM of 0, box26 must be 0"
   if s.P ≤ 0 then throw "P must be positive"
-  if s.n = 0 ∧ s.box26 ≠ 0 then throw "with n of 0, box26 must be 0"
   let e := if s.quebec then e.forQuebec else e
   let c := line (cpp e s.PM (exemption e s.P s.n) s.box26) s.box16
   let c2 := line (cpp2 e s.PM s.box26) s.box16A

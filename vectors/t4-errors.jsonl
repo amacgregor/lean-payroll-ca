@@ -1,0 +1,19 @@
+{"input": {"P": 26, "pays": []}, "error": "missing field year"}
+{"input": {"year": 2027, "pays": []}, "error": "missing field P"}
+{"input": {"year": 2027, "P": 26}, "error": "missing field pays"}
+{"input": {"year": 2027, "P": 26, "pays": 5}, "error": "pays must be a list"}
+{"input": {"year": 2027, "P": 26, "pays": []}, "error": "pays must not be empty"}
+{"input": {"year": 2027, "P": 26, "pays": [5]}, "error": "a pay must be an object"}
+{"input": {"year": 2023, "P": 26, "pays": [{"province": "ON", "I": 1}]}, "error": "no edition for 2023"}
+{"input": {"year": 2027, "P": 0, "pays": [{"province": "ON", "I": 1}]}, "error": "P must be positive"}
+{"input": {"year": 2027, "P": 26, "PM": 13, "pays": [{"province": "ON", "I": 1}]}, "error": "PM must be from 0 to 12"}
+{"input": {"year": 2027, "P": 26, "PM": 0, "pays": [{"province": "ON", "I": 1}]}, "error": "with PM of 0, box26 must be 0"}
+{"input": {"year": 2027, "P": 26, "box14": 5, "pays": [{"province": "ON", "I": 1}]}, "error": "unknown field box14"}
+{"input": {"year": 2027, "P": 26, "pays": [{"I": 1}]}, "error": "missing field province"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON"}]}, "error": "missing field I"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ZZ", "I": 1}]}, "error": "unknown province ZZ"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 1.5}]}, "error": "I must be a whole number"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": -1}]}, "error": "I must not be negative"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 1, "tax": 1}]}, "error": "unknown field tax"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 1, "QPIP": 1}]}, "error": "QPIP is for Quebec only"}
+{"input": {"year": 2027, "P": 26, "pays": [{"province": "ON", "I": 1, "alone": 1}]}, "error": "alone must be true or false"}

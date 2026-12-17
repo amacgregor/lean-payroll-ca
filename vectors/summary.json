@@ -1,5 +1,5 @@
 {
-  "specVersion": "3.1.0",
+  "specVersion": "3.2.0",
   "files": {
     "2024-01.jsonl": {
       "checked against": "PDOC",
@@ -89,6 +89,10 @@
       "checked against": null,
       "cases": 546
     },
+    "t4.jsonl": {
+      "checked against": null,
+      "cases": 87
+    },
     "errors.jsonl": {
       "checked against": null,
       "cases": 102
@@ -100,6 +104,10 @@
     "pier-errors.jsonl": {
       "checked against": null,
       "cases": 16
+    },
+    "t4-errors.jsonl": {
+      "checked against": null,
+      "cases": 19
     }
   }
 }

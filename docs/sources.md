@@ -73,6 +73,12 @@ The rule that the maximum isn't reduced for part of a year is from
 
 ## T4 slips
 
+The boxes are from
+[T4 slip – Information for employers](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/completing-filing-information-returns/t4-information-employers/t4-slip.html),
+read on December 17, 2026. The 2025 example of a move is from guide
+[RC4120](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4120/employers-guide-filing-t4-slip-summary.html),
+which CRA has archived.
+
 The yearly check is from the "Verification" steps on CRA's pages for
 [CPP](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums.html),
 [CPP2](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/how-to-calculate/calculate-second-cpp.html) and

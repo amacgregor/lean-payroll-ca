@@ -54,14 +54,17 @@ echo '{"year":2027,"province":"ON","payroll":180000000}' | .lake/build/bin/oracl
 
 On a payroll of $1,800,000.00 the `tax` is 1560000, or $15,600.00.
 
-To check the CPP and EI on a T4 slip before you file it, as CRA does in its yearly review (PIER):
+For T4 slips, give the year's pays with what was withheld from each:
 
 ```sh
-echo '{"year":2027,"province":"ON","box16":278000,"box18":84760,"box24":5200000,"box26":5200000}' | .lake/build/bin/oracle pier
+echo '{"year":2027,"P":12,"pays":[
+  {"province":"ON","I":500000,"fedTax":52000,"provTax":28000,"C":27073,"EI":8200},
+  {"province":"BC","I":500000,"fedTax":52000,"provTax":21000,"C":27073,"EI":8200}]}' | tr -d '\n' | .lake/build/bin/oracle t4
 ```
 
-`shortC` is how much CPP is missing, and `owed` is both shares of everything missing. For an employee hired or let go
-during the year, add `P` and `n`, the number of pays.
+You get one slip for each province, and the check that CRA makes of CPP and EI each year (PIER). In the check, `shortC` is
+how much CPP is missing, and `owed` is the employee's and employer's shares of everything missing. To check a slip you
+already have, use `oracle pier`.
 
 ## Coverage
 
@@ -70,7 +73,7 @@ during the year, add `P` and `n`, the number of pays.
 | Pay | Salary, bonuses, retroactive increases, commissions, pay that varies, taxable benefits, pension income, income on a reserve |
 | Situations | Year-to-date maximums, part-year CPP, exemptions from CPP, EI or QPIP, moves between Quebec and another province |
 | Territories | The 2% payroll tax that employees in the Northwest Territories and Nunavut pay |
-| Year-end | CRA's review of the CPP and EI on T4 slips (PIER) |
+| Year-end | T4 slips from a year of pays, and CRA's review of their CPP and EI (PIER) |
 | Employer | CPP, QPP, EI, QPIP, Quebec's health services fund, workers' compensation premiums, and the yearly payroll taxes of Ontario, British Columbia, Manitoba, and Newfoundland and Labrador |
 
 It doesn't cover the clergy housing deduction. You decide which benefits are taxable, and you supply the

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Year of pays for T4 slips",
+  "description": "What one employer paid one employee in a calendar year. What is refused is in `vectors/t4-errors.jsonl`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "year",
+    "P",
+    "pays"
+  ],
+  "properties": {
+    "year": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The calendar year."
+    },
+    "P": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Pay periods in the year."
+    },
+    "PM": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12,
+      "default": 12,
+      "description": "Months in the year for which CPP is required. It stays 12 for an employee hired or let go during the year."
+    },
+    "ER": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 14000,
+      "description": "The employer's EI premium as a multiple of the employee's. Parts per 10,000."
+    },
+    "pays": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every pay, in order.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "province",
+          "I"
+        ],
+        "properties": {
+          "province": {
+            "enum": [
+              "AB",
+              "BC",
+              "MB",
+              "NB",
+              "NL",
+              "NS",
+              "NT",
+              "NU",
+              "ON",
+              "PE",
+              "QC",
+              "SK",
+              "YT"
+            ],
+            "description": "The province of employment on the slip."
+          },
+          "I": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Employment income for box 14, with taxable benefits and any bonus. Cents."
+          },
+          "PI": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Pensionable earnings. By default `I`. Cents."
+          },
+          "IE": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "EI insurable earnings. By default `I`. Cents."
+          },
+          "IP": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "QPIP insurable earnings. By default `IE`. Quebec only. Cents."
+          },
+          "fedTax": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Federal income tax withheld, with the tax on any bonus. Cents."
+          },
+          "provTax": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Provincial income tax withheld, with the tax on any bonus. Quebec's is not on a T4 slip. Cents."
+          },
+          "C": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "CPP withheld, or QPP in Quebec. Cents."
+          },
+          "C2": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "CPP2 withheld, or QPP2 in Quebec. Cents."
+          },
+          "EI": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "EI premium withheld. Cents."
+          },
+          "QPIP": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "QPIP premium withheld. Quebec only. Cents."
+          },
+          "RPP": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Contributions to a registered pension plan. Cents."
+          },
+          "U1": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Union dues. Cents."
+          },
+          "DONATIONS": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Donations to registered charities. Cents."
+          },
+          "alone": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether this is a bonus or retroactive increase paid with no regular pay."
+          }
+        }
+      }
+    }
+  }
+}

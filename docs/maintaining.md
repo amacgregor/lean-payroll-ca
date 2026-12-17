@@ -19,6 +19,7 @@
 | `TaxLean/Rules/WorkersComp.lean` | Workers' compensation premiums, with each province's maximum by year |
 | `TaxLean/PayrollTax.lean` | Yearly payroll taxes on employers in Ontario, British Columbia, Manitoba, and Newfoundland and Labrador, with their amounts |
 | `TaxLean/Pier.lean` | CRA's yearly review of the CPP and EI on T4 slips |
+| `TaxLean/T4.lean` | T4 slips from a year of pays |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
 | `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |
 | `TaxLean/Rules/Annual.lean` | Annual tax as a function of its inputs, shared by the three calculations |
@@ -113,7 +114,10 @@ Labrador a larger payroll never has a smaller tax. Ontario's tax rises by $19,50
 **Proof for workers' compensation** (`TaxLean/Rules/WorkersComp.lean`). However the year's pay is split, the assessable
 earnings are the total pay or the maximum, whichever is less.
 
-**Proofs for T4 slips** (`TaxLean/Pier.lean`). If CPP was right on every pay, and there were no more pays than the year's
+**Proofs for T4 slips** (`TaxLean/T4.lean`). The slips add up to the pays, for every amount. Boxes 24 and 26 on all the
+slips are the year's earnings or the maximum, whichever is less.
+
+**Proofs for CRA's yearly check** (`TaxLean/Pier.lean`). If CPP was right on every pay, and there were no more pays than the year's
 pay periods, CPP is short by at most half a cent a pay, and half a cent. EI has the same limit with no condition.
 
 **Recorded results**, matched to the cent:

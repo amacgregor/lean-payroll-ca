@@ -189,7 +189,7 @@ bad = [json.loads(l) for l in (root / "vectors/pier-errors.jsonl").read_text().s
 for case, a in zip(bad, taxes([c["input"] for c in bad], "pier"), strict=True):
     assert a == {"error": case["error"]}, (case, a)
 refused += bad
-# T4 slips, for $52,000 in 2027. The yearly CPP is (52000 - 3500) * 5.75% and EI is 1.63%.
+# T4 slips, for $52,000 in 2027. The yearly CPP is (52000 - 3500) * 5.75% and EI is 1.64%.
 # 26 pays are a few cents from it. With 27 pays and the exemption for 26, the employee has
 # one exemption too many, and CPP is short by 5.75% of it, less rounding.
 for n, low, high in ((15, 0, 8), (26, 0, 13), (27, 760, 788)):
@@ -201,4 +201,22 @@ for n, low, high in ((15, 0, 8), (26, 0, 13), (27, 760, 788)):
 # Both shares are owed: CPP twice, and EI with the employer's 1.4 times.
 a, = taxes([{"year": 2027, "province": "ON", "box26": 5000000, "box24": 5000000}], "pier")
 assert a["owed"] == 2 * a["C"] + a["EI"] + (14 * a["EI"] + 5) // 10 and a["C"] == 267375, a
+bad = [json.loads(l) for l in (root / "vectors/t4-errors.jsonl").read_text().splitlines()]
+for case, a in zip(bad, taxes([c["input"] for c in bad], "t4"), strict=True):
+    assert a == {"error": case["error"]}, (case, a)
+refused += bad
+# CRA's examples of a move from Ontario to Quebec: box 24 for 2026, and 24 and 26 for 2025.
+years = [json.loads(l) for l in (root / "vectors/t4.jsonl").read_text().splitlines()]
+box = lambda v, k: [s.get(k, 0) for s in v["expected"]["slips"]]
+assert box(years[0], "box24") == [3000000, 3890000]
+assert (box(years[1], "box24"), box(years[1], "box26")) == ([4500000, 2070000], [4500000, 3620000])
+# Every year: the slips add up to the pays, and the check finds nothing short but rounding.
+for v in years[:-5]:
+    pays = v["input"]["pays"]
+    for k, boxes in (("I", ["box14"]), ("C", ["box16", "box17"]), ("C2", ["box16A", "box17A"]), ("EI", ["box18"]), ("QPIP", ["box55"]), ("U1", ["box44"])):
+        assert sum(x.get(k, 0) for x in pays) == sum(sum(box(v, b)) for b in boxes), (k, v)
+    assert sum(x.get("fedTax", 0) + (x.get("provTax", 0) if x["province"] != "QC" else 0) for x in pays) == sum(box(v, "box22")), v
+for v in years[2:-5]:
+    c = v["expected"]["check"]
+    assert c.get("shortC", 0) <= 14 and c.get("shortC2", 0) <= 14 and c["shortEI"] <= 14, (v["input"]["year"], c)
 print(len(refused), "refused,", len(accepted), "accepted, and the known results: all as expected")

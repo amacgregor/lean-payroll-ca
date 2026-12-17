@@ -27,7 +27,8 @@ amounts, vectors/summary.json the number of cases in each file, and
 vectors/disagreements.json how often and by how much each departure matters.
 vectors/payroll-tax.jsonl has employers and years for `oracle payroll-tax`, and `calculator`
 is what British Columbia's calculator gave. vectors/editions.json has the edition for dates around each change. The requests to refuse,
-in vectors/errors.jsonl, payroll-tax-errors.jsonl and pier-errors.jsonl, are written by hand.
+in vectors/errors.jsonl, payroll-tax-errors.jsonl, pier-errors.jsonl and
+t4-errors.jsonl, are written by hand.
 """
 import collections, json, pathlib, random, subprocess, sys
 import pdoc_cases
@@ -421,8 +422,55 @@ with open(out / "pier.jsonl", "w") as fh:
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
 print("pier", len(xs), "vectors")
 summary["pier.jsonl"] = {"checked against": None, "cases": len(xs)}
+
+# Years of pays for T4 slips: CRA's examples of a move, then pays from the rules, in one
+# province or with a move, with a bonus, a part year and low or high pay.
+rng = random.Random(2035)
+xs = [{"year": 2026, "P": 12, "pays": [{"province": "ON", "I": 3000000}, {"province": "QC", "I": 4000000}]},
+      {"year": 2025, "P": 12, "pays": [{"province": "ON", "I": 4500000}, {"province": "QC", "I": 4500000}]}]
+for e in amounts:
+    if not e["edition"].endswith("-01"):
+        continue
+    for a, b in (("ON", "ON"), ("QC", "QC"), ("BC", "AB"), ("ON", "QC"), ("QC", "NS")):
+        for annual in (2000000, 6500000, 8300000, 15000000):
+            P = rng.choice([12, 24, 26])
+            n, pays = rng.choice([P, P - 5]), []
+            s = {k: 0 for k in ("D", "D2", "D1", "QPIPYTD", "PIYTD", "IEYTD", "DT", "D2T")}
+            here = a
+            for i in range(n):
+                prov = a if i < n // 2 else b
+                if prov != here:
+                    if "QC" in (a, b):
+                        s["DT"], s["D2T"], s["D"], s["D2"] = s["D"], s["D2"], 0, 0
+                    here = prov
+                x = {"edition": e["edition"], "province": prov, "P": P, "I": annual // P + rng.randint(0, 999),
+                     **({k: v for k, v in s.items() if k != "QPIPYTD" or prov == "QC"})}
+                if prov == a or "QC" not in (a, b): x = {k: v for k, v in x.items() if k not in ("DT", "D2T")}
+                if i == n - 2: x["B"] = 150000
+                alone = i == n - 1 and annual == 6500000
+                if alone: x.update(LASTI=x["I"], I=0, B=70000)
+                if prov == "QC" and "B" in x: x["PR"] = P - i
+                o, total = run([x])[0], x["I"] + x.get("B", 0)
+                pay = {"province": prov, "I": total, "fedTax": o["fedTax"] + o.get("fedBonus", 0), "provTax": o["provTax"] + o.get("provBonus", 0),
+                       "C": o["C"], "C2": o["C2"], "EI": o["EI"], "U1": 2500}
+                if alone: pay["alone"] = True
+                if prov == "QC": pay["QPIP"] = o["QPIP"]; s["QPIPYTD"] += o["QPIP"]
+                pays.append(pay)
+                s["D"] += o["C"]; s["D2"] += o["C2"]; s["D1"] += o["EI"]; s["PIYTD"] += total; s["IEYTD"] += total
+            xs.append({"year": int(e["edition"][:4]), "P": P, "pays": pays})
+y = {"year": 2027, "P": 26}
+xs += [{**y, "pays": [{"province": "QC", "I": 100000, "IP": 90000, "RPP": 500, "DONATIONS": 100}]},
+       {**y, "pays": [{"province": "QC", "I": 0, "PI": 75000, "IE": 0, "C": 4000}]},
+       {**y, "pays": [{"province": "QC", "I": 100000, "IE": 0, "PI": 0}]},
+       {**y, "PM": 0, "pays": [{"province": "ON", "I": 100000, "PI": 0, "EI": 1640}]},
+       {**y, "pays": [{"province": "ON", "I": 100000, "C": 5750, "alone": True}]}]
+with open(out / "t4.jsonl", "w") as fh:
+    for x, o in zip(xs, run_tax(xs, "t4")):
+        fh.write(json.dumps({"input": x, "expected": o}) + "\n")
+print("t4", len(xs), "vectors")
+summary["t4.jsonl"] = {"checked against": None, "cases": len(xs)}
 (out / "disagreements.json").write_text(json.dumps(dict(sorted(disagreements.items(), key=lambda kv: -kv[1]["cases"])), indent=2) + "\n")
 # The files of errors are written by hand, and scripts/test_oracle.py checks them.
-for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl"):
+for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl", "t4-errors.jsonl"):
     summary[name] = {"checked against": None, "cases": len((out / name).read_text().splitlines())}
 (out / "summary.json").write_text(json.dumps({"specVersion": spec_version, "files": summary}, indent=2) + "\n")

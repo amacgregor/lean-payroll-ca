@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T4 slips result",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slips",
+        "check"
+      ],
+      "properties": {
+        "slips": {
+          "type": "array",
+          "description": "One for each province of employment. A box that is left out is blank.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "box10",
+              "box24",
+              "box26"
+            ],
+            "properties": {
+              "box10": {
+                "enum": [
+                  "AB",
+                  "BC",
+                  "MB",
+                  "NB",
+                  "NL",
+                  "NS",
+                  "NT",
+                  "NU",
+                  "ON",
+                  "PE",
+                  "QC",
+                  "SK",
+                  "YT"
+                ],
+                "description": "Province of employment."
+              },
+              "box14": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Employment income. Cents."
+              },
+              "box16": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "CPP. Cents."
+              },
+              "box16A": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "CPP2. Cents."
+              },
+              "box17": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "QPP. Cents."
+              },
+              "box17A": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "QPP2. Cents."
+              },
+              "box18": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "EI premiums. Cents."
+              },
+              "box20": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Pension plan contributions. Cents."
+              },
+              "box22": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Income tax, without Quebec's. Cents."
+              },
+              "box24": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "EI insurable earnings, up to the maximum. Cents."
+              },
+              "box26": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "CPP or QPP pensionable earnings, up to the second maximum. Cents."
+              },
+              "box44": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Union dues. Cents."
+              },
+              "box46": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Donations. Cents."
+              },
+              "box55": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "QPIP premiums. Cents."
+              },
+              "box56": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "QPIP insurable earnings. Blank if the same as box 14 or over the maximum. Cents."
+              }
+            }
+          }
+        },
+        "check": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "EI",
+            "shortEI",
+            "overEI",
+            "owed"
+          ],
+          "properties": {
+            "C": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The employee's CPP that the earnings require. Not in Quebec. Cents."
+            },
+            "shortC": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much the CPP on the slip is below it. Not in Quebec. Cents."
+            },
+            "overC": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much it is above it. Not in Quebec. Cents."
+            },
+            "C2": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The employee's CPP2 that the earnings require. Not in Quebec. Cents."
+            },
+            "shortC2": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much the CPP2 on the slip is below it. Not in Quebec. Cents."
+            },
+            "overC2": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much it is above it. Not in Quebec. Cents."
+            },
+            "EI": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The employee's EI that the earnings require. Cents."
+            },
+            "shortEI": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much the EI on the slip is below it. Cents."
+            },
+            "overEI": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How much it is above it. Cents."
+            },
+            "owed": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The employee's and employer's shares of everything short. Amounts over are not taken off. Cents."
+            }
+          },
+          "description": "CRA's yearly check of the slips together. For an employee who worked in and outside Quebec, it is for EI only."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}
