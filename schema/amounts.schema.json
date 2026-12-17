@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Amounts by edition",
+  "description": "Every amount that changes between editions, as integers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specVersion",
+    "editions"
+  ],
+  "properties": {
+    "specVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The version of the vectors, the amounts and the fields."
+    },
+    "editions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edition",
+          "effective",
+          "creditFloor",
+          "fed",
+          "cpp",
+          "ei",
+          "quebec",
+          "provinces",
+          "pdoc"
+        ],
+        "properties": {
+          "edition": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "description": "The name that requests use."
+          },
+          "effective": {
+            "type": "string",
+            "format": "date",
+            "description": "The first pay date that it applies to."
+          },
+          "creditFloor": {
+            "type": "boolean",
+            "description": "Whether T4127 recommends a CPP and EI credit on at least the contributions so far."
+          },
+          "fed": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "brackets",
+              "bpaMax",
+              "bpaMin",
+              "bpaStart",
+              "bpaEnd",
+              "cea"
+            ],
+            "properties": {
+              "brackets": {
+                "$ref": "#/$defs/brackets"
+              },
+              "bpaMax": {
+                "type": "integer",
+                "description": "`BPAF` before the reduction. Cents."
+              },
+              "bpaMin": {
+                "type": "integer",
+                "description": "`BPAF` after the full reduction. Cents."
+              },
+              "bpaStart": {
+                "type": "integer",
+                "description": "Net income where the reduction starts. Cents."
+              },
+              "bpaEnd": {
+                "type": "integer",
+                "description": "Net income where it ends. Cents."
+              },
+              "cea": {
+                "type": "integer",
+                "description": "Canada employment amount. Cents."
+              }
+            }
+          },
+          "cpp": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ympe",
+              "yampe",
+              "exemption",
+              "rate",
+              "baseRate",
+              "maxTotal",
+              "maxBase",
+              "rate2",
+              "max2"
+            ],
+            "properties": {
+              "ympe": {
+                "type": "integer",
+                "description": "Year's maximum pensionable earnings. Cents."
+              },
+              "yampe": {
+                "type": "integer",
+                "description": "Year's additional maximum pensionable earnings. Cents."
+              },
+              "exemption": {
+                "type": "integer",
+                "description": "Annual basic exemption. Cents."
+              },
+              "rate": {
+                "type": "integer",
+                "description": "Total employee rate. Basis points, so 575 is 5.75%."
+              },
+              "baseRate": {
+                "type": "integer",
+                "description": "The base part of `rate`. Basis points, so 575 is 5.75%."
+              },
+              "maxTotal": {
+                "type": "integer",
+                "description": "Maximum contribution. Cents."
+              },
+              "maxBase": {
+                "type": "integer",
+                "description": "Maximum base contribution. Cents."
+              },
+              "rate2": {
+                "type": "integer",
+                "description": "CPP2 rate. Basis points, so 575 is 5.75%."
+              },
+              "max2": {
+                "type": "integer",
+                "description": "Maximum CPP2. Cents."
+              }
+            }
+          },
+          "ei": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "maxInsurable",
+              "rate",
+              "maxPremium"
+            ],
+            "properties": {
+              "maxInsurable": {
+                "type": "integer",
+                "description": "Maximum insurable earnings. Cents."
+              },
+              "rate": {
+                "type": "integer",
+                "description": "Employee rate outside Quebec. Basis points, so 575 is 5.75%."
+              },
+              "maxPremium": {
+                "type": "integer",
+                "description": "Maximum employee premium outside Quebec. Cents."
+              }
+            }
+          },
+          "quebec": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "brackets",
+              "basicAmount",
+              "workersMax",
+              "workersByPeriod",
+              "abatementPer1000",
+              "qppRate",
+              "qppBaseRate",
+              "qppMaxTotal",
+              "qppMaxBase",
+              "eiRate",
+              "eiMaxPremium",
+              "qpipMaxInsurable",
+              "qpipRatePer100000",
+              "qpipMaxPremium",
+              "qpipEmployerRatePer100000",
+              "qpipEmployerMax",
+              "hsf"
+            ],
+            "properties": {
+              "brackets": {
+                "$ref": "#/$defs/brackets"
+              },
+              "basicAmount": {
+                "type": "integer",
+                "description": "Basic personal amount. Cents."
+              },
+              "workersMax": {
+                "type": "integer",
+                "description": "Maximum deduction for workers. Cents."
+              },
+              "workersByPeriod": {
+                "type": "boolean",
+                "description": "Whether section 2.2 limits that deduction to the year's share so far."
+              },
+              "abatementPer1000": {
+                "type": "integer",
+                "description": "The federal abatement. Parts per 1,000, so 165 is 16.5%."
+              },
+              "qppRate": {
+                "type": "integer",
+                "description": "Total QPP rate. Basis points, so 575 is 5.75%."
+              },
+              "qppBaseRate": {
+                "type": "integer",
+                "description": "The base part of `qppRate`. Basis points, so 575 is 5.75%."
+              },
+              "qppMaxTotal": {
+                "type": "integer",
+                "description": "Maximum QPP contribution. Cents."
+              },
+              "qppMaxBase": {
+                "type": "integer",
+                "description": "Maximum base QPP contribution. Cents."
+              },
+              "eiRate": {
+                "type": "integer",
+                "description": "Employee EI rate in Quebec. Basis points, so 575 is 5.75%."
+              },
+              "eiMaxPremium": {
+                "type": "integer",
+                "description": "Maximum employee EI premium in Quebec. Cents."
+              },
+              "qpipMaxInsurable": {
+                "type": "integer",
+                "description": "Maximum earnings for QPIP. Cents."
+              },
+              "qpipRatePer100000": {
+                "type": "integer",
+                "description": "Employee QPIP rate. Parts per 100,000, so 430 is 0.430%."
+              },
+              "qpipMaxPremium": {
+                "type": "integer",
+                "description": "Maximum employee QPIP premium. Cents."
+              },
+              "qpipEmployerRatePer100000": {
+                "type": "integer",
+                "description": "Employer QPIP rate. Parts per 100,000, so 430 is 0.430%."
+              },
+              "qpipEmployerMax": {
+                "type": "integer",
+                "description": "Maximum employer QPIP premium. Cents."
+              },
+              "hsf": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "upper",
+                  "base",
+                  "slope",
+                  "primaryBase",
+                  "primarySlope",
+                  "publicRate"
+                ],
+                "description": "Quebec's health services fund. The rate is `base + slope × payroll in millions of dollars`, rounded to a basis point. Payroll under one million counts as one million.",
+                "properties": {
+                  "upper": {
+                    "type": "integer",
+                    "description": "Total payroll from which the rate no longer rises. Cents."
+                  },
+                  "base": {
+                    "type": "integer",
+                    "description": "The constant in the rate, for the general sector. Ten-thousandths of a percent, so 12662 is 1.2662%."
+                  },
+                  "slope": {
+                    "type": "integer",
+                    "description": "What each million dollars of payroll adds to it. Ten-thousandths of a percent, so 12662 is 1.2662%."
+                  },
+                  "primaryBase": {
+                    "type": "integer",
+                    "description": "`base` for the primary and manufacturing sectors. Ten-thousandths of a percent, so 12662 is 1.2662%."
+                  },
+                  "primarySlope": {
+                    "type": "integer",
+                    "description": "`slope` for those sectors. Ten-thousandths of a percent, so 12662 is 1.2662%."
+                  },
+                  "publicRate": {
+                    "type": "integer",
+                    "description": "The public sector's rate. Basis points, so 575 is 5.75%."
+                  }
+                }
+              }
+            }
+          },
+          "provinces": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "AB",
+              "BC",
+              "MB",
+              "NB",
+              "NL",
+              "NS",
+              "NT",
+              "NU",
+              "ON",
+              "PE",
+              "SK",
+              "YT"
+            ],
+            "properties": {
+              "AB": {
+                "$ref": "#/$defs/province"
+              },
+              "BC": {
+                "$ref": "#/$defs/province"
+              },
+              "MB": {
+                "$ref": "#/$defs/province"
+              },
+              "NB": {
+                "$ref": "#/$defs/province"
+              },
+              "NL": {
+                "$ref": "#/$defs/province"
+              },
+              "NS": {
+                "$ref": "#/$defs/province"
+              },
+              "NT": {
+                "$ref": "#/$defs/province"
+              },
+              "NU": {
+                "$ref": "#/$defs/province"
+              },
+              "ON": {
+                "$ref": "#/$defs/province"
+              },
+              "PE": {
+                "$ref": "#/$defs/province"
+              },
+              "SK": {
+                "$ref": "#/$defs/province"
+              },
+              "YT": {
+                "$ref": "#/$defs/province"
+              }
+            }
+          },
+          "pdoc": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ceilingCredit",
+              "bonusCppFloor",
+              "bonusInCppCeiling",
+              "bonusEiPerPeriod",
+              "commissionCppFloor",
+              "PE"
+            ],
+            "description": "Settings that copy CRA's calculator. A library does not need them.",
+            "properties": {
+              "ceilingCredit": {
+                "type": "boolean",
+                "description": "See `CalculatorRules` in `TaxLean/Params.lean`."
+              },
+              "bonusCppFloor": {
+                "enum": [
+                  "ignored",
+                  "whole",
+                  "baseShare"
+                ]
+              },
+              "bonusInCppCeiling": {
+                "type": "boolean"
+              },
+              "bonusEiPerPeriod": {
+                "type": "boolean"
+              },
+              "commissionCppFloor": {
+                "type": "boolean"
+              },
+              "PE": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/province"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "brackets": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The rate table, lowest bracket first. An income is in the last bracket whose threshold is less than it, or in the first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "threshold",
+          "rate",
+          "k"
+        ],
+        "properties": {
+          "threshold": {
+            "type": "integer",
+            "description": "Income above this is in the bracket. Cents."
+          },
+          "rate": {
+            "type": "integer",
+            "description": "`R` or `V`. Basis points, so 575 is 5.75%."
+          },
+          "k": {
+            "type": "integer",
+            "description": "The constant `K` or `KP`, as published. Cents."
+          }
+        }
+      }
+    },
+    "province": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brackets",
+        "basicAmount",
+        "claim",
+        "rule"
+      ],
+      "properties": {
+        "brackets": {
+          "$ref": "#/$defs/brackets"
+        },
+        "basicAmount": {
+          "type": "integer",
+          "description": "Basic personal amount, before any reduction for income. Cents."
+        },
+        "claim": {
+          "description": "How the basic amount changes with income, for `formulaClaims`.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "fixed"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "federal"
+                }
+              },
+              "description": "The same as the federal amount `BPAF`."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "floor",
+                "start",
+                "stop"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "slide"
+                },
+                "floor": {
+                  "type": "integer",
+                  "description": "The amount at `stop` and above. Cents."
+                },
+                "start": {
+                  "type": "integer",
+                  "description": "Income where the amount starts to fall. Cents."
+                },
+                "stop": {
+                  "type": "integer",
+                  "description": "Income where it stops falling. Cents."
+                }
+              },
+              "description": "A straight line between `start` and `stop`."
+            }
+          ]
+        },
+        "rule": {
+          "description": "What the province adds to the common formula.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "plain"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "yukon"
+                }
+              },
+              "description": "The employment credit `K4P`."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "creditFloor",
+                "creditRateNum",
+                "creditRateDen"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "alberta"
+                },
+                "creditFloor": {
+                  "type": "integer",
+                  "description": "The credit `K5P` is on `K1P + K2P` above this. Cents."
+                },
+                "creditRateNum": {
+                  "type": "integer",
+                  "description": "The credit rate is `creditRateNum / creditRateDen`."
+                },
+                "creditRateDen": {
+                  "type": "integer",
+                  "description": "See `creditRateNum`."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "surtax1",
+                "surtax2",
+                "reductionBase",
+                "dependant"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "ontario"
+                },
+                "surtax1": {
+                  "type": "integer",
+                  "description": "`T4` where the first surtax starts. Cents."
+                },
+                "surtax2": {
+                  "type": "integer",
+                  "description": "`T4` where the second surtax starts. Cents."
+                },
+                "reductionBase": {
+                  "type": "integer",
+                  "description": "The tax reduction `S2`. Cents."
+                },
+                "dependant": {
+                  "type": "integer",
+                  "description": "What each dependant adds to it. Cents."
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "reductionBase",
+                "reductionStart",
+                "reductionEnd",
+                "reductionRate"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "bc"
+                },
+                "reductionBase": {
+                  "type": "integer",
+                  "description": "The tax reduction `S2`. Cents."
+                },
+                "reductionStart": {
+                  "type": "integer",
+                  "description": "Income where it starts to shrink. Cents."
+                },
+                "reductionEnd": {
+                  "type": "integer",
+                  "description": "Income where it is zero. Cents."
+                },
+                "reductionRate": {
+                  "type": "integer",
+                  "description": "How fast it shrinks. Basis points, so 575 is 5.75%."
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

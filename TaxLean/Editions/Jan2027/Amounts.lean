@@ -4,7 +4,7 @@ import TaxLean.Params
 # Jan 2027 amounts
 
 Source: CRA T4127, 124th edition, effective January 1, 2027, Chapter 8
-(`spec/t4127-2027.txt`). `BPAF` amounts are from the formula in Chapter 2.
+(`docs/sources.md`). `BPAF` amounts are from the formula in Chapter 2.
 The provincial rule amounts are from Chapter 4.
 
 Manitoba's and Yukon's basic amounts are the full `BPAMB` and `BPAYT`.

@@ -1,0 +1,90 @@
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "PM": 13}, "error": "PM must be from 0 to 12"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": 1000000, "PM": 13}, "error": "PM must be from 0 to 12"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "PM": 13}, "error": "PM must be from 0 to 12"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "PM": -1}, "error": "PM must not be negative"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": -1}, "error": "I must not be negative"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "D": -1}, "error": "D must not be negative"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "B": -100}, "error": "B must not be negative"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": -1}, "error": "G must not be negative"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "option2": true, "n": 6, "IYTD": 1000000, "QM": -1}, "error": "QM must not be negative"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "RETRO": -1, "RETRON": 5}, "error": "RETRO must not be negative"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 1.5}, "error": "I must be a whole number"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": "200000"}, "error": "I must be a whole number"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "D": null}, "error": "D must be a whole number"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "CPPX": 1}, "error": "CPPX must be true or false"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "PENSION": "yes"}, "error": "PENSION must be true or false"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "GYTD": 5}, "error": "unknown field GYTD"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "ITYD": 5}, "error": "unknown field ITYD"}
+{"input": {"edition": "2027-01", "province": "ON", "I": 200000}, "error": "missing field P"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26}, "error": "missing field I"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "option2": true, "n": 3}, "error": "missing field IYTD"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "option2": true, "IYTD": 400000}, "error": "missing field n"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 0, "I": 200000}, "error": "P must be positive"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 367, "I": 200000}, "error": "P must be at most 366"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": 1000000, "N": 400}, "error": "N must be at most 366"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 0, "E": 0, "G": 1000000}, "error": "I1 must be positive"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "B": 100000, "F3": 100000}, "error": "F3 must not be more than the bonus less the CPP, EI and tax on it"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "B": 100000, "F3": 99000}, "error": "F3 must not be more than the bonus less the CPP, EI and tax on it"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "B": 100000, "F3": 99000}, "error": "F3 must not be more than the bonus less the CPP, EI and tax on it"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "RETRO": 100000, "RETRON": 5, "F3": 99000}, "error": "F3 must not be more than the bonus less the CPP, EI and tax on it"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "option2": true, "n": 3, "IYTD": 400000, "B": 100, "F3": 101}, "error": "F3 must not be more than the bonus"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "B": 100000, "F4": 1}, "error": "F4 must not be more than B1"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "B": 100000, "formulaClaims": true}, "error": "formulaClaims does not cover a bonus: give TC and TCP"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "RETRO": 100000, "RETRON": 5, "formulaClaims": true}, "error": "formulaClaims does not cover a bonus: give TC and TCP"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "RETRO": 100000, "RETRON": 5, "B": 100}, "error": "RETRO cannot be given with B"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "option2": true, "n": 3, "IYTD": 400000, "RETRO": 100, "RETRON": 2}, "error": "option2 cannot be given with RETRO: give B"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "option2": true, "n": 3, "IYTD": 400000, "formulaClaims": true}, "error": "option2 cannot be given with formulaClaims"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "option2": true, "n": 0, "IYTD": 400000}, "error": "n must be from 1 to P"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "option2": true, "n": 27, "IYTD": 400000}, "error": "n must be from 1 to P"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "option2": true, "n": 27, "IYTD": 1000000}, "error": "n must be from 1 to P"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "option2": true, "n": 3, "IYTD": 400000, "NTOTAL": 2}, "error": "n must not be more than NTOTAL"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "IYTD": 5}, "error": "IYTD needs option2"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "M1": 5}, "error": "M1 needs option2"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "n": 5}, "error": "n needs option2 or G"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "QM": 5}, "error": "QM needs option2 or G"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "COM": 5, "COMPCT": 5}, "error": "COM needs option2 or G"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "RETRO": 100000, "RETRON": 0}, "error": "RETRON must be positive"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "RETRON": 5}, "error": "RETRON needs RETRO"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "RETRO": 100000, "rules": "pdoc"}, "error": "RETRO needs RETRON to copy PDOC"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "RETRO": 0, "RETRON": 5}, "error": "RETRO must be positive"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "B": 100000, "PR": 27}, "error": "PR must be from 1 to P"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "B": 100000, "PR": 0}, "error": "PR must be from 1 to P"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "PR": 5}, "error": "PR needs B or RETRO"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "F3": 5}, "error": "F3 needs B or RETRO"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": 1000000, "I": 100}, "error": "G cannot be given with I"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": 1000000, "RETRO": 100}, "error": "a commission with I1 cannot have a bonus, RETRO or option2"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": 1000000, "B": 100}, "error": "a commission with I1 cannot have a bonus, RETRO or option2"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": 1000000, "option2": true, "IYTD": 0}, "error": "a commission with I1 cannot have a bonus, RETRO or option2"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": 1000000, "P": 26, "n": 1}, "error": "P and n with a commission are for Quebec only"}
+{"input": {"edition": "2027-01", "province": "QC", "I1": 50000000, "E": 0, "G": 1000000, "P": 26}, "error": "a commission needs both P and n for Quebec income tax"}
+{"input": {"edition": "2027-01", "province": "MB", "E": 0, "G": 1000000}, "error": "G needs I1"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "PI1": 5}, "error": "PI1 needs I1"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "ER": 14001}, "error": "ER must be at most 14000"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "HSFPAYROLL": 1, "HSFSECTOR": "other"}, "error": "HSFSECTOR must be general, primary or public"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "HSFSECTOR": "general"}, "error": "HSFSECTOR needs HSFPAYROLL"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "QPIPX": true}, "error": "IP, QI and QPIPX are for Quebec only"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "IP": 5}, "error": "IP, QI and QPIPX are for Quebec only"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "QI": 5}, "error": "IP, QI and QPIPX are for Quebec only"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "option2": true, "n": 3, "IYTD": 400000, "COM": 5}, "error": "COM is for Quebec only"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "PI": 250000, "GROSS": 200000}, "error": "GROSS must not be less than PI"}
+{"input": {"edition": "2027-01", "province": "MB", "I1": 50000000, "E": 0, "G": 1000000, "GROSS1": 5}, "error": "GROSS1 must not be less than PI1"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "option2": true, "n": 6, "IYTD": 1000000, "COM": 200001}, "error": "COM must not be more than the pay"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "option2": true, "n": 6, "IYTD": 1000000, "COM": 5, "COMPCT": 10001}, "error": "COMPCT must be at most 10000"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "option2": true, "n": 6, "IYTD": 1000000, "COMPCT": 5}, "error": "COMPCT needs COM or G"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "DT": 5}, "error": "after a move between Quebec and another province IEYTD is needed, 0 if there is none"}
+{"input": {"edition": "2027-01", "province": "QC", "P": 26, "I": 200000, "D2T": 5}, "error": "after a move between Quebec and another province IEYTD is needed, 0 if there is none"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "rules": ["nothing"]}, "error": "unknown departure nothing"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "rules": "PDOC"}, "error": "rules must be published, pdoc, webras or a list of departures"}
+{"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "rules": 5}, "error": "rules must be published, pdoc, webras or a list of departures"}
+{"input": {"province": "ON", "P": 26, "I": 200000, "date": [2027, 2, 29]}, "error": "no such date"}
+{"input": {"province": "ON", "P": 26, "I": 200000, "date": [2027, 13, 1]}, "error": "no such date"}
+{"input": {"province": "ON", "P": 26, "I": 200000, "date": [2027, 4, 31]}, "error": "no such date"}
+{"input": {"province": "ON", "P": 26, "I": 200000, "date": [2027, 1, 0]}, "error": "no such date"}
+{"input": {"province": "ON", "P": 26, "I": 200000, "date": [2023, 1, 15]}, "error": "no edition on file for that date"}
+{"input": {"edition": "2027-01", "province": "XX", "P": 26, "I": 200000}, "error": "unknown province XX"}
+{"input": {"edition": "2030-01", "province": "ON", "P": 26, "I": 200000}, "error": "unknown edition 2030-01"}
+{"input": {"province": "ON", "P": 26, "I": 200000}, "error": "missing field edition or date"}
+{"input": {"edition": "2027-01", "P": 26, "I": 200000}, "error": "missing field province"}
+{"input": {"edition": 5, "province": "ON", "P": 26, "I": 200000}, "error": "edition must be a string"}
+{"input": {"edition": "2027-01", "province": 5, "P": 26, "I": 200000}, "error": "province must be a string"}
+{"input": {"date": [2027, 1], "province": "ON", "P": 26, "I": 200000}, "error": "date must be [year, month, day]"}

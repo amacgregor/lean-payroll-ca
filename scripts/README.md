@@ -9,6 +9,7 @@ Run these from the project folder. Those marked with the oracle need `lake build
 | Add WebRAS results | Enter cases by hand, then `gen_webras_tests.py` |
 | Update the test vectors | `export_vectors.py` (oracle) |
 | Test the command-line program | `test_oracle.py` (oracle) |
+| Check the vectors against the schemas | `check_schemas.py` (oracle) |
 | Write new cases to try | `gen_cases.py`, `gen_quebec_cases.py`, `gen_webras_cases.py` (oracle) |
 
 `webras_cases.py` and `pdoc_cases.py` are used by the others.
@@ -43,11 +44,21 @@ lake build oracle && python3 scripts/export_vectors.py
 
 ## `test_oracle.py`
 
-Tests which input the oracle refuses, a set of known results, and that it answers each line
-before it reads the next.
+Tests that the oracle refuses the requests in `vectors/errors.jsonl`, the edition for a date, a set of
+known results, and that it answers each line before it reads the next. `errors.jsonl` is written by hand, so add
+a line there for each new kind of mistake.
 
 ```sh
 lake build oracle && python3 scripts/test_oracle.py
+```
+
+## `check_schemas.py`
+
+Checks the files in `vectors/` against `schema/`, and that the schema has the same request fields as
+the oracle.
+
+```sh
+lake build oracle && uv run --no-project --with jsonschema python scripts/check_schemas.py
 ```
 
 ## `gen_cases.py`
@@ -132,7 +143,7 @@ Runs cases through CRA's Payroll Deductions Online Calculator in a headless
 browser. No window opens.
 
 ```sh
-cd scripts && npm install
+cd scripts && npm ci
 node pdoc_run.mjs cases.json out.json 2000 2027
 ```
 
@@ -147,8 +158,8 @@ does not start with `vectors`.
 
 ## `fetch_text.mjs`
 
-Saves the main text of a web page, headless. Used to keep a copy of a T4127
-edition in `spec/`:
+Saves the main text of a web page, headless. Use it to keep a local copy of a
+T4127 edition in `spec/`, which git ignores. [Sources](../docs/sources.md) has the addresses.
 
 ```sh
 node fetch_text.mjs <url> ../spec/t4127-2026-07.txt

@@ -4,7 +4,7 @@ import TaxLean.Params
 # Jul 2025 amounts
 
 Source: CRA T4127, 121st edition, effective July 1, 2025
-(`spec/t4127-2025-07.txt`), Tables 8.1 and 8.2. That edition prints only
+(`docs/sources.md`), Tables 8.1 and 8.2. That edition prints only
 what changed; everything else is the 120th edition's (`amounts/2025-01.json`).
 
 The changed amounts are prorated: they collect a full year's change in the

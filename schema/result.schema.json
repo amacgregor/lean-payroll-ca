@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Payroll result",
+  "description": "The amounts for one pay, with the steps by their symbols in T4127 and TP-1015.F. A library must give the amounts from `tax` to `netPay`. The steps after that help to find a mistake.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "C",
+        "C2",
+        "EI",
+        "employerC",
+        "employerC2",
+        "employerEI"
+      ],
+      "properties": {
+        "tax": {
+          "type": "integer",
+          "description": "All income tax on the regular pay, without `L`. Cents."
+        },
+        "fedTax": {
+          "type": "integer",
+          "description": "The federal part of `tax`. Cents."
+        },
+        "provTax": {
+          "type": "integer",
+          "description": "The provincial part of `tax`. In Quebec, Quebec income tax. Cents."
+        },
+        "bonusTax": {
+          "type": "integer",
+          "description": "All income tax on the bonus or the increase. Cents."
+        },
+        "fedBonus": {
+          "type": "integer",
+          "description": "The federal part of `bonusTax`. Cents."
+        },
+        "provBonus": {
+          "type": "integer",
+          "description": "The provincial part of `bonusTax`. Cents."
+        },
+        "C": {
+          "type": "integer",
+          "description": "CPP, or QPP in Quebec. Cents."
+        },
+        "C2": {
+          "type": "integer",
+          "description": "CPP2, or QPP2 in Quebec. Cents."
+        },
+        "EI": {
+          "type": "integer",
+          "description": "EI premium. Cents."
+        },
+        "QPIP": {
+          "type": "integer",
+          "description": "QPIP premium. Quebec only. Cents."
+        },
+        "employerC": {
+          "type": "integer",
+          "description": "The employer's CPP or QPP. Cents."
+        },
+        "employerC2": {
+          "type": "integer",
+          "description": "The employer's CPP2 or QPP2. Cents."
+        },
+        "employerEI": {
+          "type": "integer",
+          "description": "The employer's EI. Cents."
+        },
+        "employerQPIP": {
+          "type": "integer",
+          "description": "The employer's QPIP. Quebec only. Cents."
+        },
+        "HSF": {
+          "type": "integer",
+          "description": "Health services fund contribution. Cents."
+        },
+        "HSFRATE": {
+          "type": "integer",
+          "description": "Health services fund rate. Basis points, so 165 is 1.65%."
+        },
+        "netPay": {
+          "type": "integer",
+          "description": "What is paid in money, less every amount above that the employee pays. It can be negative. Cents."
+        },
+        "TC": {
+          "type": "integer",
+          "description": "The federal claim amount that was used. Cents."
+        },
+        "TCP": {
+          "type": "integer",
+          "description": "The provincial claim amount that was used. Cents."
+        },
+        "QE": {
+          "type": "integer",
+          "description": "Quebec's `E` that was used. Cents."
+        },
+        "A": {
+          "type": "integer",
+          "description": "Annual taxable income. It can be negative. Cents."
+        },
+        "A1": {
+          "type": "integer",
+          "description": "Annual taxable income with the lump sum. Cents."
+        },
+        "A2": {
+          "type": "integer",
+          "description": "Annual taxable income without it. Cents."
+        },
+        "AB": {
+          "type": "integer",
+          "description": "Annual taxable income with the lump sum, in Option 2. Cents."
+        },
+        "F5": {
+          "type": "integer",
+          "description": "Additional CPP or QPP, which comes off income. Cents."
+        },
+        "F5A": {
+          "type": "integer",
+          "description": "The part of `F5` on the regular pay. Cents."
+        },
+        "F5B": {
+          "type": "integer",
+          "description": "The part of `F5` on the lump sum. Cents."
+        },
+        "K1": {
+          "type": "integer",
+          "description": "Federal personal credit. Cents."
+        },
+        "K2": {
+          "type": "integer",
+          "description": "Federal CPP and EI credit. Cents."
+        },
+        "K4": {
+          "type": "integer",
+          "description": "Federal employment credit. Cents."
+        },
+        "K1P": {
+          "type": "integer",
+          "description": "Provincial personal credit. Cents."
+        },
+        "K2P": {
+          "type": "integer",
+          "description": "Provincial CPP and EI credit. Cents."
+        },
+        "K4P": {
+          "type": "integer",
+          "description": "Yukon's employment credit. Cents."
+        },
+        "K5P": {
+          "type": "integer",
+          "description": "Alberta's supplemental credit. Cents."
+        },
+        "T1": {
+          "type": "integer",
+          "description": "Annual federal tax payable. Cents."
+        },
+        "T2": {
+          "type": "integer",
+          "description": "Annual provincial tax payable. Cents."
+        },
+        "T3": {
+          "type": "integer",
+          "description": "Annual basic federal tax. Cents."
+        },
+        "T4": {
+          "type": "integer",
+          "description": "Annual basic provincial tax. Cents."
+        },
+        "V1": {
+          "type": "integer",
+          "description": "Ontario's surtax. Cents."
+        },
+        "V2": {
+          "type": "integer",
+          "description": "Ontario's health premium. Cents."
+        },
+        "S": {
+          "type": "integer",
+          "description": "Tax reduction in Ontario or British Columbia. Cents."
+        },
+        "annualTax": {
+          "type": "integer",
+          "description": "The year's tax in Option 2, federal only in Quebec. Cents."
+        },
+        "H": {
+          "type": "integer",
+          "description": "Quebec's deduction for workers. Cents."
+        },
+        "CSA": {
+          "type": "integer",
+          "description": "Additional QPP on the regular pay. Cents."
+        },
+        "CSB": {
+          "type": "integer",
+          "description": "Additional QPP on the lump sum. Cents."
+        },
+        "G": {
+          "type": "integer",
+          "description": "The year's pay so far with this pay, in section 2.2 of TP-1015.F. Cents."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string",
+          "description": "Why the request was refused. The wording is not part of the contract."
+        }
+      }
+    }
+  ]
+}

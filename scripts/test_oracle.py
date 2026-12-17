@@ -1,11 +1,13 @@
-"""Tests the oracle program itself: the input it refuses, and that it answers
-each line before it reads the next.
+"""Tests the oracle program itself: the input it refuses (vectors/errors.jsonl), the
+edition for a date (vectors/editions.json), known results, and that it answers each
+line before it reads the next.
 
     lake build oracle && python3 scripts/test_oracle.py
 """
 import json, pathlib, select, subprocess, sys
 
-oracle = str(pathlib.Path(__file__).resolve().parent.parent / ".lake/build/bin/oracle")
+root = pathlib.Path(__file__).resolve().parent.parent
+oracle = str(root / ".lake/build/bin/oracle")
 p = subprocess.Popen([oracle], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
 
 def ask(x):
@@ -26,66 +28,22 @@ dated = lambda *d: {**{k: v for k, v in on.items() if k != "edition"}, "date": l
 
 without = lambda x, k: {a: b for a, b in x.items() if a != k}
 
-refused = [
-    ("PM must be", [{**on, "PM": 13}, {**com, "PM": 13}, {**qc, "PM": 13}]),
-    ("must not be negative", [{**on, "PM": -1}, {**on, "I": -1}, {**on, "D": -1}, {**on, "B": -100}, {**com, "G": -1}, {**var, "QM": -1}, {**ret, "RETRO": -1}]),
-    ("must be a whole number", [{**on, "I": 1.5}, {**on, "I": "200000"}, {**on, "D": None}]),
-    ("must be true or false", [{**on, "CPPX": 1}, {**on, "PENSION": "yes"}]),
-    ("unknown field", [{**on, "GYTD": 5}, {**on, "ITYD": 5}]),
-    ("missing field P", [without(on, "P")]),
-    ("missing field I", [without(on, "I")]),
-    ("missing field IYTD", [without(opt, "IYTD")]),
-    ("missing field n", [without(opt, "n")]),
-    ("P must be", [{**on, "P": 0}, {**on, "P": 367}]),
-    ("N must be", [{**com, "N": 400}]),
-    ("I1 must be", [{**com, "I1": 0}]),
-    ("F3 must not", [{**on, "B": 100000, "F3": 100000}, {**on, "B": 100000, "F3": 99000}, {**qc, "B": 100000, "F3": 99000},
-                     {**ret, "F3": 99000}, {**opt, "B": 100, "F3": 101}]),
-    ("F4 must not", [{**on, "B": 100000, "F4": 1}]),
-    ("formulaClaims does not", [{**on, "B": 100000, "formulaClaims": True}, {**ret, "formulaClaims": True}]),
-    ("RETRO cannot be given", [{**ret, "B": 100}]),
-    ("option2 cannot be", [{**opt, "RETRO": 100, "RETRON": 2}, {**opt, "formulaClaims": True}]),
-    ("n must be from 1 to P", [{**opt, "n": 0}, {**opt, "n": 27}, {**var, "n": 27}]),
-    ("n must not be more than NTOTAL", [{**opt, "NTOTAL": 2}]),
-    ("needs option2", [{**on, "IYTD": 5}, {**on, "M1": 5}, {**on, "n": 5}, {**qc, "QM": 5}, {**qc, "COM": 5, "COMPCT": 5}]),
-    ("RETRON must be", [{**ret, "RETRON": 0}]),
-    ("RETRON needs", [{**on, "RETRON": 5}]),
-    ("RETRO needs RETRON", [{**without(ret, "RETRON"), "rules": "pdoc"}]),
-    ("RETRO must be", [{**ret, "RETRO": 0}]),
-    ("PR must be", [{**qc, "B": 100000, "PR": 27}, {**qc, "B": 100000, "PR": 0}]),
-    ("needs B", [{**qc, "PR": 5}, {**on, "F3": 5}]),
-    ("G cannot be given", [{**com, "I": 100}]),
-    ("a commission with I1 cannot", [{**com, "RETRO": 100}, {**com, "B": 100}, {**com, "option2": True, "IYTD": 0}]),
-    ("P and n with a commission are for Quebec", [{**com, "P": 26, "n": 1}]),
-    ("needs both P and n", [{**com, "province": "QC", "P": 26}]),
-    ("needs I1", [without(com, "I1"), {**on, "PI1": 5}]),
-    ("ER must be", [{**on, "ER": 14001}]),
-    ("HSFSECTOR", [{**qc, "HSFPAYROLL": 1, "HSFSECTOR": "other"}, {**qc, "HSFSECTOR": "general"}]),
-    ("for Quebec only", [{**on, "QPIPX": True}, {**on, "IP": 5}, {**on, "QI": 5}, {**opt, "COM": 5}]),
-    ("GROSS must not", [{**on, "PI": 250000, "GROSS": 200000}]),
-    ("GROSS1 must not", [{**com, "GROSS1": 5}]),
-    ("COM must not", [{**var, "COM": 200001}]),
-    ("COMPCT must be", [{**var, "COM": 5, "COMPCT": 10001}]),
-    ("COMPCT needs", [{**var, "COMPCT": 5}]),
-    ("IEYTD is needed", [{**on, "DT": 5}, {**qc, "D2T": 5}]),
-    ("unknown departure", [{**on, "rules": ["nothing"]}]),
-    ("rules must be", [{**on, "rules": "PDOC"}, {**on, "rules": 5}]),
-    ("no such date", [dated(2027, 2, 29), dated(2027, 13, 1), dated(2027, 4, 31), dated(2027, 1, 0)]),
-    ("no edition on file", [dated(2023, 1, 15)]),
-    ("unknown province", [{**on, "province": "XX"}]),
-    ("unknown edition", [{**on, "edition": "2030-01"}]),
-]
+refused = [json.loads(l) for l in (root / "vectors/errors.jsonl").read_text().splitlines()]
 accepted = [on, qc, com, var, ret, opt, {**opt, "province": "QC", "B": 5000}, {**ret, "province": "QC"}, {**on, "PM": 12}, {**on, "PM": 0}, {**on, "B": 100000, "F3": 90000},
             without(ret, "RETRON"), {**ret, "B1": 100}, {**com, "province": "QC"}, {**com, "province": "QC", "P": 26, "n": 5}, {**var, "COM": 100000, "COMPCT": 8000},
             {**on, "rules": ["oneCent"]}, {**on, "rules": []}, {**on, "rules": "published"}, {**qc, "rules": "webras"}, {**on, "DT": 5, "rules": "pdoc"},
             dated(2024, 2, 29), dated(2027, 12, 31)]
-for why, xs in refused:
-    for x in xs:
-        a = ask(x)
-        assert why in a.get("error", ""), (why, x, a)
-        assert "error" not in ask(on)  # an error does not stop the next answer
+for case in refused:
+    a = ask(case["input"])
+    assert a == {"error": case["error"]}, (case, a)
+    assert "error" not in ask(on)  # an error does not stop the next answer
 for x in accepted:
     assert "error" not in ask(x), (x, ask(x))
+
+# A date gives the same result as the edition it belongs to, or is refused.
+for row in json.loads((root / "vectors/editions.json").read_text())["dates"]:
+    a = ask(dated(*row["date"]))
+    assert a == (ask({**on, "edition": row["edition"]}) if row["edition"] else {"error": "no edition on file for that date"}), (row, a)
 
 # By T4127 an increase is a bonus, for every kind of input.
 for x in (on, qc, {**on, "P": 12, "I": 30000}, {**qc, "PIYTD": 8000000, "D": 400000}):
@@ -189,4 +147,4 @@ assert a == b and a["provTax"] == 161460, (a, b)
 
 p.stdin.close()
 assert p.wait(5) == 0
-print(sum(len(xs) for _, xs in refused), "refused,", len(accepted), "accepted, and the known results: all as expected")
+print(len(refused), "refused,", len(accepted), "accepted, and the known results: all as expected")

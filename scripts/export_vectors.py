@@ -24,6 +24,8 @@ vectors/formula-claims.jsonl, t4127-only.jsonl and quebec-rules.jsonl have cases
 calculator was asked, with `expected` only. vectors/amounts.json has every edition's
 amounts, vectors/summary.json the number of cases in each file, and
 vectors/disagreements.json how often and by how much each departure matters.
+vectors/editions.json has the edition for dates around each change. vectors/errors.jsonl,
+the requests to refuse, is written by hand.
 """
 import collections, json, pathlib, random, subprocess, sys
 import pdoc_cases
@@ -99,7 +101,9 @@ def compare(name, calculator, all_of_it, inputs, seen):
 out = root / "vectors"
 out.mkdir(exist_ok=True)
 summary = {}
-(out / "amounts.json").write_text(subprocess.run([oracle, "amounts"], capture_output=True, text=True, check=True).stdout)
+for name in ("amounts", "editions"):
+    (out / f"{name}.json").write_text(subprocess.run([oracle, name], capture_output=True, text=True, check=True).stdout)
+spec_version = json.loads((out / "amounts.json").read_text())["specVersion"]
 for ydir in sorted((root / "pdoc").iterdir()):
     if not ydir.is_dir():
         continue
@@ -141,10 +145,10 @@ for ydir in sorted((root / "pdoc").iterdir()):
     summary[f"{ydir.name}.jsonl"] = {"checked against": "PDOC", "cases": len(inputs), "not the published result": len(why), "left out": dict(sorted(excluded.items()))}
 
 # Formula claims: incomes around each point where a basic personal amount changes.
-amounts = json.loads((out / "amounts.json").read_text())
+amounts = json.loads((out / "amounts.json").read_text())["editions"]
 cases = []
 for e in amounts:
-    edition = e["effective"][:7]
+    edition = e["edition"]
     points = {"ON": [e["fed"]["bpaStart"], e["fed"]["bpaEnd"]], "YT": [e["fed"]["bpaStart"], e["fed"]["bpaEnd"]]}
     for prov, v in e["provinces"].items():
         if v["claim"]["kind"] == "slide":
@@ -181,14 +185,14 @@ for e in amounts:
             usual = rng.randint(2500000, 16000000) // P
             before = (n - 1) * usual
             now = usual * rng.randint(40, 180) // 100
-            x = {"edition": e["effective"][:7], "province": prov, "option2": True, "P": P, "n": n, "I": now, "IYTD": before,
+            x = {"edition": e["edition"], "province": prov, "option2": True, "P": P, "n": n, "I": now, "IYTD": before,
                  "PIYTD": before, "M": before * rng.randint(5, 25) // 100, "F5AYTD": before // 110}
             if i == 2: x.update(B=rng.randint(50000, 1000000), F3=10000, F=now // 15, FYTD=before // 15)
             if i == 3: x.update(B1=500000, F4=20000, F5BYTD=4000, M1=120000, U1=2000, U1YTD=2000 * (n - 1), HD=rng.randint(1000, 300000))
             cases.append(x)
     for prov in ("MB", "NB", "NS", "SK", "ON", "QC"):
         for cost in (200000, 2000000):
-            cases.append({"edition": e["effective"][:7], "province": prov, "P": 26, "I": 300000, "FUND": cost, "FUNDP": cost})
+            cases.append({"edition": e["edition"], "province": prov, "P": 26, "I": 300000, "FUND": cost, "FUNDP": cost})
 # Pay that is not all taxed, pensionable and insurable, by T4127's rules: no GROSS,
 # so CPP is on pensionable earnings only. And the same, and exemptions, in Option 2.
 own = random.Random(2030)
@@ -198,7 +202,7 @@ for e in amounts:
             P = own.choice([12, 24, 26, 52])
             I = own.randint(3000000, 12000000) // P
             away = I * own.randint(10, 40) // 100
-            x = {"edition": e["effective"][:7], "province": prov, "P": P, "I": I - away, "PI": I - away + own.choice([0, I // 20]), "IE": I,
+            x = {"edition": e["edition"], "province": prov, "P": P, "I": I - away, "PI": I - away + own.choice([0, I // 20]), "IE": I,
                  "PIYTD": own.randint(0, 8000000)}
             x["D"] = min(x["PIYTD"] // 20, 380000)
             if i == 1: x["B"] = own.randint(50000, 900000)
@@ -235,7 +239,7 @@ summary["quebec-webras.jsonl"] = {"checked against": "WebRAS", "cases": len(xs),
 rng = random.Random(2027)
 xs = []
 for e in amounts:
-    q = {"edition": e["effective"][:7], "province": "QC"}
+    q = {"edition": e["edition"], "province": "QC"}
     for i in range(40):
         P = rng.choice([12, 24, 26, 52])
         n = [1, P, rng.randint(1, P), rng.randint(1, P)][i % 4]
@@ -273,7 +277,7 @@ for e in amounts:
 # sector, and payrolls on both sides of each limit.
 own = random.Random(2028)
 for e in amounts:
-    q = {"edition": e["effective"][:7], "province": "QC"}
+    q = {"edition": e["edition"], "province": "QC"}
     upper = e["quebec"]["hsf"]["upper"]
     for sector in ("general", "primary", "public"):
         for payroll in (50000000, 100000000, own.randint(100000000, upper), own.randint(100000000, upper), upper, 2 * upper):
@@ -294,4 +298,6 @@ with open(out / "quebec-rules.jsonl", "w") as fh:
 print("quebec-rules", len(xs), "vectors")
 summary["quebec-rules.jsonl"] = {"checked against": None, "cases": len(xs)}
 (out / "disagreements.json").write_text(json.dumps(dict(sorted(disagreements.items(), key=lambda kv: -kv[1]["cases"])), indent=2) + "\n")
-(out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+# errors.jsonl is written by hand, and scripts/test_oracle.py checks it.
+summary["errors.jsonl"] = {"checked against": None, "cases": len((out / "errors.jsonl").read_text().splitlines())}
+(out / "summary.json").write_text(json.dumps({"specVersion": spec_version, "files": summary}, indent=2) + "\n")

@@ -99,14 +99,16 @@ QPIP so far. `HSFPAYROLL`, total payroll for the year, with `HSFSECTOR` `"genera
 
 open Lean TaxLean TaxLean.Payroll
 
-def editionByName : String → Option Edition
-  | "2024-01" => some jan2024
-  | "2025-01" => some jan2025
-  | "2025-07" => some jul2025
-  | "2026-01" => some jan2026
-  | "2026-07" => some jul2026
-  | "2027-01" => some jan2027
-  | _ => none
+/-- The version of the test vectors, the amounts and the request and result fields.
+Raise the first number when a library must change its code to read them or to give the
+same results, the second for a new edition or field, and the third for anything else. -/
+def specVersion : String := "1.0.0"
+
+def pad2 (n : Nat) : String := if n < 10 then s!"0{n}" else s!"{n}"
+
+def editionName (e : Edition) : String := s!"{e.effective.year}-{pad2 e.effective.month}"
+
+def editionByName (name : String) : Option Edition := editions.find? (editionName · == name)
 
 def placeByName : String → Option Place
   | "QC" => some .quebec
@@ -209,12 +211,12 @@ def daysIn (y m : Nat) : Nat :=
 def pickEdition (j : Json) : Except String Edition := do
   match j.getObjVal? "edition" with
   | .ok v =>
-    let name ← v.getStr?
+    let .ok name := v.getStr? | throw "edition must be a string"
     match editionByName name with
     | some e => pure e
     | none => throw s!"unknown edition {name}"
   | .error _ =>
-    let d ← j.getObjVal? "date"
+    let .ok d := j.getObjVal? "date" | throw "missing field edition or date"
     let parts ← d.getArr?
     if h : parts.size = 3 then
       let y ← parts[0].getNat?
@@ -249,7 +251,8 @@ def pickSector (j : Json) : Except String Employer.Sector :=
 def readRequest (j : Json) : Except String Request := do
   checkFields j
   checkTogether j
-  let pname ← (← j.getObjVal? "province").getStr?
+  let .ok p := j.getObjVal? "province" | throw "missing field province"
+  let .ok pname := p.getStr? | throw "province must be a string"
   let some place := placeByName pname | throw s!"unknown province {pname}"
   let source ← pickSource j
   let sector ← pickSector j
@@ -349,8 +352,6 @@ def provJson (p : ProvinceParams) : Json :=
   Json.mkObj [("brackets", bracketsJson p.brackets), ("basicAmount", toJson p.basicAmount),
     ("rule", ruleJson p.rule), ("claim", claimJson p.claim)]
 
-def pad2 (n : Nat) : String := if n < 10 then s!"0{n}" else s!"{n}"
-
 def bonusCppFloorName : BonusCppFloor → String
   | .ignored => "ignored"
   | .whole => "whole"
@@ -358,6 +359,7 @@ def bonusCppFloorName : BonusCppFloor → String
 
 def editionJson (e : Edition) : Json :=
   Json.mkObj [
+    ("edition", toJson (editionName e)),
     ("effective", toJson s!"{e.effective.year}-{pad2 e.effective.month}-{pad2 e.effective.day}"),
     ("creditFloor", toJson e.creditFloor),
     ("pdoc", Json.mkObj [("ceilingCredit", toJson e.pdoc.ceilingCredit),
@@ -393,10 +395,31 @@ def editionJson (e : Edition) : Json :=
       ("NL", provJson e.nl), ("NS", provJson e.ns), ("NT", provJson e.nt), ("NU", provJson e.nu),
       ("ON", provJson e.on), ("PE", provJson e.pe), ("SK", provJson e.sk), ("YT", provJson e.yt)])]
 
+/-- Pay dates on both sides of every change of edition, and the edition for each. -/
+def boundaryDates : List Date :=
+  let years := (editions.map (·.effective.year)).eraseDups
+  (years.head?.map fun y => [⟨y - 1, 12, 31⟩]).getD []
+  ++ years.flatMap (fun y => [⟨y, 1, 1⟩, ⟨y, 6, 30⟩, ⟨y, 7, 1⟩, ⟨y, 12, 31⟩])
+  ++ (years.getLast?.map fun y => [⟨y + 1, 1, 1⟩]).getD []
+  ++ [⟨2024, 2, 29⟩]
+
+def datesJson : Json :=
+  Json.arr (boundaryDates.map fun d => Json.mkObj [
+    ("date", toJson [d.year, d.month, d.day]),
+    ("edition", ((editionFor d).map (toJson ∘ editionName)).getD Json.null)]).toArray
+
+/-- Each kind of field that a request can have. The schema is tested against it. -/
+def fieldsJson : Json :=
+  Json.mkObj [("counts", toJson counts), ("money", toJson moneyFields), ("flags", toJson flags), ("others", toJson others)]
+
 /-- `oracle` reads cases on standard input. `oracle amounts` prints every
-edition's amounts: cents, and rates in basis points. -/
+edition's amounts in cents, with rates in basis points. `oracle editions` prints the
+edition for a list of dates, and `oracle fields` the names of the request fields. -/
 def main (args : List String) : IO Unit := do
   match args with
-  | ["amounts"] => IO.println (Json.arr (editions.map editionJson).toArray).pretty
+  | ["amounts"] => IO.println (Json.mkObj [("specVersion", toJson specVersion),
+      ("editions", Json.arr (editions.map editionJson).toArray)]).pretty
+  | ["editions"] => IO.println (Json.mkObj [("specVersion", toJson specVersion), ("dates", datesJson)]).pretty
+  | ["fields"] => IO.println fieldsJson.pretty
   | [] => loop (← IO.getStdin) (← IO.getStdout)
-  | _ => IO.eprintln "usage: oracle [amounts]"
+  | _ => IO.eprintln "usage: oracle [amounts | editions | fields]"

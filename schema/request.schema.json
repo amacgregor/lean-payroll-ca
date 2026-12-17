@@ -1,0 +1,553 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Payroll request",
+  "description": "One pay. Which fields can be given together, and what is refused, is in `TaxLean/Payroll.lean` and `vectors/errors.jsonl`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "province"
+  ],
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "edition"
+          ]
+        },
+        {
+          "required": [
+            "date"
+          ]
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "required": [
+            "I",
+            "P"
+          ]
+        },
+        {
+          "required": [
+            "G",
+            "I1"
+          ]
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "edition": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "description": "The edition of T4127, by year and month. Give this or `date`."
+    },
+    "date": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "The pay date as year, month and day. It picks the edition in force, of the same year."
+    },
+    "province": {
+      "enum": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ],
+      "description": "The province or territory of employment."
+    },
+    "rules": {
+      "default": "published",
+      "description": "Whose rules to use. A library needs only `published`.",
+      "anyOf": [
+        {
+          "enum": [
+            "published",
+            "pdoc",
+            "webras"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "enum": [
+              "oneCent",
+              "qppToZero",
+              "bonusRoundedApart",
+              "noBonusCppUnderExemption",
+              "creditByEarnings",
+              "bonusStepCredit",
+              "commissionCredit",
+              "moveCredit",
+              "moveEi",
+              "retroSpread",
+              "retroYukon",
+              "bcReductionBeforeHD",
+              "wholePay",
+              "peiThreshold",
+              "webrasRounding",
+              "noFlatLump",
+              "fullWorkers",
+              "commissionCsa",
+              "employerQpip",
+              "hsfRounding"
+            ]
+          }
+        }
+      ]
+    },
+    "HSFSECTOR": {
+      "enum": [
+        "general",
+        "primary",
+        "public"
+      ],
+      "default": "general",
+      "description": "The employer's sector for Quebec's health services fund."
+    },
+    "P": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 366,
+      "description": "Pay periods in the year. A count."
+    },
+    "n": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The number of this pay period, for pay that varies. A count."
+    },
+    "N": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 366,
+      "description": "Days since the last commission payment. A count."
+    },
+    "PM": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 12,
+      "description": "Pensionable months in the year. A count.",
+      "default": 12
+    },
+    "NTOTAL": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Pay periods in `S1`, if not `P`. A count."
+    },
+    "PR": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Pay periods left in the year, with this one, for a Quebec bonus. A count."
+    },
+    "RETRON": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Pay periods that a retroactive increase is for. Only PDOC uses it. A count."
+    },
+    "DEPENDANTS": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Dependants for Ontario's tax reduction. A count."
+    },
+    "ER": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 14000,
+      "description": "The employer's EI multiple. Parts per 10,000.",
+      "default": 14000
+    },
+    "COMPCT": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000,
+      "description": "The percentage from form TP-1015.R.13.1-V. Parts per 10,000.",
+      "default": 10000
+    },
+    "I": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The part of the pay that income tax is on, without any bonus. Cents."
+    },
+    "G": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "A commission payment, in place of `I`. Cents."
+    },
+    "I1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The year's estimated commission pay, from Form TD1X. Cents."
+    },
+    "E": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The year's estimated commission expenses. Cents."
+    },
+    "FA": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The year's deductions for a commission employee, such as RRSP. Cents."
+    },
+    "TC": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Federal claim amount. The default is the full basic amount. Cents."
+    },
+    "TCP": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Provincial claim amount. The default is the full basic amount. Cents."
+    },
+    "F": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "RRSP, RPP and similar deductions from this pay. Cents."
+    },
+    "U1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Union dues for this pay, or for the year with a commission. Cents."
+    },
+    "F2": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Alimony or support from this pay, or for the year with a commission. Cents."
+    },
+    "L": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Extra tax that the employee asked for. It comes off `netPay` and is not in `tax`. Cents."
+    },
+    "HD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The year's deduction for living in a prescribed zone. Cents."
+    },
+    "F1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Other annual deductions that a tax services office authorized. Cents."
+    },
+    "K3": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Other federal credits for the year, as an amount of tax. Cents."
+    },
+    "K3P": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Other provincial credits for the year, as an amount of tax. Cents."
+    },
+    "FUND": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The year's cost of labour-sponsored fund shares with a federal credit. Cents."
+    },
+    "FUNDP": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The same with a provincial credit. Cents."
+    },
+    "PIYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Pensionable earnings so far this year. Cents."
+    },
+    "IEYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Insurable earnings so far this year. Cents."
+    },
+    "D": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "CPP, or QPP in Quebec, so far this year. Cents."
+    },
+    "D2": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "CPP2 or QPP2 so far this year. Cents."
+    },
+    "D1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "EI so far this year. Cents."
+    },
+    "QPIPYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "QPIP so far this year. Cents."
+    },
+    "B1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Lump sums paid earlier this year. Cents."
+    },
+    "F4": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Deductions from those lump sums. Cents."
+    },
+    "F5BYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Additional CPP or QPP on those lump sums. Cents."
+    },
+    "B": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "A bonus paid with this pay. Cents."
+    },
+    "RETRO": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "A retroactive increase paid with this pay. Cents."
+    },
+    "F3": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Deductions taken from the bonus or the increase. Cents."
+    },
+    "DT": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "After a move, contributions so far to the other plan. Cents."
+    },
+    "D2T": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "After a move, second contributions so far to the other plan. Cents."
+    },
+    "IYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Pay so far this year, for pay that varies. Cents."
+    },
+    "FYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "`F` so far this year. Cents."
+    },
+    "F2YTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "`F2` so far this year. Cents."
+    },
+    "F5AYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Additional CPP or QPP on regular pay so far this year. Cents."
+    },
+    "U1YTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "`U1` so far this year. Cents."
+    },
+    "M": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tax withheld so far on regular pay. In Quebec, federal tax only. Cents."
+    },
+    "M1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tax withheld so far on lump sums. In Quebec, federal tax only. Cents."
+    },
+    "PI": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The pensionable part of the pay, without any bonus. The default is the pay. Cents."
+    },
+    "IE": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The insurable part of the pay, without any bonus. The default is the pay. Cents."
+    },
+    "IP": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The QPIP-eligible part of the pay, without any bonus. The default is `IE`. Cents."
+    },
+    "QI": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The part of the pay that Quebec income tax is on. The default is the pay. Cents."
+    },
+    "CASH": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "What is paid in money. The default is the pay. Cents."
+    },
+    "PEYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Pensionable pay so far, for pay that varies. Cents."
+    },
+    "IPYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "QPIP-eligible pay so far, for pay that varies. Cents."
+    },
+    "PI1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The pensionable part of `I1`. Cents."
+    },
+    "IE1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The insurable part of `I1`. Cents."
+    },
+    "IP1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The QPIP-eligible part of `I1`. Cents."
+    },
+    "GROSS": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The whole pay. Only PDOC uses it. Cents."
+    },
+    "GROSS1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The whole year's pay. Only PDOC uses it. Cents."
+    },
+    "QE": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Quebec's `E`, the credits from form TP-1015.3-V. The default is the basic amount. Cents."
+    },
+    "QF": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Quebec's `F`, deductions from this pay. The default is `F`. Cents."
+    },
+    "QQ": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Quebec's `Q` and `Q1`, fund shares bought by deduction. Cents."
+    },
+    "QL": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Quebec's `L`, extra tax that the employee asked for. It is in `provTax`. Cents."
+    },
+    "QJ": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Quebec's `J`, annual deductions. Cents."
+    },
+    "QK1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Quebec's `K1`, annual credits that Revenu Québec authorized. Cents."
+    },
+    "G1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Regular pay so far this year, for a Quebec bonus. Cents."
+    },
+    "QF1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Deductions from it. Cents."
+    },
+    "H1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The deduction for workers so far this year. Cents."
+    },
+    "CSA1": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Additional QPP on regular pay so far this year. Cents."
+    },
+    "QM": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Quebec tax withheld so far, for pay that varies. Cents."
+    },
+    "QIYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Pay so far for Quebec tax, if not `IYTD`. Cents."
+    },
+    "QFYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Deductions so far for Quebec tax, if not `FYTD`. Cents."
+    },
+    "CSAYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Additional QPP on pay so far, if not `F5AYTD`. Cents."
+    },
+    "COM": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The commission in this pay, for form TP-1015.R.13.1-V. The default is all of `G`. Cents."
+    },
+    "QPIPRYTD": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The employer's QPIP so far this year. Cents."
+    },
+    "HSFPAYROLL": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The employer's total payroll for the year. Cents."
+    },
+    "HSFPAY": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The pay that the health services fund is on, if not all of it. Cents."
+    },
+    "option2": {
+      "type": "boolean",
+      "default": false,
+      "description": "Pay that varies, by T4127 Option 2 and section 2.2 of TP-1015.F."
+    },
+    "formulaClaims": {
+      "type": "boolean",
+      "default": false,
+      "description": "Work out `TC` and `TCP` by T4127's formulas when they are not given."
+    },
+    "CPPX": {
+      "type": "boolean",
+      "default": false,
+      "description": "Exempt from CPP or QPP."
+    },
+    "EIX": {
+      "type": "boolean",
+      "default": false,
+      "description": "Exempt from EI."
+    },
+    "QPIPX": {
+      "type": "boolean",
+      "default": false,
+      "description": "Exempt from QPIP."
+    },
+    "PENSION": {
+      "type": "boolean",
+      "default": false,
+      "description": "Pension income."
+    }
+  }
+}

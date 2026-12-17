@@ -57,7 +57,7 @@ Other kinds of pay use the same request with more fields:
 | `"rules":"pdoc"` | What CRA's calculator gives, where it departs from the formulas |
 
 Field names are the symbols in CRA's formulas. The top of
-[`Oracle.lean`](Oracle.lean) describes every field.
+[`Oracle.lean`](Oracle.lean) describes every field, and [`schema/`](schema) has them as JSON Schemas.
 
 ## Coverage
 
@@ -110,13 +110,15 @@ so those rules rest on the published text.
 * [Limits](docs/known-differences.md)
 * [Maintaining the rules and adding an edition](docs/maintaining.md)
 * [Scripts](scripts/README.md)
+* [Sources](docs/sources.md)
+* [Contributing](CONTRIBUTING.md)
 
 To check every proof and replay every recorded result, run `lake build`. It takes a
 few minutes.
 
 ## Licence
 
-The code and documentation are under the [MIT licence](LICENSE). The guides in `spec/`
-belong to CRA and Revenu Québec, and the MIT licence does not cover them.
+The code and documentation are under the [MIT licence](LICENSE). The published
+guides belong to CRA and Revenu Québec and are not included. [Sources](docs/sources.md) lists them.
 
 This is not an official product of CRA or Revenu Québec, and it is not tax advice.

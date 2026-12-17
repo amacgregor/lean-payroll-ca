@@ -7,7 +7,7 @@ stops the script.
 import csv, json, pathlib, re, subprocess
 
 root = pathlib.Path(__file__).resolve().parent.parent
-amounts = {e["effective"][:7]: e for e in json.loads((root / "vectors/amounts.json").read_text())}
+amounts = {e["edition"]: e for e in json.loads((root / "vectors/amounts.json").read_text())["editions"]}
 cents = lambda v: int(round(float(v) * 100)) if v else 0
 half = lambda n, d: (2 * n + d) // (2 * d)
 

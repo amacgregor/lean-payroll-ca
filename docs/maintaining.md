@@ -31,7 +31,9 @@ Where things are, how to add an edition or a province rule, and what the checks 
 | `pdoc/<yyyy-mm>/` | Recorded PDOC results |
 | `webras/` | Cases entered by hand in Revenu Québec's calculator, and its results. The `rules` columns are from the guide's rounding, before WebRAS's was known |
 | `scripts/` | PDOC runner, case generator, test and vector generators |
-| `spec/` | The T4127 editions (119th to 124th) and TP-1015.F guides (2024 to 2027) the amounts were taken from |
+| `schema/` | JSON Schemas for a request, a result and the amounts, with every unit |
+| `docs/sources.md` | The T4127 editions and TP-1015.F guides that the amounts were taken from. The documents are not in the repository |
+| `.github/workflows/ci.yml` | The checks that run on every push and pull request |
 
 ## Add an edition
 
@@ -41,8 +43,8 @@ Where things are, how to add an edition or a province rule, and what the checks 
 2. Run `python3 scripts/gen_amounts.py`. It writes the edition's
    `Amounts.lean`.
 3. Copy `Verified.lean` from another edition and change the names. Add the
-   edition to `editions` in `TaxLean/Editions.lean`, to `editionByName` in
-   `Oracle.lean`, and its files to `TaxLean.lean`.
+   edition to `editions` in `TaxLean/Editions.lean`, and its files to
+   `TaxLean.lean`.
 4. Run `lake build`. If an amount breaks a property, the build fails and
    names the property. This catches most typing errors in a rate table,
    because each `K` must agree with the rates and thresholds.
@@ -50,7 +52,9 @@ Where things are, how to add an edition or a province rule, and what the checks 
    province (see `scripts/README.md`). Then run
    `python3 scripts/gen_pdoc_tests.py` and build again. A failure here means
    the rules, not only the amounts, changed.
-6. Run `python3 scripts/export_vectors.py`.
+6. Raise the second number of `specVersion` in `Oracle.lean`, run `lake build oracle`, and then
+   `python3 scripts/export_vectors.py`.
+7. Add the document to `docs/sources.md`.
 
 ## When a calculator disagrees
 
@@ -62,6 +66,17 @@ The published text is the default. If a new PDOC or WebRAS result does not match
 3. Add the name to `departure` in `Oracle.lean`, to `PDOC` or `WEBRAS` in
    `scripts/export_vectors.py`, and to `docs/disagreements.md`. The export stops if
    the page does not have it.
+
+## Versions
+
+`specVersion` in `Oracle.lean` is the version of the test vectors, the amounts and the fields.
+Raise one number when they change:
+
+* the first, when a library must change its code to read them or to give the same results
+* the second, for a new edition, field or kind of case
+* the third, for anything else
+
+Run the exporter, commit, and tag the commit with the same version, such as `v1.0.0`.
 
 ## Add a province rule
 

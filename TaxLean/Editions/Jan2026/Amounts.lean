@@ -4,7 +4,7 @@ import TaxLean.Params
 # Jan 2026 amounts
 
 Source: CRA T4127, 122nd edition, effective January 1, 2026
-(`spec/t4127-2026-01.txt`), Chapter 8, Tables 8.1 to 8.3, and the formulas
+(`docs/sources.md`), Chapter 8, Tables 8.1 to 8.3, and the formulas
 in Chapters 4 and 6 for the British Columbia reduction and the Alberta
 credit.
 

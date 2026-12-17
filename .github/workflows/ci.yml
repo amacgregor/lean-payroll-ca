@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: No unfinished proofs
+        run: |
+          if grep -rnwE "sorry|native_decide" --include=*.lean TaxLean Oracle.lean; then exit 1; fi
+
+      - name: Generated Lean files are up to date
+        run: |
+          python3 scripts/gen_amounts.py
+          python3 scripts/gen_pdoc_tests.py
+          python3 scripts/gen_webras_tests.py
+          git add -A
+          git diff --cached --exit-code --stat
+
+      # Every proof, and every recorded result of the calculators.
+      - uses: leanprover/lean-action@v1
+        with:
+          build-args: "TaxLean oracle"
+
+      - name: Vectors are up to date
+        run: |
+          python3 scripts/export_vectors.py
+          git add -A
+          git diff --cached --exit-code --stat
+
+      - name: Test the oracle
+        run: python3 scripts/test_oracle.py
+
+      - name: Check the schemas
+        run: |
+          pip install jsonschema==4.25.1
+          python3 scripts/check_schemas.py
