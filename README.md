@@ -1,10 +1,11 @@
-# lean-payroll-ca
+# Canadian payroll deductions in Lean 4
 
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Lean 4.37.0](https://img.shields.io/badge/Lean-4.37.0-blue.svg)](lean-toolchain)
+[![CI](https://github.com/amacgregor/lean-payroll-ca/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/amacgregor/lean-payroll-ca/actions/workflows/ci.yml)
 
-Canadian payroll deductions in [Lean 4](https://lean-lang.org/). It calculates federal and provincial
-income tax, CPP, QPP, EI and QPIP for every province and territory, for pay dates from 2024 to 2027.
+Calculates federal and provincial income tax, CPP, QPP, EI and QPIP for every province and territory, for
+pay dates from 2024 to 2027. The rules are written in [Lean 4](https://lean-lang.org/), which also proves
+properties of them, such as that tax is never negative.
 
 The rules are the formulas in CRA's T4127 and Revenu Québec's TP-1015.F. Neither agency publishes code for
 them, the documents leave some rounding open, and the official calculators sometimes give a different answer.
