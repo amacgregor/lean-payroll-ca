@@ -58,3 +58,22 @@
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "rl1Codes": {"A-1": 60000, "A-2": 40001}}]}, "error": "codes A-1 and A-2 are part of box A"}
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "RPP": 5, "rl1Codes": {"D-1": 6}}]}, "error": "codes D-1 to D-3 are part of box D, so RPP must include them"}
 {"input": {"year": 2027, "P": 26, "pays": [{"province": "QC", "I": 100000, "boxes": {"J": 5}, "rl1Codes": {"211": 5}}]}, "error": "code 211 is for a slip with only benefits in box A, and is the same amount"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0}], "dental": 6}, "error": "dental must be from 1 to 5"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0}], "dental": "2"}, "error": "dental must be from 1 to 5"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0}], "work": 14}, "error": "work must be 11, 12, 13 or 17"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "codes": {"82": 5}}], "work": 13}, "error": "code 82 is not for work 13"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "codes": {"88": 5}}], "work": 11}, "error": "code 88 is not for work 11"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 5}], "work": 12}, "error": "with work, box 14 is blank: give the income in codes, and I as 0"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "C": 5}], "work": 12}, "error": "CPP is not withheld for work 12, 13 or 17"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "PI": 5}], "work": 17}, "error": "CPP is not withheld for work 12, 13 or 17"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "days": 3}]}, "error": "days is for work 12 or 13"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "days": 8}], "work": 12}, "error": "days must be from 0 to 7"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "days": 1.5}], "work": 12}, "error": "days must be a whole number"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "days": 3, "IE": 5}], "work": 12}, "error": "give days or IE, not both"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": {"type": 1, "gross": 5}}]}, "error": "catch is for work 17"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": {"gross": 5}}], "work": 17}, "error": "missing field type"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": {"type": 1}}], "work": 17}, "error": "missing field gross"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": {"type": 3, "gross": 5}}], "work": 17}, "error": "type must be 1 or 2"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": {"type": 2, "gross": 5, "crew": 1}}], "work": 17}, "error": "crew and wages are for type 1"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": {"type": 2, "gross": 5, "share": 10001}}], "work": 17}, "error": "share is at most 10000"}
+{"input": {"year": 2027, "P": 52, "pays": [{"province": "ON", "I": 0, "catch": 5}], "work": 17}, "error": "catch must be an object"}

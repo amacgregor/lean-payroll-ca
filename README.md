@@ -66,6 +66,8 @@ You get one slip for each province, and the check that CRA makes of CPP and EI e
 how much CPP is missing, and `owed` is the employee's and employer's shares of everything missing. To check a slip you
 already have, use `oracle pier`.
 
+For the employer's T4 Summary, give the totals of the slips to `oracle t4-summary`.
+
 With pays in Quebec you also get the RL-1 slip, as `rl1`. For the employer's RL-1 summary, give the totals of the slips to
 `oracle rl1-summary`.
 
@@ -76,7 +78,7 @@ With pays in Quebec you also get the RL-1 slip, as `rl1`. For the employer's RL-
 | Pay | Salary, bonuses, retroactive increases, commissions, pay that varies, taxable benefits, pension income, income on a reserve |
 | Situations | Year-to-date maximums, part-year CPP, exemptions from CPP, EI or QPIP, moves between Quebec and another province |
 | Territories | The 2% payroll tax that employees in the Northwest Territories and Nunavut pay |
-| Year-end | T4 slips from a year of pays, with the pension adjustment, RL-1 slips and the RL-1 summary, and CRA's review of their CPP and EI (PIER) |
+| Year-end | T4 slips from a year of pays, with the pension adjustment, the T4 Summary, RL-1 slips and the RL-1 summary, and CRA's review of their CPP and EI (PIER) |
 | Employer | CPP, QPP, EI, QPIP, Quebec's health services fund, workers' compensation premiums, and the yearly payroll taxes of Ontario, British Columbia, Manitoba, and Newfoundland and Labrador |
 
 It doesn't cover the clergy housing deduction. You decide which benefits are taxable, and you supply the

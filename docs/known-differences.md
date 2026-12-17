@@ -14,8 +14,8 @@ For the places where the calculators and the published formulas give different a
 * The RL-1 summary for 2024 and 2027. We have the guides for 2025 and 2026.
 * The work chart in the RL-1 summary's guide, for employers with staff abroad, staff on a reserve or employee trusts. Work
   out lines 50.1, 51 and 71 first.
-* T4 slips for self-employed workers, such as fishers and taxi drivers (codes 78 to 83 and 88), and box 45 (dental
-  benefits).
+* RL-1 slips for workers who aren't employees, such as fishers, taxi drivers and barbers (`work`).
+* Employment codes 14 to 16 in box 29.
 * The pension you promised an employee in a defined benefit plan. Enter the `benefit` earned in the year. Past service
   adjustments and specified multi-employer plans aren't covered.
 * QPP in the check of T4 slips. Revenu Québec reviews it.
@@ -53,6 +53,10 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these
 * **RL-1 slips and the RL-1 summary.** No calculator gives them. We follow Revenu Québec's guides for 2026. They don't say how
   box G works after a move, so the pays before the move use up the maximum first, as in box 26 of the T4. Box C has only the
   EI from pays in Quebec.
+* **Workers who aren't employees.** We get the amounts in CRA's examples for fishers, barbers and taxi drivers. CRA's example of
+  a fisher alone has code 78 and its rule has code 80, so we give 80 and you can add 78. CRA doesn't say how to round.
+* **The T4 Summary.** The employer's CPP is the employees' total, and its EI is their total times its multiple. CRA's page
+  says only "your share" for CPP.
 * **The pension adjustment.** We get the amounts in the examples of CRA's guide T4084 that we tried. The guide says to divide
   it between slips by what was earned in each province, and we use box 14.
 * **Workers' compensation.** The maximums are from the boards' national association, which says some are preliminary. We
@@ -82,6 +86,10 @@ The proofs about take-home pay in `Slow.lean` cover Ontario and British Columbia
   B.A. We always show what was withheld.
 * **Leave out of `labour` the pay that doesn't count.** Form LE-39.0.2-V lists it, for example directors' fees and pay under
   a construction or parity committee. It also adds pay in lieu of notice.
+* **Give `dental` on every T4 request.** It fills box 45, which CRA let employers leave blank only for 2023 and 2024, and only
+  for code 1. The oracle leaves the box out without it.
+* **Line 19 of the T4 Summary can be a few cents off what you paid.** It is worked out once for the year, and each pay's EI
+  is rounded.
 * **Compare the pension adjustment with the year's limits.** We don't. CRA can revoke the registration of a plan that goes
   over them.
 * **A bonus with no regular pay needs `LASTI`, the most recent regular pay.** T4127 says to use it, and without it the bonus

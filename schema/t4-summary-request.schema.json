@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T4 Summary request",
+  "description": "The totals of one payroll account's T4 slips. What is refused is in `vectors/t4-summary-errors.jsonl`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "year"
+  ],
+  "properties": {
+    "year": {
+      "enum": [
+        2024,
+        2025,
+        2026,
+        2027
+      ],
+      "description": "The calendar year."
+    },
+    "box14": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box 14, employment income. Cents."
+    },
+    "box16": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box 16, CPP. Cents."
+    },
+    "box16A": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box 16A, CPP2. Cents."
+    },
+    "box18": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box 18, EI premiums. Cents."
+    },
+    "box20": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box 20, pension plan contributions. Cents."
+    },
+    "box22": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total of box 22, income tax. Cents."
+    },
+    "box52": {
+      "type": "integer",
+      "minimum": 0,
+      "multipleOf": 100,
+      "description": "Total of box 52, pension adjustments. Whole dollars, in cents."
+    },
+    "ER": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 14000,
+      "description": "The employer's EI multiple, in parts per 10,000."
+    },
+    "paid": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Line 82: what was sent to CRA for the year. Cents."
+    }
+  }
+}

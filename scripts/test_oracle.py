@@ -269,4 +269,22 @@ assert (a["line75"], a["line73"], a["trainingLeft"]) == (200000, 2500000, 0), a
 # At $2,500,000 the rate is 1.2662 + 0.3838 x 2.5 = 2.2257, so 2.23%. Labour standards are 0.06%.
 assert (a["line54"], a["line55"], a["line29"], a["line63"], a["line38"]) == (223, 5575000, 602000, 60000, 220 + 7 + 602000 + 1000), a
 assert a["line80"] == a["line38"] + a["line55"] + 60000 + 200000 and 2 * c["line55"] == a["line55"] and c["code52"] == "02", (a, c)
+# The T4 Summary.
+bad = [json.loads(l) for l in (root / "vectors/t4-summary-errors.jsonl").read_text().splitlines()]
+for case, a in zip(bad, taxes([c["input"] for c in bad], "t4-summary"), strict=True):
+    assert a == {"error": case["error"]}, (case, a)
+refused += bad
+a, c = taxes([{"year": 2026, "box16": 10000, "box16A": 300, "box18": 5000, "box22": 70000, "paid": p} for p in (102000, 103000)], "t4-summary")
+assert (a["line19"], a["line80"], a["line86"], c["line84"]) == (7000, 102600, 600, 400) and "line84" not in a and "line86" not in c, (a, c)
+# Workers who are not employees: CRA's examples of a barber's week in 2024 and of two owners of a boat.
+def worker(work, year=2024, **pay):
+    return taxes([{"year": year, "P": 52, "work": work, "pays": [{"province": "ON", "I": 0, **pay}]}], "t4")[0]["slips"][0]
+a = worker(13, days=3, codes={"83": 90000})
+assert a == {"box10": "ON", "box24": 48615, "box26": 0, "box28": ["CPP"], "box29": 13, "codes": {"83": 90000}}, a
+assert worker(12, days=6)["box24"] == 81026
+a = worker(17, catch={"type": 1, "gross": 100000, "crew": 25500, "share": 6000})
+assert (a["box24"], a["codes"]) == (29700, {"78": 100000, "79": 29700}), a
+# An agency's worker that the client pays: CPP and tax, and no EI.
+a = worker(11, PI=150000, C=8000, fedTax=100, codes={"81": 150000})
+assert (a["box26"], a["box16"], a["box22"], a["box28"]) == (150000, 8000, 100, ["EI"]), a
 print(len(refused), "refused,", len(accepted), "accepted, and the known results: all as expected")

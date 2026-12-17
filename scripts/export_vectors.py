@@ -27,7 +27,7 @@ amounts, vectors/summary.json the number of cases in each file, and
 vectors/disagreements.json how often and by how much each departure matters.
 vectors/payroll-tax.jsonl has employers and years for `oracle payroll-tax`, and `calculator`
 is what British Columbia's calculator gave. vectors/editions.json has the edition for dates around each change. The requests to refuse,
-in vectors/errors.jsonl, payroll-tax-errors.jsonl, pier-errors.jsonl, rl1-summary-errors.jsonl and
+in vectors/errors.jsonl, payroll-tax-errors.jsonl, pier-errors.jsonl, t4-summary-errors.jsonl, rl1-summary-errors.jsonl and
 t4-errors.jsonl, are written by hand.
 """
 import collections, json, pathlib, random, subprocess, sys
@@ -499,11 +499,39 @@ for e in amounts:
               {"QI": 30000, "boxes": {"J": 10000, "W": 20000}, "rl1Codes": {"211": 30000}}):
         xs.append({**y, "pays": [{**q, **x}]})
     xs.append({**y, "pays": [{**q, "boxes": {"J": 100}}, {**q, "boxes": {"J": 50, "V": 1}}, part("ON", 7000000, C=350000, C2=100), {**q, "C": 60000, "C2": 5}]})
+    # Dental benefits, and workers who are not employees.
+    xs += [{**y, "dental": d, "pays": [part("ON", 100000), part("BC", 100000)]} for d in (1, 2, 3, 4, 5)]
+    for prov in ("ON", "QC"):
+        w = lambda work, *pays, **k: xs.append({"year": y["year"], "P": 52, "work": work, **k, "pays": [part(prov, 0, **p) for p in pays]})
+        w(11, {"codes": {"81": 150000}, "PI": 150000, "IE": 150000, "C": 8000, "EI": 2000})
+        w(11, {"codes": {"81": 150000}, "PI": 150000, "C": 8000, "fedTax": 20000})
+        for work, code in ((12, "82"), (13, "83")):
+            w(work, *({"codes": {code: 90000}, "days": d, "EI": 500} for d in range(8)), dental=1)
+            w(work, {"codes": {code: 9000000}, "IE": 8000000, "EI": 100000})
+            w(work, {"codes": {"88": 90000}, "days": 0}, CPT30=True)
+        w(17, {"catch": {"type": 1, "gross": 120000}, "EI": 1400})
+        w(17, *({"catch": {"type": 1, "gross": 100000, "crew": 25500, "share": s}} for s in (6000, 4000)), {"catch": {"type": 2, "gross": 85000, "share": 1500}})
+        w(17, {"catch": {"type": 2, "gross": 10000}, "codes": {"78": 10000}, "fedTax": 2000}, {"catch": {"type": 1, "gross": 10001, "wages": 1, "share": 3333}})
+        w(17, {"catch": {"type": 1, "gross": 1000, "crew": 700, "wages": 100}}, {"codes": {"78": 30000000, "79": 20000000}})
 with open(out / "t4.jsonl", "w") as fh:
     for x, o in zip(xs, run_tax(xs, "t4")):
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
 print("t4", len(xs), "vectors")
 summary["t4.jsonl"] = {"checked against": None, "cases": len(xs)}
+
+# T4 summaries: the balance on both sides of 0, and random accounts.
+rng = random.Random(2037)
+xs = [{"year": 2026, "box16": 100, "box18": 5, "paid": p} for p in (0, 211, 212, 213)] + [{"year": 2024}]
+for _ in range(40):
+    x = {"year": rng.choice([2024, 2025, 2026, 2027]), "box14": rng.randint(0, 10**9), "box16": rng.randint(0, 10**7), "box16A": rng.randint(0, 10**6), "box18": rng.randint(0, 10**7),
+         "box20": rng.randint(0, 10**7), "box22": rng.randint(0, 10**8), "box52": 100 * rng.randint(0, 10**5), "ER": rng.choice([14000, 12340])}
+    xs.append({**x, "paid": 2 * x["box16"] + 2 * x["box16A"] + x["box18"] * 12 // 5 + x["box22"] + rng.randint(-5000, 5000)})
+for x in xs: x["paid"] = max(0, x.get("paid", 0))
+with open(out / "t4-summary.jsonl", "w") as fh:
+    for x, o in zip(xs, run_tax(xs, "t4-summary")):
+        fh.write(json.dumps({"input": x, "expected": o}) + "\n")
+print("t4-summary", len(xs), "vectors")
+summary["t4-summary.jsonl"] = {"checked against": None, "cases": len(xs)}
 
 # RL-1 summaries: payrolls on both sides of each limit, then random employers.
 rng = random.Random(2036)
@@ -532,6 +560,6 @@ print("rl1-summary", len(xs), "vectors")
 summary["rl1-summary.jsonl"] = {"checked against": None, "cases": len(xs)}
 (out / "disagreements.json").write_text(json.dumps(dict(sorted(disagreements.items(), key=lambda kv: -kv[1]["cases"])), indent=2) + "\n")
 # The files of errors are written by hand, and scripts/test_oracle.py checks them.
-for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl", "t4-errors.jsonl", "rl1-summary-errors.jsonl"):
+for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl", "t4-errors.jsonl", "t4-summary-errors.jsonl", "rl1-summary-errors.jsonl"):
     summary[name] = {"checked against": None, "cases": len((out / name).read_text().splitlines())}
 (out / "summary.json").write_text(json.dumps({"specVersion": spec_version, "files": summary}, indent=2) + "\n")

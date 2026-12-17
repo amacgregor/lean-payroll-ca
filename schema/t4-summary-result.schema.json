@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "T4 Summary result",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line14",
+        "line16",
+        "line16A",
+        "line18",
+        "line19",
+        "line20",
+        "line22",
+        "line27",
+        "line27A",
+        "line52",
+        "line80",
+        "line82"
+      ],
+      "properties": {
+        "line14": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employment income. Cents."
+        },
+        "line16": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employees' CPP. Cents."
+        },
+        "line16A": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employees' CPP2. Cents."
+        },
+        "line18": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employees' EI. Cents."
+        },
+        "line19": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employer's EI. Cents."
+        },
+        "line20": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Pension plan contributions. Cents."
+        },
+        "line22": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Income tax. Cents."
+        },
+        "line27": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employer's CPP. Cents."
+        },
+        "line27A": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Employer's CPP2. Cents."
+        },
+        "line52": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Pension adjustments. Cents."
+        },
+        "line80": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total deductions reported. Cents."
+        },
+        "line82": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "What was sent to CRA. Cents."
+        },
+        "line84": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Overpayment, if any. Cents."
+        },
+        "line86": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Balance due, if any. Cents."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

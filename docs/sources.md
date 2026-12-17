@@ -79,6 +79,15 @@ read on December 17, 2026. The 2025 example of a move is from guide
 [RC4120](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4120/employers-guide-filing-t4-slip-summary.html),
 which CRA has archived.
 
+The T4 Summary is from CRA's
+[page on it](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/completing-filing-information-returns/t4-information-employers/t4-summary.html). The rules for workers who aren't
+employees are from its pages on
+[fishers](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/special-situations/fishers-employment-insurance-ei.html),
+[barbers and hairdressers](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/special-situations/barbers-hairdressers.html),
+[taxi drivers](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/special-situations/taxis-drivers-drivers-other-passenger-carrying-vehicles.html) and
+[agency workers](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/special-situations/placement-employment-agency-workers.html). All were read on
+December 17, 2026.
+
 The pension adjustment is from CRA's
 [guide T4084](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4084/pension-adjustment-guide.html)
 of 2023, with CRA's

@@ -19,7 +19,8 @@ For a Quebec employee, `C` and `C2` are QPP, and `provTax` and `provBonus` are Q
 The yearly payroll taxes on employers are a separate calculation, in `TaxLean/PayrollTax.lean`. Their amounts are
 `payrollTaxes` in `vectors/amounts.json`. T4 slips are in
 `TaxLean/T4.lean`, CRA's yearly check of them in `TaxLean/Pier.lean`, and the pension adjustment in
-`TaxLean/Pension.lean`. The RL-1 slip and summary are in `TaxLean/RL1.lean`.
+`TaxLean/Pension.lean`. Workers who aren't employees are in
+`TaxLean/SelfEmployed.lean`. The RL-1 slip and summary are in `TaxLean/RL1.lean`.
 
 You can refuse `rules`. It only exists to copy the calculators.
 
@@ -74,6 +75,8 @@ Each line of a `.jsonl` file is one case, with an `input` and the `expected` res
 | `pier-errors.jsonl` | T4 slips to refuse |
 | `t4.jsonl` | Years of pays, with the T4 and RL-1 slips |
 | `t4-errors.jsonl` | Years of pays to refuse |
+| `t4-summary.jsonl` | Totals of T4 slips, with the T4 Summary |
+| `t4-summary-errors.jsonl` | Totals to refuse |
 | `rl1-summary.jsonl` | Employers' years in Quebec, with the RL-1 summary |
 | `rl1-summary-errors.jsonl` | RL-1 summaries to refuse |
 | `errors.jsonl` | Requests to refuse. Your error messages can differ. Skip a line if your types already rule it out, such as `"I": 1.5` |

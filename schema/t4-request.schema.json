@@ -286,6 +286,41 @@
                 "type": "integer",
                 "minimum": 0,
                 "description": "Cents."
+              },
+              "78": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents. Only with `work`."
+              },
+              "79": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents. Only with `work`."
+              },
+              "80": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents. Only with `work`."
+              },
+              "81": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents. Only with `work`."
+              },
+              "82": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents. Only with `work`."
+              },
+              "83": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents. Only with `work`."
+              },
+              "88": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cents. Only with `work`."
               }
             }
           },
@@ -654,6 +689,52 @@
                 "description": "Cents."
               }
             }
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7,
+            "description": "Days worked in the week, to estimate `IE` for `work` 12 or 13."
+          },
+          "catch": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "gross"
+            ],
+            "description": "A fisher's part of a catch, for `work` 17.",
+            "properties": {
+              "type": {
+                "enum": [
+                  1,
+                  2
+                ],
+                "description": "1 for a fisher who owns or leases the boat or gear, or employs others. 2 for any other."
+              },
+              "gross": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Value that the share is of. Cents."
+              },
+              "crew": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "What the other crew members get, for type 1. Cents."
+              },
+              "wages": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "What employees get, for type 1. Cents."
+              },
+              "share": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000,
+                "default": 10000,
+                "description": "This fisher's share, in hundredths of a percent."
+              }
+            }
           }
         }
       }
@@ -762,6 +843,25 @@
       "type": "boolean",
       "default": false,
       "description": "Whether the employee filed form CPT30, or has work in types C to O of form CPT20. Then box 28 has no mark for CPP."
+    },
+    "dental": {
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "description": "Box 45: dental benefits offered on December 31. 1 none, 2 employee, 3 employee, spouse and children, 4 employee and spouse, 5 employee and children."
+    },
+    "work": {
+      "enum": [
+        11,
+        12,
+        13,
+        17
+      ],
+      "description": "Box 29, for a worker who isn't an employee: 11 placement agency, 12 taxi or other passenger vehicle, 13 barber or hairdresser, 17 fisher."
     }
   }
 }

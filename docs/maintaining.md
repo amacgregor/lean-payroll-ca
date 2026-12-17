@@ -20,7 +20,8 @@
 | `TaxLean/PayrollTax.lean` | Yearly payroll taxes on employers in Ontario, British Columbia, Manitoba, and Newfoundland and Labrador, with their amounts |
 | `TaxLean/Pier.lean` | CRA's yearly review of the CPP and EI on T4 slips |
 | `TaxLean/Pension.lean` | The pension adjustment, with the defined benefit limit by year |
-| `TaxLean/T4.lean` | T4 slips from a year of pays |
+| `TaxLean/T4.lean` | T4 slips from a year of pays, and the T4 Summary |
+| `TaxLean/SelfEmployed.lean` | Fishers, barbers, taxi drivers and agency workers, who have an employment code in box 29 |
 | `TaxLean/RL1.lean` | Quebec's RL-1 slip, and the employer's RL-1 summary |
 | `TaxLean/Rules/Quebec.lean` | Federal tax, QPP and EI for an employee in Quebec |
 | `TaxLean/Rules/QuebecTax.lean` | Quebec income tax and the QPIP premium, with TP-1015.F's symbols |

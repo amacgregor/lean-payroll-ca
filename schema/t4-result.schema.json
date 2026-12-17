@@ -273,8 +273,62 @@
                     "type": "integer",
                     "minimum": 0,
                     "description": "Cents."
+                  },
+                  "78": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Cents."
+                  },
+                  "79": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Cents."
+                  },
+                  "80": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Cents."
+                  },
+                  "81": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Cents."
+                  },
+                  "82": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Cents."
+                  },
+                  "83": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Cents."
+                  },
+                  "88": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Cents."
                   }
                 }
+              },
+              "box29": {
+                "enum": [
+                  11,
+                  12,
+                  13,
+                  17
+                ],
+                "description": "Employment code."
+              },
+              "box45": {
+                "enum": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "description": "Dental benefits offered."
               }
             }
           }

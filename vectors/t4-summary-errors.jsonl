@@ -1,0 +1,6 @@
+{"input": {}, "error": "missing field year"}
+{"input": {"year": 2023}, "error": "no edition for 2023"}
+{"input": {"year": 2027, "box16": -5}, "error": "box16 must not be negative"}
+{"input": {"year": 2027, "box16": 1.5}, "error": "box16 must be a whole number"}
+{"input": {"year": 2027, "box17": 5}, "error": "unknown field box17"}
+{"input": {"year": 2027, "box52": 150}, "error": "box52 is in whole dollars"}
