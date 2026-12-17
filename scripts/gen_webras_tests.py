@@ -3,7 +3,6 @@
     python3 scripts/gen_webras_tests.py
 """
 import pathlib
-import pdoc_cases
 from webras_cases import amounts, cases
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -20,12 +19,12 @@ out = ["import TaxLean.Rules.Exempt", "import TaxLean.Rules.Employer", "import T
 n = 0
 for case in cases():
     x, w, g = case["input"], case["webras"], lambda k: case["input"].get(k, 0)
-    e = MONTHS[x["edition"][5:]] + x["edition"][:4]
+    e = MONTHS[x["edition"][5:]] + x["edition"][:4] + ".asWebras"
     if "COM" in x:
         c, q = x, case["contributions"]
         seen = f"{{ province := .ON, P := {c['P']}, I := {q['I']}, TC := 0, TCP := 0, PIYTD := {c.get('PIYTD', 0)}, D := {c.get('D', 0)} }}"
         out += [f"/-! {case['name']}: {case['note']} -/",
-                f"example : Webras.cumulative {e} {{ E := {amounts[x['edition']]['quebec']['basicAmount']} }} {{ P := {c['P']}, n := {c['n']}, "
+                f"example : taxVaries {e} {{ E := {amounts[x['edition']]['quebec']['basicAmount']} }} {{ P := {c['P']}, n := {c['n']}, "
                 f"G := {c['GYTD']} + commissionPay {c['COM']} {c['COMPCT']}, CSA := {c['CSAYTD']} + commissionCSA {e} {seen} {c['PAY']} {c['COM']} {c['COMPCT']}, "
                 f"M := {c.get('M', 0)} }} = {w['qcTax']} := by decide",
                 f"example : qpp {e} {{ pay := {seen}, B := 0 }} = {w['QPP']} := by decide",
@@ -33,7 +32,7 @@ for case in cases():
                 f"example : qpip {e} {q['I']} 0 = {w['QPIP']} := by decide", ""]
         n += 1
         continue
-    e = pdoc_cases.lean_edition(x, e)
+    e = e + "".join("." + c for k, c in (("CPPX", "noCpp"), ("EIX", "noEi"), ("QPIPX", "noQpip"), ("PENSION", "pension")) if x.get(k))
     adj = "".join(f", {a} := {x[k] - x['I']}" for a, k in (("adjPI", "PI"),) if k in x) + (f", DT := {x['DT']}" if "DT" in x else "")
     claims = (f"{{ E := {x.get('QE', amounts[x['edition']]['quebec']['basicAmount'])}, Q := {g('QQ')}, L := {g('QL')}, "
               f"J := {g('QJ')}, K1 := {g('QK1')} }}")
@@ -49,12 +48,12 @@ for case in cases():
         out.append("")
         continue
     if v := case.get("variable"):
-        out.append(f"example : Webras.cumulative {e} {claims} {{ P := {x['P']}, n := {v['n']}, G := {v['GYTD']}, "
+        out.append(f"example : taxVaries {e} {claims} {{ P := {x['P']}, n := {v['n']}, G := {v['GYTD']}, "
                    f"CSA := {v['CSA1']} + CS {e} ({pay} : Bonus.Input).pay {x['I']}, M := {v['M']} }} = {w['qcTax']} := by decide")
     else:
-        out.append(f"example : Webras.regular {e} {claims} {pay} = {w['qcTax']} := by decide")
+        out.append(f"example : taxOnPay {e} {claims} {pay} = {w['qcTax']} := by decide")
     if "qcBonus" in w:
-        out.append(f"example : Webras.lumpSum {e} {claims} {pay} {{ PR := {x.get('PR', x['P'])}, G1 := {g('G1')}, "
+        out.append(f"example : taxOnLump {e} {claims} {pay} {{ PR := {x.get('PR', x['P'])}, G1 := {g('G1')}, "
                    f"H1 := {g('H1')}, CSA1 := {g('CSA1')} }} = {w['qcBonus']} := by decide")
     out += [f"example : qpp {e} {pay} = {w['QPP']} := by decide",
             f"example : qpp2 {e} {pay} = {w['QPP2']} := by decide",

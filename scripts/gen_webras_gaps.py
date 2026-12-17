@@ -7,7 +7,8 @@ They are to be typed in by hand: Revenu Québec does not allow automated access.
 All are for 2027 with the basic personal amount. `what to enter` says it in words,
 because the rules' names are not WebRAS's.
 """
-import csv, json, pathlib, subprocess, sys
+import csv, json, pathlib, sys
+from webras_cases import OUTPUT, RESULTS, both, request
 
 root = pathlib.Path(__file__).resolve().parent.parent
 path = root / "webras" / "gaps-1.csv"
@@ -38,25 +39,20 @@ VARIABLE = [  # commission with form TP-1015.R.13.1-V: tax only
 ]
 
 def ask(xs):
-    out = subprocess.run([root / ".lake/build/bin/oracle"], input="".join(json.dumps(x) + "\n" for x in xs), capture_output=True, text=True, check=True)
-    res = [json.loads(l) for l in out.stdout.splitlines()]
-    for x, o in zip(xs, res):
-        assert "error" not in o, (x, o)
-    return res
+    return [o for o, _ in both([request({"input": x}) for x in xs])]
 
-AMOUNTS = [("tax on pay", "qcTax"), ("tax on bonus", "qcBonus"), ("QPP", "QPP"), ("QPP2", "QPP2"), ("QPIP", "QPIP")]
+AMOUNTS = [(column, OUTPUT.get(k, k)) for k, column in RESULTS.items()]
 rows = []
 for (note, x, words), o in zip(CASES, ask([c[1] for c in CASES])):
     rows.append([note, words, {k: d(o[f]) if f in o else "" for k, f in AMOUNTS}, x])
 for note, x, whole, ytd in VARIABLE:
-    q = ask([{**base, "I": whole, **ytd}])[0]          # QPP and QPIP are on the whole pay
     x = {**x, "PAY": whole - x["COM"], "CSAYTD": ytd["D"] * 100 // 630 if ytd else 0, **ytd}
     o = ask([x])[0]
     words = (f"Pay that varies, period {x['n']} of 26. This period: salary {d(x['GYTD']) if x['n'] == 1 else '0.00'}, commission {d(x['COM'])}, "
              f"form TP-1015.R.13.1-V percentage {x['COMPCT'] / 100:.2f}%.")
     if ytd:
         words += f" Earlier this year: taxable pay {d(x['GYTD'])}, pensionable pay {d(ytd['PIYTD'])}, QPP {d(ytd['D'])}, Quebec tax withheld {d(x['M'])}"
-    rows.append([note, words, {"tax on pay": d(o["qcTax"]), "tax on bonus": "", **{k: d(q[k]) for k in ("QPP", "QPP2", "QPIP")}}, x])
+    rows.append([note, words, {k: d(o[f]) if f in o else "" for k, f in AMOUNTS}, x])
 with path.open("w", newline="") as fh:
     w = csv.writer(fh)
     names = [k for k, _ in AMOUNTS]

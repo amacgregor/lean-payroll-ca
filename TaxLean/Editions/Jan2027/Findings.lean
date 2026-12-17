@@ -59,17 +59,23 @@ theorem raise_lowers_net_pay :
 def atEiCeiling (i : Int) : Input :=
   { basic jan2027 .ON 12 i with PIYTD := 6130578, D := 332383, IEYTD := 6130578, D1 := 100541 }
 
-/-- At exactly the EI ceiling, federal and Ontario tax together are `$2.61`
+/-- In CRA's calculator (`Quirks.creditByEarnings`), at exactly the EI ceiling, federal and Ontario tax together are `$2.61`
 higher than one cent below it and one cent above it. The EI premium itself
 is the same in all three cases. The middle case is a recorded PDOC result
 (`pdoc/2027-01/stress3.json`); five more recorded cases show the same behaviour. -/
 theorem ei_ceiling_anomaly :
-    fedTax jan2027 (atEiCeiling 949422) + provTax jan2027 (atEiCeiling 949422)
-        = fedTax jan2027 (atEiCeiling 949421) + provTax jan2027 (atEiCeiling 949421) + 261
-    ∧ fedTax jan2027 (atEiCeiling 949423) + provTax jan2027 (atEiCeiling 949423)
-        = fedTax jan2027 (atEiCeiling 949421) + provTax jan2027 (atEiCeiling 949421)
-    ∧ EI jan2027 (atEiCeiling 949421) = EI jan2027 (atEiCeiling 949422)
-    ∧ EI jan2027 (atEiCeiling 949422) = EI jan2027 (atEiCeiling 949423) := by
+    fedTax jan2027.asPdoc (atEiCeiling 949422) + provTax jan2027.asPdoc (atEiCeiling 949422)
+        = fedTax jan2027.asPdoc (atEiCeiling 949421) + provTax jan2027.asPdoc (atEiCeiling 949421) + 261
+    ∧ fedTax jan2027.asPdoc (atEiCeiling 949423) + provTax jan2027.asPdoc (atEiCeiling 949423)
+        = fedTax jan2027.asPdoc (atEiCeiling 949421) + provTax jan2027.asPdoc (atEiCeiling 949421)
+    ∧ EI jan2027.asPdoc (atEiCeiling 949421) = EI jan2027.asPdoc (atEiCeiling 949422)
+    ∧ EI jan2027.asPdoc (atEiCeiling 949422) = EI jan2027.asPdoc (atEiCeiling 949423) := by
+  decide
+
+/-- The published rules have no such jump. -/
+theorem no_ei_ceiling_anomaly :
+    fedTax jan2027 (atEiCeiling 949422) = fedTax jan2027 (atEiCeiling 949421)
+    ∧ fedTax jan2027 (atEiCeiling 949423) = fedTax jan2027 (atEiCeiling 949422) := by
   decide
 
 end TaxLean.Jan2027

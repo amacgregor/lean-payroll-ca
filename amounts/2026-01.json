@@ -1,8 +1,9 @@
 {
  "name": "jan2026",
  "effective": "2026-01-01",
- "ceilingCredit": true,
+ "creditFloor": true,
  "calculator": {
+  "ceilingCredit": true,
   "bonusCppFloor": "baseShare",
   "bonusInCppCeiling": true,
   "bonusEiPerPeriod": false,
@@ -14,12 +15,9 @@
   "in Chapters 4 and 6 for the British Columbia reduction and the Alberta",
   "credit.",
   "",
-  "One amount is not the one in that text:",
-  "",
-  "* Prince Edward Island's fifth threshold. The text shows `$142,520` and a",
-  "  constant of `$6,464`, both marked \"Updated May 2026\". CRA's calculator,",
-  "  for pay dates up to June 30, 2026, fits `$142,250` and `$6,460`, which",
-  "  are the amounts here. It uses `$142,520` from July 1 (`amounts/2026-07.json`)."
+  "Prince Edward Island's fifth threshold, `$142,520`, and its constant, `$6,464`,",
+  "are both marked \"Updated May 2026\" in that text. CRA's calculator, for pay dates",
+  "up to June 30, 2026, fits `$142,250` and `$6,460`. Those are in `pdocPe`."
  ],
  "federal": {
   "A": [
@@ -106,7 +104,8 @@
     10465
    ],
    "basic": "18952",
-   "workersMax": "1450"
+   "workersMax": "1450",
+   "workersByPeriod": true
   }
  },
  "provinces": {
@@ -403,7 +402,7 @@
     33928,
     65820,
     106890,
-    142250
+    142520
    ],
    "V": [
     "0.0950",
@@ -417,7 +416,7 @@
     1347,
     3407,
     4497,
-    6460
+    6464
    ],
    "basic": "15000",
    "rule": {
@@ -481,5 +480,6 @@
     "kind": "federal"
    }
   }
- }
+ },
+ "calculatorPE": {"A": [0, 33928, 65820, 106890, 142250], "V": ["0.0950", "0.1347", "0.1660", "0.1762", "0.1900"], "KP": [0, 1347, 3407, 4497, 6460], "basic": "15000", "rule": {"kind": "plain"}, "claim": {"kind": "fixed"}}
 }

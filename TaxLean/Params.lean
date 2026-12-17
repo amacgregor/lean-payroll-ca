@@ -82,10 +82,9 @@ structure CppParams where
   rate2 : Int
   /-- Maximum CPP2 contribution. Cents. -/
   max2 : Int
-  /-- Whether a positive contribution on regular pay is at least one cent.
-  CRA's calculator does this for CPP and not for QPP, in every edition.
-  T4127 does not say it. -/
-  minCent : Bool := true
+  /-- Whether a positive contribution is at least one cent. TP-1015.F says so for
+  QPP; T4127 does not for CPP. See `Quirks.oneCent` and `Quirks.qppToZero`. -/
+  minCent : Bool := false
 
 /-- Employment Insurance amounts. -/
 structure EiParams where
@@ -95,6 +94,8 @@ structure EiParams where
   rate : Int
   /-- Maximum employee premium. Cents. -/
   maxPremium : Int
+  /-- Whether a positive premium is at least one cent. See `Quirks.oneCent`. -/
+  minCent : Bool := false
 
 /-- Quebec's health services fund, from TP-1015.F section 5. -/
 structure HsfParams where
@@ -146,6 +147,9 @@ structure QuebecParams where
   basicAmount : Int
   /-- Maximum deduction for workers for the year. Cents. -/
   workersMax : Int
+  /-- Whether section 2.2 (pay that varies) limits the deduction for workers to
+  the year's share so far, `÷ S1`. The guide does from 2025. -/
+  workersByPeriod : Bool
 
 /-- What a province adds on top of the shared `T4` formula. Each case holds
 that province's own amounts. A new province with its own surtax, premium or
@@ -199,11 +203,15 @@ inductive BonusCppFloor where
   /-- The base share of year-to-date contributions. -/
   | baseShare
 
-/-- Details of CRA's calculator that T4127 does not give and that differ
-between editions. All are inferred from calculator results. -/
+/-- How CRA's calculator departs from T4127 in ways that differ between
+editions. All are inferred from its results, and none has an effect unless the
+matching switch in `Quirks` is on. -/
 structure CalculatorRules where
   /-- The lower limit on the CPP credit base in the two bonus steps. -/
   bonusCppFloor : BonusCppFloor
+  /-- Whether the CPP and EI credits go to the annual maximum when year-to-date
+  earnings reach the ceiling. -/
+  ceilingCredit : Bool
   /-- Whether the bonus counts in the CPP ceiling test for the tax on the
   regular pay. No effect when `ceilingCredit` is off. -/
   bonusInCppCeiling : Bool
@@ -214,17 +222,83 @@ structure CalculatorRules where
   contributions. The EI credit always is. -/
   commissionCppFloor : Bool
 
+/-- Where the calculators do something that the published formulas do not say.
+Each switch is one disagreement, and `docs/disagreements.md` describes each one
+under the same name. All are off in the published rules. `Edition.asPdoc` and
+`Edition.asWebras` turn on what one calculator does. -/
+structure Quirks where
+  /-- PDOC: a positive CPP contribution or EI premium is at least one cent. -/
+  oneCent : Bool := false
+  /-- PDOC and WebRAS: QPP of less than half a cent is zero. -/
+  qppToZero : Bool := false
+  /-- PDOC: CPP and EI on a bonus are rounded apart from those on the pay. -/
+  bonusRoundedApart : Bool := false
+  /-- PDOC: no CPP on a bonus when the regular pay is not over the exemption. -/
+  noBonusCppUnderExemption : Bool := false
+  /-- PDOC: when the CPP and EI credits become the annual maximum depends on
+  earnings and not on contributions. -/
+  creditByEarnings : Bool := false
+  /-- PDOC: the two steps for a bonus have their own credit rules. -/
+  bonusStepCredit : Bool := false
+  /-- PDOC: the commission credits have the year-to-date contributions as a
+  lower limit. -/
+  commissionCredit : Bool := false
+  /-- PDOC: `K2R` is not used, or only in part, after a move. -/
+  moveCredit : Bool := false
+  /-- PDOC: after a move the EI maximum is the present province's. -/
+  moveEi : Bool := false
+  /-- PDOC: a retroactive increase is taxed by the pay periods it is for. -/
+  retroSpread : Bool := false
+  /-- PDOC: Yukon's `K4P` on an increase uses one period's income. -/
+  retroYukon : Bool := false
+  /-- PDOC: British Columbia's reduction is on income before `HD`. -/
+  bcReductionBeforeHD : Bool := false
+  /-- PDOC: income that is not pensionable counts for CPP2 and for some
+  credits. -/
+  wholePay : Bool := false
+  /-- PDOC: Prince Edward Island's fifth threshold in January 2026. -/
+  peiThreshold : Bool := false
+  /-- WebRAS: income tax is not rounded between steps. -/
+  webrasRounding : Bool := false
+  /-- WebRAS: no flat 7% on a small lump sum. -/
+  noFlatLump : Bool := false
+  /-- WebRAS: pay that varies gets the whole deduction for workers at once. -/
+  fullWorkers : Bool := false
+  /-- WebRAS: the additional QPP taken off income is on the commission after
+  expenses. -/
+  commissionCsa : Bool := false
+  /-- WebRAS: the employer's QPIP comes from the employee's rounded premium. -/
+  employerQpip : Bool := false
+  /-- WebRAS: total payroll is rounded before the health fund rate. -/
+  hsfRounding : Bool := false
+  deriving DecidableEq, Repr
+
+/-- What CRA's calculator does. -/
+def Quirks.pdoc : Quirks :=
+  { oneCent := true, qppToZero := true, bonusRoundedApart := true, noBonusCppUnderExemption := true,
+    creditByEarnings := true, bonusStepCredit := true, commissionCredit := true, moveCredit := true,
+    moveEi := true, retroSpread := true, retroYukon := true, bcReductionBeforeHD := true,
+    wholePay := true, peiThreshold := true }
+
+/-- What Revenu Québec's calculator does. -/
+def Quirks.webras : Quirks :=
+  { qppToZero := true, webrasRounding := true, noFlatLump := true, fullWorkers := true,
+    commissionCsa := true, employerQpip := true, hsfRounding := true }
+
 /-- Everything in one edition of T4127. -/
 structure Edition where
   /-- The date the edition takes effect. -/
   effective : Date
-  /-- Whether CRA's calculator, for this edition, switches the CPP and EI
-  tax credits to the annual maximum when year-to-date earnings reach the
-  ceiling. T4127 only recommends this. The calculator does it from 2025 on
-  and does not for 2024. See `Rules/Deduction.lean`. -/
-  ceilingCredit : Bool
-  /-- How the calculator treats bonuses and commission for this edition. -/
+  /-- Whether T4127 recommends that the CPP and EI credits are on at least the
+  year-to-date contributions. It does from 2025. -/
+  creditFloor : Bool
+  /-- How CRA's calculator treats this edition. -/
   pdoc : CalculatorRules
+  /-- Prince Edward Island's amounts in CRA's calculator, when they are not
+  those that T4127 prints. -/
+  pdocPe : Option ProvinceParams := none
+  /-- Which calculator departures to copy. None, for the published rules. -/
+  quirks : Quirks := {}
   fed : FederalParams
   cpp : CppParams
   ei : EiParams
@@ -247,6 +321,20 @@ def Edition.prov (e : Edition) : Province → ProvinceParams
   | .AB => e.ab | .BC => e.bc | .MB => e.mb | .NB => e.nb
   | .NL => e.nl | .NS => e.ns | .NT => e.nt | .NU => e.nu
   | .ON => e.on | .PE => e.pe | .SK => e.sk | .YT => e.yt
+
+/-- The edition with some calculator departures turned on. -/
+def Edition.withQuirks (e : Edition) (q : Quirks) : Edition :=
+  { e with
+    quirks := q
+    cpp := { e.cpp with minCent := q.oneCent }
+    ei := { e.ei with minCent := q.oneCent }
+    pe := if q.peiThreshold then e.pdocPe.getD e.pe else e.pe }
+
+/-- The edition as CRA's calculator applies it. -/
+def Edition.asPdoc (e : Edition) : Edition := e.withQuirks .pdoc
+
+/-- The edition as Revenu Québec's calculator applies it. -/
+def Edition.asWebras (e : Edition) : Edition := e.withQuirks .webras
 
 /-- First additional CPP rate: total less base. Basis points. -/
 def CppParams.addRate (c : CppParams) : Int := c.rate - c.baseRate

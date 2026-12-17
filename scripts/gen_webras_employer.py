@@ -6,7 +6,8 @@ for the employer amounts that the guide does not settle.
 Revenu Québec does not allow automated access to its site, so nothing here
 opens it.
 """
-import csv, json, pathlib, subprocess, sys
+import csv, pathlib, sys
+from webras_cases import both
 
 root = pathlib.Path(__file__).resolve().parent.parent
 path = root / "webras" / "cases-2027-01-employer.csv"
@@ -14,9 +15,7 @@ if path.exists() and any(v for row in csv.DictReader(path.open()) for k, v in ro
     sys.exit(f"{path.name} has WebRAS results in it; move it before writing new cases")
 
 def oracle(xs):
-    lines = "".join(json.dumps({"edition": "2027-01", "province": "QC", "P": 26, **x}) + "\n" for x in xs)
-    out = subprocess.run([root / ".lake/build/bin/oracle"], input=lines, capture_output=True, text=True, check=True)
-    return [json.loads(l) for l in out.stdout.splitlines()]
+    return [{**o, "guide": g["employerQPIP"]} for o, g in both([{"edition": "2027-01", "P": 26, **x} for x in xs])]
 
 def first(start, want, **x):
     """The first pay from `start` for which `want(pay, result)` holds."""
@@ -24,7 +23,7 @@ def first(start, want, **x):
     return next({"I": p, **x} for p, o in zip(pays, oracle([{"I": p, **x} for p in pays])) if want(p, o))
 
 M = 100000000  # one million dollars, in cents
-differ = lambda sign: lambda p, o: sign * (o["employerQPIP"] - o["employerQPIPGuide"]) > 0
+differ = lambda sign: lambda p, o: sign * (o["employerQPIP"] - o["guide"]) > 0
 half = lambda p, o: o["HSFRATE"] * p % 10000 == 5000
 # A payroll whose rate has exactly 5 in the third decimal place: 1.2662 + 0.3838 S = 2.345
 tie = next(s for s in range(281000000, 281100000) if 10000 * ((12662 * M + 3838 * s) % (100 * M)) >= 10000 * 50 * M)
@@ -49,6 +48,6 @@ with path.open("w", newline="") as fh:
                 "WebRAS: employer QPIP", "WebRAS: health services fund rate", "WebRAS: health services fund"])
     for n, ((why, x), o) in enumerate(zip(cases, oracle([x for _, x in cases])), 1):
         w.writerow([n, why, 26, money(x["I"]), "", "", "", "", "", money(x.get("QPIPYTD")), money(x["HSFPAYROLL"]),
-                    x.get("HSFSECTOR", "general"), money(o["employerQPIP"]), money(o["employerQPIPGuide"]),
+                    x.get("HSFSECTOR", "general"), money(o["employerQPIP"]), money(o["guide"]),
                     money(o["HSFRATE"]), money(o["HSF"])] + [""] * 8)
 print(path.relative_to(root), len(cases), "cases")

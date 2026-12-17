@@ -16,8 +16,9 @@ Writes each edition's `Amounts.lean` from `amounts/<yyyy-mm>.json`:
 ## `export_vectors.py`
 
 Writes `vectors/`: the conformance vectors and the amounts, as JSON, for
-libraries in other languages. It stops if the oracle and a PDOC or WebRAS
-result disagree.
+libraries in other languages. `expected` is by the published rules. It stops if the oracle,
+with a calculator's departures, does not give a recorded result of that calculator. It also
+measures each departure, for `docs/disagreements.md`.
 
     lake build oracle && python3 scripts/export_vectors.py
 
@@ -76,7 +77,8 @@ sector's fund rate.
 
     python3 scripts/gen_webras_gaps.py
 
-Each row has its own oracle input. For cases 10 and 11, the `rules` column is from
+Each row has its own oracle input, in the form the oracle had then: `request` in
+`webras_cases.py` translates it. For cases 10 and 11, the `rules` column is from
 before it was known how WebRAS works out the additional QPP on a commission.
 
 ## `gen_webras_tests.py`
@@ -180,7 +182,8 @@ Every other file was run headless with `pdoc_run.mjs`, pay date January 15
 | `2025-07/kinds1.json` | 42 | The same for July 2025 |
 | `2024-01/kinds1.json` | 96 | The same for 2024. Two known differences |
 | `<every edition>/quebec1.json` | 410 | Quebec: salary, bonus, commission and pensionable months, from `gen_quebec_cases.py`. Two known differences; two result pages could not be read |
+| `<2026-01, 2026-07, 2027-01>/filing1.json` | 17 | Simple cases for `docs/calculator-errors.md`. Two known differences |
 | `<every edition>/cent1.json` | 83 | CPP, CPP2, QPP and EI of less than one cent. One result page could not be read |
 
-A record with a `knownDifference` note does not match the rules. The
+A record with a `knownDifference` note does not match, even with PDOC's departures. The
 generators skip it.

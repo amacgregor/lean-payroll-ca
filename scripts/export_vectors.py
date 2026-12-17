@@ -2,32 +2,28 @@
 
     lake build oracle && python3 scripts/export_vectors.py
 
-Reads every PDOC result in pdoc/<yyyy-mm>/, runs the Lean oracle on the same
-input, and writes vectors/<yyyy-mm>.jsonl. Each line has:
+Reads every PDOC result in pdoc/<yyyy-mm>/ and writes vectors/<yyyy-mm>.jsonl. Each
+line has:
 
-  input     what to pass to the library (integer cents)
-  expected  every T4127 factor from the verified rules
-  pdoc      the five amounts CRA's calculator returned (for a pay with a
-            bonus or a retroactive increase, also fedB and provB, the tax on it; in newer
-            results cppR, cpp2R and eiR, the employer's amounts)
+  input       what to pass to the library (integer cents)
+  expected    the result by the published rules, with every step
+  pdoc        the amounts CRA's calculator returned: fed, prov, cpp, cpp2 and ei; for a
+              bonus or a retroactive increase also fedB and provB; in newer results
+              cppR, cpp2R and eiR, the employer's amounts
+  departures  only if `pdoc` is not the same as `expected`: why, by the names in
+              docs/disagreements.md
 
-A case with "B" is a pay with a bonus. A case with "RETRO" is a pay with a
-retroactive increase that applies to "RETRON" pay periods. A case with "G" and no "P" and "I" is
-a commission payment. "PM", "N", "RETRON" and "DEPENDANTS" are counts and "ER" is in parts per 10,000; everything else is
-cents.
+"PM", "N", "P", "n", "RETRON" and "DEPENDANTS" are counts, and "ER" and "COMPCT" are in
+parts per 10,000; everything else is cents.
 
-It stops if the oracle and PDOC disagree. Also writes vectors/amounts.json,
-every edition's amounts, and vectors/formula-claims.jsonl: cases with
-`formulaClaims` set, where TC and TCP come from the T4127 formulas for an
-employee with no TD1. PDOC does not use those formulas, so these lines have
-no `pdoc` field; `expected` includes the TC and TCP the formulas give.
+It runs every case twice: with "rules": "pdoc", which must give PDOC's result to the
+cent, and by the published rules, for `expected`.
 
-For Quebec income tax and QPIP it writes vectors/quebec-webras.jsonl, every
-result from Revenu Québec's calculator with its amounts in `webras`, and
-vectors/quebec-rules.jsonl, random cases with `expected` only. It stops if the
-oracle and WebRAS disagree. vectors/summary.json has the number of cases in
-each file, what they were checked against, and how many PDOC results were left
-out and why.
+vectors/quebec-webras.jsonl is the same for Revenu Québec's calculator, with `webras`.
+vectors/formula-claims.jsonl, t4127-only.jsonl and quebec-rules.jsonl have cases that no
+calculator was asked, with `expected` only. vectors/amounts.json has every edition's
+amounts, vectors/summary.json the number of cases in each file, and
+vectors/disagreements.json how often and by how much each departure matters.
 """
 import collections, json, pathlib, random, subprocess, sys
 import pdoc_cases
@@ -54,6 +50,52 @@ def run(xs):
         assert "error" not in o, (x, o)
     return outs
 
+PDOC = ["oneCent", "qppToZero", "bonusRoundedApart", "noBonusCppUnderExemption", "creditByEarnings", "bonusStepCredit",
+        "commissionCredit", "moveCredit", "moveEi", "retroSpread", "retroYukon", "bcReductionBeforeHD", "wholePay", "peiThreshold"]
+WEBRAS = ["qppToZero", "webrasRounding", "noFlatLump", "fullWorkers", "commissionCsa", "employerQpip", "hsfRounding"]
+page = (root / "docs/disagreements.md").read_text()
+for d in PDOC + WEBRAS:
+    if f"`{d}`" not in page and f"### {d}\n" not in page:
+        sys.exit(f"docs/disagreements.md has nothing about {d}")
+disagreements, best = {}, {}
+x_real = lambda x: x.get("RETRON", 0) <= x.get("P", 0)  # an increase for no more than a year
+
+def compare(name, calculator, all_of_it, inputs, seen):
+    """`seen` is what the calculator returned, by the oracle's names. Returns the
+    published results and, for each case, the departures that explain a difference."""
+    copied = run([{**x, "rules": calculator} for x in inputs])
+    bad = [(x, o, w) for x, o, w in zip(inputs, copied, seen) if any(o.get(k) != v for k, v in w.items())]
+    if bad:
+        sys.exit(f"{name}: the oracle and {calculator} disagree on {len(bad)} cases, first: {bad[0]}")
+    published = run(inputs)
+    differ = [i for i, (o, w) in enumerate(zip(published, seen)) if any(o.get(k) != v for k, v in w.items())]
+    why, found = {i: [] for i in differ}, []
+    for d in all_of_it if differ else []:
+        # What the departure does: alone, and what is missing without it.
+        rest = [k for k in all_of_it if k != d]
+        alone = run([{**inputs[i], "rules": [d]} for i in differ])
+        without = run([{**inputs[i], "rules": rest} for i in differ])
+        for i, o1, o2 in zip(differ, alone, without):
+            # Only the amounts that the calculator gives differently.
+            off = [k for k, v in seen[i].items() if published[i].get(k) != v]
+            effect = [(abs(o1[k] - published[i][k]) or abs(o2[k] - copied[i][k]), k) for k in off]
+            if not effect or max(effect)[0] == 0:
+                continue
+            why[i].append(d)
+            e = disagreements.setdefault(d, {"calculators": [], "cases": 0, "largest": 0})
+            e["calculators"] += [calculator] * (calculator not in e["calculators"])
+            e["cases"] += 1
+            e["largest"] = max(e["largest"], max(effect)[0])
+            found.append((d, i, *max(effect)))
+    # The example is the largest effect of a departure that is alone in its case, if any is.
+    for d, i, gap, k in found:
+        e, x, rank = disagreements[d], inputs[i], (len(why[i]) == 1, x_real(inputs[i]), gap)
+        if rank > best.get(d, (False, False, 0)):
+            best[d] = rank
+            e.update(amount=k, published=published[i][k], returned=seen[i][k], example=x)
+    assert all(why.values()), name
+    return published, why
+
 out = root / "vectors"
 out.mkdir(exist_ok=True)
 summary = {}
@@ -76,7 +118,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
             x.update({k: v[k] for k in COUNTS if v.get(k) is not None})
             if "G" in v:
                 due = pdoc_cases.inputs(v, v["G"])
-                x.update({**due, "G": due["I"], **pdoc_cases.commission_year(v)})
+                x.update({**due, "G": due["I"], **pdoc_cases.commission_inputs(v)})
                 del x["I"]
             else:
                 x.update(pdoc_cases.inputs(v, x["I"]))
@@ -90,16 +132,13 @@ for ydir in sorted((root / "pdoc").iterdir()):
                          if not (v.get("province") == "QC" and k in ("prov", "provB")) and v.get(k) is not None})
     if not inputs:
         continue
-    expected = run(inputs)
-    bad = [(x, e, p) for x, e, p in zip(inputs, expected, pdoc)
-           if "error" in e or any(e[o] != p[k] for k, o in PAIRS + BONUS_PAIRS + EMPLOYER_PAIRS if k in p)]
-    if bad:
-        sys.exit(f"{ydir.name}: oracle and PDOC disagree on {len(bad)} cases, first: {bad[0]}")
+    seen = [{o: p[k] for k, o in PAIRS + BONUS_PAIRS + EMPLOYER_PAIRS if k in p} for p in pdoc]
+    expected, why = compare(ydir.name, "pdoc", PDOC, inputs, seen)
     with open(out / f"{ydir.name}.jsonl", "w") as fh:
-        for x, e, p in zip(inputs, expected, pdoc):
-            fh.write(json.dumps({"input": x, "expected": e, "pdoc": p}) + "\n")
+        for i, (x, e, p) in enumerate(zip(inputs, expected, pdoc)):
+            fh.write(json.dumps({"input": x, "expected": e, "pdoc": p, **({"departures": why[i]} if i in why else {})}) + "\n")
     print(ydir.name, len(inputs), "vectors")
-    summary[f"{ydir.name}.jsonl"] = {"checked against": "PDOC", "cases": len(inputs), "left out": dict(sorted(excluded.items()))}
+    summary[f"{ydir.name}.jsonl"] = {"checked against": "PDOC", "cases": len(inputs), "not the published result": len(why), "left out": dict(sorted(excluded.items()))}
 
 # Formula claims: incomes around each point where a basic personal amount changes.
 amounts = json.loads((out / "amounts.json").read_text())
@@ -182,26 +221,14 @@ summary["t4127-only.jsonl"] = {"checked against": None, "cases": len(cases)}
 import webras_cases  # reads vectors/amounts.json, written above
 xs, seen = [], []
 for case in webras_cases.cases():
-    x, w = case["input"], case["webras"]
-    if v := case.get("variable"):
-        # Contributions and tax are two calls: the tax needs year-to-date totals.
-        xs.append(x); seen.append({k: w[k] for k in ("QPP", "QPP2", "QPIP")})
-        x = {"edition": x["edition"], "province": "QC", "P": x["P"], "n": v["n"], "GYTD": v["GYTD"],
-             "CSAYTD": v["CSA1"] + run([x])[0]["F5"], "M": v["M"]}
-        w = {"qcTax": w["qcTax"]}
-    if whole := case.get("contributions"):
-        xs.append(whole); seen.append({k: w[k] for k in ("QPP", "QPP2", "QPIP")})
-        w = {"qcTax": w["qcTax"]}
-    xs.append(x); seen.append(w)
-outs = run(xs)
-bad = [(x, o, w) for x, o, w in zip(xs, outs, seen) if any(o[k] != v for k, v in w.items())]
-if bad:
-    sys.exit(f"oracle and WebRAS disagree: {bad[:3]}")
+    xs.append(webras_cases.request(case))
+    seen.append({webras_cases.OUTPUT.get(k, k): v for k, v in case["webras"].items()})
+expected, why = compare("quebec-webras", "webras", WEBRAS, xs, seen)
 with open(out / "quebec-webras.jsonl", "w") as fh:
-    for x, o, w in zip(xs, outs, seen):
-        fh.write(json.dumps({"input": x, "expected": o, "webras": w}) + "\n")
+    for i, (x, o, w) in enumerate(zip(xs, expected, seen)):
+        fh.write(json.dumps({"input": x, "expected": o, "webras": w, **({"departures": why[i]} if i in why else {})}) + "\n")
 print("quebec-webras", len(xs), "vectors")
-summary["quebec-webras.jsonl"] = {"checked against": "WebRAS", "cases": len(xs)}
+summary["quebec-webras.jsonl"] = {"checked against": "WebRAS", "cases": len(xs), "not the published result": len(why)}
 
 # 2. Random cases for every edition, from the rules only: pay that varies, and
 # pay with Quebec credits and deductions, with and without a bonus.
@@ -213,10 +240,11 @@ for e in amounts:
         P = rng.choice([12, 24, 26, 52])
         n = [1, P, rng.randint(1, P), rng.randint(1, P)][i % 4]
         g = n * rng.randint(2000000, 20000000) // P
-        x = {**q, "P": P, "n": n, "GYTD": g, "CSAYTD": min(g // 100, 110000)}
-        if n > 1: x["M"] = g * rng.randint(0, 16) // 100
-        if i % 5 == 1: x["FYTD"] = rng.randint(1, g // 10)
-        if i % 5 == 2: x["BYTD"] = rng.randint(50000, 2000000); x["CSBYTD"] = x["BYTD"] // 100
+        now = g // n
+        x = {**q, "option2": True, "P": P, "n": n, "I": now, "IYTD": g - now, "PIYTD": g - now, "F5AYTD": min((g - now) // 100, 110000)}
+        if n > 1: x["QM"] = (g - now) * rng.randint(0, 16) // 100
+        if i % 5 == 1: x["F"], x["FYTD"] = now // 12, (g - now) // 12
+        if i % 5 == 2: x["B"] = rng.randint(50000, 2000000)
         if i % 5 == 3: x["QL"], x["QQ"] = rng.randint(100, 10000), rng.randint(100, 9000)
         if i % 5 == 4: x["QE"], x["QJ"], x["QK1"] = 100 * rng.randint(19000, 35000), rng.randint(0, 500000), rng.randint(0, 100000)
         xs.append(x)
@@ -250,6 +278,14 @@ for e in amounts:
     for sector in ("general", "primary", "public"):
         for payroll in (50000000, 100000000, own.randint(100000000, upper), own.randint(100000000, upper), upper, 2 * upper):
             xs.append({**q, "P": 26, "I": own.randint(100000, 800000), "HSFPAYROLL": payroll, "HSFSECTOR": sector})
+    # Commissions with Form TD1X and form TP-1015.R.13.1-V, for all the deductions at once.
+    for i in range(6):
+        P, year = own.choice([12, 24, 26]), own.randint(4000000, 16000000)
+        n = own.randint(1, P)
+        xs.append({**q, "P": P, "n": n, "I1": year, "E": year // 12, "G": year // P, "COMPCT": own.randint(7000, 10000),
+                   "QIYTD": (n - 1) * year // P, "PIYTD": (n - 1) * year // P, "QM": (n - 1) * year // P // 7})
+    # A year of pay that varies under the basic amount, with a bonus: the flat 7%.
+    xs.append({**q, "option2": True, "P": 26, "n": 2, "I": 40000, "IYTD": 40000, "B": 50000})
     for left in (1, 500, 3000):
         xs.append({**q, "P": 12, "I": 900000, "QPIPYTD": e["quebec"]["qpipMaxPremium"] - left})
 with open(out / "quebec-rules.jsonl", "w") as fh:
@@ -257,4 +293,5 @@ with open(out / "quebec-rules.jsonl", "w") as fh:
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
 print("quebec-rules", len(xs), "vectors")
 summary["quebec-rules.jsonl"] = {"checked against": None, "cases": len(xs)}
+(out / "disagreements.json").write_text(json.dumps(dict(sorted(disagreements.items(), key=lambda kv: -kv[1]["cases"])), indent=2) + "\n")
 (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")

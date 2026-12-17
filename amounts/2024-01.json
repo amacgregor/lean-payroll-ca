@@ -1,8 +1,9 @@
 {
  "name": "jan2024",
  "effective": "2024-01-01",
- "ceilingCredit": false,
+ "creditFloor": false,
  "calculator": {
+  "ceilingCredit": false,
   "bonusCppFloor": "whole",
   "bonusInCppCeiling": false,
   "bonusEiPerPeriod": true,
@@ -97,7 +98,8 @@
     9971
    ],
    "basic": "18056",
-   "workersMax": "1380"
+   "workersMax": "1380",
+   "workersByPeriod": false
   }
  },
  "provinces": {

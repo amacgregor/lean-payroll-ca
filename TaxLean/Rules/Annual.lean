@@ -51,7 +51,8 @@ def provTax (e : Edition) (province : Province) (tcp a cb eb inc : Int) (x : Ext
     + (e.prov province).rule.V1 (T4 e province tcp a cb eb inc x)
     + (e.prov province).rule.V2 a
     - ((e.prov province).rule.withDependants x.dependants).S
-        (T4 e province tcp a cb eb inc x + (e.prov province).rule.V1 (T4 e province tcp a cb eb inc x)) (a + x.HD)
+        (T4 e province tcp a cb eb inc x + (e.prov province).rule.V1 (T4 e province tcp a cb eb inc x))
+        (a + (if e.quirks.bcReductionBeforeHD then x.HD else 0))
     - x.LCP province)
 
 open Deduction in

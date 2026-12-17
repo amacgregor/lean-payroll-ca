@@ -9,7 +9,7 @@ contributions to the first plan count toward the maximum of the second, after
 conversion to its rate.
 
 The rule is in the definitions that every kind of pay uses
-(`Deduction.lessOther`, `Deduction.baseAfterMove`, `Deduction.cppCeilingBase`),
+(`Deduction.lessOther`, `Deduction.baseAfterMove`, `Deduction.EIMoved`),
 so there is nothing more to calculate here. This file proves what it
 guarantees.
 -/
@@ -62,6 +62,6 @@ theorem second_cap (e : Edition) (x : Input) (h : x.D2 + x.D2T ≤ prorate e.cpp
 wherever the earlier ones were paid. -/
 theorem ei_stops (e : Edition) (ie iytd : Int) (hi : 0 ≤ ie) (h : e.ei.maxInsurable ≤ iytd) : EIMoved e ie iytd = 0 := by
   have : min ie (max 0 (e.ei.maxInsurable - iytd)) = 0 := by omega
-  simp [EIMoved, this, centUp, roundDiv]
+  simp [EIMoved, this, eiRegular, centUp, roundDiv]
 
 end TaxLean.Transfer

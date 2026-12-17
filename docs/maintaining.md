@@ -4,7 +4,8 @@
 
 | Path | Contents |
 |---|---|
-| `TaxLean/Params.lean` | The `Edition` record: every amount CRA changes, keyed by effective date |
+| `TaxLean/Params.lean` | The `Edition` record: every amount CRA changes, keyed by effective date. `Quirks`: each departure of a calculator from the published formulas |
+| `TaxLean/Payroll.lean` | One pay: one request and one result. Defaults, exemptions, moves and Quebec, and what is refused |
 | `TaxLean/Rules/Deduction.lean` | The calculation. One definition per T4127 factor, named with CRA's symbol |
 | `TaxLean/Rules/Bonus.lean` | A pay with a bonus |
 | `TaxLean/Rules/Retro.lean` | A pay with a retroactive increase |
@@ -23,7 +24,7 @@
 | `TaxLean/Editions.lean` | The editions on file, and which one applies on a pay date |
 | `amounts/<yyyy-mm>.json` | Each edition's amounts as T4127 prints them: dollars and decimal rates |
 | `TaxLean/Editions/Jan2027/` | `Amounts` (generated), `Verified`, `Findings`, `Pdoc` (generated), `Slow` |
-| `Oracle.lean` | Command-line program that runs the rules on JSON input |
+| `Oracle.lean` | Command-line program: reads a request as JSON, and writes the result |
 | `vectors/` | Conformance vectors and amounts as JSON, for other languages |
 | `pdoc/<yyyy-mm>/` | Recorded PDOC results |
 | `webras/` | Cases entered by hand in Revenu Québec's calculator, and its results. The `rules` columns are from the guide's rounding, before WebRAS's was known |
@@ -48,6 +49,17 @@
    `python3 scripts/gen_pdoc_tests.py` and build again. A failure here means
    the rules, not only the amounts, changed.
 6. Run `python3 scripts/export_vectors.py`.
+
+## When a calculator disagrees
+
+The published text is the default. If a new PDOC or WebRAS result does not match:
+
+1. Read the text again. If the rule is wrong, correct the rule.
+2. If the calculator departs from the text, add a switch to `Quirks`, off by default, and to
+   `Quirks.pdoc` or `Quirks.webras`. Put the calculator's behaviour behind it.
+3. Add the name to `departure` in `Oracle.lean`, to `PDOC` or `WEBRAS` in
+   `scripts/export_vectors.py`, and to `docs/disagreements.md`. The export stops if
+   the page does not have it.
 
 ## Add a province rule
 
@@ -75,14 +87,15 @@ When one gets a new surtax, premium, reduction or credit:
    statutory tax and never below it. See `TaxLean/Editions/QuebecTax.lean`.
 3. **Findings about one edition's amounts.** For example, the largest drop
    in computed tax when income rises. See `TaxLean/Editions/*/Findings.lean`.
-4. **Agreement with CRA's online calculator (PDOC).** 3,853 recorded PDOC
-   results are replayed against the rules, to the cent. See `pdoc/` and
-   `TaxLean/Editions/*/Pdoc.lean`.
+4. **Agreement with CRA's online calculator (PDOC).** 3,868 recorded PDOC
+   results are replayed to the cent against the rules with PDOC's departures
+   (`Edition.asPdoc`). See `pdoc/` and `TaxLean/Editions/*/Pdoc.lean`.
 5. **Agreement with Revenu Québec's worked examples.** The regular-pay and
    retroactive-pay examples in the 2024 to 2027 guides are replayed to the
    cent. See `TaxLean/Editions/QuebecTax.lean`.
 6. **Agreement with Revenu Québec's calculator (WebRAS).** 89 results entered
-   by hand, for 2026 and 2027, are replayed to the cent: regular pay, bonuses,
+   by hand, for 2026 and 2027, are replayed to the cent with WebRAS's departures
+   (`Edition.asWebras`): regular pay, bonuses,
    pay that varies, extra credits and deductions, benefits, exemptions, pensions, commissions
    with expenses, and moves to Quebec. See `webras/` and
    `TaxLean/Editions/QuebecWebras.lean`.

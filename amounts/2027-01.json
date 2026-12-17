@@ -1,8 +1,9 @@
 {
  "name": "jan2027",
  "effective": "2027-01-01",
- "ceilingCredit": true,
+ "creditFloor": true,
  "calculator": {
+  "ceilingCredit": true,
   "bonusCppFloor": "baseShare",
   "bonusInCppCeiling": true,
   "bonusEiPerPeriod": false,
@@ -100,7 +101,8 @@
     10795
    ],
    "basic": "19549",
-   "workersMax": "1495"
+   "workersMax": "1495",
+   "workersByPeriod": true
   }
  },
  "provinces": {

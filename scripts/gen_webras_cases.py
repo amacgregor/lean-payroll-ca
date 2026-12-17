@@ -7,8 +7,9 @@ Revenu Québec does not allow automated access to its site, so nothing here
 opens it. Most regular pays are chosen so that rounding every step to the
 cent (the rules) and rounding only the final tax give different answers.
 """
-import csv, json, pathlib, random, subprocess, sys
+import csv, json, pathlib, random, sys
 from fractions import Fraction as Fr
+from webras_cases import both
 
 root = pathlib.Path(__file__).resolve().parent.parent
 ed = sys.argv[1]
@@ -18,9 +19,7 @@ cents = lambda v: int(round(float(v) * 100))
 half = lambda x: int((2 * x.numerator + x.denominator) // (2 * x.denominator))
 
 def oracle(xs):
-    lines = "".join(json.dumps({"edition": ed, "province": "QC", **x}) + "\n" for x in xs)
-    out = subprocess.run([root / ".lake/build/bin/oracle"], input=lines, capture_output=True, text=True, check=True)
-    return [json.loads(l) for l in out.stdout.splitlines()]
+    return [guide for _, guide in both([{"edition": ed, **x} for x in xs])]
 
 def late(x, r):
     """Quebec tax on a regular pay with only the last step rounded."""
@@ -34,7 +33,7 @@ def late(x, r):
 
 r = random.Random(7)
 pool = [{"P": P, "I": r.randint(40000 * 100 // P, 190000 * 100 // P)} for P in (52, 26, 24, 12) for _ in range(400)]
-split = [x for x, o in zip(pool, oracle(pool)) if late(x, o) != o["qcTax"]]
+split = [x for x, o in zip(pool, oracle(pool)) if late(x, o) != o["provTax"]]
 picked = [x for P in (52, 26, 24, 12) for x in [x for x in split if x["P"] == P][:3]]
 cases = [("rounding", x) for x in picked] + [
     ("appendix 2 salary", {"P": 52, "I": 150000, "F": 10000}),
@@ -57,6 +56,6 @@ with path.open("w", newline="") as fh:
                 "WebRAS: tax on pay", "WebRAS: tax on bonus", "WebRAS: QPP", "WebRAS: QPP2", "WebRAS: QPIP"])
     for n, ((why, x), o) in enumerate(zip(cases, oracle([x for _, x in cases])), 1):
         w.writerow([n, why, x["P"], money(x["I"]), money(x.get("F")), money(x.get("B")), money(x.get("PIYTD")), money(x.get("D")), money(x.get("D2")),
-                    money(o["qcTax"]), money(o.get("qcBonus")), money(o["C"]), money(o["C2"]), money(o["QPIP"]),
+                    money(o["provTax"]), money(o.get("provBonus")), money(o["C"]), money(o["C2"]), money(o["QPIP"]),
                     money(late(x, o)) if "B" not in x else ""] + [""] * 5)
 print(path.name, len(cases), "cases;", len(split), "of", len(pool), "random pays depend on the rounding rule")

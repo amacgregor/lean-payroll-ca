@@ -12,31 +12,34 @@ Each definition is named with the symbol T4127 uses for that factor (`C`,
 
 ## Rounding
 
-T4127 states rounding rules only for CPP, EI and the final tax amount. CRA's
-Payroll Deductions Online Calculator (PDOC) does more than that. The rules
-below were found by fitting an exact model to PDOC results (see
-`Editions/*/Pdoc.lean`), and they are the only combination tried that matches
-all of them:
+T4127 states rounding rules for CPP, EI and the final tax amount, and says that
+"the results from formulas are rounded as each parenthesis is resolved". It does
+not say how for each step. The rules below were found by fitting results from
+CRA's Payroll Deductions Online Calculator (PDOC), and they are the only
+combination tried that matches:
 
 * Every product of a rate and an amount is rounded to the cent, half up.
 * The CPP additional-contribution deduction `F5` is rounded to the cent.
 * The CPP basic exemption per period is truncated to the cent (T4127 says so).
 
+## Published rules and calculators
+
+The rules follow the published text. Where a calculator does something else, the
+definition has a branch for it, with a switch in `Quirks` (`Params.lean`).
+
 ## CPP and EI tax credits with year-to-date amounts
 
-T4127 "recommends" two adjustments to the credit `K2`. What PDOC does
-depends on the edition (`Edition.ceilingCredit`):
+The credit `K2` is on annualised contributions, `P × C` and `P × EI`, with two
+changes that T4127 recommends:
 
-* The credit uses the greater of the annualised amount and the year-to-date
-  amount, up to the annual maximum. PDOC does this for every edition on file.
-  For CPP the annualised amount is `P × C`. For EI it is `P` times the
-  period's premium before the annual maximum is applied; three 2024 results
-  tell this apart from `P × EI`.
-* When year-to-date earnings reach the annual ceiling in this pay period
-  (the YMPE for CPP, maximum insurable earnings for EI), the credit uses the
-  annual maximum. PDOC does this for 2026 and 2027, not for 2024. It tests
-  the earnings, not the contributions. For CPP the test is "at or above" the
-  ceiling. For EI it is "above".
+* In the pay period where contributions reach the annual maximum, and after it,
+  the credit is on the annual maximum.
+* From 2025, the credit is on at least the year-to-date contributions. T4127
+  writes `D`; the rules take the base-rate share of `D`, as the year-to-date
+  formula on the same page does, because the credit is for base contributions.
+
+PDOC tests the earnings and not the contributions, and did not make the first
+change in 2024: see `Quirks.creditByEarnings`.
 
 ## Pensionable months
 
@@ -55,8 +58,7 @@ those to the present plan only. `PIYTD`, `IEYTD` and `D1` count both places.
   plan's rate, off the annual maximum.
 * `K2R`, `K2RP` and `K2RQ`: the maximum of the credit base changes by the same
   contributions times the difference between the two base rates.
-* When earnings have reached the YMPE, CRA's calculator does something T4127
-  does not say: see `cppCeilingBase`.
+* PDOC uses `K2R` only in part: see `cppCeilingBase`.
 * The EI maximum: see `EIMoved`.
 
 ## Factors that are always zero here
@@ -103,6 +105,14 @@ structure Input where
   D1 : Int := 0
   /-- Insurable earnings, year to date. -/
   IEYTD : Int := 0
+  /-- Whether this employer moved the employee between Quebec and another
+  province this year. -/
+  moved : Bool := false
+  /-- QPIP premiums, year to date. Quebec only. -/
+  QPIPYTD : Int := 0
+  /-- Whether the basic exemption does not apply: a bonus with no regular pay.
+  T4127 Chapter 6 says to leave the exemption out then. -/
+  noExemption : Bool := false
   /-- `PM`: months in the year for which CPP contributions are required. -/
   PM : Int := 12
   /-- `F2`: alimony or maintenance payments taken from this pay. -/
@@ -119,13 +129,10 @@ structure Input where
   adjIE : Int := 0
   /-- What earnings eligible for Quebec's QPIP have more than `I`. -/
   adjIP : Int := 0
-  /-- T4127 uses pensionable earnings for all of CPP, so this should be the same
-  as `adjPI`. CRA's calculator uses the whole pay in four places, with
-  income on a reserve in it even when that income is not pensionable: `C2`, the room
-  left under the CPP maximum for a bonus, the
-  CPP credit on a bonus or an increase, and the division of `F5` between
-  a pay and a bonus. To get the calculator's results, give what the whole pay
-  has more than `I` (`pdoc/*/earnings*.json`). -/
+  /-- What the pay for CPP2 and some credits has more than `I`. T4127 uses
+  pensionable earnings for all of CPP, so this is the same as `adjPI`. CRA's
+  calculator uses the whole pay, with income on a reserve that is not
+  pensionable (`Quirks.wholePay`, `pdoc/*/earnings*.json`). -/
   adjGross : Int := 0
 
 /-- An employee with the basic claim amounts and nothing else. -/
@@ -138,6 +145,9 @@ def basic (e : Edition) (province : Province) (P I : Int) : Input :=
 /-- CPP basic exemption for the period: the annual exemption over `P`, third
 decimal dropped. -/
 def cppExemption (e : Edition) (P : Int) : Int := e.cpp.exemption / P
+
+/-- The exemption for this pay. -/
+def exemptionFor (e : Edition) (x : Input) : Int := if x.noExemption then 0 else cppExemption e x.P
 
 /-- An annual CPP amount for `pm` pensionable months: the amount times
 `pm / 12`, rounded to the cent. -/
@@ -189,7 +199,7 @@ def cppRegular (e : Edition) (amount : Int) : Int :=
 /-- `C`: lesser of (i) the annual maximum less `D` and (ii) the rate times
 `(PI − exemption)`, never negative. -/
 def C (e : Edition) (x : Input) : Int :=
-  max 0 (min (cppMaxTotal e x - x.D) (cppRegular e (x.I + x.adjPI - cppExemption e x.P)))
+  max 0 (min (cppMaxTotal e x - x.D) (cppRegular e (x.I + x.adjPI - exemptionFor e x)))
 
 /-- `W`: the greater of `PIYTD` and the YMPE. -/
 def W (e : Edition) (x : Input) : Int := max x.PIYTD (cppYmpe e x)
@@ -201,20 +211,27 @@ def C2 (e : Edition) (x : Input) : Int :=
 
 /-! ## Chapter 7: EI -/
 
-/-- `EI`: lesser of (i) the annual maximum less `D1` and (ii) the rate times
-insurable earnings. A positive premium is at least one cent: CRA's calculator
-does this and T4127 does not say it. -/
-def EI (e : Edition) (x : Input) : Int :=
-  max 0 (min (e.ei.maxPremium - x.D1) (centUp (e.ei.rate * (x.I + x.adjIE)) 10000))
+/-- The EI rate times an amount. See `EiParams.minCent`. -/
+def eiRegular (e : Edition) (amount : Int) : Int :=
+  if e.ei.minCent then centUp (e.ei.rate * amount) 10000 else roundDiv (e.ei.rate * amount) 10000
 
 /-- `EI` after a move between Quebec and another province, as T4127 Chapter 7
 describes it, on insurable pay `ie` after `iytd` in both places: the annual maximum depends on where the first insurable earnings
 up to the ceiling were paid, so this pay is insurable only for what is left of
 the ceiling. CRA's calculator does not do this. It compares `D1` with the
 full maximum of the present province, which is too much or too little for an
-employee who reaches the ceiling. -/
+employee who reaches the ceiling (`Quirks.moveEi`). -/
 def EIMoved (e : Edition) (ie iytd : Int) : Int :=
-  max 0 (centUp (e.ei.rate * min ie (max 0 (e.ei.maxInsurable - iytd))) 10000)
+  max 0 (eiRegular e (min ie (max 0 (e.ei.maxInsurable - iytd))))
+
+/-- Whether T4127's EI rule for a move applies. -/
+def eiMoved (e : Edition) (x : Input) : Bool := x.moved && !e.quirks.moveEi
+
+/-- `EI`: lesser of (i) the annual maximum less `D1` and (ii) the rate times
+insurable earnings. After a move, `EIMoved`. -/
+def EI (e : Edition) (x : Input) : Int :=
+  if eiMoved e x then EIMoved e (x.I + x.adjIE) x.IEYTD
+  else max 0 (min (e.ei.maxPremium - x.D1) (eiRegular e (x.I + x.adjIE)))
 
 /-! ## Step 1: annual taxable income -/
 
@@ -232,19 +249,19 @@ def A (e : Edition) (x : Input) : Int := x.P * taxablePeriod e x - x.extras.dedu
 /-- EI for the period before the annual maximum is applied. -/
 def EIuncapped (e : Edition) (x : Input) : Int := max 0 (roundDiv (e.ei.rate * (x.I + x.adjIE)) 10000)
 
-/-- The CPP credit base without the ceiling rule: the base-rate share of the
+/-- PDOC's CPP credit base without the ceiling rule: the base-rate share of the
 greater of the annualised contribution and the year-to-date contribution, up
 to the maximum base contribution. -/
 def cppRunning (e : Edition) (x : Input) : Int :=
   min (cppMaxBase e x) (roundDiv (e.cpp.baseRate * max (x.P * C e x) (x.D + x.DT)) e.cpp.rate)
 
-/-- The EI credit base without the ceiling rule: the greater of the
+/-- PDOC's EI credit base without the ceiling rule: the greater of the
 annualised premium and the year-to-date premium, up to the maximum. The
 annualised premium uses `EIuncapped`, not `EI`. -/
 def eiRunning (e : Edition) (x : Input) : Int :=
   min e.ei.maxPremium (max (x.P * EIuncapped e x) x.D1)
 
-/-- The credit base once pensionable earnings reach the YMPE: the maximum.
+/-- PDOC's credit base once pensionable earnings reach the YMPE: the maximum.
 `running` is the base without this rule, and `lump` a bonus or retroactive
 increase that counts in the test.
 
@@ -260,32 +277,55 @@ CRA's calculator does this (`pdoc/*/transfer*.json`):
 T4127 has only `cppMaxBase`, which is more than the plain maximum outside
 Quebec and less in Quebec. -/
 def cppCeilingBase (e : Edition) (x : Input) (lump running : Int) : Int :=
-  if x.DT = 0 then cppMaxBase e x
+  if x.DT = 0 ∨ e.quirks.moveCredit = false then cppMaxBase e x
   else min (cppMaxBase e x) (if cppYmpe e x ≤ x.PIYTD + lump then prorate e.cpp.maxBase x.PM
     else max (prorate e.cpp.maxBase x.PM) running)
 
-/-- Annual base CPP contribution for the credit. With the ceiling rule, the
-maximum is used once pensionable earnings reach the YMPE. -/
-def cppCreditBase (e : Edition) (x : Input) : Int :=
-  match e.ceilingCredit with
-  | true => if x.PIYTD + (x.I + x.adjPI) ≥ cppYmpe e x then cppCeilingBase e x 0 (cppRunning e x) else cppRunning e x
-  | false => cppRunning e x
+/-- The CPP credit base by T4127. `c` is all the CPP for this pay, and `annual`
+the annualised base contribution. -/
+def cppBaseText (e : Edition) (x : Input) (c annual : Int) : Int :=
+  if cppMaxTotal e x ≤ x.D + c then cppMaxBase e x
+  else min (cppMaxBase e x)
+    (max annual (if e.creditFloor then roundDiv (e.cpp.baseRate * (x.D + x.DT)) e.cpp.rate else 0))
 
-/-- Annual EI premium for the credit. With the ceiling rule, the maximum is
-used once insurable earnings pass the annual ceiling.
+/-- Whether EI for the year has reached its maximum with this pay. `ei` is all the
+EI for the pay and `ie` its insurable earnings. After a move the maximum depends
+on where the earnings were, so the test is on them. -/
+def eiReached (e : Edition) (x : Input) (ei ie : Int) : Bool :=
+  if eiMoved e x then decide (e.ei.maxInsurable ≤ x.IEYTD + ie) else decide (e.ei.maxPremium ≤ x.D1 + ei)
+
+/-- The EI credit base by T4127. -/
+def eiBaseText (e : Edition) (x : Input) (ei ie annual : Int) : Int :=
+  if eiReached e x ei ie then min e.ei.maxPremium (x.D1 + ei)
+  else min e.ei.maxPremium (max annual (if e.creditFloor then x.D1 else 0))
+
+/-- Annual base CPP contribution for the credit. PDOC uses the maximum once
+pensionable earnings reach the YMPE. -/
+def cppCreditBase (e : Edition) (x : Input) : Int :=
+  match e.quirks.creditByEarnings with
+  | false => cppBaseText e x (C e x) (roundDiv (e.cpp.baseRate * (x.P * C e x)) e.cpp.rate)
+  | true =>
+    match e.pdoc.ceilingCredit with
+    | true => if x.PIYTD + (x.I + x.adjPI) ≥ cppYmpe e x then cppCeilingBase e x 0 (cppRunning e x) else cppRunning e x
+    | false => cppRunning e x
+
+/-- Annual EI premium for the credit. PDOC uses the maximum once insurable
+earnings pass the annual ceiling.
 
 PDOC anomaly (2026 and 2027): when insurable earnings land exactly on the
 ceiling, PDOC uses only the year-to-date premium `D1` and leaves out this
-period's premium. One cent more or one cent less gives the full credit. This
-branch reproduces what PDOC does; see `ei_ceiling_anomaly` in
-`Editions/Jan2027/Findings.lean`. -/
+period's premium. One cent more or one cent less gives the full credit. See
+`ei_ceiling_anomaly` in `Editions/Jan2027/Findings.lean`. -/
 def eiCreditBase (e : Edition) (x : Input) : Int :=
-  match e.ceilingCredit with
+  match e.quirks.creditByEarnings with
+  | false => eiBaseText e x (EI e x) (x.I + x.adjIE) (x.P * EI e x)
   | true =>
-    if x.IEYTD + (x.I + x.adjIE) > e.ei.maxInsurable then e.ei.maxPremium
-    else if x.IEYTD + (x.I + x.adjIE) = e.ei.maxInsurable then x.D1
-    else eiRunning e x
-  | false => eiRunning e x
+    match e.pdoc.ceilingCredit with
+    | true =>
+      if x.IEYTD + (x.I + x.adjIE) > e.ei.maxInsurable then e.ei.maxPremium
+      else if x.IEYTD + (x.I + x.adjIE) = e.ei.maxInsurable then x.D1
+      else eiRunning e x
+    | false => eiRunning e x
 
 /-! ## Steps 2 and 3: federal tax -/
 
@@ -343,11 +383,10 @@ def V1 (e : Edition) (x : Input) : Int := (prov e x).rule.V1 (T4 e x)
 /-- `V2`: provincial premium. -/
 def V2 (e : Edition) (x : Input) : Int := (prov e x).rule.V2 (A e x)
 
-/-- `S`: provincial tax reduction. The income test, which only British
-Columbia has, is on income before `HD`: CRA's calculator does this, and T4127
-does not say it. -/
+/-- `S`: provincial tax reduction. Only British Columbia has an income test. -/
 def S (e : Edition) (x : Input) : Int :=
-  ((prov e x).rule.withDependants x.extras.dependants).S (T4 e x + V1 e x) (A e x + x.extras.HD)
+  ((prov e x).rule.withDependants x.extras.dependants).S (T4 e x + V1 e x)
+    (A e x + (if e.quirks.bcReductionBeforeHD then x.extras.HD else 0))
 
 /-- `T2 = T4 + V1 + V2 − S − LCP`, never negative. -/
 def T2 (e : Edition) (x : Input) : Int := max 0 (T4 e x + V1 e x + V2 e x - S e x - x.extras.LCP x.province)
@@ -435,9 +474,9 @@ theorem C2_cap (e : Edition) (x : Input) (h1 : x.D2 ≤ cppMax2 e x) :
   omega
 
 /-- One pay period cannot push EI premiums past the annual maximum. -/
-theorem EI_cap (e : Edition) (x : Input) (h1 : x.D1 ≤ e.ei.maxPremium) :
+theorem EI_cap (e : Edition) (x : Input) (hm : x.moved = false) (h1 : x.D1 ≤ e.ei.maxPremium) :
     0 ≤ EI e x ∧ x.D1 + EI e x ≤ e.ei.maxPremium := by
-  unfold EI
+  simp only [EI, eiMoved, hm, Bool.false_and, Bool.false_eq_true, ite_false]
   omega
 
 /-- CPP year-to-date after a list of pay cheques. `x` gives everything
@@ -466,14 +505,14 @@ theorem cppYear_bounded (e : Edition) (x : Input) (pays : List Int) (d : Int)
 
 /-- Over any sequence of pay cheques, total EI deducted stays between zero
 and the annual maximum. -/
-theorem eiYear_bounded (e : Edition) (x : Input) (pays : List Int) (d : Int)
+theorem eiYear_bounded (e : Edition) (x : Input) (pays : List Int) (d : Int) (hm : x.moved = false)
     (h0 : 0 ≤ d) (h1 : d ≤ e.ei.maxPremium) :
     0 ≤ eiYear e x d pays ∧ eiYear e x d pays ≤ e.ei.maxPremium := by
   induction pays generalizing d with
   | nil => exact ⟨h0, h1⟩
   | cons i rest ih =>
     have h : 0 ≤ EI e { x with I := i, D1 := d } ∧ d + EI e { x with I := i, D1 := d } ≤ e.ei.maxPremium :=
-      EI_cap e { x with I := i, D1 := d } h1
+      EI_cap e { x with I := i, D1 := d } hm h1
     exact ih _ (by omega) (by omega)
 
 /-- Federal tax for the period is never negative. -/
@@ -495,6 +534,41 @@ def CMono (e : Edition) : Prop :=
 /-- More pay never means less EI, all else equal. -/
 def EIMono (e : Edition) : Prop :=
   ∀ (x : Input) (i' : Int), x.I ≤ i' → EI e x ≤ EI e { x with I := i' }
+
+/-- A rate that is not negative is enough for `CMono`. -/
+theorem cMono_of (e : Edition) (hr : 0 ≤ e.cpp.rate) : CMono e := by
+  intro x i' h
+  have hm : e.cpp.rate * (x.I + x.adjPI - exemptionFor e x) ≤ e.cpp.rate * (i' + x.adjPI - exemptionFor e x) :=
+    Int.mul_le_mul_of_nonneg_left (by omega) hr
+  have hc : cppRegular e (x.I + x.adjPI - exemptionFor e x) ≤ cppRegular e (i' + x.adjPI - exemptionFor e x) := by
+    unfold cppRegular
+    split
+    · simp only [centUp_eq, roundDiv]; omega
+    · unfold roundDiv; omega
+  have h1 : C e { x with I := i' } = max 0 (min (cppMaxTotal e x - x.D)
+    (cppRegular e (i' + x.adjPI - exemptionFor e x))) := rfl
+  rw [h1]
+  unfold C
+  omega
+
+/-- The same for `EIMono`, also after a move. -/
+theorem eiMono_of (e : Edition) (hr : 0 ≤ e.ei.rate) : EIMono e := by
+  intro x i' h
+  have hm : ∀ a b : Int, a ≤ b → eiRegular e a ≤ eiRegular e b := by
+    intro a b hab
+    have := Int.mul_le_mul_of_nonneg_left hab hr
+    unfold eiRegular
+    split
+    · simp only [centUp_eq, roundDiv]; omega
+    · unfold roundDiv; omega
+  have h1 : EI e { x with I := i' } = if eiMoved e x then EIMoved e (i' + x.adjIE) x.IEYTD
+    else max 0 (min (e.ei.maxPremium - x.D1) (eiRegular e (i' + x.adjIE))) := rfl
+  rw [h1]
+  unfold EI EIMoved
+  have h2 := hm (x.I + x.adjIE) (i' + x.adjIE) (by omega)
+  have h3 := hm (min (x.I + x.adjIE) (max 0 (e.ei.maxInsurable - x.IEYTD)))
+    (min (i' + x.adjIE) (max 0 (e.ei.maxInsurable - x.IEYTD))) (by omega)
+  split <;> omega
 
 /-- No CPP2 is due until year-to-date pensionable earnings pass the YMPE. -/
 def C2ZeroBelowYmpe (e : Edition) : Prop :=

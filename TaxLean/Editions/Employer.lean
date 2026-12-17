@@ -10,15 +10,15 @@ local macro "verify_employer " e:ident : tactic =>
   `(tactic| (constructor
              · decide
              · intro s a b h
-               cases s <;> simp only [hsfRate, hsfMillions, $e:ident, roundDiv] <;> omega
+               cases s <;> simp only [hsfRate, hsfRateGuide, Bool.false_eq_true, ite_false, $e:ident, roundDiv] <;> omega
              · intro p
-               simp only [hsfRate, hsfMillions, $e:ident, roundDiv]
+               simp only [hsfRate, hsfRateGuide, Bool.false_eq_true, ite_false, $e:ident, roundDiv]
                omega
              · intro p
-               simp only [hsfRate, hsfMillions, $e:ident, roundDiv]
+               simp only [hsfRate, hsfRateGuide, Bool.false_eq_true, ite_false, $e:ident, roundDiv]
                omega
              · intro s p
-               cases s <;> simp only [hsfRate, hsfRateGuide, hsfMillions, $e:ident, roundDiv] <;> omega))
+               cases s <;> simp only [hsfRateWebras, hsfRateGuide, hsfMillions, $e:ident, roundDiv] <;> omega))
 
 theorem verified_jan2024 : Verified jan2024 := by verify_employer jan2024
 theorem verified_jan2025 : Verified jan2025 := by verify_employer jan2025

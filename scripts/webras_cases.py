@@ -4,7 +4,7 @@ Both gen_webras_tests.py and export_vectors.py use this, so a case means the
 same thing in the Lean tests and in the vectors. A row that contradicts itself
 stops the script.
 """
-import csv, json, pathlib, re
+import csv, json, pathlib, re, subprocess
 
 root = pathlib.Path(__file__).resolve().parent.parent
 amounts = {e["effective"][:7]: e for e in json.loads((root / "vectors/amounts.json").read_text())}
@@ -18,6 +18,17 @@ MORE = {"I": "gross pay", "F": "RRSP/RPP from pay", "B": "bonus", "F3": "RRSP/RP
         "D": "earlier: QPP", "D2": "earlier: QPP2", "QPIPYTD": "earlier: QPIP"}
 EMPLOYER = {"employerQPIP": "employer QPIP", "HSFRATE": "health services fund rate", "HSF": "health services fund"}
 RESULTS = {"qcTax": "tax on pay", "qcBonus": "tax on bonus", "QPP": "QPP", "QPP2": "QPP2", "QPIP": "QPIP"}
+# our name for a result -> the oracle's
+OUTPUT = {"qcTax": "provTax", "qcBonus": "provBonus", "QPP": "C", "QPP2": "C2"}
+
+def both(xs):
+    """Each input's result as WebRAS does it, and by the published rules."""
+    lines = "".join(json.dumps({"province": "QC", **x, "rules": r}) + "\n" for r in ("webras", "published") for x in xs)
+    out = subprocess.run([root / ".lake/build/bin/oracle"], input=lines, capture_output=True, text=True, check=True)
+    res = [json.loads(l) for l in out.stdout.splitlines()]
+    for x, o in zip(xs * 2, res):
+        assert "error" not in o, (x, o)
+    return list(zip(res[:len(xs)], res[len(xs):]))
 
 def edition(text, periods, period):
     """The edition for a pay date: 2027-01-15, or "period 13 of 2027"."""
@@ -72,6 +83,21 @@ def cases():
                 yield read(f.stem, more, r)
             except ValueError as err:
                 raise SystemExit(f"{f.name}, case {r['case']}: {err}")
+
+def request(case):
+    """The case as one oracle request. The `oracle input` column of `gaps-1.csv` was
+    written for an earlier form of the oracle, with the tax as a separate call."""
+    x = dict(case["input"])
+    if v := case.get("variable"):
+        x.update(option2=True, n=v["n"], IYTD=v["GYTD"] - x["I"], CSAYTD=v["CSA1"], QM=v["M"])
+    if "COM" in x:
+        pay = x.pop("PAY")
+        x.update(option2=True, I=pay + x["COM"], IYTD=x.pop("GYTD") - pay, QM=x.pop("M", 0))
+    if "DT" in x or "D2T" in x:
+        x.setdefault("IEYTD", x.get("PIYTD", 0))
+    if "QPIPYTD" in x and x.get("QPIPX"):
+        del x["QPIPYTD"]
+    return x
 
 def gap(stem, r):
     """A row that has its own oracle input. With a commission there are two runs:

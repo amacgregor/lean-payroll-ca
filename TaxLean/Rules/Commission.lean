@@ -14,15 +14,18 @@ from the year's figures on that form, not from the pay period:
 
 CPP and EI are deducted from the payment itself. The CPP basic exemption is
 the annual exemption times `N / 365`, where `N` is the number of days since
-the last payment, and never less than the weekly exemption.
+the last payment, and never less than the weekly exemption. In Quebec,
+TP-1015.F has one exemption for regular pay periods, the annual one over `P`, and
+it is used when `P` is given.
 
 These rules follow the T4127 text with the same rounding as the salaried
-rules, and match results from CRA's calculator (`pdoc/*/commission*.json`).
+rules. CRA's calculator (`pdoc/*/commission*.json`) has one more rule for the
+credits: `Quirks.commissionCredit`.
 -/
 
 namespace TaxLean.Commission
 
-open Deduction (prorate cppRegular lessOther baseAfterMove)
+open Deduction (EIMoved prorate cppRegular eiRegular lessOther baseAfterMove)
 
 /-- A commission payment. Money is in cents. -/
 structure Input where
@@ -35,6 +38,8 @@ structure Input where
   G : Int
   /-- `N`: days since the last commission payment, if known. -/
   N : Option Int := none
+  /-- `P`: pay periods in the year, for QPP only. -/
+  P : Option Int := none
   /-- Estimated RRSP and RPP contributions for the year. -/
   FA : Int := 0
   /-- `TC`: federal total claim amount. -/
@@ -53,6 +58,10 @@ structure Input where
   D2T : Int := 0
   /-- `D1`: EI premiums, year to date. -/
   D1 : Int := 0
+  /-- A move between Quebec and another province: see `Deduction.Input`. -/
+  moved : Bool := false
+  /-- Insurable earnings, year to date. Needed after a move. -/
+  IEYTD : Int := 0
   /-- `PM`: pensionable months. -/
   PM : Int := 12
   /-- `F2`: alimony or maintenance payments for the year. -/
@@ -80,11 +89,12 @@ structure Input where
 
 /-- The CPP basic exemption for this payment: the annual exemption times
 `N / 365`, third decimal dropped, and at least the weekly exemption. With no
-`N` it is the weekly exemption. -/
+`N` it is the weekly exemption. With `P`, the annual exemption over `P`. -/
 def exemption (e : Edition) (x : Input) : Int :=
-  match x.N with
-  | some n => max (e.cpp.exemption * n / 365) (e.cpp.exemption / 52)
-  | none => e.cpp.exemption / 52
+  match x.P, x.N with
+  | some p, _ => e.cpp.exemption / p
+  | none, some n => max (e.cpp.exemption * n / 365) (e.cpp.exemption / 52)
+  | none, none => e.cpp.exemption / 52
 
 /-- `C`: CPP on the payment. -/
 def C (e : Edition) (x : Input) : Int :=
@@ -98,7 +108,8 @@ def C2 (e : Edition) (x : Input) : Int :=
 
 /-- `EI`: the premium on the payment. -/
 def EI (e : Edition) (x : Input) : Int :=
-  max 0 (min (e.ei.maxPremium - x.D1) (centUp (e.ei.rate * (x.G + x.adjIE)) 10000))
+  if x.moved && !e.quirks.moveEi then EIMoved e (x.G + x.adjIE) x.IEYTD
+  else max 0 (min (e.ei.maxPremium - x.D1) (eiRegular e (x.G + x.adjIE)))
 
 /-- `F5`: the CPP additional contributions for the year, estimated from
 `I1`: the first additional contribution up to its maximum, plus CPP2. -/
@@ -112,17 +123,17 @@ def F5 (e : Edition) (x : Input) : Int :=
 def A (e : Edition) (x : Input) : Int := 
   x.I1 - x.FA - x.F2 - F5 e x - x.U1 - x.extras.deductions - x.E
 
-/-- Annual base CPP contribution on `I1`, for the credit. From July 2025 the
-calculator takes year-to-date contributions if they are more. -/
+/-- Annual base CPP contribution on `I1`, for the credit. From July 2025 PDOC
+takes year-to-date contributions if they are more. -/
 def cppBase (e : Edition) (x : Input) : Int :=
   min (baseAfterMove e (prorate e.cpp.maxBase x.PM) x.DT)
-    (max (if e.pdoc.commissionCppFloor then x.D + x.DT else 0)
+    (max (if e.quirks.commissionCredit && e.pdoc.commissionCppFloor then x.D + x.DT else 0)
       (max 0 (roundDiv (e.cpp.baseRate * (x.I1 + x.adjPI1 - e.cpp.exemption)) 10000)))
 
-/-- Annual EI premium on `I1`, for the credit, or the year-to-date premiums
-if they are more. -/
+/-- Annual EI premium on `I1`, for the credit. PDOC takes the year-to-date
+premiums if they are more. -/
 def eiBase (e : Edition) (x : Input) : Int :=
-  min e.ei.maxPremium (max x.D1 (roundDiv (e.ei.rate * (x.I1 + x.adjIE1)) 10000))
+  min e.ei.maxPremium (max (if e.quirks.commissionCredit then x.D1 else 0) (roundDiv (e.ei.rate * (x.I1 + x.adjIE1)) 10000))
 
 /-- `T1`: annual federal tax. -/
 def T1 (e : Edition) (x : Input) : Int :=
@@ -152,14 +163,15 @@ theorem C_cap (e : Edition) (x : Input) (h1 : x.D ≤ lessOther e (prorate e.cpp
   omega
 
 /-- A commission payment cannot push EI premiums past the annual maximum. -/
-theorem EI_cap (e : Edition) (x : Input) (h1 : x.D1 ≤ e.ei.maxPremium) :
+theorem EI_cap (e : Edition) (x : Input) (hm : x.moved = false) (h1 : x.D1 ≤ e.ei.maxPremium) :
     0 ≤ EI e x ∧ x.D1 + EI e x ≤ e.ei.maxPremium := by
-  unfold EI
+  simp only [EI, hm, Bool.false_and, Bool.false_eq_true, ite_false]
   omega
 
 /-- The exemption for a payment is never less than the weekly exemption. -/
-theorem exemption_min (e : Edition) (x : Input) : e.cpp.exemption / 52 ≤ exemption e x := by
+theorem exemption_min (e : Edition) (x : Input) (h : x.P = none) : e.cpp.exemption / 52 ≤ exemption e x := by
   unfold exemption
-  split <;> omega
+  rw [h]
+  cases x.N <;> simp only <;> omega
 
 end TaxLean.Commission

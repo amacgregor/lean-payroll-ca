@@ -16,8 +16,8 @@ namespace TaxLean
 
 def jan2027 : Edition where
   effective := { year := 2027, month := 1, day := 1 }
-  ceilingCredit := true
-  pdoc := { bonusCppFloor := .baseShare, bonusInCppCeiling := true, bonusEiPerPeriod := false, commissionCppFloor := true }
+  creditFloor := true
+  pdoc := { bonusCppFloor := .baseShare, ceilingCredit := true, bonusInCppCeiling := true, bonusEiPerPeriod := false, commissionCppFloor := true }
   fed := {
     brackets := {
       first := { threshold := 0, rate := 1400, k := 0 }
@@ -63,7 +63,8 @@ def jan2027 : Edition where
         { threshold := 11210500, rate := 2400, k := 840800 },
         { threshold := 13641000, rate := 2575, k := 1079500 }] }
     basicAmount := 1954900
-    workersMax := 149500 }
+    workersMax := 149500
+    workersByPeriod := true }
   ab := {
     brackets := {
       first := { threshold := 0, rate := 800, k := 0 }

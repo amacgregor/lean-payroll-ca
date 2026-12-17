@@ -49,7 +49,7 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2027 .ON 26 := by
   generalize hx : basic jan2027 .ON 26 i = x
   have hC : 0 ≤ C jan2027 x ∧ 20000 * C jan2027 x ≤ 2 * 575 * i + 10000 ∨ C jan2027 x ≤ 1 ∧ 13461 < i ∧ 0 ≤ C jan2027 x := by
     subst hx
-    simp only [C, basic, jan2027, cppRegular, centUp_eq, cppExemption, cppMaxTotal, lessOther, prorate, ↓reduceIte, roundDiv]
+    simp only [C, basic, jan2027, cppRegular, Bool.false_eq_true, exemptionFor, cppExemption, cppMaxTotal, lessOther, prorate, ↓reduceIte, roundDiv]
     omega
   have hC2 : 0 ≤ C2 jan2027 x ∧ 20000 * C2 jan2027 x ≤ 800 * i + 10000 ∧ (i ≤ 1000000 → C2 jan2027 x = 0) := by
     subst hx
@@ -57,7 +57,7 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2027 .ON 26 := by
     omega
   have hEI : 0 ≤ EI jan2027 x ∧ EI jan2027 x ≤ i ∧ 20000 * EI jan2027 x ≤ 2 * 164 * i + 20000 := by
     subst hx
-    simp only [EI, basic, jan2027, centUp_eq, roundDiv]
+    simp only [EI, eiMoved, eiRegular, basic, jan2027, Bool.false_and, Bool.false_eq_true, ↓reduceIte, roundDiv]
     omega
   have hF5 : 0 ≤ F5 jan2027 x := by
     have h : F5 jan2027 x = roundDiv (100 * C jan2027 x) 575 + C2 jan2027 x := rfl
@@ -68,19 +68,18 @@ theorem netPay_nonneg_biweekly_on : NetPayNonneg jan2027 .ON 26 := by
     omega
   have hK2 : 0 ≤ K2 jan2027 x ∧ 0 ≤ K2P jan2027 x := by
     have hb : 0 ≤ cppCreditBase jan2027 x ∧ 0 ≤ eiCreditBase jan2027 x := by
-      have hr : 0 ≤ cppRunning jan2027 x ∧ 0 ≤ eiRunning jan2027 x := by
-        have hP : x.P = 26 ∧ x.D = 0 ∧ x.D1 = 0 ∧ x.PM = 12 := by subst hx; exact ⟨rfl, rfl, rfl, rfl⟩
-        have hb : cppMaxBase jan2027 x = 347700 := by subst hx; rfl
-        have hm : jan2027.ei.maxPremium = 116112 := rfl
-        have hr : jan2027.cpp.rate = 575 ∧ jan2027.cpp.baseRate = 475 := ⟨rfl, rfl⟩
-        simp only [cppRunning, eiRunning, EIuncapped, hP, hb, hm, hr, roundDiv]
-        omega
-      have hb : ∀ r, cppCeilingBase jan2027 x 0 r = 347700 := by subst hx; intro r; rfl
+      have h1 : cppCreditBase jan2027 x = cppBaseText jan2027 x (C jan2027 x) (roundDiv (475 * (26 * C jan2027 x)) 575) := by
+        subst hx; rfl
+      have h2 : eiCreditBase jan2027 x = eiBaseText jan2027 x (EI jan2027 x) (x.I + x.adjIE) (26 * EI jan2027 x) := by
+        subst hx; rfl
+      have hd : x.D = 0 ∧ x.DT = 0 ∧ x.D1 = 0 := by subst hx; exact ⟨rfl, rfl, rfl⟩
+      have hb : cppMaxBase jan2027 x = 347700 := by subst hx; rfl
       have hm : jan2027.ei.maxPremium = 116112 := rfl
-      have hd : x.D1 = 0 := by subst hx; rfl
-      have hcc : jan2027.ceilingCredit = true := rfl
-      simp only [cppCreditBase, eiCreditBase, hcc, hb, hm, hd]
-      constructor <;> tax_arith
+      have hf : jan2027.creditFloor = true := rfl
+      have hr : jan2027.cpp.rate = 575 ∧ jan2027.cpp.baseRate = 475 := ⟨rfl, rfl⟩
+      rw [h1, h2]
+      simp only [cppBaseText, eiBaseText, hb, hm, hf, hd, hr, roundDiv]
+      constructor <;> split <;> omega
     have hl : fedLow jan2027 = 1400 ∧ provLow jan2027 x = 505 := by subst hx; exact ⟨rfl, rfl⟩
     simp only [K2, K2P, hl, roundDiv]
     omega
@@ -149,7 +148,7 @@ theorem netPay_nonneg_biweekly_bc : NetPayNonneg jan2027 .BC 26 := by
   generalize hx : basic jan2027 .BC 26 i = x
   have hC : 0 ≤ C jan2027 x ∧ 20000 * C jan2027 x ≤ 2 * 575 * i + 10000 ∨ C jan2027 x ≤ 1 ∧ 13461 < i ∧ 0 ≤ C jan2027 x := by
     subst hx
-    simp only [C, basic, jan2027, cppRegular, centUp_eq, cppExemption, cppMaxTotal, lessOther, prorate, ↓reduceIte, roundDiv]
+    simp only [C, basic, jan2027, cppRegular, Bool.false_eq_true, exemptionFor, cppExemption, cppMaxTotal, lessOther, prorate, ↓reduceIte, roundDiv]
     omega
   have hC2 : 0 ≤ C2 jan2027 x ∧ 20000 * C2 jan2027 x ≤ 800 * i + 10000 ∧ (i ≤ 1000000 → C2 jan2027 x = 0) := by
     subst hx
@@ -157,7 +156,7 @@ theorem netPay_nonneg_biweekly_bc : NetPayNonneg jan2027 .BC 26 := by
     omega
   have hEI : 0 ≤ EI jan2027 x ∧ EI jan2027 x ≤ i ∧ 20000 * EI jan2027 x ≤ 2 * 164 * i + 20000 := by
     subst hx
-    simp only [EI, basic, jan2027, centUp_eq, roundDiv]
+    simp only [EI, eiMoved, eiRegular, basic, jan2027, Bool.false_and, Bool.false_eq_true, ↓reduceIte, roundDiv]
     omega
   have hF5 : 0 ≤ F5 jan2027 x := by
     have h : F5 jan2027 x = roundDiv (100 * C jan2027 x) 575 + C2 jan2027 x := rfl
@@ -168,19 +167,18 @@ theorem netPay_nonneg_biweekly_bc : NetPayNonneg jan2027 .BC 26 := by
     omega
   have hK2 : 0 ≤ K2 jan2027 x ∧ 0 ≤ K2P jan2027 x := by
     have hb : 0 ≤ cppCreditBase jan2027 x ∧ 0 ≤ eiCreditBase jan2027 x := by
-      have hr : 0 ≤ cppRunning jan2027 x ∧ 0 ≤ eiRunning jan2027 x := by
-        have hP : x.P = 26 ∧ x.D = 0 ∧ x.D1 = 0 ∧ x.PM = 12 := by subst hx; exact ⟨rfl, rfl, rfl, rfl⟩
-        have hb : cppMaxBase jan2027 x = 347700 := by subst hx; rfl
-        have hm : jan2027.ei.maxPremium = 116112 := rfl
-        have hr : jan2027.cpp.rate = 575 ∧ jan2027.cpp.baseRate = 475 := ⟨rfl, rfl⟩
-        simp only [cppRunning, eiRunning, EIuncapped, hP, hb, hm, hr, roundDiv]
-        omega
-      have hb : ∀ r, cppCeilingBase jan2027 x 0 r = 347700 := by subst hx; intro r; rfl
+      have h1 : cppCreditBase jan2027 x = cppBaseText jan2027 x (C jan2027 x) (roundDiv (475 * (26 * C jan2027 x)) 575) := by
+        subst hx; rfl
+      have h2 : eiCreditBase jan2027 x = eiBaseText jan2027 x (EI jan2027 x) (x.I + x.adjIE) (26 * EI jan2027 x) := by
+        subst hx; rfl
+      have hd : x.D = 0 ∧ x.DT = 0 ∧ x.D1 = 0 := by subst hx; exact ⟨rfl, rfl, rfl⟩
+      have hb : cppMaxBase jan2027 x = 347700 := by subst hx; rfl
       have hm : jan2027.ei.maxPremium = 116112 := rfl
-      have hd : x.D1 = 0 := by subst hx; rfl
-      have hcc : jan2027.ceilingCredit = true := rfl
-      simp only [cppCreditBase, eiCreditBase, hcc, hb, hm, hd]
-      constructor <;> tax_arith
+      have hf : jan2027.creditFloor = true := rfl
+      have hr : jan2027.cpp.rate = 575 ∧ jan2027.cpp.baseRate = 475 := ⟨rfl, rfl⟩
+      rw [h1, h2]
+      simp only [cppBaseText, eiBaseText, hb, hm, hf, hd, hr, roundDiv]
+      constructor <;> split <;> omega
     have hl : fedLow jan2027 = 1400 ∧ provLow jan2027 x = 560 := by subst hx; exact ⟨rfl, rfl⟩
     simp only [K2, K2P, hl, roundDiv]
     omega

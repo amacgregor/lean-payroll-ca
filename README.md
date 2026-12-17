@@ -2,7 +2,8 @@
 
 Canadian payroll deductions, written as formal rules in [Lean 4](https://lean-lang.org/)
 and checked two ways: properties are proved, and results are compared to the cent
-with the government's own calculators.
+with the government's own calculators. The rules follow the published formulas. Where
+a calculator does something else, that is [listed](docs/disagreements.md).
 
 Give it a pay, a province and a date. It returns income tax, CPP or QPP, EI and
 QPIP, with every step of the calculation.
@@ -38,6 +39,10 @@ Ontario. The answer has these amounts and more than 20 others:
 | `netPay` | 227199 | Take-home pay |
 | `employerEI` | 6888 | The employer's EI |
 
+One request covers any kind of pay: add `"B":100000` for a $1,000 bonus, or
+`"province":"QC"` for Quebec income tax, QPP and QPIP in the same fields. Add
+`"rules":"pdoc"` to get what CRA's calculator gives instead of the published formulas.
+
 Field names are the symbols that CRA uses in its formulas. Every input is
 described at the top of [`Oracle.lean`](Oracle.lean).
 
@@ -68,22 +73,27 @@ as Ontario's Employer Health Tax, or which benefits are taxable.
 
 **Compared with the official calculators:**
 
-| Calculator | Results that match to the cent | Results that do not |
-|---|---:|---:|
-| CRA's PDOC | 3,853 | 21 |
-| Revenu Québec's WebRAS | 89 cases | 0 |
+| Calculator | Recorded results | Published rules match | Match with the calculator's departures |
+|---|---:|---:|---:|
+| CRA's PDOC | 3,868 | 2,839 | 3,868 |
+| Revenu Québec's WebRAS | 89 | 47 | 89 |
 
-Of the 21, 14 differ by a cent or two. In the other 7, PDOC appears to leave an
-amount out of its own calculation.
+Most of these cases were chosen to find disagreements. Every mismatch is explained by one or more of
+20 named departures, such as PDOC taking no CPP from a bonus when the regular pay is
+under the exemption. [Where the calculators disagree](docs/disagreements.md) describes each one, and
+[Calculator errors to report](docs/calculator-errors.md) has those that look like mistakes.
+
+Another 23 PDOC results match neither: 15 differ by a cent or two, and in 8 PDOC appears
+to leave an amount out of its own calculation.
 
 **What this does not mean:** the proofs do not show that the rules are the law. They
-show that the rules have the properties above. Rounding was worked out from the
-calculators' results, so a case unlike those tested could still be off by a
-cent. Some rules, such as CRA's method for pay that varies, are in no calculator
+show that the rules have the properties above. The formulas leave some rounding open, and
+that was settled with the calculators' results, so a case unlike those tested could still
+be off by a cent. Some rules, such as CRA's method for pay that varies, are in no calculator
 and follow the published text only.
 
-[Known differences and limits](docs/known-differences.md) has every case where
-the rules, the published formulas and the calculators disagree.
+[Limits](docs/known-differences.md) has what is not covered and what no calculator can
+check.
 
 This is not an official product of CRA or Revenu Québec, and it is not tax advice.
 

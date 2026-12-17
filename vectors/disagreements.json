@@ -1,0 +1,423 @@
+{
+  "creditByEarnings": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 317,
+    "largest": 2077,
+    "amount": "fedTax",
+    "published": 13338,
+    "returned": 11261,
+    "example": {
+      "edition": "2024-01",
+      "province": "BC",
+      "P": 12,
+      "I": 253849,
+      "PIYTD": 6403092,
+      "D": 360159,
+      "D1": 104912,
+      "IEYTD": 6320000,
+      "TC": 1570500,
+      "TCP": 1258000
+    }
+  },
+  "retroSpread": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 290,
+    "largest": 407321,
+    "amount": "fedBonus",
+    "published": 566909,
+    "returned": 742777,
+    "example": {
+      "edition": "2027-01",
+      "province": "YT",
+      "P": 24,
+      "I": 295149,
+      "TC": 1687900,
+      "TCP": 1687900,
+      "RETRO": 2812419,
+      "RETRON": 3
+    }
+  },
+  "bonusRoundedApart": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 286,
+    "largest": 2498,
+    "amount": "employerEI",
+    "published": 6059,
+    "returned": 6061,
+    "example": {
+      "edition": "2024-01",
+      "province": "ON",
+      "P": 26,
+      "I": 177382,
+      "TC": 1570500,
+      "TCP": 1239900,
+      "B": 83357,
+      "HD": 56697,
+      "DEPENDANTS": 1
+    }
+  },
+  "bonusStepCredit": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 279,
+    "largest": 34391,
+    "amount": "fedBonus",
+    "published": 54636,
+    "returned": 88736,
+    "example": {
+      "edition": "2025-01",
+      "province": "AB",
+      "P": 24,
+      "I": 43526,
+      "PIYTD": 5803940,
+      "D": 324509,
+      "TC": 1612900,
+      "TCP": 2232300,
+      "B": 1492627
+    }
+  },
+  "moveEi": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 171,
+    "largest": 28843,
+    "amount": "employerEI",
+    "published": 0,
+    "returned": 25949,
+    "example": {
+      "edition": "2027-01",
+      "province": "ON",
+      "P": 26,
+      "I": 330208,
+      "PIYTD": 7170000,
+      "D": 22310,
+      "DT": 413715,
+      "D1": 80000,
+      "IEYTD": 7080000,
+      "TC": 1687900,
+      "TCP": 1326100,
+      "B": 800000
+    }
+  },
+  "moveCredit": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 148,
+    "largest": 869,
+    "amount": "fedBonus",
+    "published": 41518,
+    "returned": 41454,
+    "example": {
+      "edition": "2027-01",
+      "province": "QC",
+      "P": 26,
+      "I": 350934,
+      "PIYTD": 7400547,
+      "DT": 404255,
+      "D1": 91332,
+      "IEYTD": 7080000,
+      "TC": 1687900,
+      "RETRO": 250000,
+      "RETRON": 5
+    }
+  },
+  "noBonusCppUnderExemption": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 67,
+    "largest": 318574,
+    "amount": "C",
+    "published": 57500,
+    "returned": 0,
+    "example": {
+      "edition": "2027-01",
+      "province": "ON",
+      "P": 52,
+      "I": 6730,
+      "TC": 1687900,
+      "TCP": 1326100,
+      "B": 1000000
+    }
+  },
+  "commissionCredit": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 51,
+    "largest": 20174,
+    "amount": "fedTax",
+    "published": 180442,
+    "returned": 160268,
+    "example": {
+      "edition": "2027-01",
+      "province": "YT",
+      "PIYTD": 8510145,
+      "D": 420900,
+      "D2": 33606,
+      "D1": 116112,
+      "IEYTD": 7080000,
+      "TC": 1687900,
+      "TCP": 1687900,
+      "I1": 4281975,
+      "E": 293830,
+      "G": 2983294,
+      "N": 14
+    }
+  },
+  "oneCent": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 47,
+    "largest": 57501,
+    "amount": "C",
+    "published": 0,
+    "returned": 1,
+    "example": {
+      "edition": "2024-01",
+      "province": "ON",
+      "P": 52,
+      "I": 6731,
+      "TC": 1570500,
+      "TCP": 1239900
+    }
+  },
+  "wholePay": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 36,
+    "largest": 8976,
+    "amount": "employerC2",
+    "published": 10429,
+    "returned": 18800,
+    "example": {
+      "edition": "2024-01",
+      "province": "QC",
+      "P": 26,
+      "I": 260732,
+      "PIYTD": 7197423,
+      "D": 359871,
+      "D1": 73404,
+      "IEYTD": 5872379,
+      "TC": 1570500,
+      "IE": 508967,
+      "GROSS": 508967
+    }
+  },
+  "webrasRounding": {
+    "calculators": [
+      "webras"
+    ],
+    "cases": 23,
+    "largest": 1,
+    "amount": "provTax",
+    "published": 9726,
+    "returned": 9725,
+    "example": {
+      "edition": "2026-01",
+      "province": "QC",
+      "P": 52,
+      "I": 109356
+    }
+  },
+  "retroYukon": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 18,
+    "largest": 8150,
+    "amount": "provBonus",
+    "published": 7486,
+    "returned": 8586,
+    "example": {
+      "edition": "2027-01",
+      "province": "YT",
+      "P": 52,
+      "I": 84984,
+      "F": 10653,
+      "U1": 2239,
+      "TC": 1687900,
+      "TCP": 1687900,
+      "RETRO": 126268,
+      "RETRON": 14
+    }
+  },
+  "qppToZero": {
+    "calculators": [
+      "pdoc",
+      "webras"
+    ],
+    "cases": 12,
+    "largest": 63001,
+    "amount": "C",
+    "published": 1,
+    "returned": 0,
+    "example": {
+      "edition": "2024-01",
+      "province": "QC",
+      "P": 52,
+      "I": 6735,
+      "TC": 1570500
+    }
+  },
+  "bcReductionBeforeHD": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 11,
+    "largest": 6962,
+    "amount": "provBonus",
+    "published": 1753,
+    "returned": 8715,
+    "example": {
+      "edition": "2027-01",
+      "province": "BC",
+      "P": 26,
+      "I": 120000,
+      "TC": 1687900,
+      "TCP": 1321600,
+      "B": 100000,
+      "HD": 500000
+    }
+  },
+  "hsfRounding": {
+    "calculators": [
+      "webras"
+    ],
+    "cases": 8,
+    "largest": 30,
+    "amount": "HSF",
+    "published": 7050,
+    "returned": 7020,
+    "example": {
+      "edition": "2027-01",
+      "province": "QC",
+      "P": 26,
+      "I": 300000,
+      "HSFPAYROLL": 281083898,
+      "HSFSECTOR": "general"
+    }
+  },
+  "peiThreshold": {
+    "calculators": [
+      "pdoc"
+    ],
+    "cases": 7,
+    "largest": 47,
+    "amount": "provTax",
+    "published": 94303,
+    "returned": 94318,
+    "example": {
+      "edition": "2026-01",
+      "province": "PE",
+      "P": 26,
+      "I": 671537,
+      "TC": 1645200,
+      "TCP": 1500000
+    }
+  },
+  "fullWorkers": {
+    "calculators": [
+      "webras"
+    ],
+    "cases": 5,
+    "largest": 13657,
+    "amount": "provTax",
+    "published": 16777,
+    "returned": 3120,
+    "example": {
+      "edition": "2027-01",
+      "province": "QC",
+      "P": 52,
+      "I": 148652,
+      "QE": 1954900,
+      "D": 259200,
+      "QPIPYTD": 18443,
+      "PIYTD": 4289231,
+      "option2": true,
+      "n": 27,
+      "IYTD": 4289231,
+      "CSAYTD": 41143,
+      "QM": 515991
+    }
+  },
+  "noFlatLump": {
+    "calculators": [
+      "webras"
+    ],
+    "cases": 3,
+    "largest": 21000,
+    "amount": "provBonus",
+    "published": 21000,
+    "returned": 0,
+    "example": {
+      "edition": "2027-01",
+      "province": "QC",
+      "P": 26,
+      "I": 60000,
+      "B": 300000,
+      "QE": 1954900,
+      "D": 35184,
+      "QPIPYTD": 3096,
+      "PIYTD": 720000,
+      "PR": 14,
+      "G1": 720000,
+      "H1": 43200,
+      "CSA1": 5585
+    }
+  },
+  "employerQpip": {
+    "calculators": [
+      "webras"
+    ],
+    "cases": 3,
+    "largest": 1,
+    "amount": "employerQPIP",
+    "published": 1867,
+    "returned": 1868,
+    "example": {
+      "edition": "2027-01",
+      "province": "QC",
+      "P": 26,
+      "I": 310117,
+      "HSFPAYROLL": 50000000,
+      "HSFSECTOR": "general"
+    }
+  },
+  "commissionCsa": {
+    "calculators": [
+      "webras"
+    ],
+    "cases": 2,
+    "largest": 110,
+    "amount": "provTax",
+    "published": 49372,
+    "returned": 44633,
+    "example": {
+      "edition": "2027-01",
+      "province": "QC",
+      "P": 26,
+      "n": 5,
+      "COM": 234567,
+      "COMPCT": 6667,
+      "CSAYTD": 11111,
+      "PIYTD": 1200000,
+      "D": 70000,
+      "option2": true,
+      "I": 234567,
+      "IYTD": 900000,
+      "QM": 40000
+    }
+  }
+}

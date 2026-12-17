@@ -14,22 +14,23 @@ Deductions and Contributions". Names follow the guide: `I`, `Y`, `A`, `H`,
   varies, such as commission.
 * `qpip`: section 4.1, the employee premium.
 
+* `taxOnPay`, `taxOnLump`, `taxVaries`: what to withhold. By the guide, unless a
+  switch in `Quirks` asks for what Revenu Québec's calculator, WebRAS, does.
 * `Webras.regular`, `Webras.lumpSum`, `Webras.cumulative`: the same as
-  `regular`, `lumpSum1` and `cumulative`, as Revenu Québec's calculator, WebRAS,
-  calculates them.
+  `regular`, `lumpSum1` and `cumulative`, with WebRAS's rounding.
+
+The guide has two methods for a lump sum and says that method 1 "is more
+precise", so `taxOnLump` is method 1.
 
 The guide states the rounding for QPIP. For income tax it gives worked
 examples, which round each product and quotient to the cent;
 `Editions/QuebecTax.lean` replays them. WebRAS rounds only the additional
 QPP contributions, and then the tax, so it can differ from the guide by a
-cent. `Editions/QuebecWebras.lean` replays 56 WebRAS results.
+cent. `Editions/QuebecWebras.lean` replays the recorded WebRAS results.
 
-The 2024 guide prints two things in section 2.2 that the 2025 guide changed
-"to be more precise": the maximum deduction for workers without `÷ S1`, and
-`I4` less `CSB`. The rules here use the 2025 text for every year.
-
-Not covered: the health services fund, employer amounts, and employees
-transferred between Quebec and another province.
+In section 2.2 the 2024 guide has the maximum deduction for workers without
+`÷ S1`. The 2025 guide added it "to be more precise": `workersByPeriod`. It also
+took `CSB` off `I4` in method 2; `cumulative2` has the 2025 text for every year.
 -/
 
 namespace TaxLean.QuebecTax
@@ -58,9 +59,7 @@ def annualTax (e : Edition) (c : Claims) (i fund : Int) : Int :=
   max 0 (e.quebec.brackets.rateTax i - c.K1 - roundDiv (14 * c.E) 100 - roundDiv (15 * fund) 100)
 
 /-- QPP to withhold for the period, on regular pay and any lump sum: one
-exemption and one rounding on the total, as WebRAS does. PDOC works on the
-two parts separately (`Bonus.C`), and gives zero if the regular pay is under
-the exemption. -/
+exemption and one rounding on the total, as the guide and WebRAS do. -/
 def qpp (e : Edition) (y : Bonus.Input) : Int :=
   Deduction.C e.forQuebec { y.pay with I := y.pay.I + y.B }
 
@@ -145,7 +144,7 @@ def lump1Income (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int
 /-- Method 1: the annual tax with the lump sum less the tax without it. If
 annual pay and lump sums do not pass the basic personal amount, 7%. -/
 def lumpSum1 (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
-  if g.G1 + g.PR * y.pay.I + y.B1 + y.B ≤ e.quebec.basicAmount then flat y
+  if e.quirks.noFlatLump = false ∧ g.G1 + g.PR * y.pay.I + y.B1 + y.B ≤ e.quebec.basicAmount then flat y
   else
     let before := lump1Income e c y g + (y.B1 - y.F4) - y.F5BYTD
     max 0 (annualTax e c (before + (y.B - y.F3) - CSB e y) (y.pay.P * c.Q)
@@ -180,7 +179,8 @@ and the health services fund are on the whole commission. The guide does not
 say how to round; this is to the cent, and WebRAS's results agree. -/
 def commissionPay (commission percentage : Int) : Int := roundDiv (commission * percentage) 10000
 
-/-- `CSA` for a period with such a commission, as WebRAS works it out. Its help
+/-- `CSA` for a period with such a commission, as WebRAS works it out
+(`Quirks.commissionCsa`). Its help
 has two runs, one for contributions on the whole commission and one for tax,
 and in the second the commission with the percentage is all the pay there is. So
 the additional QPP taken off income is on that smaller pay, and is less than
@@ -193,9 +193,14 @@ def commissionCSA (e : Edition) (x : Deduction.Input) (other commission percenta
 def commissionCSAGuide (e : Edition) (x : Deduction.Input) (other commission : Int) : Int :=
   CS e x (other + commission)
 
+/-- Whether the deduction for workers is limited to the year's share so far. The
+2024 guide has no such limit, and WebRAS never applies it. -/
+def workersShared (e : Edition) : Bool := e.quebec.workersByPeriod && !e.quirks.fullWorkers
+
 /-- `H` on a cumulative average, for total pay `pay`. -/
 def cumulativeH (e : Edition) (u : Cumulative) (pay : Int) : Int :=
-  min (roundDiv (6 * pay) 100) (roundDiv (e.quebec.workersMax * u.n) u.P)
+  min (roundDiv (6 * pay) 100)
+    (if workersShared e then roundDiv (e.quebec.workersMax * u.n) u.P else e.quebec.workersMax)
 
 /-- `I` on a cumulative average. -/
 def cumulativeIncome (e : Edition) (c : Claims) (u : Cumulative) : Int :=
@@ -230,16 +235,17 @@ def cumulative2 (e : Edition) (c : Claims) (u : Cumulative) (b csb m1 : Int) : I
 WebRAS keeps fractions of a cent in the deduction for workers, the annual
 income and the annual tax. It rounds `CS`, `CSA` and `CSB` to the cent, and
 the tax with `roundTwice`. On a lump sum it uses method 1, and it does not use
-the flat 7% on small totals. The tax on a lump sum is never below zero. It calculates the accrued `CSA1` and `CSB1` from
+the flat 7% on small totals (`Quirks.noFlatLump`). The tax on a lump sum is never below zero. It calculates the accrued `CSA1` and `CSB1` from
 the QPP totals for the year, not by adding the rounded amounts of each pay.
 
-For pay that varies it differs from the guide by more than rounding. The
+For pay that varies it differs from the guide by more than rounding
+(`Quirks.fullWorkers`). The
 guide, from 2025, limits the deduction for workers to the maximum `÷ S1`, the
 year's share so far. WebRAS allows the full annual maximum from the first pay,
 as the 2024 guide reads, so it withholds less early in the year. The two agree
 in the last period.
 
-This was inferred from 58 results for 2026 and 2027. -/
+This was inferred from results for 2026 and 2027. -/
 
 namespace Webras
 
@@ -272,18 +278,35 @@ def lumpIncome (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int 
 
 /-- Quebec tax on the lump sum, by method 1. -/
 def lumpSum (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
+  if e.quirks.noFlatLump = false ∧ g.G1 + g.PR * y.pay.I + y.B1 + y.B ≤ e.quebec.basicAmount then flat y else
   let before := lumpIncome e c y g + 100 * ((y.B1 - y.F4) - y.F5BYTD)
   let fund := y.pay.P * c.Q
   max 0 (roundTwice (annualTax e c (before + 100 * ((y.B - y.F3) - CSB e y)) fund
     - annualTax e c before fund) 1000000)
 
-/-- Section 2.2, method 1, with WebRAS's limit on the deduction for workers. -/
+/-- Section 2.2, method 1. -/
 def cumulative (e : Edition) (c : Claims) (u : Cumulative) : Int :=
-  let i := u.P * (100 * (u.G - u.F - u.CSA) - min (6 * (u.G + u.B)) (100 * e.quebec.workersMax))
+  let h := min (6 * u.P * (u.G + u.B)) (100 * e.quebec.workersMax * (if workersShared e then u.n else u.P))
+  let i := 100 * u.P * (u.G - u.F - u.CSA) - h
     + 100 * u.n * (u.B - u.CSB - c.J)
   max 0 (roundTwice (annualScaled e c (100 * u.n) i (100 * u.P * c.Q)) (1000000 * u.P) - u.M + c.L)
 
 end Webras
+
+/-! ## What to withhold -/
+
+/-- Quebec tax on the pay, without any lump sum paid with it. -/
+def taxOnPay (e : Edition) (c : Claims) (y : Bonus.Input) : Int :=
+  if e.quirks.webrasRounding then Webras.regular e c y
+  else max 0 (roundDiv (annualTax e c (taxable e c y.pay (CSA e y)) (y.pay.P * c.Q)) y.pay.P + c.L)
+
+/-- Quebec tax on the lump sum. -/
+def taxOnLump (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) : Int :=
+  if e.quirks.webrasRounding then Webras.lumpSum e c y g else lumpSum1 e c y g
+
+/-- Quebec tax on pay that varies, with any lump sum in it. -/
+def taxVaries (e : Edition) (c : Claims) (u : Cumulative) : Int :=
+  if e.quirks.webrasRounding then Webras.cumulative e c u else cumulative e c u
 
 /-! ## QPIP -/
 
@@ -344,7 +367,7 @@ theorem qpp_cap (e : Edition) (y : Bonus.Input)
 theorem lumpSum_nonneg (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) (h : 0 ≤ y.B) :
     0 ≤ Webras.lumpSum e c y g ∧ 0 ≤ lumpSum1 e c y g ∧ 0 ≤ lumpSum2 e c y := by
   refine ⟨?_, ?_, ?_⟩
-  · unfold Webras.lumpSum; simp only; omega
+  · unfold Webras.lumpSum flat roundDiv; simp only; split <;> omega
   · unfold lumpSum1 flat roundDiv; simp only; split <;> omega
   · unfold lumpSum2 flat; split
     · unfold roundDiv; omega
@@ -378,6 +401,21 @@ theorem webras_cumulative_nonneg (e : Edition) (c : Claims) (u : Cumulative) :
   unfold Webras.cumulative
   simp only
   omega
+
+/-- What is withheld is never negative, by the guide or as WebRAS does it. -/
+theorem withheld_nonneg (e : Edition) (c : Claims) (y : Bonus.Input) (g : Accrued) (u : Cumulative) (h : 0 ≤ y.B) :
+    0 ≤ taxOnPay e c y ∧ 0 ≤ taxOnLump e c y g ∧ 0 ≤ taxVaries e c u := by
+  have hl := lumpSum_nonneg e c y g h
+  refine ⟨?_, ?_, ?_⟩
+  · unfold taxOnPay; split
+    · exact webras_regular_nonneg e c y
+    · omega
+  · unfold taxOnLump; split
+    · exact hl.1
+    · exact hl.2.1
+  · unfold taxVaries; split
+    · exact webras_cumulative_nonneg e c u
+    · exact cumulative_nonneg e c u
 
 /-- With no lump sums, methods 1 and 2 for pay that varies agree. -/
 theorem cumulative_methods_agree (e : Edition) (c : Claims) (u : Cumulative) :

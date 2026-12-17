@@ -69,8 +69,8 @@ macro "unfold_edition " e:ident : tactic =>
       FederalParams.BPAF, ClaimBounds, ClaimAntitone, ProvinceParams.claimAmount, slideAmount,
       MaximumsConsistent, CMono, EIMono, C2ZeroBelowYmpe, NetPayNonneg,
       basic, netPay, fedTax, provTax, T1, T3, T2, T4, V1, V2, S, K1, K2, K4, K1P, K2P, K4P, K5P,
-      fedLow, provLow, Extras.LCF, Extras.LCP, Extras.deductions, ProvRule.withDependants, Deduction.prov, cppCreditBase, eiCreditBase, cppRunning, eiRunning, EIuncapped, A, taxablePeriod, F5,
-      C, C2, W, EI, cppExemption, cppMaxTotal, lessOther, cppMaxBase, baseAfterMove, cppCeilingBase, cppMax2, cppYmpe, prorate,
+      fedLow, provLow, Extras.LCF, Extras.LCP, Extras.deductions, ProvRule.withDependants, Deduction.prov, cppCreditBase, eiCreditBase, cppBaseText, eiBaseText, eiReached, eiMoved, EIMoved, eiRegular, cppRunning, eiRunning, EIuncapped, A, taxablePeriod, F5,
+      C, C2, W, EI, exemptionFor, cppExemption, cppMaxTotal, lessOther, cppMaxBase, baseAfterMove, cppCeilingBase, cppMax2, cppYmpe, prorate,
       ProvRule.V1, ProvRule.V2, ProvRule.S, ProvRule.K4P, ProvRule.K5P, ProvRule.healthPremium,
       over, lesser, cppRegular, ↓reduceIte, roundDiv])
 
@@ -78,6 +78,8 @@ macro "unfold_edition " e:ident : tactic =>
 macro "edition_arith " e:ident : tactic =>
   `(tactic| first
       | decide
+      | exact cMono_of _ (by decide)
+      | exact eiMono_of _ (by decide)
       | (unfold_edition $e; (try simp only [centUp_eq, roundDiv]); intros; tax_arith)
       | (intro p; cases p <;> first | decide | (unfold_edition $e; (try simp only [centUp_eq, roundDiv]); intros; tax_arith)))
 

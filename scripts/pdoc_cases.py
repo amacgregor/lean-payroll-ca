@@ -26,6 +26,14 @@ def commission_year(v):
     i1 = v["I1"] - on_reserve
     return {"I1": i1, **({"PI1": v["I1"], "IE1": v["I1"]} if on_reserve else {})}
 
+def commission_inputs(v):
+    """The oracle's inputs for the year. Income on a reserve is insurable, and
+    pensionable only if the employer chose so."""
+    on_reserve = v.get("RESA") or 0
+    if not on_reserve:
+        return {"I1": v["I1"]}
+    return {"I1": v["I1"] - on_reserve, "IE1": v["I1"], "GROSS1": v["I1"], **({"PI1": v["I1"]} if v.get("RESP") else {})}
+
 def lean_pay(v, entered):
     """The extra fields of the Lean input."""
     if not any(v.get(k) for k in PARTS):
@@ -35,10 +43,10 @@ def lean_pay(v, entered):
     return p["I"], [f"{a} := {p[k] - p['I']}" for a, k in adj if p[k] != p["I"]]
 
 def lean_edition(v, name):
-    """The edition without the plans the employee is exempt from."""
+    """The edition as PDOC applies it, without the plans the employee is exempt from."""
     calls = {"CPPX": "noCpp", "EIX": "noEi", "QPIPX": "noQpip", "PENSION": "pension"}
     chain = "".join("." + calls[k] for k in EXEMPT if v.get(k))
-    return name + chain
+    return name + ".asPdoc" + chain
 
 def inputs(v, entered):
     """The oracle's inputs for the pay, with only those that are needed."""

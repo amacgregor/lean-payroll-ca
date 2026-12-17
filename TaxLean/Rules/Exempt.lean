@@ -30,7 +30,7 @@ def Edition.noCpp (e : Edition) : Edition :=
 
 /-- No EI. -/
 def Edition.noEi (e : Edition) : Edition :=
-  { e with ei := { e.ei with maxPremium := 0 }, quebec := { e.quebec with eiMaxPremium := 0 } }
+  { e with ei := { e.ei with maxPremium := 0, maxInsurable := 0 }, quebec := { e.quebec with eiMaxPremium := 0 } }
 
 /-- No QPIP, for the employee or the employer. -/
 def Edition.noQpip (e : Edition) : Edition :=
@@ -71,12 +71,28 @@ theorem no_qpp (e : Edition) (y : Bonus.Input) (hd : 0 ≤ y.pay.D) (h2 : 0 ≤ 
   have := no_cpp e.forQuebec { y with pay := { y.pay with I := y.pay.I + y.B } } hd h2 h2t ht
   exact ⟨this.1, this.2.1⟩
 
-/-- No EI is deducted. -/
-theorem no_ei (e : Edition) (y : Bonus.Input) (hd : 0 ≤ y.pay.D1) :
+/-- No EI is deducted, also after a move. `he` is true for every edition. -/
+theorem no_ei (e : Edition) (y : Bonus.Input) (hd : 0 ≤ y.pay.D1) (hi : 0 ≤ y.pay.IEYTD)
+    (he : 0 ≤ e.ei.rate) :
     Deduction.EI e.noEi y.pay = 0 ∧ Bonus.EI e.noEi y = 0 := by
   have hm : e.noEi.ei.maxPremium = 0 := rfl
+  have hr : ∀ a : Int, Deduction.EIMoved e.noEi a y.pay.IEYTD = 0 := by
+    intro a
+    have h1 : min a (max 0 (e.noEi.ei.maxInsurable - y.pay.IEYTD)) ≤ 0 := by
+      have : e.noEi.ei.maxInsurable = 0 := rfl
+      omega
+    unfold Deduction.EIMoved Deduction.eiRegular
+    by_cases hp : 0 ≤ e.ei.rate
+    · have h2 := Int.mul_le_mul_of_nonneg_left h1 hp
+      have hq : e.noEi.ei.rate = e.ei.rate := rfl
+      rw [← hq] at h2
+      split
+      · simp only [centUp_eq, roundDiv]; omega
+      · unfold roundDiv; omega
+    · exact absurd he hp
   unfold Deduction.EI Bonus.EI
-  omega
+  simp only [hr]
+  constructor <;> split <;> omega
 
 /-- No QPIP is deducted. -/
 theorem no_qpip (e : Edition) (s ytd : Int) (h : 0 ≤ ytd) : QuebecTax.qpip e.noQpip s ytd = 0 := by

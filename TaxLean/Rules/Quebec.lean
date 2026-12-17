@@ -19,6 +19,9 @@ premium that is deducted from pay is also Revenu Québec's; only its federal
 credit is here. The rounding matches results from CRA's calculator
 (`pdoc/*/quebec*.json`).
 
+Revenu Québec sets QPP, and its guide says that QPP above zero but under one cent
+is one cent, so QPP is never rounded to zero (`Quirks.qppToZero`).
+
 `Input.province` and `Input.TCP` have no effect in this file.
 -/
 
@@ -32,7 +35,7 @@ def Edition.forQuebec (e : Edition) : Edition :=
     cpp := { e.cpp with
       rate := e.quebec.qppRate, baseRate := e.quebec.qppBaseRate,
       maxTotal := e.quebec.qppMaxTotal, maxBase := e.quebec.qppMaxBase,
-      minCent := false }
+      minCent := !e.quirks.qppToZero }
     ei := { e.ei with rate := e.quebec.eiRate, maxPremium := e.quebec.eiMaxPremium }
     quebec := { e.quebec with qppRate := e.cpp.rate, qppBaseRate := e.cpp.baseRate } }
 
@@ -44,6 +47,12 @@ def qpipOn (e : Edition) (amount : Int) : Int :=
 
 /-- The annual QPIP premium that the credit is computed on. -/
 def qpipBase (e : Edition) (annual : Int) : Int := min e.quebec.qpipMaxPremium annual
+
+/-- The QPIP credit base for a pay. T4127: once premiums reach the annual maximum,
+the credit is on the maximum. `now` is the period's eligible pay with any bonus. -/
+def qpipCredit (e : Edition) (ytd now annual : Int) : Int :=
+  if e.quirks.creditByEarnings = false ∧ e.quebec.qpipMaxPremium ≤ ytd + qpipOn e now then e.quebec.qpipMaxPremium
+  else qpipBase e annual
 
 /-- `T3` for a Quebec employee, with `K2Q`. `ip` is the QPIP credit base; the
 other arguments are those of `Annual.fedTax`. -/
@@ -76,7 +85,7 @@ structure Output where
 /-- `T1` for a salaried pay period. -/
 def salaryT1 (e : Edition) (x : Deduction.Input) : Int :=
   T1 e x.TC (Deduction.A e.forQuebec x) (Deduction.cppCreditBase e.forQuebec x)
-    (Deduction.eiCreditBase e.forQuebec x) (qpipBase e (x.P * qpipOn e (x.I + x.adjIP))) (x.P * x.I) x.extras
+    (Deduction.eiCreditBase e.forQuebec x) (qpipCredit e x.QPIPYTD (x.I + x.adjIP) (x.P * qpipOn e (x.I + x.adjIP))) (x.P * x.I) x.extras
 
 /-- A salaried pay period. -/
 def deductions (e : Edition) (x : Deduction.Input) : Output :=
@@ -93,9 +102,7 @@ def commission (e : Edition) (x : Commission.Input) : Output :=
   { fed := roundDiv (commissionT1 e x * x.G) x.I1, cpp := Commission.C e.forQuebec x,
     cpp2 := Commission.C2 e.forQuebec x, ei := Commission.EI e.forQuebec x }
 
-/-- What PDOC reports for a Quebec pay with a bonus. `cpp` is what PDOC
-shows for QPP; it can be zero when Quebec's own rule is not. The amount to
-withhold is `QuebecTax.qpp`. -/
+/-- What PDOC reports for a Quebec pay with a bonus. `cpp` is QPP. -/
 structure BonusOutput where
   fed : Int
   fedB : Int
@@ -107,14 +114,16 @@ structure BonusOutput where
 /-- `T1` on the regular pay when a bonus is paid with it. -/
 def bonusRegT1 (e : Edition) (y : Bonus.Input) : Int :=
   T1 e y.pay.TC (Bonus.Areg e.forQuebec y) (Bonus.regCppBase e.forQuebec y)
-    (Bonus.regEiBase e.forQuebec y) (qpipBase e (y.pay.P * qpipOn e (y.pay.I + y.pay.adjIP))) (y.pay.P * y.pay.I) y.pay.extras
+    (Bonus.regEiBase e.forQuebec y) (qpipCredit e y.pay.QPIPYTD (y.pay.I + y.pay.adjIP + y.B)
+      (y.pay.P * qpipOn e (y.pay.I + y.pay.adjIP))) (y.pay.P * y.pay.I) y.pay.extras
 
 /-- `T1` without the bonus payable now (step 2). -/
 def bonusStep2 (e : Edition) (y : Bonus.Input) : Int :=
   T1 e y.pay.TC (Bonus.A2 e.forQuebec y)
     (Bonus.stepCppBase e.forQuebec y (Bonus.bonusCppBase e.forQuebec y.B1))
     (Bonus.stepEiBase e.forQuebec y (Bonus.eiOn e.forQuebec y.B1))
-    (qpipBase e (y.pay.P * qpipOn e (y.pay.I + y.pay.adjIP) + qpipOn e y.B1)) (y.pay.P * y.pay.I + y.B1) y.pay.extras
+    (qpipCredit e y.pay.QPIPYTD (y.pay.I + y.pay.adjIP + y.B)
+      (y.pay.P * qpipOn e (y.pay.I + y.pay.adjIP) + qpipOn e y.B1)) (y.pay.P * y.pay.I + y.B1) y.pay.extras
 
 /-- `T1` with the bonus payable now (step 1). -/
 def bonusStep1 (e : Edition) (y : Bonus.Input) : Int :=
@@ -122,7 +131,8 @@ def bonusStep1 (e : Edition) (y : Bonus.Input) : Int :=
     (Bonus.stepCppBase e.forQuebec y
       (Bonus.bonusCppBase e.forQuebec y.B1 + Bonus.bonusCppBase e.forQuebec y.B))
     (Bonus.stepEiBase e.forQuebec y (Bonus.eiOn e.forQuebec y.B1 + Bonus.eiOn e.forQuebec y.B))
-    (qpipBase e (y.pay.P * qpipOn e (y.pay.I + y.pay.adjIP) + qpipOn e y.B1 + qpipOn e y.B))
+    (qpipCredit e y.pay.QPIPYTD (y.pay.I + y.pay.adjIP + y.B)
+      (y.pay.P * qpipOn e (y.pay.I + y.pay.adjIP) + qpipOn e y.B1 + qpipOn e y.B))
     (y.pay.P * y.pay.I + y.B1 + y.B) y.pay.extras
 
 /-- A pay with a bonus. -/
@@ -144,11 +154,11 @@ theorem qppYear_bounded (e : Edition) (x : Deduction.Input) (pays : List Int) (d
 
 /-- Over any sequence of pay cheques, total EI deducted stays between zero
 and Quebec's annual maximum. -/
-theorem eiYear_bounded (e : Edition) (x : Deduction.Input) (pays : List Int) (d : Int)
+theorem eiYear_bounded (e : Edition) (x : Deduction.Input) (pays : List Int) (d : Int) (hm : x.moved = false)
     (h0 : 0 ≤ d) (h1 : d ≤ e.quebec.eiMaxPremium) :
     0 ≤ Deduction.eiYear e.forQuebec x d pays ∧
       Deduction.eiYear e.forQuebec x d pays ≤ e.quebec.eiMaxPremium :=
-  Deduction.eiYear_bounded e.forQuebec x pays d h0 h1
+  Deduction.eiYear_bounded e.forQuebec x pays d hm h0 h1
 
 /-- Annual federal tax is never negative. -/
 theorem T1_nonneg (e : Edition) (tc a cb eb ip inc : Int) : 0 ≤ T1 e tc a cb eb ip inc := by

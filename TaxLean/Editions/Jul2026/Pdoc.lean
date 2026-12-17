@@ -24,908 +24,915 @@ open TaxLean.Deduction
 
 /-! ## cent1.json -/
 
-example : deductions jul2026 { province := .ON, P := 52, I := 6731, TC := 1645200, TCP := 1298900 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 52, I := 6731, TC := 1645200, TCP := 1298900 } =
     { fed := 0, prov := 0, cpp := 1, cpp2 := 0, ei := 110 } := by decide
 
-example : deductions jul2026 { province := .ON, P := 52, I := 10, TC := 1645200, TCP := 1298900 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 52, I := 10, TC := 1645200, TCP := 1298900 } =
     { fed := 0, prov := 0, cpp := 0, cpp2 := 0, ei := 1 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 52, I := 6735, TC := 1645200, TCP := 0 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 52, I := 6735, TC := 1645200, TCP := 0 } =
     { fed := 0, cpp := 0, cpp2 := 0, ei := 88 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 52, I := 10, TC := 1645200, TCP := 0 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 52, I := 10, TC := 1645200, TCP := 0 } =
     { fed := 0, cpp := 0, cpp2 := 0, ei := 1 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 52, I := 5000, TC := 1645200, TCP := 1298900 }, B := 1733 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 52, I := 5000, TC := 1645200, TCP := 1298900 }, B := 1733 } =
     { fed := 0, prov := 0, fedB := 173, provB := 87, cpp := 0, cpp2 := 0, ei := 110 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 52, I := 10, TC := 1645200, TCP := 1298900 }, B := 10 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 52, I := 10, TC := 1645200, TCP := 1298900 }, B := 10 } =
     { fed := 0, prov := 0, fedB := 1, provB := 1, cpp := 0, cpp2 := 0, ei := 1 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 52, I := 6731, TC := 1645200, TCP := 1298900 }, B := 1 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 52, I := 6731, TC := 1645200, TCP := 1298900 }, B := 1 } =
     { fed := 0, prov := 0, fedB := 0, provB := 0, cpp := 1, cpp2 := 0, ei := 110 } := by decide
 
-example : Commission.deductions jul2026 { province := .ON, TC := 1645200, TCP := 1298900, I1 := 350001, E := 100, G := 350001 } =
+example : Commission.deductions jul2026.asPdoc { province := .ON, TC := 1645200, TCP := 1298900, I1 := 350001, E := 100, G := 350001 } =
     { fed := 0, prov := 0, cpp := 20425, cpp2 := 0, ei := 5705 } := by decide
 
-example : Quebec.commission jul2026 { province := .ON, TC := 1645200, TCP := 0, I1 := 350003, E := 100, G := 350003 } =
+example : Quebec.commission jul2026.asPdoc { province := .ON, TC := 1645200, TCP := 0, I1 := 350003, E := 100, G := 350003 } =
     { fed := 0, cpp := 21626, cpp2 := 0, ei := 4550 } := by decide
 
 /-! ## cliff1.json -/
 
-example : deductions jul2026 { province := .BC, P := 12, I := 378089, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 378089, TC := 1645200, TCP := 1321600 } =
     { fed := 28218, prov := 13841, cpp := 20761, cpp2 := 0, ei := 6163 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 378090, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 378090, TC := 1645200, TCP := 1321600 } =
     { fed := 28218, prov := 14799, cpp := 20761, cpp2 := 0, ei := 6163 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 378590, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 378590, TC := 1645200, TCP := 1321600 } =
     { fed := 28283, prov := 14828, cpp := 20791, cpp2 := 0, ei := 6171 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 174502, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 174502, TC := 1645200, TCP := 1321600 } =
     { fed := 13024, prov := 6388, cpp := 9582, cpp2 := 0, ei := 2844 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 174503, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 174503, TC := 1645200, TCP := 1321600 } =
     { fed := 13024, prov := 6831, cpp := 9582, cpp2 := 0, ei := 2844 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 175003, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 175003, TC := 1645200, TCP := 1321600 } =
     { fed := 13088, prov := 6859, cpp := 9612, cpp2 := 0, ei := 2853 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 187301, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 187301, TC := 1645200, TCP := 1321600 } =
     { fed := 13883, prov := 6760, cpp := 10277, cpp2 := 0, ei := 3053 } := by decide
 
 /-! ## earnings1.json -/
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : deductions jul2026.noCpp.noEi { province := .ON, P := 24, I := 108651, TC := 1645200, TCP := 1298900, adjIE := 92456, adjIP := 92456, adjGross := 92456 } =
+example : deductions jul2026.asPdoc.noCpp.noEi { province := .ON, P := 24, I := 108651, TC := 1645200, TCP := 1298900, adjIE := 92456, adjIP := 92456, adjGross := 92456 } =
     { fed := 4739, prov := 4004, cpp := 0, cpp2 := 0, ei := 0 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : Bonus.deductions jul2026.noEi { pay := { province := .NT, P := 52, I := 268315, TC := 1645200, TCP := 1819800 }, B := 433230 } =
+example : Bonus.deductions jul2026.asPdoc.noEi { pay := { province := .NT, P := 52, I := 268315, TC := 1645200, TCP := 1819800 }, B := 433230 } =
     { fed := 43596, prov := 19856, fedB := 111524, provB := 52331, cpp := 41341, cpp2 := 0, ei := 0 } := by decide
 
 example : Employer.ei 14000 11344 = 15882 := by decide
 
-example : Retro.quebec jul2026.noQpip { pay := { province := .ON, P := 52, I := 269134, TC := 1645200, TCP := 0, adjIE := -17131, adjIP := -17131 }, R := 620609, N := 3 } =
+example : Retro.quebec jul2026.asPdoc.noQpip { pay := { province := .ON, P := 52, I := 269134, TC := 1645200, TCP := 0, adjIE := -17131, adjIP := -17131 }, R := 620609, N := 3 } =
     { fed := 35816, fedB := 142976, cpp := 55629, cpp2 := 0, ei := 11344 } := by decide
 
 example : Employer.ei 14000 3071 = 4299 := by decide
 
-example : Commission.deductions jul2026 { province := .SK, TC := 1645200, TCP := 2038100, I1 := 4522270, E := 101029, G := 188427, N := some 19 } =
+example : Commission.deductions jul2026.asPdoc { province := .SK, TC := 1645200, TCP := 2038100, I1 := 4522270, E := 101029, G := 188427, N := some 19 } =
     { fed := 13440, prov := 9018, cpp := 10127, cpp2 := 0, ei := 3071 } := by decide
 
 example : Employer.ei 14000 1887 = 2642 := by decide
 
-example : deductions jul2026 { province := .NU, P := 52, I := 117305, TC := 1645200, TCP := 1965900, F := 9649, PIYTD := 7563243, D := 378162, D1 := 104004, IEYTD := 6500283, adjIE := -1517, adjIP := -1517 } =
+example : deductions jul2026.asPdoc { province := .NU, P := 52, I := 117305, TC := 1645200, TCP := 1965900, F := 9649, PIYTD := 7563243, D := 378162, D1 := 104004, IEYTD := 6500283, adjIE := -1517, adjIP := -1517 } =
     { fed := 8199, prov := 2211, cpp := 6579, cpp2 := 4692, ei := 1887 } := by decide
 
 example : Employer.ei 14000 10057 = 14080 := by decide
 
-example : Quebec.bonus jul2026.noCpp { pay := { province := .ON, P := 24, I := 523519, TC := 1645200, TCP := 0, adjPI := 72808, adjGross := 72808 }, B := 250080 } =
+example : Quebec.bonus jul2026.asPdoc.noCpp { pay := { province := .ON, P := 24, I := 523519, TC := 1645200, TCP := 0, adjPI := 72808, adjGross := 72808 }, B := 250080 } =
     { fed := 68629, fedB := 54292, cpp := 0, cpp2 := 0, ei := 10057 } := by decide
 
 example : Employer.ei 14000 1759 = 2463 := by decide
 
-example : deductions jul2026 { province := .NB, P := 52, I := 95683, TC := 1645200, TCP := 1366400, PIYTD := 8396008, D := 380000, D1 := 109823, IEYTD := 6863972, adjIE := 12250, adjIP := 12250, adjGross := 12250 } =
+example : deductions jul2026.asPdoc { province := .NB, P := 52, I := 95683, TC := 1645200, TCP := 1366400, PIYTD := 8396008, D := 380000, D1 := 109823, IEYTD := 6863972, adjIE := 12250, adjIP := 12250, adjGross := 12250 } =
     { fed := 6583, prov := 5195, cpp := 5293, cpp2 := 4317, ei := 1759 } := by decide
 
-example : deductions jul2026.pension { province := .PE, P := 12, I := 640993, TC := 1645200, TCP := 1500000, adjIE := 213664, adjIP := 213664, adjGross := 213664, extras := { HD := 73463 } } =
+example : deductions jul2026.asPdoc.pension { province := .PE, P := 12, I := 640993, TC := 1645200, TCP := 1500000, adjIE := 213664, adjIP := 213664, adjGross := 213664, extras := { HD := 73463 } } =
     { fed := 79255, prov := 65122, cpp := 0, cpp2 := 0, ei := 0 } := by decide
 
 example : Employer.ei 14000 1908 = 2671 := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 52, I := 146764, TC := 1645200, TCP := 0, PIYTD := 7095773, D := 354788, D1 := 77785, IEYTD := 6222857 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 52, I := 146764, TC := 1645200, TCP := 0, PIYTD := 7095773, D := 354788, D1 := 77785, IEYTD := 6222857 } =
     { fed := 13616, cpp := 8822, cpp2 := 0, ei := 1908 } := by decide
 
 example : Employer.ei 14000 12856 = 17998 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .PE, P := 52, I := 31458, TC := 1645200, TCP := 1500000 }, B := 757257 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .PE, P := 52, I := 31458, TC := 1645200, TCP := 1500000 }, B := 757257 } =
     { fed := 0, prov := 54, fedB := 60747, provB := 66492, cpp := 46528, cpp2 := 0, ei := 12856 } := by decide
 
 example : Employer.ei 14000 13287 = 18602 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .SK, P := 26, I := 143054, TC := 1645200, TCP := 2038100, adjIE := 129471, adjIP := 129471, adjGross := 129471 }, R := 542658, N := 8 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .SK, P := 26, I := 143054, TC := 1645200, TCP := 2038100, adjIE := 129471, adjIP := 129471, adjGross := 129471 }, R := 542658, N := 8 } =
     { fed := 8104, prov := 5098, fedB := 67809, provB := 50857, cpp := 39999, cpp2 := 0, ei := 13287 } := by decide
 
 example : Employer.ei 14000 4436 = 6210 := by decide
 
-example : Quebec.commission jul2026.noCpp { province := .ON, TC := 1645200, TCP := 0, I1 := 7521258, E := 20892, G := 335443, adjPI := 5811, adjIE := 5811, adjGross := 5811, adjPI1 := 2375134, adjIE1 := 2375134, adjIP1 := 2375134, N := some 9 } =
+example : Quebec.commission jul2026.asPdoc.noCpp { province := .ON, TC := 1645200, TCP := 0, I1 := 7521258, E := 20892, G := 335443, adjPI := 5811, adjIE := 5811, adjGross := 5811, adjPI1 := 2375134, adjIE1 := 2375134, adjIP1 := 2375134, N := some 9 } =
     { fed := 33045, cpp := 0, cpp2 := 0, ei := 4436 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : deductions jul2026.noEi { province := .MB, P := 26, I := 500611, TC := 1645200, TCP := 1578000, F := 41717 } =
+example : deductions jul2026.asPdoc.noEi { province := .MB, P := 26, I := 500611, TC := 1645200, TCP := 1578000, F := 41717 } =
     { fed := 67095, prov := 49572, cpp := 28985, cpp2 := 0, ei := 0 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : Bonus.deductions jul2026.noEi { pay := { province := .NU, P := 26, I := 537903, TC := 1645200, TCP := 1965900 }, B := 1065422 } =
+example : Bonus.deductions jul2026.asPdoc.noEi { pay := { province := .NU, P := 26, I := 537903, TC := 1645200, TCP := 1965900 }, B := 1065422 } =
     { fed := 87517, prov := 29342, fedB := 274263, provB := 94938, cpp := 94597, cpp2 := 0, ei := 0 } := by decide
 
 example : Employer.ei 14000 5747 = 8046 := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 24, I := 442103, TC := 1645200, TCP := 0, PIYTD := 6996671, D := 349833, D1 := 77541, IEYTD := 6203329 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 24, I := 442103, TC := 1645200, TCP := 0, PIYTD := 6996671, D := 349833, D1 := 77541, IEYTD := 6203329 } =
     { fed := 50478, cpp := 26934, cpp2 := 0, ei := 5747 } := by decide
 
-example : deductions jul2026.pension { province := .MB, P := 24, I := 453901, TC := 1645200, TCP := 1578000 } =
+example : deductions jul2026.asPdoc.pension { province := .MB, P := 24, I := 453901, TC := 1645200, TCP := 1578000 } =
     { fed := 67603, prov := 48682, cpp := 0, cpp2 := 0, ei := 0 } := by decide
 
 example : Employer.ei 14000 7932 = 11105 := by decide
 
-example : deductions jul2026 { province := .NB, P := 26, I := 486636, TC := 1645200, TCP := 1366400, PIYTD := 7034697, D := 351734, D1 := 102800, IEYTD := 6425003 } =
+example : deductions jul2026.asPdoc { province := .NB, P := 26, I := 486636, TC := 1645200, TCP := 1366400, PIYTD := 7034697, D := 351734, D1 := 102800, IEYTD := 6425003 } =
     { fed := 73102, prov := 52782, cpp := 28154, cpp2 := 2453, ei := 7932 } := by decide
 
 example : Employer.ei 14000 22433 = 31406 := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 26, I := 345798, TC := 1645200, TCP := 0, adjPI := 41167, adjIE := -41729, adjIP := -41729, adjGross := 41167 }, B := 1421573 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 26, I := 345798, TC := 1645200, TCP := 0, adjPI := 41167, adjIE := -41729, adjIP := -41729, adjGross := 41167 }, B := 1421573 } =
     { fed := 35996, fedB := 240208, cpp := 113090, cpp2 := 0, ei := 22433 } := by decide
 
 example : Employer.ei 14000 14660 = 20524 := by decide
 
-example : Retro.deductions jul2026.noCpp { pay := { province := .SK, P := 12, I := 493842, TC := 1645200, TCP := 2038100 }, R := 405510, N := 3 } =
+example : Retro.deductions jul2026.asPdoc.noCpp { pay := { province := .SK, P := 12, I := 493842, TC := 1645200, TCP := 2038100 }, R := 405510, N := 3 } =
     { fed := 47465, prov := 33960, fedB := 82580, provB := 50276, cpp := 0, cpp2 := 0, ei := 14660 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : Commission.deductions jul2026.noEi { province := .YT, TC := 1645200, TCP := 1645200, I1 := 7327584, E := 84675, G := 244252, N := some 36 } =
+example : Commission.deductions jul2026.asPdoc.noEi { province := .YT, TC := 1645200, TCP := 1645200, I1 := 7327584, E := 84675, G := 244252, N := some 36 } =
     { fed := 26346, prov := 11879, cpp := 12479, cpp2 := 0, ei := 0 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : Bonus.deductions jul2026.noEi { pay := { province := .NU, P := 12, I := 1043258, TC := 1645200, TCP := 1965900 }, B := 882162 } =
+example : Bonus.deductions jul2026.asPdoc.noEi { pay := { province := .NU, P := 12, I := 1043258, TC := 1645200, TCP := 1965900 }, B := 882162 } =
     { fed := 158183, prov := 52692, fedB := 227103, provB := 78612, cpp := 112827, cpp2 := 0, ei := 0 } := by decide
 
-example : Quebec.deductions jul2026.pension { province := .ON, P := 52, I := 109377, TC := 1645200, TCP := 0, adjIE := 36458, adjIP := 36458, adjGross := 36458 } =
+example : Quebec.deductions jul2026.asPdoc.pension { province := .ON, P := 52, I := 109377, TC := 1645200, TCP := 0, adjIE := 36458, adjIP := 36458, adjGross := 36458 } =
     { fed := 9088, cpp := 0, cpp2 := 0, ei := 0 } := by decide
 
 example : Employer.ei 14000 18398 = 25757 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .SK, P := 24, I := 283091, TC := 1645200, TCP := 2038100, adjPI := 90651, adjIE := 90651, adjIP := 90651, adjGross := 90651 }, B := 754961 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .SK, P := 24, I := 283091, TC := 1645200, TCP := 2038100, adjPI := 90651, adjIE := 90651, adjIP := 90651, adjGross := 90651 }, B := 754961 } =
     { fed := 28247, prov := 19432, fedB := 153239, provB := 93439, cpp := 66290, cpp2 := 0, ei := 18398 } := by decide
 
 example : Employer.ei 14000 9395 = 13153 := by decide
 
-example : Commission.deductions jul2026 { province := .PE, TC := 1645200, TCP := 1500000, I1 := 7337441, E := 213120, G := 532724, adjIE := 43665, adjGross := 43665, adjPI1 := 3613963, adjIE1 := 3613963, adjIP1 := 3613963, N := some 38 } =
+example : Commission.deductions jul2026.asPdoc { province := .PE, TC := 1645200, TCP := 1500000, I1 := 7337441, E := 213120, G := 532724, adjIE := 43665, adjGross := 43665, adjPI1 := 3613963, adjIE1 := 3613963, adjIP1 := 3613963, N := some 38 } =
     { fed := 53773, prov := 46221, cpp := 29529, cpp2 := 0, ei := 9395 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : deductions jul2026.noEi { province := .NU, P := 12, I := 790710, TC := 1645200, TCP := 1965900, F := 58576, adjIE := -87794, adjIP := -87794 } =
+example : deductions jul2026.asPdoc.noEi { province := .NU, P := 12, I := 790710, TC := 1645200, TCP := 1965900, F := 58576, adjIE := -87794, adjIP := -87794 } =
     { fed := 91775, prov := 29040, cpp := 45312, cpp2 := 0, ei := 0 } := by decide
 
 example : Employer.ei 14000 12670 = 17738 := by decide
 
-example : Quebec.bonus jul2026.noCpp { pay := { province := .ON, P := 12, I := 69707, TC := 1645200, TCP := 0 }, B := 904935 } =
+example : Quebec.bonus jul2026.asPdoc.noCpp { pay := { province := .ON, P := 12, I := 69707, TC := 1645200, TCP := 0 }, B := 904935 } =
     { fed := 0, fedB := 0, cpp := 0, cpp2 := 0, ei := 12670 } := by decide
 
 example : Employer.ei 14000 1190 = 1666 := by decide
 
-example : deductions jul2026 { province := .BC, P := 52, I := 58179, TC := 1645200, TCP := 1321600, PIYTD := 7676651, D := 380000, D1 := 109081, IEYTD := 6817568, adjPI := 31287, adjIE := 14842, adjIP := 14842, adjGross := 31287 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 52, I := 58179, TC := 1645200, TCP := 1321600, PIYTD := 7676651, D := 380000, D1 := 109081, IEYTD := 6817568, adjPI := 31287, adjIE := 14842, adjIP := 14842, adjGross := 31287 } =
     { fed := 1445, prov := 0, cpp := 4923, cpp2 := 3579, ei := 1190 } := by decide
 
-example : deductions jul2026.pension { province := .PE, P := 24, I := 326068, TC := 1645200, TCP := 1500000, extras := { HD := 83162 } } =
+example : deductions jul2026.asPdoc.pension { province := .PE, P := 24, I := 326068, TC := 1645200, TCP := 1500000, extras := { HD := 83162 } } =
     { fed := 40687, prov := 33419, cpp := 0, cpp2 := 0, ei := 0 } := by decide
 
 /-! ## employer1.json -/
 
 example : Employer.ei 14000 1670 = 2338 := by decide
 
-example : deductions jul2026 { province := .ON, P := 26, I := 102456, TC := 1645200, TCP := 1298900 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 26, I := 102456, TC := 1645200, TCP := 1298900 } =
     { fed := 3702, prov := 3445, cpp := 5295, cpp2 := 0, ei := 1670 } := by decide
 
 example : Employer.ei 12500 1304 = 1630 := by decide
 
-example : deductions jul2026 { province := .AB, P := 52, I := 79997, TC := 1645200, TCP := 2276900 } =
+example : deductions jul2026.asPdoc { province := .AB, P := 52, I := 79997, TC := 1645200, TCP := 2276900 } =
     { fed := 5573, prov := 2444, cpp := 4359, cpp2 := 0, ei := 1304 } := by decide
 
 example : Employer.ei 13005 15811 = 20562 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .NS, P := 12, I := 719972, TC := 1645200, TCP := 1193200 }, B := 250000 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .NS, P := 12, I := 719972, TC := 1645200, TCP := 1193200 }, B := 250000 } =
     { fed := 88101, prov := 81914, fedB := 50753, provB := 41271, cpp := 55978, cpp2 := 0, ei := 15811 } := by decide
 
 example : Employer.ei 14000 4483 = 6276 := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 26, I := 344820, TC := 1645200, TCP := 0 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 26, I := 344820, TC := 1645200, TCP := 0 } =
     { fed := 35898, cpp := 20876, cpp2 := 0, ei := 4483 } := by decide
 
 example : Employer.ei 11750 6288 = 7388 := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 24, I := 183726, TC := 1645200, TCP := 0 }, B := 300000 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 24, I := 183726, TC := 1645200, TCP := 0 }, B := 300000 } =
     { fed := 11105, fedB := 32264, cpp := 29556, cpp2 := 0, ei := 6288 } := by decide
 
 example : Employer.ei 12345 5254 = 6486 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .BC, P := 26, I := 222315, TC := 1645200, TCP := 1321600 }, B := 100000 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .BC, P := 26, I := 222315, TC := 1645200, TCP := 1321600 }, B := 100000 } =
     { fed := 19204, prov := 9953, fedB := 12944, provB := 7223, cpp := 18377, cpp2 := 0, ei := 5254 } := by decide
 
 example : Employer.ei 14000 3318 = 4645 := by decide
 
-example : Commission.deductions jul2026 { province := .SK, TC := 1645200, TCP := 2038100, I1 := 6043337, E := 100000, G := 203535, N := some 14 } =
+example : Commission.deductions jul2026.asPdoc { province := .SK, TC := 1645200, TCP := 2038100, I1 := 6043337, E := 100000, G := 203535, N := some 14 } =
     { fed := 17571, prov := 12554, cpp := 11312, cpp2 := 0, ei := 3318 } := by decide
 
 /-! ## extras1.json -/
 
 example : Employer.ei 14000 6752 = 9453 := by decide
 
-example : deductions jul2026 { province := .ON, P := 12, I := 414246, TC := 1645200, TCP := 1298900, extras := { dependants := 1 } } =
+example : deductions jul2026.asPdoc { province := .ON, P := 12, I := 414246, TC := 1645200, TCP := 1298900, extras := { dependants := 1 } } =
     { fed := 32896, prov := 18677, cpp := 22912, cpp2 := 0, ei := 6752 } := by decide
 
 example : Employer.ei 14000 4015 = 5621 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 26, I := 188079, TC := 1645200, TCP := 1298900, extras := { HD := 144741, dependants := 1 } }, B := 58225 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 188079, TC := 1645200, TCP := 1298900, extras := { HD := 144741, dependants := 1 } }, B := 58225 } =
     { fed := 13996, prov := 7187, fedB := 7537, provB := 5438, cpp := 13854, cpp2 := 0, ei := 4015 } := by decide
 
 example : Employer.ei 14000 2121 = 2969 := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 130151, TC := 1645200, TCP := 1321600, extras := { HD := 158867 } } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 130151, TC := 1645200, TCP := 1321600, extras := { HD := 158867 } } =
     { fed := 6430, prov := 1933, cpp := 6943, cpp2 := 0, ei := 2121 } := by decide
 
 example : Employer.ei 14000 4447 = 6226 := by decide
 
-example : deductions jul2026 { province := .AB, P := 24, I := 272852, TC := 1645200, TCP := 2276900, extras := { F1 := 401901, K3 := 145992, K3P := 102807 } } =
+example : deductions jul2026.asPdoc { province := .AB, P := 24, I := 272852, TC := 1645200, TCP := 2276900, extras := { F1 := 401901, K3 := 145992, K3P := 102807 } } =
     { fed := 17154, prov := 7030, cpp := 15367, cpp2 := 0, ei := 4447 } := by decide
 
 example : Employer.ei 14000 12028 = 16839 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .YT, P := 12, I := 682163, TC := 1645200, TCP := 1645200, F2 := 15329, extras := { HD := 756974 } }, R := 55754, N := 5 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .YT, P := 12, I := 682163, TC := 1645200, TCP := 1645200, F2 := 15329, extras := { HD := 756974 } }, R := 55754, N := 5 } =
     { fed := 64278, prov := 28976, fedB := 11406, provB := 5008, cpp := 42170, cpp2 := 0, ei := 12028 } := by decide
 
 example : Employer.ei 14000 3959 = 5543 := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 26, I := 304521, TC := 1645200, TCP := 0, extras := { HD := 119836, F1 := 424869, K3 := 119034 } } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 26, I := 304521, TC := 1645200, TCP := 0, extras := { HD := 119836, F1 := 424869, K3 := 119034 } } =
     { fed := 21680, cpp := 18337, cpp2 := 0, ei := 3959 } := by decide
 
 example : Employer.ei 14000 11410 = 15974 := by decide
 
-example : Commission.deductions jul2026 { province := .SK, TC := 1645200, TCP := 2038100, I1 := 5043761, E := 100000, G := 700000, extras := { F1 := 495199, K3 := 82572, K3P := 85981 } } =
+example : Commission.deductions jul2026.asPdoc { province := .SK, TC := 1645200, TCP := 2038100, I1 := 5043761, E := 100000, G := 700000, extras := { F1 := 495199, K3 := 82572, K3P := 85981 } } =
     { fed := 33069, prov := 17926, cpp := 41250, cpp2 := 0, ei := 11410 } := by decide
+
+/-! ## filing1.json -/
+
+example : Employer.ei 14000 10946 = 15324 := by decide
+
+example : deductions jul2026.asPdoc { province := .PE, P := 26, I := 671537, TC := 1645200, TCP := 1500000 } =
+    { fed := 121333, prov := 94303, cpp := 39156, cpp2 := 0, ei := 10946 } := by decide
 
 /-! ## july1.json -/
 
-example : deductions jul2026 { province := .BC, P := 26, I := 238774, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 238774, TC := 1645200, TCP := 1321600 } =
     { fed := 22083, prov := 11144, cpp := 13406, cpp2 := 0, ei := 3892 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 193897, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 193897, TC := 1645200, TCP := 1321600 } =
     { fed := 4386, prov := 0, cpp := 9801, cpp2 := 0, ei := 3161 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 915708, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 915708, TC := 1645200, TCP := 1321600 } =
     { fed := 184407, prov := 93344, cpp := 53617, cpp2 := 0, ei := 14926 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 13, I := 177845, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 13, I := 177845, TC := 1645200, TCP := 1321600 } =
     { fed := 3901, prov := 0, cpp := 8980, cpp2 := 0, ei := 2899 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 262632, TC := 0, TCP := 0 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 262632, TC := 0, TCP := 0 } =
     { fed := 34287, prov := 15740, cpp := 14759, cpp2 := 0, ei := 4281 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 1310727, TC := 1645200, TCP := 1321600, F := 239658, U1 := 8524 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 1310727, TC := 1645200, TCP := 1321600, F := 239658, U1 := 8524 } =
     { fed := 234100, prov := 122930, cpp := 77187, cpp2 := 0, ei := 21365 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 59794, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 59794, TC := 1645200, TCP := 1321600 } =
     { fed := 0, prov := 0, cpp := 2757, cpp2 := 0, ei := 975 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 354419, TC := 1645200, TCP := 1321600, PIYTD := 6517679, D := 366977, D1 := 106238, IEYTD := 6517679 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 354419, TC := 1645200, TCP := 1321600, PIYTD := 6517679, D := 366977, D1 := 106238, IEYTD := 6517679 } =
     { fed := 45159, prov := 19787, cpp := 20287, cpp2 := 0, ei := 5777 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 349599, TC := 1645200, TCP := 1321600, PIYTD := 6540401, D := 368329, D1 := 106609, IEYTD := 6540401 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 349599, TC := 1645200, TCP := 1321600, PIYTD := 6540401, D := 368329, D1 := 106609, IEYTD := 6540401 } =
     { fed := 41984, prov := 18832, cpp := 19933, cpp2 := 0, ei := 5698 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 348740, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 348740, TC := 1645200, TCP := 1321600 } =
     { fed := 24421, prov := 11141, cpp := 19015, cpp2 := 0, ei := 5684 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 182372, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 182372, TC := 1645200, TCP := 1321600 } =
     { fed := 2894, prov := 0, cpp := 9116, cpp2 := 0, ei := 2973 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 62497, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 62497, TC := 1645200, TCP := 1321600 } =
     { fed := 0, prov := 0, cpp := 2851, cpp2 := 0, ei := 1019 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 102207, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 102207, TC := 1645200, TCP := 1321600 } =
     { fed := 3670, prov := 0, cpp := 5280, cpp2 := 0, ei := 1666 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 10, I := 220207, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 10, I := 220207, TC := 1645200, TCP := 1321600 } =
     { fed := 3650, prov := 0, cpp := 11020, cpp2 := 0, ei := 3589 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 162270, TC := 0, TCP := 0 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 162270, TC := 0, TCP := 0 } =
     { fed := 20242, prov := 7839, cpp := 8787, cpp2 := 0, ei := 2645 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 53901, TC := 1645200, TCP := 1321600, F := 7825, U1 := 1011 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 53901, TC := 1645200, TCP := 1321600, F := 7825, U1 := 1011 } =
     { fed := 0, prov := 0, cpp := 2406, cpp2 := 0, ei := 879 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 69154, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 69154, TC := 1645200, TCP := 1321600 } =
     { fed := 0, prov := 0, cpp := 3314, cpp2 := 0, ei := 1127 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 113097, TC := 1645200, TCP := 1321600, PIYTD := 3624072, D := 194807, D1 := 59072, IEYTD := 3624072 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 113097, TC := 1645200, TCP := 1321600, PIYTD := 3624072, D := 194807, D1 := 59072, IEYTD := 3624072 } =
     { fed := 3933, prov := 0, cpp := 5862, cpp2 := 0, ei := 1843 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 457921, TC := 1645200, TCP := 1321600, PIYTD := 6432079, D := 361884, D1 := 104843, IEYTD := 6432079 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 457921, TC := 1645200, TCP := 1321600, PIYTD := 6432079, D := 361884, D1 := 104843, IEYTD := 6432079 } =
     { fed := 63978, prov := 28042, cpp := 26379, cpp2 := 0, ei := 7464 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 378657, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 378657, TC := 1645200, TCP := 1321600 } =
     { fed := 28291, prov := 14832, cpp := 20795, cpp2 := 0, ei := 6172 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 522814, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 522814, TC := 1645200, TCP := 1321600 } =
     { fed := 83052, prov := 37580, cpp := 30307, cpp2 := 0, ei := 8522 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 76791, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 76791, TC := 1645200, TCP := 1321600 } =
     { fed := 0, prov := 0, cpp := 2834, cpp2 := 0, ei := 1252 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 81304, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 81304, TC := 1645200, TCP := 1321600 } =
     { fed := 169, prov := 0, cpp := 3970, cpp2 := 0, ei := 1325 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 22, I := 612942, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 22, I := 612942, TC := 1645200, TCP := 1321600 } =
     { fed := 96884, prov := 43813, cpp := 35523, cpp2 := 0, ei := 9991 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 1425439, TC := 0, TCP := 1433955 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 1425439, TC := 0, TCP := 1433955 } =
     { fed := 362335, prov := 196822, cpp := 84013, cpp2 := 0, ei := 23235 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 52, I := 40229, TC := 1645200, TCP := 1321600, F := 9850, U1 := 187 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 52, I := 40229, TC := 1645200, TCP := 1321600, F := 9850, U1 := 187 } =
     { fed := 0, prov := 0, cpp := 1993, cpp2 := 0, ei := 656 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 135325, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 135325, TC := 1645200, TCP := 1321600 } =
     { fed := 7158, prov := 1979, cpp := 7184, cpp2 := 0, ei := 2206 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 844766, TC := 1645200, TCP := 1321600, PIYTD := 7135004, D := 403708, D1 := 112307, IEYTD := 6890000 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 844766, TC := 1645200, TCP := 1321600, PIYTD := 7135004, D := 403708, D1 := 112307, IEYTD := 6890000 } =
     { fed := 165517, prov := 83438, cpp := 19337, cpp2 := 20791, ei := 0 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 460550, TC := 1645200, TCP := 1321600, PIYTD := 6429451, D := 361727, D1 := 104800, IEYTD := 6429451 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 460550, TC := 1645200, TCP := 1321600, PIYTD := 6429451, D := 361727, D1 := 104800, IEYTD := 6429451 } =
     { fed := 67025, prov := 30004, cpp := 26602, cpp2 := 0, ei := 7507 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 52, I := 99245, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 52, I := 99245, TC := 1645200, TCP := 1321600 } =
     { fed := 8064, prov := 4118, cpp := 5505, cpp2 := 0, ei := 1618 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 52, I := 15757, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 52, I := 15757, TC := 1645200, TCP := 1321600 } =
     { fed := 0, prov := 0, cpp := 537, cpp2 := 0, ei := 257 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 52, I := 36747, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 52, I := 36747, TC := 1645200, TCP := 1321600 } =
     { fed := 0, prov := 0, cpp := 1786, cpp2 := 0, ei := 599 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 413913, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 413913, TC := 1645200, TCP := 1321600 } =
     { fed := 57234, prov := 24954, cpp := 23827, cpp2 := 0, ei := 6747 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 53, I := 825563, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 53, I := 825563, TC := 1645200, TCP := 1321600 } =
     { fed := 214663, prov := 122315, cpp := 48728, cpp2 := 0, ei := 13457 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 485536, TC := 1855795, TCP := 0 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 485536, TC := 1855795, TCP := 0 } =
     { fed := 72323, prov := 36165, cpp := 28088, cpp2 := 0, ei := 7914 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 83636, TC := 1645200, TCP := 1321600, F := 19591, U1 := 621 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 83636, TC := 1645200, TCP := 1321600, F := 19591, U1 := 621 } =
     { fed := 0, prov := 0, cpp := 4175, cpp2 := 0, ei := 1363 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 52, I := 71713, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 52, I := 71713, TC := 1645200, TCP := 1321600 } =
     { fed := 4501, prov := 1765, cpp := 3866, cpp2 := 0, ei := 1169 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 335708, TC := 1645200, TCP := 1321600, PIYTD := 831621, D := 28656, D1 := 13555, IEYTD := 831621 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 335708, TC := 1645200, TCP := 1321600, PIYTD := 831621, D := 28656, D1 := 13555, IEYTD := 831621 } =
     { fed := 41362, prov := 18361, cpp := 19174, cpp2 := 0, ei := 5472 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 481605, TC := 1645200, TCP := 1321600, PIYTD := 6408395, D := 360475, D1 := 104457, IEYTD := 6408395 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 481605, TC := 1645200, TCP := 1321600, PIYTD := 6408395, D := 360475, D1 := 104457, IEYTD := 6408395 } =
     { fed := 72487, prov := 32584, cpp := 27855, cpp2 := 0, ei := 7850 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 158093, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 158093, TC := 1645200, TCP := 1321600 } =
     { fed := 10900, prov := 4879, cpp := 8606, cpp2 := 0, ei := 2577 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 12, I := 1559088, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 12, I := 1559088, TC := 1645200, TCP := 1500000 } =
     { fed := 290629, prov := 202695, cpp := 91030, cpp2 := 0, ei := 25413 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 24, I := 133319, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 24, I := 133319, TC := 1645200, TCP := 1500000 } =
     { fed := 6899, prov := 5358, cpp := 7065, cpp2 := 0, ei := 2173 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 26, I := 105995, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 26, I := 105995, TC := 1645200, TCP := 1500000 } =
     { fed := 4160, prov := 3573, cpp := 5506, cpp2 := 0, ei := 1728 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 53, I := 25385, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 53, I := 25385, TC := 1645200, TCP := 1500000 } =
     { fed := 0, prov := 0, cpp := 1118, cpp2 := 0, ei := 414 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 26, I := 78533, TC := 0, TCP := 0 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 26, I := 78533, TC := 0, TCP := 0 } =
     { fed := 9465, prov := 6384, cpp := 3872, cpp2 := 0, ei := 1280 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 52, I := 400848, TC := 1645200, TCP := 1500000, F := 58591, U1 := 1130 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 52, I := 400848, TC := 1645200, TCP := 1500000, F := 58591, U1 := 1130 } =
     { fed := 61891, prov := 43381, cpp := 23450, cpp2 := 0, ei := 6534 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 26, I := 105081, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 26, I := 105081, TC := 1645200, TCP := 1500000 } =
     { fed := 4041, prov := 3500, cpp := 5451, cpp2 := 0, ei := 1713 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 12, I := 2246950, TC := 1645200, TCP := 1500000, PIYTD := 4261728, D := 232748, D1 := 69466, IEYTD := 4261728 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 12, I := 2246950, TC := 1645200, TCP := 1500000, PIYTD := 4261728, D := 232748, D1 := 69466, IEYTD := 4261728 } =
     { fed := 490947, prov := 331181, cpp := 131958, cpp2 := 0, ei := 36625 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 26, I := 257753, TC := 1645200, TCP := 1500000, PIYTD := 6632247, D := 373794, D1 := 108106, IEYTD := 6632247 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 26, I := 257753, TC := 1645200, TCP := 1500000, PIYTD := 6632247, D := 373794, D1 := 108106, IEYTD := 6632247 } =
     { fed := 25766, prov := 20622, cpp := 14535, cpp2 := 0, ei := 4201 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 24, I := 145269, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 24, I := 145269, TC := 1645200, TCP := 1500000 } =
     { fed := 8445, prov := 6318, cpp := 7776, cpp2 := 0, ei := 2368 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 24, I := 111706, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 24, I := 111706, TC := 1645200, TCP := 1500000 } =
     { fed := 4102, prov := 3620, cpp := 5779, cpp2 := 0, ei := 1821 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 52, I := 591196, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 52, I := 591196, TC := 1645200, TCP := 1500000 } =
     { fed := 137036, prov := 91038, cpp := 34776, cpp2 := 0, ei := 9636 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 26, I := 57092, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 26, I := 57092, TC := 1645200, TCP := 1500000 } =
     { fed := 0, prov := 0, cpp := 2596, cpp2 := 0, ei := 931 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 13, I := 72880, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 13, I := 72880, TC := 1645200, TCP := 1500000 } =
     { fed := 0, prov := 0, cpp := 2734, cpp2 := 0, ei := 1188 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 26, I := 166156, TC := 0, TCP := 1807306 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 26, I := 166156, TC := 0, TCP := 1807306 } =
     { fed := 20803, prov := 7382, cpp := 9085, cpp2 := 0, ei := 2708 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 12, I := 3272173, TC := 1645200, TCP := 1500000, F := 512747, U1 := 5423 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 12, I := 3272173, TC := 1645200, TCP := 1500000, F := 512747, U1 := 5423 } =
     { fed := 654891, prov := 432988, cpp := 192959, cpp2 := 0, ei := 53336 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 52, I := 100510, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 52, I := 100510, TC := 1645200, TCP := 1500000 } =
     { fed := 8227, prov := 6399, cpp := 5580, cpp2 := 0, ei := 1638 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 52, I := 39542, TC := 1645200, TCP := 1500000, PIYTD := 8378811, D := 423045, D2 := 36752, D1 := 112307, IEYTD := 6890000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 52, I := 39542, TC := 1645200, TCP := 1500000, PIYTD := 8378811, D := 423045, D2 := 36752, D1 := 112307, IEYTD := 6890000 } =
     { fed := 0, prov := 16, cpp := 0, cpp2 := 1582, ei := 0 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 12, I := 716208, TC := 1645200, TCP := 1500000, PIYTD := 6173791, D := 346516, D1 := 100633, IEYTD := 6173791 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 12, I := 716208, TC := 1645200, TCP := 1500000, PIYTD := 6173791, D := 346516, D1 := 100633, IEYTD := 6173791 } =
     { fed := 87353, prov := 67022, cpp := 40879, cpp2 := 0, ei := 11674 } := by decide
 
-example : deductions jul2026 { province := .NL, P := 12, I := 224901, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .NL, P := 12, I := 224901, TC := 1645200, TCP := 1500000 } =
     { fed := 8397, prov := 7359, cpp := 11646, cpp2 := 0, ei := 3666 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 26, I := 50350, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 26, I := 50350, TC := 1645200, TCP := 1500000 } =
     { fed := 0, prov := 0, cpp := 2195, cpp2 := 0, ei := 821 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 52, I := 149422, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 52, I := 149422, TC := 1645200, TCP := 1500000 } =
     { fed := 16940, prov := 14427, cpp := 8490, cpp2 := 0, ei := 2436 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 52, I := 51054, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 52, I := 51054, TC := 1645200, TCP := 1500000 } =
     { fed := 1828, prov := 1780, cpp := 2637, cpp2 := 0, ei := 832 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 10, I := 569913, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 10, I := 569913, TC := 1645200, TCP := 1500000 } =
     { fed := 48897, prov := 44929, cpp := 31827, cpp2 := 0, ei := 9290 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 24, I := 205109, TC := 1737897, TCP := 0 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 24, I := 205109, TC := 1737897, TCP := 0 } =
     { fed := 15647, prov := 20546, cpp := 11336, cpp2 := 0, ei := 3343 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 52, I := 63600, TC := 1645200, TCP := 1500000, F := 13839, U1 := 1020 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 52, I := 63600, TC := 1645200, TCP := 1500000, F := 13839, U1 := 1020 } =
     { fed := 1371, prov := 1470, cpp := 3384, cpp2 := 0, ei := 1037 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 52, I := 31439, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 52, I := 31439, TC := 1645200, TCP := 1500000 } =
     { fed := 0, prov := 58, cpp := 1470, cpp2 := 0, ei := 512 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 26, I := 304386, TC := 1645200, TCP := 1500000, PIYTD := 3397090, D := 181302, D1 := 55373, IEYTD := 3397090 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 26, I := 304386, TC := 1645200, TCP := 1500000, PIYTD := 3397090, D := 181302, D1 := 55373, IEYTD := 3397090 } =
     { fed := 35005, prov := 29764, cpp := 17310, cpp2 := 0, ei := 4961 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 12, I := 738716, TC := 1645200, TCP := 1500000, PIYTD := 6151283, D := 345176, D1 := 100266, IEYTD := 6151283 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 12, I := 738716, TC := 1645200, TCP := 1500000, PIYTD := 6151283, D := 345176, D1 := 100266, IEYTD := 6151283 } =
     { fed := 91921, prov := 77507, cpp := 42218, cpp2 := 0, ei := 12041 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 24, I := 210007, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 24, I := 210007, TC := 1645200, TCP := 1500000 } =
     { fed := 16821, prov := 15231, cpp := 11628, cpp2 := 0, ei := 3423 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 26, I := 1303126, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 26, I := 1303126, TC := 1645200, TCP := 1500000 } =
     { fed := 313516, prov := 223525, cpp := 76735, cpp2 := 0, ei := 21241 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 12, I := 2803480, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 12, I := 2803480, TC := 1645200, TCP := 1500000 } =
     { fed := 672765, prov := 480154, cpp := 165072, cpp2 := 0, ei := 45697 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 24, I := 254767, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 24, I := 254767, TC := 1645200, TCP := 1500000 } =
     { fed := 23166, prov := 20920, cpp := 14291, cpp2 := 0, ei := 4153 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 53, I := 85328, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 53, I := 85328, TC := 1645200, TCP := 1500000 } =
     { fed := 6353, prov := 5655, cpp := 4684, cpp2 := 0, ei := 1391 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 12, I := 1572955, TC := 0, TCP := 0 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 12, I := 1572955, TC := 0, TCP := 0 } =
     { fed := 313804, prov := 238386, cpp := 91855, cpp2 := 0, ei := 25639 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 52, I := 99104, TC := 1645200, TCP := 1500000, F := 25094, U1 := 1995 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 52, I := 99104, TC := 1645200, TCP := 1500000, F := 25094, U1 := 1995 } =
     { fed := 4253, prov := 3657, cpp := 5496, cpp2 := 0, ei := 1615 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 24, I := 111435, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 24, I := 111435, TC := 1645200, TCP := 1500000 } =
     { fed := 4067, prov := 3929, cpp := 5763, cpp2 := 0, ei := 1816 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 24, I := 41728, TC := 1645200, TCP := 1500000, PIYTD := 1819368, D := 87427, D1 := 29656, IEYTD := 1819368 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 24, I := 41728, TC := 1645200, TCP := 1500000, PIYTD := 1819368, D := 87427, D1 := 29656, IEYTD := 1819368 } =
     { fed := 0, prov := 0, cpp := 1615, cpp2 := 0, ei := 680 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 52, I := 76721, TC := 1645200, TCP := 1500000, PIYTD := 7383279, D := 418480, D1 := 112307, IEYTD := 6890000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 52, I := 76721, TC := 1645200, TCP := 1500000, PIYTD := 7383279, D := 418480, D1 := 112307, IEYTD := 6890000 } =
     { fed := 4560, prov := 4061, cpp := 4164, cpp2 := 0, ei := 0 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 52, I := 89784, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 52, I := 89784, TC := 1645200, TCP := 1500000 } =
     { fed := 6840, prov := 6122, cpp := 4942, cpp2 := 0, ei := 1463 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 12, I := 1700000, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 12, I := 1700000, TC := 1645200, TCP := 1500000 } =
     { fed := 331085, prov := 250741, cpp := 99415, cpp2 := 0, ei := 27710 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 26, I := 900000, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 26, I := 900000, TC := 1645200, TCP := 1500000 } =
     { fed := 185935, prov := 139715, cpp := 52749, cpp2 := 0, ei := 14670 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 12, I := 2500000, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 12, I := 2500000, TC := 1645200, TCP := 1500000 } =
     { fed := 573618, prov := 417061, cpp := 147015, cpp2 := 0, ei := 40750 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 24, I := 1000000, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 24, I := 1000000, TC := 1645200, TCP := 1500000 } =
     { fed := 208607, prov := 156556, cpp := 58632, cpp2 := 0, ei := 16300 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 52, I := 420000, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 52, I := 420000, TC := 1645200, TCP := 1500000 } =
     { fed := 84355, prov := 63620, cpp := 24590, cpp2 := 0, ei := 6846 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 12, I := 1666666, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 12, I := 1666666, TC := 1645200, TCP := 1500000 } =
     { fed := 321515, prov := 244138, cpp := 97431, cpp2 := 0, ei := 27167 } := by decide
 
-example : deductions jul2026 { province := .PE, P := 12, I := 1666667, TC := 1645200, TCP := 1500000 } =
+example : deductions jul2026.asPdoc { province := .PE, P := 12, I := 1666667, TC := 1645200, TCP := 1500000 } =
     { fed := 321515, prov := 244139, cpp := 97431, cpp2 := 0, ei := 27167 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 374600, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 374600, TC := 1645200, TCP := 1321600 } =
     { fed := 27767, prov := 13520, cpp := 20553, cpp2 := 0, ei := 6106 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 374601, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 374601, TC := 1645200, TCP := 1321600 } =
     { fed := 27767, prov := 13520, cpp := 20553, cpp2 := 0, ei := 6106 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 24, I := 187300, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 24, I := 187300, TC := 1645200, TCP := 1321600 } =
     { fed := 13883, prov := 6760, cpp := 10277, cpp2 := 0, ei := 3053 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 374599, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 374599, TC := 1645200, TCP := 1321600 } =
     { fed := 27767, prov := 13520, cpp := 20553, cpp2 := 0, ei := 6106 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 213083, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 213083, TC := 1645200, TCP := 1321600 } =
     { fed := 6868, prov := 0, cpp := 10943, cpp2 := 0, ei := 3473 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 213084, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 213084, TC := 1645200, TCP := 1321600 } =
     { fed := 6868, prov := 0, cpp := 10943, cpp2 := 0, ei := 3473 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 300000, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 300000, TC := 1645200, TCP := 1321600 } =
     { fed := 18114, prov := 6658, cpp := 16115, cpp2 := 0, ei := 4890 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 12, I := 401500, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 12, I := 401500, TC := 1645200, TCP := 1321600 } =
     { fed := 31247, prov := 16128, cpp := 22154, cpp2 := 0, ei := 6544 } := by decide
 
-example : deductions jul2026 { province := .BC, P := 26, I := 160000, TC := 1645200, TCP := 1321600 } =
+example : deductions jul2026.asPdoc { province := .BC, P := 26, I := 160000, TC := 1645200, TCP := 1321600 } =
     { fed := 11147, prov := 5054, cpp := 8719, cpp2 := 0, ei := 2608 } := by decide
 
-example : deductions jul2026 { province := .AB, P := 26, I := 150508, TC := 1645200, TCP := 2276900 } =
+example : deductions jul2026.asPdoc { province := .AB, P := 26, I := 150508, TC := 1645200, TCP := 2276900 } =
     { fed := 9919, prov := 4186, cpp := 8154, cpp2 := 0, ei := 2453 } := by decide
 
-example : deductions jul2026 { province := .AB, P := 52, I := 68080, TC := 1645200, TCP := 2276900 } =
+example : deductions jul2026.asPdoc { province := .AB, P := 52, I := 68080, TC := 1645200, TCP := 2276900 } =
     { fed := 4031, prov := 1563, cpp := 3650, cpp2 := 0, ei := 1110 } := by decide
 
-example : deductions jul2026 { province := .MB, P := 52, I := 60087, TC := 1645200, TCP := 1578000 } =
+example : deductions jul2026.asPdoc { province := .MB, P := 52, I := 60087, TC := 1645200, TCP := 1578000 } =
     { fed := 2997, prov := 2763, cpp := 3175, cpp2 := 0, ei := 979 } := by decide
 
-example : deductions jul2026 { province := .MB, P := 52, I := 105989, TC := 1645200, TCP := 1578000 } =
+example : deductions jul2026.asPdoc { province := .MB, P := 52, I := 105989, TC := 1645200, TCP := 1578000 } =
     { fed := 8936, prov := 7629, cpp := 5906, cpp2 := 0, ei := 1728 } := by decide
 
-example : deductions jul2026 { province := .NB, P := 24, I := 740312, TC := 1645200, TCP := 1366400 } =
+example : deductions jul2026.asPdoc { province := .NB, P := 24, I := 740312, TC := 1645200, TCP := 1366400 } =
     { fed := 134743, prov := 91365, cpp := 43181, cpp2 := 0, ei := 12067 } := by decide
 
-example : deductions jul2026 { province := .NB, P := 26, I := 1526585, TC := 1645200, TCP := 1366400 } =
+example : deductions jul2026.asPdoc { province := .NB, P := 26, I := 1526585, TC := 1645200, TCP := 1366400 } =
     { fed := 386521, prov := 244707, cpp := 90031, cpp2 := 0, ei := 24883 } := by decide
 
-example : deductions jul2026 { province := .NS, P := 52, I := 461136, TC := 1645200, TCP := 1193200 } =
+example : deductions jul2026.asPdoc { province := .NS, P := 52, I := 461136, TC := 1645200, TCP := 1193200 } =
     { fed := 96165, prov := 75231, cpp := 27037, cpp2 := 0, ei := 7517 } := by decide
 
-example : deductions jul2026 { province := .NS, P := 52, I := 21994, TC := 1645200, TCP := 1193200 } =
+example : deductions jul2026.asPdoc { province := .NS, P := 52, I := 21994, TC := 1645200, TCP := 1193200 } =
     { fed := 0, prov := 0, cpp := 908, cpp2 := 0, ei := 359 } := by decide
 
-example : deductions jul2026 { province := .NT, P := 26, I := 1224156, TC := 1645200, TCP := 1819800 } =
+example : deductions jul2026.asPdoc { province := .NT, P := 26, I := 1224156, TC := 1645200, TCP := 1819800 } =
     { fed := 287717, prov := 132664, cpp := 72036, cpp2 := 0, ei := 19954 } := by decide
 
-example : deductions jul2026 { province := .NT, P := 12, I := 478579, TC := 1645200, TCP := 1819800 } =
+example : deductions jul2026.asPdoc { province := .NT, P := 12, I := 478579, TC := 1645200, TCP := 1819800 } =
     { fed := 41220, prov := 18126, cpp := 26740, cpp2 := 0, ei := 7801 } := by decide
 
-example : deductions jul2026 { province := .NU, P := 24, I := 562666, TC := 1645200, TCP := 1965900 } =
+example : deductions jul2026.asPdoc { province := .NU, P := 24, I := 562666, TC := 1645200, TCP := 1965900 } =
     { fed := 89017, prov := 29821, cpp := 32611, cpp2 := 0, ei := 9171 } := by decide
 
-example : deductions jul2026 { province := .NU, P := 12, I := 242927, TC := 1645200, TCP := 1965900 } =
+example : deductions jul2026.asPdoc { province := .NU, P := 12, I := 242927, TC := 1645200, TCP := 1965900 } =
     { fed := 10730, prov := 2497, cpp := 12719, cpp2 := 0, ei := 3960 } := by decide
 
-example : deductions jul2026 { province := .ON, P := 12, I := 627087, TC := 1645200, TCP := 1298900 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 12, I := 627087, TC := 1645200, TCP := 1298900 } =
     { fed := 69266, prov := 37245, cpp := 35576, cpp2 := 0, ei := 10222 } := by decide
 
-example : deductions jul2026 { province := .ON, P := 26, I := 614795, TC := 1645200, TCP := 1298900 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 26, I := 614795, TC := 1645200, TCP := 1298900 } =
     { fed := 106728, prov := 62985, cpp := 35779, cpp2 := 0, ei := 10021 } := by decide
 
-example : deductions jul2026 { province := .SK, P := 24, I := 652110, TC := 1645200, TCP := 2038100 } =
+example : deductions jul2026.asPdoc { province := .SK, P := 24, I := 652110, TC := 1645200, TCP := 2038100 } =
     { fed := 112040, prov := 65223, cpp := 37933, cpp2 := 0, ei := 10629 } := by decide
 
-example : deductions jul2026 { province := .SK, P := 12, I := 206752, TC := 1645200, TCP := 2038100 } =
+example : deductions jul2026.asPdoc { province := .SK, P := 12, I := 206752, TC := 1645200, TCP := 2038100 } =
     { fed := 6049, prov := 2412, cpp := 10566, cpp2 := 0, ei := 3370 } := by decide
 
-example : deductions jul2026 { province := .YT, P := 52, I := 778432, TC := 1645200, TCP := 1645200 } =
+example : deductions jul2026.asPdoc { province := .YT, P := 52, I := 778432, TC := 1645200, TCP := 1645200 } =
     { fed := 198206, prov := 82038, cpp := 45916, cpp2 := 0, ei := 12688 } := by decide
 
-example : deductions jul2026 { province := .YT, P := 26, I := 1168143, TC := 1645200, TCP := 1645200 } =
+example : deductions jul2026.asPdoc { province := .YT, P := 26, I := 1168143, TC := 1645200, TCP := 1645200 } =
     { fed := 269418, prov := 114817, cpp := 68704, cpp2 := 0, ei := 19041 } := by decide
 
 /-! ## kinds1.json -/
 
-example : Bonus.deductions jul2026 { pay := { province := .NL, P := 24, I := 432668, TC := 1645200, TCP := 1500000 }, B := 214113 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .NL, P := 24, I := 432668, TC := 1645200, TCP := 1500000 }, B := 214113 } =
     { fed := 58799, prov := 44935, fedB := 43464, provB := 33499, cpp := 37616, cpp2 := 0, ei := 10542 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .PE, P := 24, I := 1251224, TC := 1645200, TCP := 1500000 }, B := 4180274, B1 := 723175, F5BYTD := 7110 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .PE, P := 24, I := 1251224, TC := 1645200, TCP := 1500000 }, B := 4180274, B1 := 723175, F5BYTD := 7110 } =
     { fed := 287172, prov := 208761, fedB := 1365733, provB := 869103, cpp := 322306, cpp2 := 0, ei := 88533 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .PE, P := 52, I := 112683, TC := 1645200, TCP := 1500000 }, B := 583241, F3 := 158965 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .PE, P := 52, I := 112683, TC := 1645200, TCP := 1500000 }, B := 583241, F3 := 158965 } =
     { fed := 9794, prov := 9025, fedB := 77116, provB := 52725, cpp := 41007, cpp2 := 0, ei := 11344 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .NL, P := 52, I := 74321, TC := 1645200, TCP := 1500000 }, B := 3141648, F3 := 1544198, B1 := 1608361, F4 := 638095 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .NL, P := 52, I := 74321, TC := 1645200, TCP := 1500000 }, B := 3141648, F3 := 1544198, B1 := 1608361, F4 := 638095 } =
     { fed := 4830, prov := 3495, fedB := 235414, provB := 216520, cpp := 190950, cpp2 := 0, ei := 52420 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .NL, P := 52, I := 349614, TC := 1645200, TCP := 1500000, F := 32293, U1 := 2021 }, B := 3785135 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .NL, P := 52, I := 349614, TC := 1645200, TCP := 1500000, F := 32293, U1 := 2021 }, B := 3785135 } =
     { fed := 55293, prov := 38864, fedB := 1028754, provB := 667028, cpp := 245618, cpp2 := 0, ei := 67397 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .NL, P := 12, I := 332120, TC := 1645200, TCP := 1500000, PIYTD := 1211122, D := 51237, D1 := 19741, IEYTD := 1211122 }, B := 5818935 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .NL, P := 12, I := 332120, TC := 1645200, TCP := 1500000, PIYTD := 1211122, D := 51237, D1 := 19741, IEYTD := 1211122 }, B := 5818935 } =
     { fed := 22231, prov := 15956, fedB := 1026378, provB := 796010, cpp := 364253, cpp2 := 0, ei := 92566 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .NL, P := 26, I := 14187, TC := 1645200, TCP := 1500000 }, B := 81488 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .NL, P := 26, I := 14187, TC := 1645200, TCP := 1500000 }, B := 81488 } =
     { fed := 0, prov := 0, fedB := 8149, provB := 4074, cpp := 4892, cpp2 := 0, ei := 1559 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .PE, P := 26, I := 320309, TC := 1645200, TCP := 1500000 }, B := 2153434 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .PE, P := 26, I := 320309, TC := 1645200, TCP := 1500000 }, B := 2153434 } =
     { fed := 38213, prov := 32362, fedB := 437063, provB := 353915, cpp := 146386, cpp2 := 0, ei := 40322 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .BC, P := 52, I := 3986, TC := 1645200, TCP := 1321600 }, B := 4894700 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .BC, P := 52, I := 3986, TC := 1645200, TCP := 1321600 }, B := 4894700 } =
     { fed := 0, prov := 0, fedB := 418361, provB := 213558, cpp := 0, cpp2 := 0, ei := 79849 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .BC, P := 12, I := 151730, TC := 1645200, TCP := 1321600, F := 149, PM := 6 }, B := 21499 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .BC, P := 12, I := 151730, TC := 1645200, TCP := 1321600, F := 149, PM := 6 }, B := 21499 } =
     { fed := 0, prov := 0, fedB := 0, provB := 0, cpp := 8572, cpp2 := 0, ei := 2823 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .NL, P := 12, I := 438340, TC := 1645200, TCP := 1500000 }, B := 36616 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .NL, P := 12, I := 438340, TC := 1645200, TCP := 1500000 }, B := 36616 } =
     { fed := 36011, prov := 28112, fedB := 4740, provB := 5050, cpp := 26525, cpp2 := 0, ei := 7742 } := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .NL, P := 24, I := 495872, TC := 1645200, TCP := 1500000 }, B := 186998, B1 := 1042960, F5BYTD := 9333 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .NL, P := 24, I := 495872, TC := 1645200, TCP := 1500000 }, B := 186998, B1 := 1042960, F5BYTD := 9333 } =
     { fed := 71813, prov := 54823, fedB := 48143, provB := 29257, cpp := 39763, cpp2 := 0, ei := 11131 } := by decide
 
-example : Commission.deductions jul2026 { province := .NL, TC := 1645200, TCP := 1500000, I1 := 9486705, E := 1291973, G := 165834 } =
+example : Commission.deductions jul2026.asPdoc { province := .NL, TC := 1645200, TCP := 1500000, I1 := 9486705, E := 1291973, G := 165834 } =
     { fed := 16783, prov := 12969, cpp := 9467, cpp2 := 0, ei := 2703 } := by decide
 
-example : Commission.deductions jul2026 { province := .NL, TC := 1645200, TCP := 1500000, I1 := 6485545, E := 1589488, G := 294110, N := some 14 } =
+example : Commission.deductions jul2026.asPdoc { province := .NL, TC := 1645200, TCP := 1500000, I1 := 6485545, E := 1589488, G := 294110, N := some 14 } =
     { fed := 16697, prov := 12508, cpp := 16701, cpp2 := 0, ei := 4794 } := by decide
 
-example : Commission.deductions jul2026 { province := .PE, TC := 1645200, TCP := 1500000, I1 := 1264040, E := 232672, G := 233825, FA := 164872, N := some 7 } =
+example : Commission.deductions jul2026.asPdoc { province := .PE, TC := 1645200, TCP := 1500000, I1 := 1264040, E := 232672, G := 233825, FA := 164872, N := some 7 } =
     { fed := 0, prov := 0, cpp := 13512, cpp2 := 0, ei := 3811 } := by decide
 
-example : Commission.deductions jul2026 { province := .NL, TC := 1645200, TCP := 1500000, I1 := 15485231, E := 140627, G := 8703692, PM := 8, N := some 15 } =
+example : Commission.deductions jul2026.asPdoc { province := .NL, TC := 1645200, TCP := 1500000, I1 := 15485231, E := 140627, G := 8703692, PM := 8, N := some 15 } =
     { fed := 1487249, prov := 1054765, cpp := 282030, cpp2 := 27733, ei := 112307 } := by decide
 
-example : Commission.deductions jul2026 { province := .PE, TC := 1645200, TCP := 1500000, I1 := 3200166, E := 426228, G := 357234, PIYTD := 8185039, D := 423045, D2 := 29002, D1 := 112307, N := some 180 } =
+example : Commission.deductions jul2026.asPdoc { province := .PE, TC := 1645200, TCP := 1500000, I1 := 3200166, E := 426228, G := 357234, PIYTD := 8185039, D := 423045, D2 := 29002, D1 := 112307, N := some 180 } =
     { fed := 7594, prov := 8284, cpp := 0, cpp2 := 12598, ei := 0 } := by decide
 
-example : Commission.deductions jul2026 { province := .NL, TC := 2500000, TCP := 2000000, I1 := 4675030, E := 666206, G := 260569, N := some 7 } =
+example : Commission.deductions jul2026.asPdoc { province := .NL, TC := 2500000, TCP := 2000000, I1 := 4675030, E := 666206, G := 260569, N := some 7 } =
     { fed := 8000, prov := 8124, cpp := 15103, cpp2 := 0, ei := 4247 } := by decide
 
 /-! ## quebec1.json -/
 
-example : Quebec.deductions jul2026 { province := .ON, P := 52, I := 397411, TC := 1645200, TCP := 0 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 52, I := 397411, TC := 1645200, TCP := 0 } =
     { fed := 64916, cpp := 24613, cpp2 := 0, ei := 5166 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 52, I := 31125, TC := 2500000, TCP := 0 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 52, I := 31125, TC := 2500000, TCP := 0 } =
     { fed := 0, cpp := 1537, cpp2 := 0, ei := 405 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 12, I := 118036, TC := 1645200, TCP := 0, F := 21392, U1 := 969 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 12, I := 118036, TC := 1645200, TCP := 0, F := 21392, U1 := 969 } =
     { fed := 0, cpp := 5599, cpp2 := 0, ei := 1534 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 24, I := 429166, TC := 1645200, TCP := 0 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 24, I := 429166, TC := 1645200, TCP := 0 } =
     { fed := 48286, cpp := 26119, cpp2 := 0, ei := 5579 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 12, I := 399504, TC := 1645200, TCP := 0, PM := 6 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 12, I := 399504, TC := 1645200, TCP := 0, PM := 6 } =
     { fed := 26137, cpp := 23331, cpp2 := 0, ei := 5194 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 26, I := 305941, TC := 1645200, TCP := 0, PIYTD := 1847980, D := 94373, D1 := 24024, IEYTD := 1847980 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 26, I := 305941, TC := 1645200, TCP := 0, PIYTD := 1847980, D := 94373, D1 := 24024, IEYTD := 1847980 } =
     { fed := 29329, cpp := 18426, cpp2 := 0, ei := 3977 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 52, I := 327102, TC := 1645200, TCP := 0, PIYTD := 6562899, D := 391413, D1 := 85318, IEYTD := 6562899 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 52, I := 327102, TC := 1645200, TCP := 0, PIYTD := 6562899, D := 391413, D1 := 85318, IEYTD := 6562899 } =
     { fed := 48690, cpp := 20183, cpp2 := 0, ei := 4252 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 24, I := 798168, TC := 1645200, TCP := 0, PIYTD := 6661831, D := 397645, D1 := 86604, IEYTD := 6661831 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 24, I := 798168, TC := 1645200, TCP := 0, PIYTD := 6661831, D := 397645, D1 := 86604, IEYTD := 6661831 } =
     { fed := 125576, cpp := 49366, cpp2 := 0, ei := 2966 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 12, I := 1396146, TC := 1645200, TCP := 0, PIYTD := 7480821, D := 447930, D2 := 833, D1 := 89570, IEYTD := 6890000 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 12, I := 1396146, TC := 1645200, TCP := 0, PIYTD := 7480821, D := 447930, D2 := 833, D1 := 89570, IEYTD := 6890000 } =
     { fed := 200528, cpp := 0, cpp2 := 40767, ei := 0 } := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 52, I := 10406, TC := 1645200, TCP := 0 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 52, I := 10406, TC := 1645200, TCP := 0 } =
     { fed := 0, cpp := 232, cpp2 := 0, ei := 135 } := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 24, I := 293982, TC := 1645200, TCP := 0 }, B := 2913139 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 24, I := 293982, TC := 1645200, TCP := 0 }, B := 2913139 } =
     { fed := 25527, fedB := 489721, cpp := 201130, cpp2 := 0, ei := 41693 } := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 52, I := 103664, TC := 1645200, TCP := 0 }, B := 4222937, B1 := 1300534, F5BYTD := 10404 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 52, I := 103664, TC := 1645200, TCP := 0 }, B := 4222937, B1 := 1300534, F5BYTD := 10404 } =
     { fed := 7151, fedB := 708768, cpp := 272152, cpp2 := 0, ei := 56246 } := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 26, I := 199329, TC := 1645200, TCP := 0, F := 33550 }, B := 43441, F3 := 14349 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 26, I := 199329, TC := 1645200, TCP := 0, F := 33550 }, B := 43441, F3 := 14349 } =
     { fed := 9533, fedB := 2996, cpp := 14447, cpp2 := 0, ei := 3156 } := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 24, I := 12230, TC := 1645200, TCP := 0 }, B := 125946 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 24, I := 12230, TC := 1645200, TCP := 0 }, B := 125946 } =
     { fed := 0, fedB := 12595, cpp := 0, cpp2 := 0, ei := 1796 } := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 24, I := 396698, TC := 1645200, TCP := 0, PIYTD := 4756223, D := 277592, D1 := 61831, IEYTD := 4756223 }, B := 689011 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 24, I := 396698, TC := 1645200, TCP := 0, PIYTD := 4756223, D := 277592, D1 := 61831, IEYTD := 4756223 }, B := 689011 } =
     { fed := 42784, fedB := 116432, cpp := 67481, cpp2 := 0, ei := 14114 } := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 12, I := 472284, TC := 1645200, TCP := 0, PIYTD := 6174794, D := 366962, D1 := 80272, IEYTD := 6174794 }, B := 485844 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 12, I := 472284, TC := 1645200, TCP := 0, PIYTD := 6174794, D := 366962, D1 := 80272, IEYTD := 6174794 }, B := 485844 } =
     { fed := 33159, fedB := 69096, cpp := 58524, cpp2 := 0, ei := 9298 } := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 52, I := 3100, TC := 1645200, TCP := 0 }, B := 1909975 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 52, I := 3100, TC := 1645200, TCP := 0 }, B := 1909975 } =
     { fed := 0, fedB := 17403, cpp := 0, cpp2 := 0, ei := 24870 } := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 26, I := 71365, TC := 1645200, TCP := 0, PM := 7 }, B := 36639 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 26, I := 71365, TC := 1645200, TCP := 0, PM := 7 }, B := 36639 } =
     { fed := 0, fedB := 0, cpp := 5956, cpp2 := 0, ei := 1404 } := by decide
 
-example : Quebec.commission jul2026 { province := .ON, TC := 1645200, TCP := 0, I1 := 7631573, E := 143552, G := 1073598, N := some 14 } =
+example : Quebec.commission jul2026.asPdoc { province := .ON, TC := 1645200, TCP := 0, I1 := 7631573, E := 143552, G := 1073598, N := some 14 } =
     { fed := 96021, cpp := 66791, cpp2 := 0, ei := 13957 } := by decide
 
-example : Quebec.commission jul2026 { province := .ON, TC := 1645200, TCP := 0, I1 := 5573392, E := 671635, G := 305439, PIYTD := 5857331, D := 346962, D1 := 76145, N := some 90 } =
+example : Quebec.commission jul2026.asPdoc { province := .ON, TC := 1645200, TCP := 0, I1 := 5573392, E := 671635, G := 305439, PIYTD := 5857331, D := 346962, D1 := 76145, N := some 90 } =
     { fed := 16703, cpp := 13806, cpp2 := 0, ei := 3971 } := by decide
 
-example : Quebec.commission jul2026 { province := .ON, TC := 1645200, TCP := 0, I1 := 8911803, E := 522333, G := 571707, FA := 145278, N := some 30 } =
+example : Quebec.commission jul2026.asPdoc { province := .ON, TC := 1645200, TCP := 0, I1 := 8911803, E := 522333, G := 571707, FA := 145278, N := some 30 } =
     { fed := 51668, cpp := 34205, cpp2 := 0, ei := 7432 } := by decide
 
 /-! ## retro1.json -/
 
 example : Employer.ei 14000 8047 = 11266 := by decide
 
-example : Retro.quebec jul2026 { pay := { province := .ON, P := 26, I := 189405, TC := 1645200, TCP := 0 }, R := 429648, N := 22 } =
+example : Retro.quebec jul2026.asPdoc { pay := { province := .ON, P := 26, I := 189405, TC := 1645200, TCP := 0 }, R := 429648, N := 22 } =
     { fed := 11955, fedB := 46627, cpp := 38152, cpp2 := 0, ei := 8047 } := by decide
 
 example : Employer.ei 14000 9063 = 12688 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .NS, P := 26, I := 380824, TC := 1645200, TCP := 1193200 }, R := 175229, N := 7, F3 := 13479 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .NS, P := 26, I := 380824, TC := 1645200, TCP := 1193200 }, R := 175229, N := 7, F3 := 13479 } =
     { fed := 50228, prov := 45596, fedB := 33090, provB := 28247, cpp := 32284, cpp2 := 0, ei := 9063 } := by decide
 
 example : Employer.ei 14000 4715 = 6601 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .AB, P := 26, I := 99913, TC := 1645200, TCP := 2276900, U1 := 1052 }, R := 189302, N := 16 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .AB, P := 26, I := 99913, TC := 1645200, TCP := 2276900, U1 := 1052 }, R := 189302, N := 16 } =
     { fed := 3001, prov := 233, fedB := 24720, provB := 14125, cpp := 16407, cpp2 := 0, ei := 4715 } := by decide
 
 example : Employer.ei 14000 7068 = 9895 := by decide
 
-example : Retro.quebec jul2026 { pay := { province := .ON, P := 52, I := 175504, TC := 1645200, TCP := 0, PIYTD := 4652768, D := 282099, D1 := 60485, IEYTD := 4652768 }, R := 368166, N := 26 } =
+example : Retro.quebec jul2026.asPdoc { pay := { province := .ON, P := 52, I := 175504, TC := 1645200, TCP := 0, PIYTD := 4652768, D := 282099, D1 := 60485, IEYTD := 4652768 }, R := 368166, N := 26 } =
     { fed := 17910, fedB := 62768, cpp := 33827, cpp2 := 0, ei := 7068 } := by decide
 
 example : Employer.ei 14000 10726 = 15016 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .NS, P := 26, I := 430087, TC := 1645200, TCP := 1193200, PIYTD := 6915923, D := 390672 }, R := 227981, N := 5 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .NS, P := 26, I := 430087, TC := 1645200, TCP := 1193200, PIYTD := 6915923, D := 390672 }, R := 227981, N := 5 } =
     { fed := 59517, prov := 53526, fedB := 51024, provB := 39728, cpp := 32373, cpp2 := 4560, ei := 10726 } := by decide
 
 example : Employer.ei 14000 10935 = 15309 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .PE, P := 12, I := 542335, TC := 1645200, TCP := 1500000, PM := 5 }, R := 128525, N := 6, F3 := 21420 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .PE, P := 12, I := 542335, TC := 1645200, TCP := 1500000, PM := 5 }, R := 128525, N := 6, F3 := 21420 } =
     { fed := 54320, prov := 47120, fedB := 21612, provB := 15231, cpp := 38181, cpp2 := 0, ei := 10935 } := by decide
 
 example : Employer.ei 14000 27874 = 39024 := by decide
 
-example : Retro.quebec jul2026 { pay := { province := .ON, P := 12, I := 1280317, TC := 1645200, TCP := 0, U1 := 1199, PIYTD := 4745901, D := 287966, D1 := 61696, IEYTD := 4745901 }, R := 1238457, N := 12 } =
+example : Retro.quebec jul2026.asPdoc { pay := { province := .ON, P := 12, I := 1280317, TC := 1645200, TCP := 0, U1 := 1199, PIYTD := 4745901, D := 287966, D1 := 61696, IEYTD := 4745901 }, R := 1238457, N := 12 } =
     { fed := 178970, fedB := 268465, cpp := 156846, cpp2 := 0, ei := 27874 } := by decide
 
 example : Employer.ei 14000 324 = 454 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .NT, P := 12, I := 4657, TC := 1645200, TCP := 1819800 }, R := 15225, N := 21 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .NT, P := 12, I := 4657, TC := 1645200, TCP := 1819800 }, R := 15225, N := 21 } =
     { fed := 0, prov := 0, fedB := 1523, provB := 761, cpp := 0, cpp2 := 0, ei := 324 } := by decide
 
 example : Employer.ei 14000 1860 = 2604 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .YT, P := 52, I := 76316, TC := 1645200, TCP := 1645200 }, R := 37815, N := 9 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .YT, P := 52, I := 76316, TC := 1645200, TCP := 1645200 }, R := 37815, N := 9 } =
     { fed := 5052, prov := 2309, fedB := 4937, provB := 3028, cpp := 6390, cpp2 := 0, ei := 1860 } := by decide
 
 example : Employer.ei 14000 2054 = 2876 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .YT, P := 52, I := 90000, TC := 1645200, TCP := 1645200 }, R := 36000, N := 9 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .YT, P := 52, I := 90000, TC := 1645200, TCP := 1645200 }, R := 36000, N := 9 } =
     { fed := 6824, prov := 3120, fedB := 4701, provB := 2770, cpp := 7097, cpp2 := 0, ei := 2054 } := by decide
 
 /-! ## transfer1.json -/
 
 example : Employer.ei 14000 5221 = 7309 := by decide
 
-example : deductions jul2026 { province := .ON, P := 26, I := 320301, TC := 1645200, TCP := 1298900, PIYTD := 3001940, D := 28263, DT := 149741, D1 := 40675, IEYTD := 3001940 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 26, I := 320301, TC := 1645200, TCP := 1298900, PIYTD := 3001940, D := 28263, DT := 149741, D1 := 40675, IEYTD := 3001940 } =
     { fed := 38190, prov := 19971, cpp := 18257, cpp2 := 0, ei := 5221 } := by decide
 
 example : Employer.ei 14000 822 = 1151 := by decide
 
-example : deductions jul2026 { province := .ON, P := 26, I := 50460, TC := 1645200, TCP := 1298900, PIYTD := 5007527, D := 84788, DT := 209925, D1 := 70048, IEYTD := 5007527 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 26, I := 50460, TC := 1645200, TCP := 1298900, PIYTD := 5007527, D := 84788, DT := 209925, D1 := 70048, IEYTD := 5007527 } =
     { fed := 0, prov := 0, cpp := 2201, cpp2 := 0, ei := 822 } := by decide
 
 example : Employer.ei 14000 5547 = 7766 := by decide
 
-example : deductions jul2026 { province := .ON, P := 26, I := 340329, TC := 1645200, TCP := 1298900, PIYTD := 7262234, D := 45220, DT := 386765, D1 := 90982, IEYTD := 6890000 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 26, I := 340329, TC := 1645200, TCP := 1298900, PIYTD := 7262234, D := 45220, DT := 386765, D1 := 90982, IEYTD := 6890000 } =
     { fed := 41328, prov := 21371, cpp := 12547, cpp2 := 5703, ei := 5547 } := by decide
 
 example : Employer.ei 14000 6523 = 9132 := by decide
 
-example : deductions jul2026 { province := .ON, P := 26, I := 400158, TC := 1645200, TCP := 1298900, PIYTD := 7661751, DT := 447930, D2T := 8070, D1 := 89570, IEYTD := 6890000 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 26, I := 400158, TC := 1645200, TCP := 1298900, PIYTD := 7661751, DT := 447930, D2T := 8070, D1 := 89570, IEYTD := 6890000 } =
     { fed := 51954, prov := 26280, cpp := 0, cpp2 := 16006, ei := 6523 } := by decide
 
 example : Employer.ei 14000 10110 = 14154 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 26, I := 320221, TC := 1645200, TCP := 1298900, PIYTD := 4009798, D := 28263, DT := 210061, D1 := 53777, IEYTD := 4009798 }, B := 300000 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 320221, TC := 1645200, TCP := 1298900, PIYTD := 4009798, D := 28263, DT := 210061, D1 := 53777, IEYTD := 4009798 }, B := 300000 } =
     { fed := 38143, prov := 19951, fedB := 60898, provB := 27182, cpp := 36102, cpp2 := 0, ei := 10110 } := by decide
 
 example : Employer.ei 14000 19360 = 27104 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 26, I := 330825, TC := 1645200, TCP := 1298900, PIYTD := 7066726, D := 67830, DT := 351124, D1 := 92947, IEYTD := 6890000 }, B := 900000 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 330825, TC := 1645200, TCP := 1298900, PIYTD := 7066726, D := 67830, DT := 351124, D1 := 92947, IEYTD := 6890000 }, B := 900000 } =
     { fed := 38957, prov := 20309, fedB := 178883, provB := 79843, cpp := 23598, cpp2 := 33502, ei := 19360 } := by decide
 
 example : Employer.ei 14000 8154 = 11416 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .ON, P := 26, I := 300240, TC := 1645200, TCP := 1298900, PIYTD := 4006227, D := 56525, DT := 179923, D1 := 55381, IEYTD := 4006227 }, R := 200000, N := 4 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 300240, TC := 1645200, TCP := 1298900, PIYTD := 4006227, D := 56525, DT := 179923, D1 := 55381, IEYTD := 4006227 }, R := 200000, N := 4 } =
     { fed := 33842, prov := 18031, fedB := 41073, provB := 18314, cpp := 28963, cpp2 := 0, ei := 8154 } := by decide
 
 example : Employer.ei 14000 8161 = 11425 := by decide
 
-example : Commission.deductions jul2026 { province := .ON, TC := 1645200, TCP := 1298900, I1 := 9000000, E := 100000, G := 500664, PIYTD := 6006551, D := 56525, DT := 299642, D1 := 81385, N := some 30 } =
+example : Commission.deductions jul2026.asPdoc { province := .ON, TC := 1645200, TCP := 1298900, I1 := 9000000, E := 100000, G := 500664, PIYTD := 6006551, D := 56525, DT := 299642, D1 := 81385, N := some 30 } =
     { fed := 61322, prov := 31606, cpp := 28078, cpp2 := 0, ei := 8161 } := by decide
 
 example : Employer.ei 14000 4167 = 5834 := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 26, I := 320516, TC := 1645200, TCP := 0, PIYTD := 3001188, D := 29925, DT := 141380, D1 := 47269, IEYTD := 3001188 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 26, I := 320516, TC := 1645200, TCP := 0, PIYTD := 3001188, D := 29925, DT := 141380, D1 := 47269, IEYTD := 3001188 } =
     { fed := 31829, cpp := 19344, cpp2 := 0, ei := 4167 } := by decide
 
 example : Employer.ei 14000 660 = 924 := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 26, I := 50790, TC := 1645200, TCP := 0, PIYTD := 5005239, D := 89775, DT := 198134, D1 := 76635, IEYTD := 5005239 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 26, I := 50790, TC := 1645200, TCP := 0, PIYTD := 5005239, D := 89775, DT := 198134, D1 := 76635, IEYTD := 5005239 } =
     { fed := 0, cpp := 2352, cpp2 := 0, ei := 660 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 26, I := 340385, TC := 1645200, TCP := 0, PIYTD := 7264519, D := 47880, DT := 365407, D1 := 89570, IEYTD := 6890000 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 26, I := 340385, TC := 1645200, TCP := 0, PIYTD := 7264519, D := 47880, DT := 365407, D1 := 89570, IEYTD := 6890000 } =
     { fed := 34456, cpp := 13148, cpp2 := 5796, ei := 0 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : Quebec.deductions jul2026 { province := .ON, P := 26, I := 400877, TC := 1645200, TCP := 0, PIYTD := 7667304, DT := 423045, D2T := 8292, D1 := 89570, IEYTD := 6890000 } =
+example : Quebec.deductions jul2026.asPdoc { province := .ON, P := 26, I := 400877, TC := 1645200, TCP := 0, PIYTD := 7667304, DT := 423045, D2T := 8292, D1 := 89570, IEYTD := 6890000 } =
     { fed := 43402, cpp := 0, cpp2 := 16035, ei := 0 } := by decide
 
 example : Employer.ei 14000 8061 = 11285 := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 26, I := 320095, TC := 1645200, TCP := 0, PIYTD := 4001578, D := 29925, DT := 197927, D1 := 63576, IEYTD := 4001578 }, B := 300000 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 26, I := 320095, TC := 1645200, TCP := 0, PIYTD := 4001578, D := 29925, DT := 197927, D1 := 63576, IEYTD := 4001578 }, B := 300000 } =
     { fed := 31762, fedB := 50699, cpp := 38218, cpp2 := 0, ei := 8061 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : Quebec.bonus jul2026 { pay := { province := .ON, P := 26, I := 330502, TC := 1645200, TCP := 0, PIYTD := 7060519, D := 71820, DT := 331266, D1 := 89570, IEYTD := 6890000 }, B := 900000 } =
+example : Quebec.bonus jul2026.asPdoc { pay := { province := .ON, P := 26, I := 330502, TC := 1645200, TCP := 0, PIYTD := 7060519, D := 71820, DT := 331266, D1 := 89570, IEYTD := 6890000 }, B := 900000 } =
     { fed := 32396, fedB := 148939, cpp := 25358, cpp2 := 33241, ei := 0 } := by decide
 
 example : Employer.ei 14000 6504 = 9106 := by decide
 
-example : Retro.quebec jul2026 { pay := { province := .ON, P := 26, I := 300289, TC := 1645200, TCP := 0, PIYTD := 4005668, D := 59850, DT := 169895, D1 := 61992, IEYTD := 4005668 }, R := 200000, N := 4 } =
+example : Retro.quebec jul2026.asPdoc { pay := { province := .ON, P := 26, I := 300289, TC := 1645200, TCP := 0, PIYTD := 4005668, D := 59850, DT := 169895, D1 := 61992, IEYTD := 4005668 }, R := 200000, N := 4 } =
     { fed := 28196, fedB := 33836, cpp := 30670, cpp2 := 0, ei := 6504 } := by decide
 
 example : Employer.ei 14000 0 = 0 := by decide
 
-example : Quebec.commission jul2026 { province := .ON, TC := 1645200, TCP := 0, I1 := 9000000, E := 100000, G := 500026, PIYTD := 6002203, D := 59850, DT := 282750, D1 := 89570, N := some 30 } =
+example : Quebec.commission jul2026.asPdoc { province := .ON, TC := 1645200, TCP := 0, I1 := 9000000, E := 100000, G := 500026, PIYTD := 6002203, D := 59850, DT := 282750, D1 := 89570, N := some 30 } =
     { fed := 51089, cpp := 29689, cpp2 := 0, ei := 0 } := by decide
 
 /-! ## transfer2.json -/
 
 example : Employer.ei 14000 11410 = 15974 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 26, I := 600000, TC := 1645200, TCP := 1298900, PIYTD := 7290000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, B := 100000 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 600000, TC := 1645200, TCP := 1298900, PIYTD := 7290000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, B := 100000 } =
     { fed := 99479, prov := 57711, fedB := 25188, provB := 18377, cpp := 4001, cpp2 := 21200, ei := 11410 } := by decide
 
 example : Employer.ei 14000 6520 = 9128 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 26, I := 300000, TC := 1645200, TCP := 1298900, PIYTD := 7360000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, B := 99999 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 300000, TC := 1645200, TCP := 1298900, PIYTD := 7360000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, B := 99999 } =
     { fed := 32663, prov := 17508, fedB := 19850, provB := 8860, cpp := 4001, cpp2 := 12000, ei := 6520 } := by decide
 
 example : Employer.ei 14000 6520 = 9128 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 26, I := 300000, TC := 1645200, TCP := 1298900, PIYTD := 7360000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, B := 100000 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 300000, TC := 1645200, TCP := 1298900, PIYTD := 7360000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, B := 100000 } =
     { fed := 32754, prov := 17540, fedB := 19850, provB := 8860, cpp := 4001, cpp2 := 12000, ei := 6520 } := by decide
 
 example : Employer.ei 14000 3423 = 4792 := by decide
 
-example : Bonus.deductions jul2026 { pay := { province := .ON, P := 26, I := 110000, TC := 1645200, TCP := 1298900, PIYTD := 7390000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, B := 100000 } =
+example : Bonus.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 110000, TC := 1645200, TCP := 1298900, PIYTD := 7390000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, B := 100000 } =
     { fed := 2773, prov := 2775, fedB := 13581, provB := 9798, cpp := 4001, cpp2 := 5600, ei := 3423 } := by decide
 
 example : Employer.ei 14000 11410 = 15974 := by decide
 
-example : deductions jul2026 { province := .ON, P := 26, I := 700000, TC := 1645200, TCP := 1298900, PIYTD := 7390000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 26, I := 700000, TC := 1645200, TCP := 1298900, PIYTD := 7390000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 } =
     { fed := 123627, prov := 75329, cpp := 4001, cpp2 := 25200, ei := 11410 } := by decide
 
 example : Employer.ei 14000 5705 = 7987 := by decide
 
-example : deductions jul2026 { province := .ON, P := 26, I := 350000, TC := 1645200, TCP := 1298900, PIYTD := 7459999, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 26, I := 350000, TC := 1645200, TCP := 1298900, PIYTD := 7459999, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 } =
     { fed := 41853, prov := 21610, cpp := 4001, cpp2 := 14000, ei := 5705 } := by decide
 
 example : Employer.ei 14000 5705 = 7987 := by decide
 
-example : deductions jul2026 { province := .ON, P := 26, I := 350000, TC := 1645200, TCP := 1298900, PIYTD := 7460000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 } =
+example : deductions jul2026.asPdoc { province := .ON, P := 26, I := 350000, TC := 1645200, TCP := 1298900, PIYTD := 7460000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 } =
     { fed := 41945, prov := 21643, cpp := 4001, cpp2 := 14000, ei := 5705 } := by decide
 
 example : Employer.ei 14000 6520 = 9128 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .ON, P := 26, I := 300000, TC := 1645200, TCP := 1298900, PIYTD := 7360000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, R := 100000, N := 3 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 300000, TC := 1645200, TCP := 1298900, PIYTD := 7360000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, R := 100000, N := 3 } =
     { fed := 32364, prov := 17367, fedB := 20240, provB := 9034, cpp := 4001, cpp2 := 12000, ei := 6520 } := by decide
 
 example : Employer.ei 14000 6520 = 9128 := by decide
 
-example : Retro.deductions jul2026 { pay := { province := .ON, P := 26, I := 300000, TC := 1645200, TCP := 1298900, PIYTD := 7360000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, R := 99999, N := 3 } =
+example : Retro.deductions jul2026.asPdoc { pay := { province := .ON, P := 26, I := 300000, TC := 1645200, TCP := 1298900, PIYTD := 7360000, D := 5000, DT := 438400, D1 := 80000, IEYTD := 6890000 }, R := 99999, N := 3 } =
     { fed := 32273, prov := 17334, fedB := 20514, provB := 9133, cpp := 4001, cpp2 := 12000, ei := 6520 } := by decide
 
 end TaxLean.Jul2026.Pdoc
