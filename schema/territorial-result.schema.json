@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Territorial payroll tax result for a year",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "share",
+        "tax"
+      ],
+      "properties": {
+        "share": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The remuneration that the tax is on. Cents."
+        },
+        "tax": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "2% of the share, or nothing for an employee who normally works outside with a share of $5,000 or less. Cents."
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

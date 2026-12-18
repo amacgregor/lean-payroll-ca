@@ -864,6 +864,39 @@
             "boxG",
             "boxI"
           ]
+        },
+        "pension": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "most",
+            "over",
+            "profitSharingMost",
+            "profitSharingOver"
+          ],
+          "description": "With `plans`, unless the employee died: the limits on the pension adjustment. CRA can revoke the registration of a plan that goes over them.",
+          "properties": {
+            "most": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The lesser of the money purchase limit and 18% of earnings. Cents."
+            },
+            "over": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How far the pension adjustment is over `most`. Cents."
+            },
+            "profitSharingMost": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The lesser of half the money purchase limit and 18% of earnings. Cents."
+            },
+            "profitSharingOver": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How far the credits of the deferred profit sharing plans are over `profitSharingMost`. Cents."
+            }
+          }
         }
       }
     },

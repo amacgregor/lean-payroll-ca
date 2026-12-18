@@ -129,6 +129,8 @@ British Columbia, Manitoba, and Newfoundland and Labrador.
 * `groupPayroll`, `exemptionShare`: for associated employers, the payroll of all of them
   and this one's share of the exemption. Not in Manitoba: give their payroll together.
 * `days`: days in the year with a permanent establishment in the province, if not all.
+* `groupDays`: with `groupPayroll`, the group's days, if not all. In Ontario the most days of
+  any member. In British Columbia the days on which at least one member was there.
 
 The result has `exemption`, `taxable`, `rate` in thousandths of a percent, and `tax`.
 
@@ -182,6 +184,8 @@ the employee's and employer's shares of what is short.
   * `DPSP`, deferred profit sharing: `contributions`, `forfeitures` and `paidOut`.
   * `DB`, defined benefit: `benefit` earned in the year, and `offset`, this plan's share of
     the $600, if not all of it.
+* `compensation`: the employee's earnings for the limit on the pension adjustment, if not the total
+  of box 14.
 * `died`: `true` if the employee died in the year, so that there is no box 52.
 * `CPT30`: `true` for an employee with form CPT30, or work in types C to O of form CPT20, so
   that box 28 has no mark for CPP.
@@ -237,6 +241,19 @@ CRA generally doesn't charge or refund a difference of $2 or less.
 The result has the summary's lines by number. Line 54 is in hundredths of a percent. `trainingLeft`
 is line 79.5, the training expenditures for later years. A negative line 80 is a refund.
 
+# Payroll tax of the Northwest Territories and Nunavut, for a year
+
+`oracle territorial` reads one employee's year with one employer on each line.
+
+* `remuneration`: all of it from that employer in the year.
+* `days` and `employed`: days worked in the territory, and days employed by that employer in
+  the year. Give both or neither. With neither, the tax is on all the remuneration.
+* `outside`: whether the employee normally works outside the territory, which is a position
+  that requires it for more than half of the days. Default: `days` is less than half of `employed`.
+
+The result has `share`, the remuneration that the tax is on, and `tax`. An employee who normally
+works outside owes nothing on a share of $5,000 or less.
+
 # Clergy residence deduction
 
 `oracle clergy` reads one employee's year on each line, for form T1223.
@@ -271,7 +288,7 @@ open Lean TaxLean TaxLean.Payroll
 /-- The version of the test vectors, the amounts and the request and result fields.
 Raise the first number when a library must change its code to read them or to give the
 same results, the second for a new edition or field, and the third for anything else. -/
-def specVersion : String := "5.0.0"
+def specVersion : String := "5.1.0"
 
 def pad2 (n : Nat) : String := if n < 10 then s!"0{n}" else s!"{n}"
 
@@ -499,7 +516,7 @@ def run (line : String) : Except String Json := do
 
 /-! ## Payroll taxes on employers -/
 
-def payrollTaxMoney : List String := ["year", "payroll", "groupPayroll", "exemptionShare", "days"]
+def payrollTaxMoney : List String := ["year", "payroll", "groupPayroll", "exemptionShare", "days", "groupDays"]
 
 def payrollTaxFlags : List String := ["charity", "eligible"]
 
@@ -523,7 +540,7 @@ def runPayrollTax (line : String) : Except String Json := do
   let x ← PayrollTax.calculate {
     year := (← need j "year").toNat, province, payroll := ← need j "payroll"
     charity := flag j "charity", eligible := !(has j "eligible") || flag j "eligible"
-    group, days := opt j "days" }
+    group, days := opt j "days", groupDays := opt j "groupDays" }
   pure (Json.mkObj [("exemption", toJson x.exemption), ("taxable", toJson x.taxable),
     ("rate", toJson x.rate), ("tax", toJson x.tax)])
 
@@ -564,7 +581,7 @@ def runPier (line : String) : Except String Json := do
 
 /-! ## T4 slips -/
 
-def t4Fields : List String := ["year", "P", "PM", "ER"]
+def t4Fields : List String := ["year", "P", "PM", "ER", "compensation"]
 
 def t4Others : List String := ["pays", "plans", "died", "CPT30", "dental", "work"]
 
@@ -732,8 +749,16 @@ def runT4 (line : String) : Except String Json := do
   let rl1 ← match work with
     | some w => if SelfEmployed.notEmployees.contains w then RL1.worker year.toNat w pays else RL1.calculate year.toNat pays
     | none => RL1.calculate year.toNat pays
+  if plans.isEmpty && (opt j "compensation").isSome then throw "compensation is for plans"
+  let pension : List (String × Json) := match plans.isEmpty || died, Pension.moneyPurchaseLimit year.toNat, Pension.benefitLimit year.toNat with
+    | false, some mp, some limit =>
+      let earnings := (opt j "compensation").getD ((slips.map fun s => s.box14.getD 0).sum)
+      let l := Pension.limits mp limit earnings plans
+      [("pension", Json.mkObj [("most", toJson l.most), ("over", toJson l.over),
+        ("profitSharingMost", toJson l.profitSharingMost), ("profitSharingOver", toJson l.profitSharingOver)])]
+    | _, _, _ => []
   pure (Json.mkObj ([("slips", Json.arr (slips.map slipJson).toArray), ("check", pierJson check)]
-    ++ (rl1.map fun s => [("rl1", rl1Json s)]).getD []))
+    ++ pension ++ (rl1.map fun s => [("rl1", rl1Json s)]).getD []))
 
 /-! ## The T4 Summary -/
 
@@ -799,6 +824,29 @@ def runRl1 (line : String) : Except String Json := do
     ("line57", toJson s.line57), ("line63", toJson s.line63), ("line75", toJson s.line75), ("line80", toJson s.line80)]
     ++ (s.code52.map fun c => [("code52", toJson c)]).getD []
     ++ opt "line71" s.line71 ++ opt "line73" s.line73 ++ opt "line74" s.line74 ++ opt "trainingLeft" s.carry))
+
+/-! ## The territories' payroll tax for a year -/
+
+def territorialFields : List String := ["remuneration", "days", "employed"]
+
+def runTerritorial (line : String) : Except String Json := do
+  let j ← Json.parse line
+  checkNumbers j territorialFields ["outside"] "a request"
+  let remuneration ← need j "remuneration"
+  if remuneration < 0 then throw "remuneration must not be negative"
+  let given ← readFlag j "outside"
+  let y : Territorial.Year ← match opt j "days", opt j "employed" with
+    | some days, some employed => do
+      if employed < 1 then throw "employed must be at least 1"
+      if days < 0 || employed < days then throw "days must be from 0 to employed"
+      let outside := if has j "outside" then given else decide (2 * days < employed)
+      pure { remuneration, days, employed, outside }
+    | none, none =>
+      if given then throw "outside needs days and employed"
+      pure { remuneration, days := 1, employed := 1, outside := false }
+    | _, _ => throw "give days and employed together"
+  let o := Territorial.year y
+  pure (Json.mkObj [("share", toJson o.share), ("tax", toJson o.tax)])
 
 /-! ## The clergy residence deduction -/
 
@@ -986,7 +1034,7 @@ def fieldsJson : Json :=
   Json.mkObj [("counts", toJson counts), ("money", toJson moneyFields), ("flags", toJson flags), ("others", toJson others),
     ("payrollTax", toJson ("province" :: payrollTaxMoney ++ payrollTaxFlags)),
     ("pier", toJson ("province" :: pierNumbers)),
-    ("t4", toJson (t4Others ++ t4Fields)), ("t4Pay", toJson (t4PayOthers ++ t4PayFields)), ("t4Summary", toJson t4SummaryFields), ("clergy", toJson clergyFields), ("pspa", toJson (pspaOthers ++ pspaFields)), ("rl1Summary", toJson (rl1Others ++ rl1Fields)),
+    ("t4", toJson (t4Others ++ t4Fields)), ("t4Pay", toJson (t4PayOthers ++ t4PayFields)), ("t4Summary", toJson t4SummaryFields), ("clergy", toJson clergyFields), ("territorial", toJson ("outside" :: territorialFields)), ("pspa", toJson (pspaOthers ++ pspaFields)), ("rl1Summary", toJson (rl1Others ++ rl1Fields)),
     ("rl1Names", Json.mkObj [("boxes", toJson RL1.boxNames), ("O", toJson RL1.kinds), ("rl1Codes", toJson RL1.codeNames)])]
 
 /-- `oracle` reads cases on standard input. `oracle amounts` prints every
@@ -994,7 +1042,8 @@ edition's amounts in cents, with rates in basis points. `oracle editions` prints
 edition for a list of dates, and `oracle fields` the names of the request fields.
 `oracle payroll-tax` reads employers and not pays, `oracle pier` reads T4 slips, `oracle t4`
 a year of pays, `oracle t4-summary` the totals of T4 slips, and
-`oracle rl1-summary` employers in Quebec. `oracle clergy` and `oracle pspa` read employees. -/
+`oracle rl1-summary` employers in Quebec. `oracle clergy`, `oracle pspa` and `oracle territorial`
+read employees. -/
 def main (args : List String) : IO Unit := do
   match args with
   | ["amounts"] => IO.println (Json.mkObj [("specVersion", toJson specVersion),
@@ -1002,15 +1051,17 @@ def main (args : List String) : IO Unit := do
       ("territorialRate", toJson Territorial.rate), ("payrollTaxes", payrollTaxesJson),
       ("workersComp", workersCompJson),
       ("benefitLimits", Json.arr (([2024, 2025, 2026, 2027] : List Nat).map fun y =>
-        Json.mkObj [("year", toJson y), ("limit", toJson ((Pension.benefitLimit y).getD 0))]).toArray)]).pretty
+        Json.mkObj [("year", toJson y), ("limit", toJson ((Pension.benefitLimit y).getD 0)),
+          ("moneyPurchase", toJson ((Pension.moneyPurchaseLimit y).getD 0))]).toArray)]).pretty
   | ["editions"] => IO.println (Json.mkObj [("specVersion", toJson specVersion), ("dates", datesJson)]).pretty
   | ["fields"] => IO.println fieldsJson.pretty
   | ["payroll-tax"] => loop runPayrollTax (← IO.getStdin) (← IO.getStdout)
   | ["t4"] => loop runT4 (← IO.getStdin) (← IO.getStdout)
   | ["t4-summary"] => loop runT4Summary (← IO.getStdin) (← IO.getStdout)
   | ["clergy"] => loop runClergy (← IO.getStdin) (← IO.getStdout)
+  | ["territorial"] => loop runTerritorial (← IO.getStdin) (← IO.getStdout)
   | ["pspa"] => loop runPspa (← IO.getStdin) (← IO.getStdout)
   | ["rl1-summary"] => loop runRl1 (← IO.getStdin) (← IO.getStdout)
   | ["pier"] => loop runPier (← IO.getStdin) (← IO.getStdout)
   | [] => loop run (← IO.getStdin) (← IO.getStdout)
-  | _ => IO.eprintln "usage: oracle [payroll-tax | pier | t4 | t4-summary | rl1-summary | clergy | pspa | amounts | editions | fields]"
+  | _ => IO.eprintln "usage: oracle [payroll-tax | pier | t4 | t4-summary | rl1-summary | clergy | pspa | territorial | amounts | editions | fields]"

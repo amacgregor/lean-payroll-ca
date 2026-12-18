@@ -41,8 +41,10 @@ for case in cases():
            f"B := {g('B')}, F3 := {g('F3')}, B1 := {g('B1')}, F5BYTD := {g('F5BYTD')} }}")
     out.append(f"/-! {case['name']}{': ' if case['note'] else ''}{case['note']} -/")
     n += 1
+    sector = {"public": "publicSector"}.get(x.get("HSFSECTOR"), x.get("HSFSECTOR", "general"))
+    if "HSFEXEMPT" in x:
+        out.append(f"example : Employer.hsfAfter .{x['HSFEXEMPT']} {e} .{sector} {x['HSFPAYROLL']} {x['I'] + g('B')} = {w['HSF']} := by decide")
     if "HSFRATE" in w:
-        sector = {"public": "publicSector"}.get(x["HSFSECTOR"], x["HSFSECTOR"])
         out.append(f"example : Employer.hsfRate {e} .{sector} {x['HSFPAYROLL']} = {w['HSFRATE']} := by decide")
     if "qcTax" not in w:  # only the rate was entered
         out.append("")
@@ -61,7 +63,7 @@ for case in cases():
     if "employerQPIP" in w:
         total = x["I"] + g("B")
         out += [f"example : Employer.qpip {e} {w['QPIP']} {total} (Employer.qpipYtd {e} {g('QPIPYTD')}) = {w['employerQPIP']} := by decide"]
-    if "HSF" in w:
+    if "HSF" in w and "HSFEXEMPT" not in x:
         total = x["I"] + g("B")
         out += [f"example : Employer.hsf {e} .{sector} {x['HSFPAYROLL']} {total} = {w['HSF']} := by decide"]
     out.append("")

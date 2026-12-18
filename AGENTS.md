@@ -14,6 +14,14 @@ for the files and how to change a rule. To write a library, start with [docs/wri
 * Never use `sorry` or `native_decide`.
 * Use integers for money. Amounts are in cents and most rates are in basis points. [`schema/`](schema) has every unit.
 
+## Readiness gate
+
+[`docs/readiness.json`](docs/readiness.json) is the source of truth for section completion.
+
+* Before proposing or starting a new domain or roadmap item, run `python3 scripts/readiness.py` and `python3 scripts/readiness.py --gate`.
+* Do **not** move to a new domain while `activeDomain` has `open` items, unless the user explicitly approves marking each remaining item `deferred` or `out-of-scope` in `docs/readiness.json`.
+* Update `docs/readiness.json` whenever you close a gap or discover a new one, and include the readiness score and remaining `open` count in every release or handoff summary.
+
 ## Generated files
 
 Change the source and run the script:

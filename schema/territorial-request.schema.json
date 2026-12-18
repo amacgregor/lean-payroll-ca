@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Territorial payroll tax request for a year",
+  "description": "One employee's year with one employer, for the 2% payroll tax of the Northwest Territories and Nunavut. What is refused is in `vectors/territorial-errors.jsonl`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "remuneration"
+  ],
+  "properties": {
+    "remuneration": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "All the remuneration from that employer in the year. Cents."
+    },
+    "days": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Days worked in the territory, with parts of days. Give it with `employed`."
+    },
+    "employed": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Days employed by that employer in the year. Give it with `days`."
+    },
+    "outside": {
+      "type": "boolean",
+      "description": "Whether the employee normally works outside the territory: the position requires it for more than half of the days. Default: `days` is less than half of `employed`."
+    }
+  }
+}

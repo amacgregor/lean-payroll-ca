@@ -12,6 +12,14 @@ theorem settled : ∀ e ∈ [jan2024, jan2025, jul2025, jan2026, jul2026, jan202
   unfold SettledElsewhere
   decide
 
+/-- In every edition the rate on the whole ceiling is the yearly maximum, in
+Quebec and elsewhere. So `ei_year_moved` from the start of a year is the usual
+maximum. -/
+theorem ei_ceiling : ∀ e ∈ [jan2024, jan2025, jul2025, jan2026, jul2026, jan2027],
+    roundDiv (e.ei.rate * e.ei.maxInsurable) 10000 = e.ei.maxPremium ∧
+      roundDiv (e.forQuebec.ei.rate * e.forQuebec.ei.maxInsurable) 10000 = e.quebec.eiMaxPremium := by
+  decide
+
 /-! T4127 Chapter 7's example for 2027: $30,000 of insurable earnings in
 Ontario, then $50,000 in Quebec. The premiums are $492.00 and $526.32. -/
 

@@ -83,6 +83,8 @@ Each line of a `.jsonl` file is one case, with an `input` and the `expected` res
 | `clergy-errors.jsonl` | Clergy residence deductions to refuse |
 | `pspa.jsonl` | Past service pension adjustments |
 | `pspa-errors.jsonl` | Past service pension adjustments to refuse |
+| `territorial.jsonl` | Employees' years for the payroll tax of the Northwest Territories and Nunavut |
+| `territorial-errors.jsonl` | Those years to refuse |
 | `errors.jsonl` | Requests to refuse. Your error messages can differ. Skip a line if your types already rule it out, such as `"I": 1.5` |
 | `editions.json` | The edition for pay dates around each change. Refuse a date with `null`; don't use another year's amounts |
 

@@ -18,6 +18,12 @@ such tax. The territories' tax on employees is in `Rules/Territorial.lean`.
 British Columbia and Manitoba have a band above the exemption with a higher rate, up
 to a payroll from which the ordinary rate is on everything.
 
+Associated employers that were not all there for the whole year (Ontario, s. 2.1(4.0.1) to
+(8.1); British Columbia, s. 17 and 18): the group's exemption and limits are divided by the
+group's days, and each employer's share is at most the exemption for its own days. In Ontario
+the group's days are those of the member with the most. In British Columbia they are the days
+on which at least one member had a permanent establishment there.
+
 None of the Acts says how to round. We round a part-year exemption to the cent, and
 then the tax.
 
@@ -134,6 +140,9 @@ structure Request where
   /-- Days in the year with a permanent establishment in the province (in Ontario,
   while eligible), if not all. -/
   days : Option Int := none
+  /-- With `group`: the group's days, if not all. In Ontario the most days of any member, and
+  in British Columbia the days on which at least one member was there. -/
+  groupDays : Option Int := none
 
 def daysInYear (y : Nat) : Int := if y % 4 = 0 ∧ (y % 100 ≠ 0 ∨ y % 400 = 0) then 366 else 365
 
@@ -154,30 +163,38 @@ def calculate (r : Request) : Except String Result := do
     refuse (total < r.payroll) "groupPayroll must not be less than payroll"
     refuse (share < 0) "exemptionShare must not be negative"
     refuse r.charity "a charity is not counted with associated employers"
-    refuse r.days.isSome "days cannot be given with groupPayroll"
+  if let some d := r.groupDays then
+    refuse r.group.isNone "groupDays is for associated employers"
+    refuse (d < 1 || full < d) "groupDays must be from 1 to the days in the year"
+    refuse ((r.days.getD full) > d) "groupDays must not be less than days"
   refuse (!r.eligible && r.province != .ON) "eligible is for Ontario only"
   refuse (r.charity && r.province != .ON && r.province != .BC) "charity is for Ontario and British Columbia only"
   -- The whole year is the same as no days. British Columbia divides by 365 in every year.
   let part := r.days.filter (· < full)
+  -- For a group, the limits are for the group's days, and the share is within the exemption
+  -- for the employer's own days.
+  let together := if r.group.isSome then r.groupDays.filter (· < full) else part
   let total := (r.group.map (·.1)).getD r.payroll
   match r.province with
   | .ON =>
-    let x := (part.map (a.on.prorate · full)).getD a.on
+    let x := (together.map (a.on.prorate · full)).getD a.on
+    let own := ((part.map (a.on.prorate · full)).getD a.on).exemption
     let share := if r.eligible then (r.group.map (·.2)).getD x.exemption else 0
     refuse (x.exemption < share) "exemptionShare must not be more than the exemption"
-    pure (x.calc r.charity total share r.payroll)
+    pure (x.calc r.charity total (min share own) r.payroll)
   | .BC =>
     let x := if r.charity then a.bcCharity else a.bc
-    let x := (part.map (x.prorate · 365)).getD x
+    let own := ((part.map (x.prorate · 365)).getD x).exemption
+    let x := (together.map (x.prorate · 365)).getD x
     let share := (r.group.map (·.2)).getD x.exemption
     refuse (x.exemption < share) "exemptionShare must not be more than the exemption"
-    pure (x.calc total share r.payroll)
+    pure (x.calc total (min share own) r.payroll)
   | .MB =>
     refuse r.group.isSome "Manitoba counts associated employers as one: give their payroll together"
     let x := (part.map (a.mb.prorate · full)).getD a.mb
     pure (x.alone r.payroll)
   | .NL =>
-    refuse r.days.isSome "the Act does not divide Newfoundland and Labrador's exemption by days"
+    refuse (r.days.isSome || r.groupDays.isSome) "the Act does not divide Newfoundland and Labrador's exemption by days"
     let share := (r.group.map (·.2)).getD a.nl.exemption
     refuse (a.nl.exemption < share) "exemptionShare must not be more than the exemption"
     pure (a.nl.calc share r.payroll)
@@ -191,6 +208,36 @@ example : (amounts2026.on.calc false 17500000 0 17500000).tax = 171500 := by dec
 -- gov.bc.ca: $1,550,000, and a charity with $2,500,000.
 example : (amounts2026.bc.alone 155000000).tax = 3022500 := by decide
 example : (amounts2026.bcCharity.alone 250000000).tax = 2925000 := by decide
+
+-- Manitoba's bulletin HE 001, revised in January 2026: $2,650,000, $5,500,000, and for 100 days
+-- $300,000, $700,000 and $1,400,000. The bulletin rounds the exemption and the tax to the dollar.
+example : (amounts2026.mb.alone 265000000).tax = 645000 := by decide
+example : (amounts2026.mb.alone 550000000).tax = 11825000 := by decide
+example : ((amounts2026.mb.prorate 100 365).alone 30000000).tax = 0 := by decide
+example : roundDiv ((amounts2026.mb.prorate 100 365).alone 70000000).tax 100 = 648 := by decide
+example : ((amounts2026.mb.prorate 100 365).alone 140000000).tax = 3010000 := by decide
+-- Bulletin HE 003: associated corporations with $3,400,000, $6,700,000 and $2,900,000 together.
+example : (amounts2026.mb.alone 340000000).tax = 3870000 := by decide
+example : (amounts2026.mb.alone 670000000).tax = 7095000 + 7310000 := by decide
+example : (amounts2026.mb.alone 290000000).tax = 1720000 := by decide
+
+/-! Associated employers for part of a year. These are ours, from the Acts' formulas: three
+members of a group in British Columbia with 306, 245 and 184 days, and 306 days on which
+at least one was there. The group has $838,356.16 and $1,257,534.25, and the third member at
+most $504,109.59 of the exemption. With $1,200,000 between them, the third pays 5.85% above
+its share, and above its own maximum if the agreement gives it more. -/
+example : ((amounts2026.bc.prorate 306 365).exemption, (amounts2026.bc.prorate 306 365).top,
+    (amounts2026.bc.prorate 184 365).exemption) = (83835616, 125753425, 50410959) := by decide
+example : (calculate { year := 2026, province := .BC, payroll := 60000000, group := some (120000000, 40000000), days := some 184, groupDays := some 306 }).toOption.map (·.tax) = some 1170000 :=
+  by decide
+example : (calculate { year := 2026, province := .BC, payroll := 60000000, group := some (120000000, 60000000), days := some 184, groupDays := some 306 }).toOption.map (·.exemption) = some 50410959 :=
+  by decide
+/-- In Ontario the group has the exemption of the member with the most days, and none above its
+limit for those days: 200 of 365 days give $547,945.21 and $2,739,726.03. -/
+example : (calculate { year := 2026, province := .ON, payroll := 60000000, group := some (120000000, 54794521), days := some 100, groupDays := some 200 }).toOption.map (·.exemption) = some 27397260 :=
+  by decide
+example : (calculate { year := 2026, province := .ON, payroll := 60000000, group := some (280000000, 54794521), days := some 100, groupDays := some 200 }).toOption.map (·.exemption) = some 0 :=
+  by decide
 
 /-! ## Theorems -/
 

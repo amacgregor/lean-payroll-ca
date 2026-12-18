@@ -219,7 +219,7 @@ structure Summary where
 def summaryYears : List Nat := [2024, 2025, 2026]
 
 /-- The most that counts for one employee for labour standards (line 29 of form LE-39.0.2-V).
-We don't have the form for 2024. Its maximum is the one for workers' compensation, as in every other year. -/
+It is the maximum for workers' compensation in every year. -/
 def labourMax : Nat → Option Int
   | 2024 => some 9400000
   | 2025 => some 9800000

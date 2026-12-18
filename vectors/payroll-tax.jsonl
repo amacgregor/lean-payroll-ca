@@ -116,14 +116,23 @@
 {"input": {"year": 2024, "province": "ON", "payroll": 310895834, "days": 364}, "expected": {"exemption": 99453552, "rate": 1950, "tax": 4123124, "taxable": 211442282}}
 {"input": {"year": 2024, "province": "ON", "payroll": 105036343, "days": 365}, "expected": {"exemption": 99726776, "rate": 1950, "tax": 103537, "taxable": 5309567}}
 {"input": {"year": 2024, "province": "ON", "payroll": 29704681, "groupPayroll": 100000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1465, "tax": 435174, "taxable": 29704681}}
+{"input": {"year": 2024, "province": "ON", "payroll": 3397690, "groupPayroll": 100000000, "exemptionShare": 0, "days": 79, "groupDays": 120}, "expected": {"exemption": 0, "rate": 980, "tax": 33297, "taxable": 3397690}}
 {"input": {"year": 2024, "province": "ON", "payroll": 257857734, "groupPayroll": 500000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 5028226, "taxable": 257857734}}
+{"input": {"year": 2024, "province": "ON", "payroll": 385035673, "groupPayroll": 500000000, "exemptionShare": 0, "days": 43, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 7508196, "taxable": 385035673}}
 {"input": {"year": 2024, "province": "ON", "payroll": 152885103, "groupPayroll": 500000001, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 2981260, "taxable": 152885103}}
+{"input": {"year": 2024, "province": "ON", "payroll": 39857928, "groupPayroll": 500000001, "exemptionShare": 0, "days": 89, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1829, "tax": 729002, "taxable": 39857928}}
 {"input": {"year": 2024, "province": "ON", "payroll": 53978327, "groupPayroll": 100000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 1950, "tax": 402577, "taxable": 20644994}}
+{"input": {"year": 2024, "province": "ON", "payroll": 15770182, "groupPayroll": 100000000, "exemptionShare": 33242258, "days": 88}, "expected": {"exemption": 15770182, "rate": 980, "tax": 0, "taxable": 0}}
 {"input": {"year": 2024, "province": "ON", "payroll": 36598365, "groupPayroll": 500000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 1708, "tax": 55767, "taxable": 3265032}}
+{"input": {"year": 2024, "province": "ON", "payroll": 257078021, "groupPayroll": 500000000, "exemptionShare": 10928961, "days": 19, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 5013021, "taxable": 257078021}}
 {"input": {"year": 2024, "province": "ON", "payroll": 293868957, "groupPayroll": 500000001, "exemptionShare": 33333333}, "expected": {"exemption": 0, "rate": 1950, "tax": 5730445, "taxable": 293868957}}
+{"input": {"year": 2024, "province": "ON", "payroll": 74564782, "groupPayroll": 500000001, "exemptionShare": 33242258, "days": 236}, "expected": {"exemption": 0, "rate": 1950, "tax": 1454013, "taxable": 74564782}}
 {"input": {"year": 2024, "province": "ON", "payroll": 22543207, "groupPayroll": 100000000, "exemptionShare": 100000000}, "expected": {"exemption": 22543207, "rate": 1101, "tax": 0, "taxable": 0}}
+{"input": {"year": 2024, "province": "ON", "payroll": 61056294, "groupPayroll": 100000000, "exemptionShare": 83606557, "days": 63, "groupDays": 306}, "expected": {"exemption": 17213115, "rate": 1950, "tax": 854942, "taxable": 43843179}}
 {"input": {"year": 2024, "province": "ON", "payroll": 104445873, "groupPayroll": 500000000, "exemptionShare": 100000000}, "expected": {"exemption": 100000000, "rate": 1950, "tax": 86695, "taxable": 4445873}}
+{"input": {"year": 2024, "province": "ON", "payroll": 62141078, "groupPayroll": 500000000, "exemptionShare": 83606557, "days": 66, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 1211751, "taxable": 62141078}}
 {"input": {"year": 2024, "province": "ON", "payroll": 361157818, "groupPayroll": 500000001, "exemptionShare": 100000000}, "expected": {"exemption": 0, "rate": 1950, "tax": 7042577, "taxable": 361157818}}
+{"input": {"year": 2024, "province": "ON", "payroll": 116377991, "groupPayroll": 500000001, "exemptionShare": 32786885, "days": 6, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 2269371, "taxable": 116377991}}
 {"input": {"year": 2024, "province": "BC", "payroll": 0}, "expected": {"exemption": 0, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2024, "province": "BC", "payroll": 99999999}, "expected": {"exemption": 99999999, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2024, "province": "BC", "payroll": 100000000}, "expected": {"exemption": 100000000, "rate": 0, "tax": 0, "taxable": 0}}
@@ -143,14 +152,23 @@
 {"input": {"year": 2024, "province": "BC", "payroll": 114845800, "days": 364}, "expected": {"exemption": 99726027, "rate": 5850, "tax": 884507, "taxable": 15119773}}
 {"input": {"year": 2024, "province": "BC", "payroll": 75238087, "days": 365}, "expected": {"exemption": 75238087, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2024, "province": "BC", "payroll": 97613283, "groupPayroll": 100000000, "exemptionShare": 0}, "expected": {"exemption": 97613283, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2024, "province": "BC", "payroll": 54900006, "groupPayroll": 100000000, "exemptionShare": 0, "days": 22, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 1070550, "taxable": 54900006}}
 {"input": {"year": 2024, "province": "BC", "payroll": 32434373, "groupPayroll": 150000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 5850, "tax": 1897411, "taxable": 32434373}}
+{"input": {"year": 2024, "province": "BC", "payroll": 95987687, "groupPayroll": 150000000, "exemptionShare": 0, "days": 98, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 1871760, "taxable": 95987687}}
 {"input": {"year": 2024, "province": "BC", "payroll": 91059290, "groupPayroll": 150000001, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 1775656, "taxable": 91059290}}
+{"input": {"year": 2024, "province": "BC", "payroll": 40805091, "groupPayroll": 150000001, "exemptionShare": 0, "days": 8, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 795699, "taxable": 40805091}}
 {"input": {"year": 2024, "province": "BC", "payroll": 28964724, "groupPayroll": 100000000, "exemptionShare": 33333333}, "expected": {"exemption": 28964724, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2024, "province": "BC", "payroll": 39627276, "groupPayroll": 100000000, "exemptionShare": 10928961, "days": 26, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 772732, "taxable": 39627276}}
 {"input": {"year": 2024, "province": "BC", "payroll": 90913070, "groupPayroll": 150000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 5850, "tax": 3368415, "taxable": 57579737}}
+{"input": {"year": 2024, "province": "BC", "payroll": 102670600, "groupPayroll": 150000000, "exemptionShare": 10928961, "days": 16, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 2002077, "taxable": 102670600}}
 {"input": {"year": 2024, "province": "BC", "payroll": 44855984, "groupPayroll": 150000001, "exemptionShare": 33333333}, "expected": {"exemption": 0, "rate": 1950, "tax": 874692, "taxable": 44855984}}
+{"input": {"year": 2024, "province": "BC", "payroll": 122281794, "groupPayroll": 150000001, "exemptionShare": 18214936, "days": 81, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 2384495, "taxable": 122281794}}
 {"input": {"year": 2024, "province": "BC", "payroll": 49499664, "groupPayroll": 100000000, "exemptionShare": 100000000}, "expected": {"exemption": 49499664, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2024, "province": "BC", "payroll": 14092588, "groupPayroll": 100000000, "exemptionShare": 54644808, "days": 45, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 274805, "taxable": 14092588}}
 {"input": {"year": 2024, "province": "BC", "payroll": 98708004, "groupPayroll": 150000000, "exemptionShare": 100000000}, "expected": {"exemption": 98708004, "rate": 5850, "tax": 0, "taxable": 0}}
+{"input": {"year": 2024, "province": "BC", "payroll": 8597482, "groupPayroll": 150000000, "exemptionShare": 32786885, "days": 109, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 167651, "taxable": 8597482}}
 {"input": {"year": 2024, "province": "BC", "payroll": 103402208, "groupPayroll": 150000001, "exemptionShare": 100000000}, "expected": {"exemption": 0, "rate": 1950, "tax": 2016343, "taxable": 103402208}}
+{"input": {"year": 2024, "province": "BC", "payroll": 55169693, "groupPayroll": 150000001, "exemptionShare": 32786885, "days": 81, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 1075809, "taxable": 55169693}}
 {"input": {"year": 2024, "province": "BC", "charity": true, "payroll": 0}, "expected": {"exemption": 0, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2024, "province": "BC", "charity": true, "payroll": 149999999}, "expected": {"exemption": 149999999, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2024, "province": "BC", "charity": true, "payroll": 150000000}, "expected": {"exemption": 150000000, "rate": 0, "tax": 0, "taxable": 0}}
@@ -289,14 +307,23 @@
 {"input": {"year": 2025, "province": "ON", "payroll": 111696594, "days": 364}, "expected": {"exemption": 99726027, "rate": 1950, "tax": 233426, "taxable": 11970567}}
 {"input": {"year": 2025, "province": "ON", "payroll": 60454570, "days": 365}, "expected": {"exemption": 60454570, "rate": 1950, "tax": 0, "taxable": 0}}
 {"input": {"year": 2025, "province": "ON", "payroll": 99038703, "groupPayroll": 100000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 1931255, "taxable": 99038703}}
+{"input": {"year": 2025, "province": "ON", "payroll": 40131052, "groupPayroll": 100000000, "exemptionShare": 0, "days": 40}, "expected": {"exemption": 0, "rate": 1950, "tax": 782556, "taxable": 40131052}}
 {"input": {"year": 2025, "province": "ON", "payroll": 129160461, "groupPayroll": 500000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 2518629, "taxable": 129160461}}
+{"input": {"year": 2025, "province": "ON", "payroll": 262641968, "groupPayroll": 500000000, "exemptionShare": 0, "days": 284, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 5121518, "taxable": 262641968}}
 {"input": {"year": 2025, "province": "ON", "payroll": 39957322, "groupPayroll": 500000001, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1829, "tax": 730819, "taxable": 39957322}}
+{"input": {"year": 2025, "province": "ON", "payroll": 186452558, "groupPayroll": 500000001, "exemptionShare": 0, "days": 74, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 3635825, "taxable": 186452558}}
 {"input": {"year": 2025, "province": "ON", "payroll": 92171325, "groupPayroll": 100000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 1950, "tax": 1147341, "taxable": 58837992}}
+{"input": {"year": 2025, "province": "ON", "payroll": 76898767, "groupPayroll": 100000000, "exemptionShare": 27868852, "days": 79, "groupDays": 306}, "expected": {"exemption": 21643836, "rate": 1950, "tax": 1077471, "taxable": 55254931}}
 {"input": {"year": 2025, "province": "ON", "payroll": 50993750, "groupPayroll": 500000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 1950, "tax": 344378, "taxable": 17660417}}
+{"input": {"year": 2025, "province": "ON", "payroll": 26837984, "groupPayroll": 500000000, "exemptionShare": 18214936, "days": 104, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1344, "tax": 360703, "taxable": 26837984}}
 {"input": {"year": 2025, "province": "ON", "payroll": 182056940, "groupPayroll": 500000001, "exemptionShare": 33333333}, "expected": {"exemption": 0, "rate": 1950, "tax": 3550110, "taxable": 182056940}}
+{"input": {"year": 2025, "province": "ON", "payroll": 90808592, "groupPayroll": 500000001, "exemptionShare": 33242258, "days": 43}, "expected": {"exemption": 0, "rate": 1950, "tax": 1770768, "taxable": 90808592}}
 {"input": {"year": 2025, "province": "ON", "payroll": 93180729, "groupPayroll": 100000000, "exemptionShare": 100000000}, "expected": {"exemption": 93180729, "rate": 1950, "tax": 0, "taxable": 0}}
+{"input": {"year": 2025, "province": "ON", "payroll": 4414306, "groupPayroll": 100000000, "exemptionShare": 83606557, "days": 8, "groupDays": 306}, "expected": {"exemption": 2191781, "rate": 980, "tax": 21781, "taxable": 2222525}}
 {"input": {"year": 2025, "province": "ON", "payroll": 416237486, "groupPayroll": 500000000, "exemptionShare": 100000000}, "expected": {"exemption": 100000000, "rate": 1950, "tax": 6166631, "taxable": 316237486}}
+{"input": {"year": 2025, "province": "ON", "payroll": 449384231, "groupPayroll": 500000000, "exemptionShare": 83606557, "days": 186, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 8762993, "taxable": 449384231}}
 {"input": {"year": 2025, "province": "ON", "payroll": 484591439, "groupPayroll": 500000001, "exemptionShare": 100000000}, "expected": {"exemption": 0, "rate": 1950, "tax": 9449533, "taxable": 484591439}}
+{"input": {"year": 2025, "province": "ON", "payroll": 399722895, "groupPayroll": 500000001, "exemptionShare": 83606557, "days": 189, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 7794596, "taxable": 399722895}}
 {"input": {"year": 2025, "province": "BC", "payroll": 0}, "expected": {"exemption": 0, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2025, "province": "BC", "payroll": 99999999}, "expected": {"exemption": 99999999, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2025, "province": "BC", "payroll": 100000000}, "expected": {"exemption": 100000000, "rate": 0, "tax": 0, "taxable": 0}}
@@ -316,14 +343,23 @@
 {"input": {"year": 2025, "province": "BC", "payroll": 9086727, "days": 364}, "expected": {"exemption": 9086727, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2025, "province": "BC", "payroll": 65810347, "days": 365}, "expected": {"exemption": 65810347, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2025, "province": "BC", "payroll": 87376717, "groupPayroll": 100000000, "exemptionShare": 0}, "expected": {"exemption": 87376717, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2025, "province": "BC", "payroll": 2928795, "groupPayroll": 100000000, "exemptionShare": 0, "days": 36}, "expected": {"exemption": 2928795, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2025, "province": "BC", "payroll": 7287445, "groupPayroll": 150000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 5850, "tax": 426316, "taxable": 7287445}}
+{"input": {"year": 2025, "province": "BC", "payroll": 31674749, "groupPayroll": 150000000, "exemptionShare": 0, "days": 17}, "expected": {"exemption": 0, "rate": 5850, "tax": 1852973, "taxable": 31674749}}
 {"input": {"year": 2025, "province": "BC", "payroll": 141705603, "groupPayroll": 150000001, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 2763259, "taxable": 141705603}}
+{"input": {"year": 2025, "province": "BC", "payroll": 76750850, "groupPayroll": 150000001, "exemptionShare": 0, "days": 128}, "expected": {"exemption": 0, "rate": 1950, "tax": 1496642, "taxable": 76750850}}
 {"input": {"year": 2025, "province": "BC", "payroll": 28589074, "groupPayroll": 100000000, "exemptionShare": 33333333}, "expected": {"exemption": 28589074, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2025, "province": "BC", "payroll": 82694691, "groupPayroll": 100000000, "exemptionShare": 10928961, "days": 24, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 1612546, "taxable": 82694691}}
 {"input": {"year": 2025, "province": "BC", "payroll": 137555770, "groupPayroll": 150000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 5850, "tax": 6097013, "taxable": 104222437}}
+{"input": {"year": 2025, "province": "BC", "payroll": 113367886, "groupPayroll": 150000000, "exemptionShare": 33242258, "days": 152}, "expected": {"exemption": 33242258, "rate": 5850, "tax": 4687349, "taxable": 80125628}}
 {"input": {"year": 2025, "province": "BC", "payroll": 25634726, "groupPayroll": 150000001, "exemptionShare": 33333333}, "expected": {"exemption": 0, "rate": 1950, "tax": 499877, "taxable": 25634726}}
+{"input": {"year": 2025, "province": "BC", "payroll": 19750972, "groupPayroll": 150000001, "exemptionShare": 27868852, "days": 133, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 385144, "taxable": 19750972}}
 {"input": {"year": 2025, "province": "BC", "payroll": 60832893, "groupPayroll": 100000000, "exemptionShare": 100000000}, "expected": {"exemption": 60832893, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2025, "province": "BC", "payroll": 82900860, "groupPayroll": 100000000, "exemptionShare": 83606557, "days": 150, "groupDays": 306}, "expected": {"exemption": 41095890, "rate": 5850, "tax": 2445591, "taxable": 41804970}}
 {"input": {"year": 2025, "province": "BC", "payroll": 110413612, "groupPayroll": 150000000, "exemptionShare": 100000000}, "expected": {"exemption": 100000000, "rate": 5850, "tax": 609196, "taxable": 10413612}}
+{"input": {"year": 2025, "province": "BC", "payroll": 136943330, "groupPayroll": 150000000, "exemptionShare": 54644808, "days": 63, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 2670395, "taxable": 136943330}}
 {"input": {"year": 2025, "province": "BC", "payroll": 63253883, "groupPayroll": 150000001, "exemptionShare": 100000000}, "expected": {"exemption": 0, "rate": 1950, "tax": 1233451, "taxable": 63253883}}
+{"input": {"year": 2025, "province": "BC", "payroll": 145522863, "groupPayroll": 150000001, "exemptionShare": 83606557, "days": 273, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 2837696, "taxable": 145522863}}
 {"input": {"year": 2025, "province": "BC", "charity": true, "payroll": 0}, "expected": {"exemption": 0, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2025, "province": "BC", "charity": true, "payroll": 149999999}, "expected": {"exemption": 149999999, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2025, "province": "BC", "charity": true, "payroll": 150000000}, "expected": {"exemption": 150000000, "rate": 0, "tax": 0, "taxable": 0}}
@@ -462,14 +498,23 @@
 {"input": {"year": 2026, "province": "ON", "payroll": 497851958, "days": 364}, "expected": {"exemption": 99726027, "rate": 1950, "tax": 7763456, "taxable": 398125931}}
 {"input": {"year": 2026, "province": "ON", "payroll": 263283288, "days": 365}, "expected": {"exemption": 100000000, "rate": 1950, "tax": 3184024, "taxable": 163283288}}
 {"input": {"year": 2026, "province": "ON", "payroll": 96483680, "groupPayroll": 100000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 1881432, "taxable": 96483680}}
+{"input": {"year": 2026, "province": "ON", "payroll": 53799944, "groupPayroll": 100000000, "exemptionShare": 0, "days": 112, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 1049099, "taxable": 53799944}}
 {"input": {"year": 2026, "province": "ON", "payroll": 252672255, "groupPayroll": 500000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 4927109, "taxable": 252672255}}
+{"input": {"year": 2026, "province": "ON", "payroll": 38273680, "groupPayroll": 500000000, "exemptionShare": 0, "days": 175, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1829, "tax": 700026, "taxable": 38273680}}
 {"input": {"year": 2026, "province": "ON", "payroll": 110684803, "groupPayroll": 500000001, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 2158354, "taxable": 110684803}}
+{"input": {"year": 2026, "province": "ON", "payroll": 281758401, "groupPayroll": 500000001, "exemptionShare": 0, "days": 28, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 5494289, "taxable": 281758401}}
 {"input": {"year": 2026, "province": "ON", "payroll": 67013089, "groupPayroll": 100000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 1950, "tax": 656755, "taxable": 33679756}}
+{"input": {"year": 2026, "province": "ON", "payroll": 12697575, "groupPayroll": 100000000, "exemptionShare": 27868852, "days": 176, "groupDays": 306}, "expected": {"exemption": 12697575, "rate": 980, "tax": 0, "taxable": 0}}
 {"input": {"year": 2026, "province": "ON", "payroll": 33511294, "groupPayroll": 500000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 1586, "tax": 2822, "taxable": 177961}}
+{"input": {"year": 2026, "province": "ON", "payroll": 383644549, "groupPayroll": 500000000, "exemptionShare": 27868852, "days": 279, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 7481069, "taxable": 383644549}}
 {"input": {"year": 2026, "province": "ON", "payroll": 483722334, "groupPayroll": 500000001, "exemptionShare": 33333333}, "expected": {"exemption": 0, "rate": 1950, "tax": 9432586, "taxable": 483722334}}
+{"input": {"year": 2026, "province": "ON", "payroll": 420038365, "groupPayroll": 500000001, "exemptionShare": 10928961, "days": 101, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 8190748, "taxable": 420038365}}
 {"input": {"year": 2026, "province": "ON", "payroll": 68509085, "groupPayroll": 100000000, "exemptionShare": 100000000}, "expected": {"exemption": 68509085, "rate": 1950, "tax": 0, "taxable": 0}}
+{"input": {"year": 2026, "province": "ON", "payroll": 9239636, "groupPayroll": 100000000, "exemptionShare": 54644808, "days": 135, "groupDays": 200}, "expected": {"exemption": 9239636, "rate": 980, "tax": 0, "taxable": 0}}
 {"input": {"year": 2026, "province": "ON", "payroll": 335479315, "groupPayroll": 500000000, "exemptionShare": 100000000}, "expected": {"exemption": 100000000, "rate": 1950, "tax": 4591847, "taxable": 235479315}}
+{"input": {"year": 2026, "province": "ON", "payroll": 416028275, "groupPayroll": 500000000, "exemptionShare": 83606557, "days": 70, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 8112551, "taxable": 416028275}}
 {"input": {"year": 2026, "province": "ON", "payroll": 94861579, "groupPayroll": 500000001, "exemptionShare": 100000000}, "expected": {"exemption": 0, "rate": 1950, "tax": 1849801, "taxable": 94861579}}
+{"input": {"year": 2026, "province": "ON", "payroll": 191224673, "groupPayroll": 500000001, "exemptionShare": 83606557, "days": 282, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 3728881, "taxable": 191224673}}
 {"input": {"year": 2026, "province": "BC", "payroll": 0}, "expected": {"exemption": 0, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2026, "province": "BC", "payroll": 99999999}, "expected": {"exemption": 99999999, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2026, "province": "BC", "payroll": 100000000}, "expected": {"exemption": 100000000, "rate": 0, "tax": 0, "taxable": 0}}
@@ -489,14 +534,23 @@
 {"input": {"year": 2026, "province": "BC", "payroll": 26222826, "days": 364}, "expected": {"exemption": 26222826, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2026, "province": "BC", "payroll": 143679395, "days": 365}, "expected": {"exemption": 100000000, "rate": 5850, "tax": 2555245, "taxable": 43679395}}
 {"input": {"year": 2026, "province": "BC", "payroll": 62600501, "groupPayroll": 100000000, "exemptionShare": 0}, "expected": {"exemption": 62600501, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2026, "province": "BC", "payroll": 347780, "groupPayroll": 100000000, "exemptionShare": 0, "days": 17, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 6782, "taxable": 347780}}
 {"input": {"year": 2026, "province": "BC", "payroll": 82695889, "groupPayroll": 150000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 5850, "tax": 4837710, "taxable": 82695889}}
+{"input": {"year": 2026, "province": "BC", "payroll": 89185295, "groupPayroll": 150000000, "exemptionShare": 0, "days": 157, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 1739113, "taxable": 89185295}}
 {"input": {"year": 2026, "province": "BC", "payroll": 77564922, "groupPayroll": 150000001, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 1512516, "taxable": 77564922}}
+{"input": {"year": 2026, "province": "BC", "payroll": 142878494, "groupPayroll": 150000001, "exemptionShare": 0, "days": 179, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 2786131, "taxable": 142878494}}
 {"input": {"year": 2026, "province": "BC", "payroll": 52126303, "groupPayroll": 100000000, "exemptionShare": 33333333}, "expected": {"exemption": 52126303, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2026, "province": "BC", "payroll": 79542313, "groupPayroll": 100000000, "exemptionShare": 33242258, "days": 123}, "expected": {"exemption": 79542313, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2026, "province": "BC", "payroll": 125762307, "groupPayroll": 150000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 5850, "tax": 5407095, "taxable": 92428974}}
+{"input": {"year": 2026, "province": "BC", "payroll": 111368903, "groupPayroll": 150000000, "exemptionShare": 33242258, "days": 15}, "expected": {"exemption": 4109589, "rate": 5850, "tax": 6274670, "taxable": 107259314}}
 {"input": {"year": 2026, "province": "BC", "payroll": 101811055, "groupPayroll": 150000001, "exemptionShare": 33333333}, "expected": {"exemption": 0, "rate": 1950, "tax": 1985316, "taxable": 101811055}}
+{"input": {"year": 2026, "province": "BC", "payroll": 110324114, "groupPayroll": 150000001, "exemptionShare": 27868852, "days": 274, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 2151320, "taxable": 110324114}}
 {"input": {"year": 2026, "province": "BC", "payroll": 23457509, "groupPayroll": 100000000, "exemptionShare": 100000000}, "expected": {"exemption": 23457509, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2026, "province": "BC", "payroll": 85495089, "groupPayroll": 100000000, "exemptionShare": 99726775, "days": 261}, "expected": {"exemption": 85495089, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2026, "province": "BC", "payroll": 32994955, "groupPayroll": 150000000, "exemptionShare": 100000000}, "expected": {"exemption": 32994955, "rate": 5850, "tax": 0, "taxable": 0}}
+{"input": {"year": 2026, "province": "BC", "payroll": 134625338, "groupPayroll": 150000000, "exemptionShare": 32786885, "days": 22, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 2625194, "taxable": 134625338}}
 {"input": {"year": 2026, "province": "BC", "payroll": 91813355, "groupPayroll": 150000001, "exemptionShare": 100000000}, "expected": {"exemption": 0, "rate": 1950, "tax": 1790360, "taxable": 91813355}}
+{"input": {"year": 2026, "province": "BC", "payroll": 20294322, "groupPayroll": 150000001, "exemptionShare": 99726775, "days": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 395739, "taxable": 20294322}}
 {"input": {"year": 2026, "province": "BC", "charity": true, "payroll": 0}, "expected": {"exemption": 0, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2026, "province": "BC", "charity": true, "payroll": 149999999}, "expected": {"exemption": 149999999, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2026, "province": "BC", "charity": true, "payroll": 150000000}, "expected": {"exemption": 150000000, "rate": 0, "tax": 0, "taxable": 0}}
@@ -635,14 +689,23 @@
 {"input": {"year": 2027, "province": "ON", "payroll": 319041882, "days": 364}, "expected": {"exemption": 99726027, "rate": 1950, "tax": 4276659, "taxable": 219315855}}
 {"input": {"year": 2027, "province": "ON", "payroll": 353402613, "days": 365}, "expected": {"exemption": 100000000, "rate": 1950, "tax": 4941351, "taxable": 253402613}}
 {"input": {"year": 2027, "province": "ON", "payroll": 94776060, "groupPayroll": 100000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 1848133, "taxable": 94776060}}
+{"input": {"year": 2027, "province": "ON", "payroll": 84603903, "groupPayroll": 100000000, "exemptionShare": 0, "days": 31, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 1649776, "taxable": 84603903}}
 {"input": {"year": 2027, "province": "ON", "payroll": 332122638, "groupPayroll": 500000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 6476391, "taxable": 332122638}}
+{"input": {"year": 2027, "province": "ON", "payroll": 254534047, "groupPayroll": 500000000, "exemptionShare": 0, "days": 8, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 4963414, "taxable": 254534047}}
 {"input": {"year": 2027, "province": "ON", "payroll": 354246734, "groupPayroll": 500000001, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 6907811, "taxable": 354246734}}
+{"input": {"year": 2027, "province": "ON", "payroll": 179481735, "groupPayroll": 500000001, "exemptionShare": 0, "days": 203, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 3499894, "taxable": 179481735}}
 {"input": {"year": 2027, "province": "ON", "payroll": 19156777, "groupPayroll": 100000000, "exemptionShare": 33333333}, "expected": {"exemption": 19156777, "rate": 980, "tax": 0, "taxable": 0}}
+{"input": {"year": 2027, "province": "ON", "payroll": 77991008, "groupPayroll": 100000000, "exemptionShare": 10928961, "days": 6, "groupDays": 120}, "expected": {"exemption": 1643836, "rate": 1950, "tax": 1488770, "taxable": 76347172}}
 {"input": {"year": 2027, "province": "ON", "payroll": 475094375, "groupPayroll": 500000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 1950, "tax": 8614340, "taxable": 441761042}}
+{"input": {"year": 2027, "province": "ON", "payroll": 45529173, "groupPayroll": 500000000, "exemptionShare": 18214936, "days": 132, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 887819, "taxable": 45529173}}
 {"input": {"year": 2027, "province": "ON", "payroll": 200168503, "groupPayroll": 500000001, "exemptionShare": 33333333}, "expected": {"exemption": 0, "rate": 1950, "tax": 3903286, "taxable": 200168503}}
+{"input": {"year": 2027, "province": "ON", "payroll": 254409740, "groupPayroll": 500000001, "exemptionShare": 27868852, "days": 161, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 4960990, "taxable": 254409740}}
 {"input": {"year": 2027, "province": "ON", "payroll": 78955220, "groupPayroll": 100000000, "exemptionShare": 100000000}, "expected": {"exemption": 78955220, "rate": 1950, "tax": 0, "taxable": 0}}
+{"input": {"year": 2027, "province": "ON", "payroll": 29324075, "groupPayroll": 100000000, "exemptionShare": 32786885, "days": 93, "groupDays": 120}, "expected": {"exemption": 25479452, "rate": 1465, "tax": 56324, "taxable": 3844623}}
 {"input": {"year": 2027, "province": "ON", "payroll": 277576302, "groupPayroll": 500000000, "exemptionShare": 100000000}, "expected": {"exemption": 100000000, "rate": 1950, "tax": 3462738, "taxable": 177576302}}
+{"input": {"year": 2027, "province": "ON", "payroll": 464028577, "groupPayroll": 500000000, "exemptionShare": 32786885, "days": 9, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 9048557, "taxable": 464028577}}
 {"input": {"year": 2027, "province": "ON", "payroll": 105602650, "groupPayroll": 500000001, "exemptionShare": 100000000}, "expected": {"exemption": 0, "rate": 1950, "tax": 2059252, "taxable": 105602650}}
+{"input": {"year": 2027, "province": "ON", "payroll": 376634654, "groupPayroll": 500000001, "exemptionShare": 32786885, "days": 86, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 7344376, "taxable": 376634654}}
 {"input": {"year": 2027, "province": "BC", "payroll": 0}, "expected": {"exemption": 0, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2027, "province": "BC", "payroll": 99999999}, "expected": {"exemption": 99999999, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2027, "province": "BC", "payroll": 100000000}, "expected": {"exemption": 100000000, "rate": 0, "tax": 0, "taxable": 0}}
@@ -662,14 +725,23 @@
 {"input": {"year": 2027, "province": "BC", "payroll": 117990762, "days": 364}, "expected": {"exemption": 99726027, "rate": 5850, "tax": 1068487, "taxable": 18264735}}
 {"input": {"year": 2027, "province": "BC", "payroll": 134793103, "days": 365}, "expected": {"exemption": 100000000, "rate": 5850, "tax": 2035397, "taxable": 34793103}}
 {"input": {"year": 2027, "province": "BC", "payroll": 57195464, "groupPayroll": 100000000, "exemptionShare": 0}, "expected": {"exemption": 57195464, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2027, "province": "BC", "payroll": 19451906, "groupPayroll": 100000000, "exemptionShare": 0, "days": 104}, "expected": {"exemption": 19451906, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2027, "province": "BC", "payroll": 148860764, "groupPayroll": 150000000, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 5850, "tax": 8708355, "taxable": 148860764}}
+{"input": {"year": 2027, "province": "BC", "payroll": 84659971, "groupPayroll": 150000000, "exemptionShare": 0, "days": 99, "groupDays": 120}, "expected": {"exemption": 0, "rate": 1950, "tax": 1650869, "taxable": 84659971}}
 {"input": {"year": 2027, "province": "BC", "payroll": 90822820, "groupPayroll": 150000001, "exemptionShare": 0}, "expected": {"exemption": 0, "rate": 1950, "tax": 1771045, "taxable": 90822820}}
+{"input": {"year": 2027, "province": "BC", "payroll": 69529687, "groupPayroll": 150000001, "exemptionShare": 0, "days": 182, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 1355829, "taxable": 69529687}}
 {"input": {"year": 2027, "province": "BC", "payroll": 84417882, "groupPayroll": 100000000, "exemptionShare": 33333333}, "expected": {"exemption": 84417882, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2027, "province": "BC", "payroll": 82681283, "groupPayroll": 100000000, "exemptionShare": 18214936, "days": 165, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 1612285, "taxable": 82681283}}
 {"input": {"year": 2027, "province": "BC", "payroll": 148702892, "groupPayroll": 150000000, "exemptionShare": 33333333}, "expected": {"exemption": 33333333, "rate": 5850, "tax": 6749119, "taxable": 115369559}}
+{"input": {"year": 2027, "province": "BC", "payroll": 92342933, "groupPayroll": 150000000, "exemptionShare": 18214936, "days": 7, "groupDays": 200}, "expected": {"exemption": 0, "rate": 1950, "tax": 1800687, "taxable": 92342933}}
 {"input": {"year": 2027, "province": "BC", "payroll": 10231233, "groupPayroll": 150000001, "exemptionShare": 33333333}, "expected": {"exemption": 0, "rate": 1950, "tax": 199509, "taxable": 10231233}}
+{"input": {"year": 2027, "province": "BC", "payroll": 47190908, "groupPayroll": 150000001, "exemptionShare": 27868852, "days": 168, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 920223, "taxable": 47190908}}
 {"input": {"year": 2027, "province": "BC", "payroll": 88624511, "groupPayroll": 100000000, "exemptionShare": 100000000}, "expected": {"exemption": 88624511, "rate": 0, "tax": 0, "taxable": 0}}
+{"input": {"year": 2027, "province": "BC", "payroll": 99523692, "groupPayroll": 100000000, "exemptionShare": 83606557, "days": 278, "groupDays": 306}, "expected": {"exemption": 76164384, "rate": 5850, "tax": 1366520, "taxable": 23359308}}
 {"input": {"year": 2027, "province": "BC", "payroll": 86183904, "groupPayroll": 150000000, "exemptionShare": 100000000}, "expected": {"exemption": 86183904, "rate": 5850, "tax": 0, "taxable": 0}}
+{"input": {"year": 2027, "province": "BC", "payroll": 126903486, "groupPayroll": 150000000, "exemptionShare": 83606557, "days": 217, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 2474618, "taxable": 126903486}}
 {"input": {"year": 2027, "province": "BC", "payroll": 81457407, "groupPayroll": 150000001, "exemptionShare": 100000000}, "expected": {"exemption": 0, "rate": 1950, "tax": 1588419, "taxable": 81457407}}
+{"input": {"year": 2027, "province": "BC", "payroll": 22266501, "groupPayroll": 150000001, "exemptionShare": 83606557, "days": 97, "groupDays": 306}, "expected": {"exemption": 0, "rate": 1950, "tax": 434197, "taxable": 22266501}}
 {"input": {"year": 2027, "province": "BC", "charity": true, "payroll": 0}, "expected": {"exemption": 0, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2027, "province": "BC", "charity": true, "payroll": 149999999}, "expected": {"exemption": 149999999, "rate": 0, "tax": 0, "taxable": 0}}
 {"input": {"year": 2027, "province": "BC", "charity": true, "payroll": 150000000}, "expected": {"exemption": 150000000, "rate": 0, "tax": 0, "taxable": 0}}

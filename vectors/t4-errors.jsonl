@@ -84,3 +84,4 @@
 {"input": {"year": 2026, "P": 52, "work": 11, "pays": [{"province": "QC", "I": 0, "provTax": 5}]}, "error": "the RL-1 guide doesn't say how to report work 11"}
 {"input": {"year": 2026, "P": 52, "work": 12, "pays": [{"province": "QC", "I": 0, "provTax": 5}]}, "error": "with Quebec tax, give the income in O"}
 {"input": {"year": 2026, "P": 52, "work": 13, "pays": [{"province": "QC", "I": 0, "O": {"RJ": 5}}]}, "error": "with work 12, 13 or 17, O has only RD and RM"}
+{"input": {"year": 2026, "P": 52, "compensation": 5000000, "pays": [{"province": "ON", "I": 100000}]}, "error": "compensation is for plans"}

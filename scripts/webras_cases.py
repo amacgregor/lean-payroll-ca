@@ -21,6 +21,8 @@ RESULTS = {"qcTax": "tax on pay", "qcBonus": "tax on bonus", "QPP": "QPP", "QPP2
 # our name for a result -> the oracle's
 OUTPUT = {"qcTax": "provTax", "qcBonus": "provBonus", "QPP": "C", "QPP2": "C2"}
 
+FUND = re.compile(r"fund rate (\d+(?:\.\d+)?)% \(\$(\d+\.\d\d)\)", re.I)
+
 def both(xs):
     """Each input's result as WebRAS does it, and by the published rules."""
     lines = "".join(json.dumps({"province": "QC", **x, "rules": r}) + "\n" for r in ("webras", "published") for x in xs)
@@ -67,9 +69,11 @@ def cases():
     """Yields name, note, oracle input, WebRAS's results. Pay that varies has
     `variable`: the year-to-date totals for the tax."""
     for f in sorted((root / "webras").glob("*.csv")):
+        if f.stem.startswith("lump-alone"):
+            continue  # not replayed yet: see gen_webras_gaps2.py
         if f.stem.startswith("gaps"):
             for r in csv.DictReader(f.open()):
-                if r["WebRAS: tax on pay"]:
+                if r["WebRAS: tax on pay"] or FUND.search(r["WebRAS: notes"]):
                     yield gap(f.stem, r)
             continue
         more = f.stem.startswith("more")
@@ -105,10 +109,11 @@ def gap(stem, r):
     x = json.loads(r["oracle input"])
     w = {k: cents(r["WebRAS: " + c]) for k, c in RESULTS.items() if r["WebRAS: " + c]}
     if "HSFPAYROLL" in x:
-        m = re.search(r"fund rate (\d+\.\d\d)% \(\$(\d+\.\d\d)\)", r["WebRAS: notes"])
+        m = FUND.search(r["WebRAS: notes"])
         if not m:
             raise SystemExit(f"{stem}, case {r['case']}: no fund rate in the notes")
-        w.update(HSFRATE=cents(m[1]), HSF=cents(m[2]))
+        # With the exemption WebRAS shows the rate after it, so only the amount is compared.
+        w.update(HSF=cents(m[2]), **({} if "HSFEXEMPT" in x else {"HSFRATE": cents(m[1])}))
     case = {"name": f"{stem}, case {r['case']}", "note": r["what it checks"], "input": x, "webras": w}
     if "COM" in x:
         case["contributions"] = {k: x[k] for k in ("edition", "province", "P", "PIYTD", "D") if k in x} | {"I": x["PAY"] + x["COM"]}

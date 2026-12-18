@@ -85,7 +85,7 @@ benefit plan.
 | Other | The clergy residence deduction and past service pension adjustments |
 | Employer | CPP, QPP, EI, QPIP, Quebec's health services fund, workers' compensation premiums, and the yearly payroll taxes of Ontario, British Columbia, Manitoba, and Newfoundland and Labrador |
 
-It doesn't cover the clergy housing deduction. You decide which benefits are taxable, and you supply the
+You decide which benefits are taxable, and you supply the
 workers' compensation rate. See [Limits](docs/known-differences.md).
 
 ## Checks

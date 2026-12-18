@@ -1,0 +1,915 @@
+{
+  "schemaVersion": 3,
+  "project": "lean-payroll-ca",
+  "activeDomain": "deductions",
+  "dimensions": [
+    "primary_source",
+    "core_rules",
+    "edge_cases",
+    "proofs",
+    "differential_tests"
+  ],
+  "domains": [
+    {
+      "id": "deductions",
+      "name": "Per-Pay Statutory Deductions",
+      "items": [
+        {
+          "id": "ded-src-t4127",
+          "scope": "CA",
+          "dimension": "primary_source",
+          "weight": 3,
+          "title": "CRA T4127 119th–124th editions (2024–2027) archived with SHA-256 checksums",
+          "status": "done",
+          "note": "All 6 editions recorded in docs/sources.md",
+          "evidence": [
+            "docs/sources.md:44ba2c774eb946708c54b0c3ccbe863de5a26fda82ca00c19711fd14e2256705  t4127-2024-01.txt",
+            "docs/sources.md:bbf0eb9b16b4fc6a91bd47fd7cee6c082cef3ee677d690bf1d8c32a6b278f450  t4127-2027.txt"
+          ]
+        },
+        {
+          "id": "ded-src-tp1015",
+          "scope": "QC",
+          "dimension": "primary_source",
+          "weight": 3,
+          "title": "Revenu Québec TP-1015.F-V (2024–2027) archived with SHA-256 checksums",
+          "status": "done",
+          "note": "All 4 editions recorded in docs/sources.md",
+          "evidence": [
+            "docs/sources.md:c8c88adad769ee9811967536e2e28e3edc52f5b4338f78e95c4b278116a5775b  tp-1015.f-2024-01.pdf",
+            "docs/sources.md:8f60a0236bcc9c7dce356537177a2101aaa25df76636b86bb25b7f9708d85a1f  tp-1015.f-2027-01.pdf"
+          ]
+        },
+        {
+          "id": "ded-core-formulas",
+          "scope": "ALL",
+          "dimension": "core_rules",
+          "weight": 5,
+          "title": "Federal, provincial, and Quebec income tax, CPP/CPP2/QPP, EI, QPIP for 2024–2027",
+          "status": "done",
+          "note": "All 13 provinces/territories across 6 T4127 and 4 TP-1015.F editions",
+          "evidence": [
+            "TaxLean/Payroll.lean:calculate",
+            "TaxLean/Rules/Deduction.lean:basic",
+            "TaxLean/Rules/QuebecTax.lean:regular"
+          ]
+        },
+        {
+          "id": "ded-edge-special-pay",
+          "scope": "ALL",
+          "dimension": "edge_cases",
+          "weight": 5,
+          "title": "Bonuses, retro increases, commissions (TD1X), varying pay (Option 2), exemptions, YTD caps, and QC transfers",
+          "status": "done",
+          "note": "Implemented across dedicated rule modules",
+          "evidence": [
+            "TaxLean/Rules/Bonus.lean:deductions",
+            "TaxLean/Rules/Retro.lean:asBonus",
+            "TaxLean/Rules/Commission.lean:deductions",
+            "TaxLean/Rules/Cumulative.lean:tax",
+            "TaxLean/Rules/Transfer.lean:SettledElsewhere",
+            "TaxLean/Rules/Exempt.lean:Edition.noCpp"
+          ]
+        },
+        {
+          "id": "ded-formula-claims-bonus",
+          "scope": "CA/MB/YT/NS",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "Income-dependent basic personal amounts (formulaClaims) combined with a bonus",
+          "status": "deferred",
+          "note": "Refused because T4127 does not say which income to use with a bonus. Deferred until CRA says. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "ded-qpp-abroad",
+          "scope": "QC",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "Employees in Quebec who work abroad and stay in the QPP",
+          "status": "out-of-scope",
+          "note": "Rare; docs/known-differences.md lists it as not covered. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "ded-benefit-classification",
+          "scope": "ALL",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "Deciding which employer benefits are taxable, pensionable, or insurable",
+          "status": "out-of-scope",
+          "note": "Caller classifies benefits using CRA chart and supplies I, PI, IE"
+        },
+        {
+          "id": "ded-proofs-core",
+          "scope": "ALL",
+          "dimension": "proofs",
+          "weight": 4,
+          "title": "Core invariants proved (non-negative tax, CPP/QPIP caps, CRA shortcut within 50c, QC within $1)",
+          "status": "done",
+          "note": "Proved in TaxLean/Verified.lean and per-edition Verified.lean",
+          "evidence": [
+            "TaxLean/Verified.lean:Verified",
+            "TaxLean/Editions/Jan2027/Verified.lean:verified",
+            "TaxLean/Rules/Deduction.lean:fedTax_nonneg",
+            "TaxLean/Rules/Deduction.lean:provTax_nonneg",
+            "TaxLean/Rules/Deduction.lean:C_cap",
+            "TaxLean/Rules/QuebecTax.lean:qpip_cap",
+            "TaxLean/Editions/QuebecTax.lean:table_jan2027"
+          ]
+        },
+        {
+          "id": "ded-proofs-ei-transfer",
+          "scope": "QC/ALL",
+          "dimension": "proofs",
+          "weight": 1,
+          "title": "EI yearly maximum proof covering employees who moved to or from Quebec mid-year",
+          "status": "done",
+          "note": "ei_year_moved: after a move, premiums stay within the rate on what was left of the ceiling, plus a cent of rounding a pay. ei_ceiling ties the ceiling to the yearly maximum in every edition",
+          "evidence": [
+            "TaxLean/Rules/Transfer.lean:ei_moved_le",
+            "TaxLean/Rules/Transfer.lean:ei_year_moved",
+            "TaxLean/Editions/Transfer.lean:ei_ceiling"
+          ]
+        },
+        {
+          "id": "ded-proofs-takehome",
+          "scope": "ALL",
+          "dimension": "proofs",
+          "weight": 2,
+          "title": "Take-home pay is never negative, proved for every province and territory outside Quebec for January 2027",
+          "status": "done",
+          "note": "Biweekly pay with the basic claim amounts and nothing year-to-date, for every gross amount. Older editions are item ded-proofs-takehome-older",
+          "evidence": [
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_ab",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_bc",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_mb",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_nb",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_nl",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_ns",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_nt",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_nu",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_on",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_pe",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_sk",
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_yt"
+          ]
+        },
+        {
+          "id": "ded-proofs-takehome-older",
+          "scope": "ALL",
+          "dimension": "proofs",
+          "weight": 1,
+          "title": "Take-home pay proofs for editions before January 2027, and for other pay periods",
+          "status": "deferred",
+          "note": "January 2026 has Ontario only (TaxLean/Editions/Jan2026/Slow.lean); 2024, 2025 and July 2026 have none. Maintainer decision, 2026-12-18: deferred"
+        },
+        {
+          "id": "ded-diff-pdoc-webras",
+          "scope": "ALL",
+          "dimension": "differential_tests",
+          "weight": 5,
+          "title": "PDOC (3,868 cases) and WebRAS (93 cases) differential test suites passing",
+          "status": "done",
+          "note": "Replayed during lake build",
+          "evidence": [
+            "TaxLean/Editions/Jan2027/Pdoc.lean:example : deductions jan2027.asPdoc",
+            "TaxLean/Editions/QuebecWebras.lean:example : taxOnPay jan2026.asWebras"
+          ],
+          "counts": [
+            {
+              "file": "vectors/summary.json",
+              "paths": [
+                [
+                  "files",
+                  "2024-01.jsonl",
+                  "cases"
+                ],
+                [
+                  "files",
+                  "2025-01.jsonl",
+                  "cases"
+                ],
+                [
+                  "files",
+                  "2025-07.jsonl",
+                  "cases"
+                ],
+                [
+                  "files",
+                  "2026-01.jsonl",
+                  "cases"
+                ],
+                [
+                  "files",
+                  "2026-07.jsonl",
+                  "cases"
+                ],
+                [
+                  "files",
+                  "2027-01.jsonl",
+                  "cases"
+                ]
+              ],
+              "equals": 3868
+            },
+            {
+              "file": "vectors/summary.json",
+              "path": [
+                "files",
+                "quebec-webras.jsonl",
+                "cases"
+              ],
+              "equals": 93
+            }
+          ]
+        },
+        {
+          "id": "ded-diff-pdoc-23",
+          "scope": "CA",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "Classify the 23 PDOC results that the tests leave out",
+          "status": "done",
+          "note": "docs/disagreements.md, Not explained: 8 where PDOC drops an amount, 3 with one cent over the CPP maximum, and 12 with a cent or two of tax on a bonus or an increase. The 12 are described, and their cause is not known",
+          "counts": [
+            {
+              "file": "vectors/summary.json",
+              "paths": [
+                [
+                  "files",
+                  "2024-01.jsonl",
+                  "left out",
+                  "known difference"
+                ],
+                [
+                  "files",
+                  "2025-01.jsonl",
+                  "left out",
+                  "known difference"
+                ],
+                [
+                  "files",
+                  "2025-07.jsonl",
+                  "left out",
+                  "known difference"
+                ],
+                [
+                  "files",
+                  "2026-01.jsonl",
+                  "left out",
+                  "known difference"
+                ],
+                [
+                  "files",
+                  "2026-07.jsonl",
+                  "left out",
+                  "known difference"
+                ],
+                [
+                  "files",
+                  "2027-01.jsonl",
+                  "left out",
+                  "known difference"
+                ]
+              ],
+              "equals": 23
+            }
+          ],
+          "evidence": [
+            "docs/disagreements.md:23 PDOC results match neither the published rules nor",
+            "docs/disagreements.md:what a different order of rounding inside PDOC would give"
+          ]
+        },
+        {
+          "id": "ded-diff-unchecked-modes",
+          "scope": "QC",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "WebRAS check of Quebec tax on a retroactive increase",
+          "status": "done",
+          "note": "A person entered webras/gaps-2.csv cases 1 and 2 on 2026-12-18: all five amounts match in both. WebRAS has one field for retroactive pay and bonuses and no count of earlier periods. The bonus with no regular pay is item ded-diff-qc-bonus-alone",
+          "evidence": [
+            "TaxLean/Editions/QuebecWebras.lean:B := 120000, F3 := 0, B1 := 0, F5BYTD := 0 } = 24647",
+            "TaxLean/Editions/QuebecWebras.lean:B := 900000, F3 := 0, B1 := 0, F5BYTD := 0 } = 17085",
+            "webras/gaps-2.csv"
+          ]
+        },
+        {
+          "id": "ded-diff-qc-bonus-alone",
+          "scope": "QC",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "Quebec tax on a bonus with no regular pay checked against WebRAS",
+          "status": "out-of-scope",
+          "note": "WebRAS refuses a pay of zero (it needs at least $0.01), so webras/lump-alone-1.csv records two refusals and no amounts. No calculator can check this case. Maintainer decision, 2026-12-18: out-of-scope"
+        },
+        {
+          "id": "ded-diff-no-calculator",
+          "scope": "CA",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "Calculator check of pay that varies (T4127 Option 2) and labour-sponsored fund credits (LCF, LCP)",
+          "status": "out-of-scope",
+          "note": "PDOC has neither, so no calculator can check them. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "ded-diff-exempt-midyear",
+          "scope": "CA",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "A CPP or EI exemption that starts during the year",
+          "status": "out-of-scope",
+          "note": "PDOC has no field for the contributions from before the exemption, so no calculator can check it. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "ded-diff-qc-reserve",
+          "scope": "QC",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "Quebec tax on income on a reserve",
+          "status": "out-of-scope",
+          "note": "WebRAS has no field for income on a reserve, so no calculator can check it. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "ded-diff-qc-2024-25",
+          "scope": "QC",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "WebRAS differential verification for 2024 and 2025 Quebec editions",
+          "status": "deferred",
+          "note": "WebRAS no longer offers 2024/2025; verified against TP-1015.F worked examples instead"
+        }
+      ]
+    },
+    {
+      "id": "employer-taxes",
+      "name": "Provincial & Territorial Payroll Taxes",
+      "items": [
+        {
+          "id": "emp-src-acts",
+          "scope": "ON/BC/MB/NL/NT",
+          "dimension": "primary_source",
+          "weight": 5,
+          "title": "Primary statutes read for ON EHT, BC EHT, MB Levy, NL HAPSET, and NWT Payroll Tax",
+          "status": "done",
+          "note": "Recorded in docs/sources.md",
+          "evidence": [
+            "docs/sources.md:ontario.ca/laws/statute/90e11",
+            "docs/sources.md:bclaws.gov.bc.ca/civix/document/id/complete/statreg/18042",
+            "docs/sources.md:web2.gov.mb.ca/laws/statutes/ccsm/h024.php",
+            "docs/sources.md:assembly.nl.ca/Legislation/sr/statutes/r15-01.htm",
+            "docs/sources.md:gnwt.ca/resources/payroll-tax-act"
+          ]
+        },
+        {
+          "id": "emp-src-nu-act",
+          "scope": "NU",
+          "dimension": "primary_source",
+          "weight": 1,
+          "title": "Nunavut's amendments S.Nu. 2020, c. 15 and S.Nu. 2025, c. 14, s. 18 read, and the NWT's present Act and Regulations read again",
+          "status": "done",
+          "note": "All five of Nunavut's amendments since 2016 are read, and the NWT's Act and Regulations (to R-093-2024) in copies a person saved on 2026-12-18. None changes the 2%, the share of days or the $5,000",
+          "evidence": [
+            "docs/sources.md:S.Nu. 2025, c. 14, s. 18",
+            "docs/sources.md:R-093-2024",
+            "TaxLean/Rules/Territorial.lean:def threshold"
+          ]
+        },
+        {
+          "id": "emp-core-taxes",
+          "scope": "ALL",
+          "dimension": "core_rules",
+          "weight": 5,
+          "title": "Employer CPP/QPP/EI/QPIP, QC HSF, ON/BC EHT, MB Levy, NL HAPSET, NT/NU 2% payroll tax",
+          "status": "done",
+          "note": "Implemented in TaxLean/PayrollTax.lean, TaxLean/Rules/Employer.lean, TaxLean/Rules/Territorial.lean",
+          "evidence": [
+            "TaxLean/PayrollTax.lean:calculate",
+            "TaxLean/Rules/Employer.lean:hsf",
+            "TaxLean/Rules/Territorial.lean:tax"
+          ]
+        },
+        {
+          "id": "emp-edge-assoc-full-year",
+          "scope": "ON/BC/MB/NL/QC",
+          "dimension": "edge_cases",
+          "weight": 3,
+          "title": "Full-year associated employers, charities/non-profits, primary-sector HSF rates, and HSF exemption",
+          "status": "done",
+          "note": "Implemented in TaxLean/PayrollTax.lean and TaxLean/Rules/Employer.lean",
+          "evidence": [
+            "TaxLean/PayrollTax.lean:Notch.calc",
+            "TaxLean/PayrollTax.lean:Ontario.calc",
+            "TaxLean/Rules/Employer.lean:hsfAfter"
+          ]
+        },
+        {
+          "id": "emp-assoc-part-year",
+          "scope": "ON/BC",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "Part-year associated employers in Ontario and British Columbia EHT",
+          "status": "done",
+          "note": "Ontario, s. 2.1(4.0.1) to (8.1), read in a copy a person saved on 2026-12-18; British Columbia, s. 17 and 18. The request takes groupDays with days. The examples are ours: neither government publishes amounts for each member",
+          "evidence": [
+            "TaxLean/PayrollTax.lean:groupDays : Option Int",
+            "TaxLean/PayrollTax.lean:days := some 184, groupDays := some 306",
+            "TaxLean/PayrollTax.lean:days := some 100, groupDays := some 200",
+            "vectors/payroll-tax.jsonl:groupDays",
+            "schema/payroll-tax-request.schema.json:groupDays"
+          ]
+        },
+        {
+          "id": "emp-nt-nu-proration",
+          "scope": "NT/NU",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "Share of days and the $5,000 threshold for an employee who normally works outside the NWT or Nunavut",
+          "status": "done",
+          "note": "oracle territorial gives the year's share and tax, from section 3(2) to (2.2) of the Act. For one pay the caller still gives PTPAY",
+          "evidence": [
+            "TaxLean/Rules/Territorial.lean:year",
+            "TaxLean/Rules/Territorial.lean:share",
+            "TaxLean/Rules/Territorial.lean:threshold"
+          ]
+        },
+        {
+          "id": "emp-proofs-phaseouts",
+          "scope": "ON/BC/MB",
+          "dimension": "proofs",
+          "weight": 4,
+          "title": "Prove BC/MB phase-out continuity and monotonicity, and the ON $19,500 notch jump",
+          "status": "done",
+          "note": "no_jump, notch_mono, notch_le and ontario_jump in TaxLean/PayrollTax.lean",
+          "evidence": [
+            "TaxLean/PayrollTax.lean:no_jump",
+            "TaxLean/PayrollTax.lean:notch_mono",
+            "TaxLean/PayrollTax.lean:notch_le",
+            "TaxLean/PayrollTax.lean:ontario_jump"
+          ]
+        },
+        {
+          "id": "emp-proofs-territorial",
+          "scope": "NT/NU",
+          "dimension": "proofs",
+          "weight": 1,
+          "title": "Territorial tax for a year is never negative, never more than the tax on all the remuneration, and on everything for work inside",
+          "status": "done",
+          "note": "Proved for any amounts and days",
+          "evidence": [
+            "TaxLean/Rules/Territorial.lean:share_le",
+            "TaxLean/Rules/Territorial.lean:year_tax_le",
+            "TaxLean/Rules/Territorial.lean:year_inside",
+            "TaxLean/Rules/Territorial.lean:year_close"
+          ]
+        },
+        {
+          "id": "emp-proofs-allocation",
+          "scope": "ON/BC/MB/NL",
+          "dimension": "proofs",
+          "weight": 1,
+          "title": "Prove that multi-province allocation conserves the payroll",
+          "status": "out-of-scope",
+          "note": "There is no allocation function: each request is for one province. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "emp-diff-bc-calc",
+          "scope": "BC",
+          "dimension": "differential_tests",
+          "weight": 2,
+          "title": "BC EHT differential check against official BC calculator (35 cases)",
+          "status": "done",
+          "note": "35/35 cases match BC calculator",
+          "evidence": [
+            "bc-eht/2026-12-17.json:\"tax\":",
+            "TaxLean/PayrollTax.lean:example : (amounts2026.bc.alone 155000000).tax = 3022500"
+          ],
+          "counts": [
+            {
+              "file": "vectors/summary.json",
+              "path": [
+                "files",
+                "payroll-tax.jsonl",
+                "checked"
+              ],
+              "equals": 35
+            }
+          ]
+        },
+        {
+          "id": "emp-diff-on-examples",
+          "scope": "ON",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "Ontario EHT published examples ($1,300,000 payroll, and $175,000 with no exemption)",
+          "status": "done",
+          "note": "Two examples from ontario.ca in TaxLean/PayrollTax.lean",
+          "evidence": [
+            "TaxLean/PayrollTax.lean:example : (amounts2026.on.alone 130000000).tax = 585000",
+            "TaxLean/PayrollTax.lean:example : (amounts2026.on.calc false 17500000 0 17500000).tax = 171500"
+          ]
+        },
+        {
+          "id": "emp-diff-other-provs",
+          "scope": "MB/NL/NT/NU",
+          "dimension": "differential_tests",
+          "weight": 2,
+          "title": "Published examples of Manitoba's levy; none published for NL, NT or NU",
+          "status": "done",
+          "note": "Eight examples from Manitoba's bulletins HE 001 and HE 003 (January 2026). Newfoundland and Labrador, the Northwest Territories and Nunavut publish no worked example. HE 003 misprints one result ($2,602 for 4.3% of $47,945), which we left out",
+          "evidence": [
+            "TaxLean/PayrollTax.lean:example : (amounts2026.mb.alone 265000000).tax = 645000",
+            "TaxLean/PayrollTax.lean:example : roundDiv ((amounts2026.mb.prorate 100 365).alone 70000000).tax 100 = 648",
+            "TaxLean/PayrollTax.lean:example : (amounts2026.mb.alone 340000000).tax = 3870000",
+            "docs/sources.md:gov.mb.ca/finance/taxation/pubs/bulletins/001he.pdf"
+          ]
+        },
+        {
+          "id": "emp-diff-hsf-exempt",
+          "scope": "QC",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "Health services fund exemption checked against WebRAS",
+          "status": "done",
+          "note": "A person entered webras/gaps-2.csv cases 3 and 4 on 2026-12-18: WebRAS shows 0.74% and $22.20 for half, and 0% and $0.00 for full, as the rules do with WebRAS's rounding of the payroll (hsfRounding). The published formula gives $22.05",
+          "evidence": [
+            "TaxLean/Editions/QuebecWebras.lean:example : Employer.hsfAfter .half jan2027.asWebras .primary 150600000 300000 = 2220",
+            "TaxLean/Editions/QuebecWebras.lean:example : Employer.hsfAfter .full jan2027.asWebras .primary 150600000 300000 = 0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workers-comp",
+      "name": "Workers' Compensation",
+      "items": [
+        {
+          "id": "wcb-src-verified-5",
+          "scope": "ON/YT/NT/NU/QC",
+          "dimension": "primary_source",
+          "weight": 3,
+          "title": "WCB maximums verified directly on board pages for ON (2026-27), YT, NT, NU, and QC",
+          "status": "done",
+          "note": "Confirmed on WSIB, WCB YT, WSCC, and TP-1015.F",
+          "evidence": [
+            "docs/sources.md:wsib.ca/en/2027premiumrates",
+            "docs/sources.md:wcb.yk.ca/web-0021/web-0022/web-0029/web-0030",
+            "docs/sources.md:wscc.nt.ca/employer-services/employer-rates"
+          ]
+        },
+        {
+          "id": "wcb-src-remaining-boards",
+          "scope": "BC/AB/SK/MB/NB/NS/PE/NL",
+          "dimension": "primary_source",
+          "weight": 2,
+          "title": "WCB maximums verified on the boards' own pages for AB, BC, MB, NB, NS and SK (2024–2027), NL (2024–2026) and PE (2025–2027)",
+          "status": "done",
+          "note": "All the same as the AWCBC table. Read on December 18, 2026",
+          "evidence": [
+            "docs/sources.md:wcb.ab.ca/claims/benefits-during-your-claim/wage-replacement.html",
+            "docs/sources.md:worksafebc.com/en/law-policy/claims-rehabilitation/compensation-related-maximum-wage-rates",
+            "docs/sources.md:wcb.mb.ca/legislation-and-policies/adjustment-in-compensation-tables",
+            "docs/sources.md:worksafenb.ca/media/64289/premium-rate-guide-2027.pdf",
+            "docs/sources.md:wcb.ns.ca/employers/workplace-injury-insurance/rates-and-premiums/maximum-assessable",
+            "docs/sources.md:wcbsask.com/maximum-assessable-earnings",
+            "docs/sources.md:workplacenl.ca/site/uploads/2025/10/AAR2026-bulletin.pdf",
+            "docs/sources.md:wcb.pe.ca/annual-registration-renewal"
+          ]
+        },
+        {
+          "id": "wcb-src-nl-2027-pe-2024",
+          "scope": "NL/PE",
+          "dimension": "primary_source",
+          "weight": 1,
+          "title": "Newfoundland and Labrador's 2027 maximum and Prince Edward Island's 2024 maximum verified on the boards' pages",
+          "status": "done",
+          "note": "A person confirmed both on 2026-12-18: $82,800 on WorkplaceNL's annual assessment page, and $78,400 in WCB PEI's announcement of November 12, 2024",
+          "evidence": [
+            "docs/sources.md:https://workplacenl.ca/employers/manage-my-account/annual-assessment/",
+            "docs/sources.md:https://www.wcb.pe.ca/Information/NewsItem/1103",
+            "TaxLean/Rules/WorkersComp.lean"
+          ]
+        },
+        {
+          "id": "wcb-core-cap",
+          "scope": "ALL",
+          "dimension": "core_rules",
+          "weight": 5,
+          "title": "Per-pay assessable earnings cap and premium calculation (2024–2027)",
+          "status": "done",
+          "note": "Implemented in TaxLean/Rules/WorkersComp.lean",
+          "evidence": [
+            "TaxLean/Rules/WorkersComp.lean:assessable",
+            "TaxLean/Rules/WorkersComp.lean:premium"
+          ]
+        },
+        {
+          "id": "wcb-sk-2027",
+          "scope": "SK",
+          "dimension": "core_rules",
+          "weight": 1,
+          "title": "Saskatchewan 2027 WCB maximum assessable earnings",
+          "status": "done",
+          "note": "$112,477, from the board's policy POL 22/2026",
+          "evidence": [
+            "TaxLean/Rules/WorkersComp.lean:| some .SK => some [99945, 104531, 108223, 112477]",
+            "docs/sources.md:maximum-assessable-wage-rate-pol-222026"
+          ]
+        },
+        {
+          "id": "wcb-employer-rate",
+          "scope": "ALL",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "Per-employer WCB industry rate schedule lookup",
+          "status": "out-of-scope",
+          "note": "Each board sets employer-specific rates; caller supplies WCBRATE"
+        },
+        {
+          "id": "wcb-proof-bound",
+          "scope": "ALL",
+          "dimension": "proofs",
+          "weight": 3,
+          "title": "Prove total assessable payroll never exceeds gross payroll",
+          "status": "done",
+          "note": "year_eq in TaxLean/Rules/WorkersComp.lean: assessable earnings are the lesser of the maximum and total pay, for pays that are not negative",
+          "evidence": [
+            "TaxLean/Rules/WorkersComp.lean:year_eq"
+          ]
+        },
+        {
+          "id": "wcb-diff-examples",
+          "scope": "ALL",
+          "dimension": "differential_tests",
+          "weight": 2,
+          "title": "Assessable payroll and premiums checked against the boards' published examples",
+          "status": "done",
+          "note": "Manitoba, Saskatchewan, British Columbia, Alberta and Prince Edward Island for the maximum; British Columbia, Nova Scotia and Alberta for a rate. No board publishes one example with both",
+          "evidence": [
+            "TaxLean/Rules/WorkersComp.lean:example : (maximum 2025 (some .MB)).map (payroll · [17000000, 13500000]) = some 30205000",
+            "TaxLean/Rules/WorkersComp.lean:example : (maximum 2026 (some .SK)).map (payroll · [12500000]) = some 10822300",
+            "TaxLean/Rules/WorkersComp.lean:example : premium 1890 30000000 = 567000"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "year-end",
+      "name": "Year-End Slips, Summaries & PIER (T4 / RL-1)",
+      "items": [
+        {
+          "id": "ye-src-cra",
+          "scope": "CA",
+          "dimension": "primary_source",
+          "weight": 4,
+          "title": "CRA T4, T4 Summary, PIER verification steps, CPP Act/Regulations transfer rules, and RQ 2025–2026 guides read",
+          "status": "done",
+          "note": "Recorded in docs/sources.md",
+          "evidence": [
+            "docs/sources.md:t4-slip.html",
+            "docs/sources.md:t4-summary.html",
+            "docs/sources.md:laws-lois.justice.gc.ca/PDF/C-8.pdf",
+            "docs/sources.md:RL-1.G-V"
+          ]
+        },
+        {
+          "id": "ye-src-rq-2024",
+          "scope": "QC",
+          "dimension": "primary_source",
+          "weight": 1,
+          "title": "Official Revenu Québec 2024 RL-1 summary guide and 2024 LE-39.0.2-V form obtained",
+          "status": "done",
+          "note": "A person saved guide RLZ-1.S.G-V (2024-10) and form LE-39.0.2-V for 2024 from Revenu Québec's site on 2026-12-18. The fund rates, the 0.05% and 0.06%, the 1% and $2,000,000 are as coded, and line 29 of the form is $94,000",
+          "evidence": [
+            "docs/sources.md:rlz-1.s.g-v-2024-10.pdf",
+            "docs/sources.md:le-39.0.2-v-2024-01.pdf",
+            "TaxLean/RL1.lean:| 2024 => some 9400000"
+          ]
+        },
+        {
+          "id": "ye-core-slips",
+          "scope": "ALL",
+          "dimension": "core_rules",
+          "weight": 5,
+          "title": "T4 slips, T4 Summary, PIER, RL-1 slips, and RL-1 Summary (2024–2026)",
+          "status": "done",
+          "note": "Implemented in TaxLean/T4.lean, Pier.lean, RL1.lean",
+          "evidence": [
+            "TaxLean/T4.lean:calculate",
+            "TaxLean/T4.lean:summary",
+            "TaxLean/Pier.lean:check",
+            "TaxLean/RL1.lean:calculate",
+            "TaxLean/RL1.lean:summary"
+          ]
+        },
+        {
+          "id": "ye-rl1-2027",
+          "scope": "QC",
+          "dimension": "core_rules",
+          "weight": 1,
+          "title": "2027 RL-1 summary rules",
+          "status": "deferred",
+          "note": "Revenu Québec publishes the 2027 guide at the end of 2027"
+        },
+        {
+          "id": "ye-edge-self-employed",
+          "scope": "ALL",
+          "dimension": "edge_cases",
+          "weight": 3,
+          "title": "Non-employee workers (fishers, barbers, taxi drivers, agency workers) and QC inter-provincial moves",
+          "status": "done",
+          "note": "Implemented in TaxLean/SelfEmployed.lean and TaxLean/T4.lean",
+          "evidence": [
+            "TaxLean/SelfEmployed.lean:codesFor",
+            "TaxLean/T4.lean:bothCpp"
+          ]
+        },
+        {
+          "id": "ye-rl1-edge-cases",
+          "scope": "QC",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "RL-1 agency workers (work 11), corporate RL-1 (code CE), and summary work chart (abroad/reserve/trusts)",
+          "status": "out-of-scope",
+          "note": "Agency workers (the guide doesn't mention them), code CE and the summary's work chart: the caller works these out first, as docs/known-differences.md says. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "ye-rl1-codes",
+          "scope": "QC",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "RL-1 codes that are not an amount: A-14 (a rate) and 200 (a currency)",
+          "status": "out-of-scope",
+          "note": "A-14 is a rate and 200 a currency, not amounts; the caller adds them. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "ye-pier-qpp",
+          "scope": "QC",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "QPP review in year-end reconciliation",
+          "status": "out-of-scope",
+          "note": "Revenu Québec reviews QPP, not CRA's PIER. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "ye-cpp-move-qpp-required",
+          "scope": "QC/ALL",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "CPP check after a move from or to Quebec uses the QPP that was required",
+          "status": "out-of-scope",
+          "note": "Read on 2026-12-18 in copies a person saved: the Act, s. 8(1)(b), and the Regulations, s. 6 and 6.1, use the contributions 'required' under the provincial plan. What Quebec required depends on each pay in order and on the CPP before it, and the check takes the year as a whole. With correct withholding in Quebec the two are the same. Maintainer decision, 2026-12-18: out-of-scope"
+        },
+        {
+          "id": "ye-proofs-reconcile",
+          "scope": "ALL",
+          "dimension": "proofs",
+          "weight": 4,
+          "title": "Prove T4 CPP/EI shortfall bound from per-pay rounding",
+          "status": "done",
+          "note": "Proved within half a cent per pay in Lean",
+          "evidence": [
+            "TaxLean/Pier.lean:cpp_short",
+            "TaxLean/Pier.lean:ei_short"
+          ]
+        },
+        {
+          "id": "ye-diff-examples",
+          "scope": "ALL",
+          "dimension": "differential_tests",
+          "weight": 3,
+          "title": "CRA T4, PIER, and self-employed worked examples verified",
+          "status": "done",
+          "note": "Matches CRA published examples (noting documented 2026 move example discrepancy)",
+          "evidence": [
+            "TaxLean/Pier.lean:example : cpp jan2026 12 (exemption jan2026 27 15) 3500000 = 196681",
+            "TaxLean/Pier.lean:example : cpp2 jan2026 12 9000000 = 41600"
+          ]
+        },
+        {
+          "id": "ye-diff-rl1",
+          "scope": "QC",
+          "dimension": "differential_tests",
+          "weight": 2,
+          "title": "RL-1 slips and RL-1 summary checked against published examples",
+          "status": "done",
+          "note": "No calculator gives them. Read against versions 2026-10 of both guides, saved by a person on 2026-12-18: the two examples of box G, the example of box O and the summary's example of training. The guides' other examples (boxes R and I, a successor employer, code A-14) are for cases the oracle does not take",
+          "evidence": [
+            "scripts/test_oracle.py:a = rl1({\"I\": 760000, \"PI\": 341095, \"C\": 5000, \"rl1Codes\": {\"G-1\": 418905}})",
+            "scripts/test_oracle.py:assert rl1({\"I\": 9000000, \"PI\": 3524603, \"C\": 200000})[\"boxG\"] == 3524603",
+            "scripts/test_oracle.py:{\"RZ-RJ\": 1000000, \"RZ-RC\": 500000}",
+            "TaxLean/RL1.lean:example : let t := training 250000000 2000000 300000",
+            "docs/sources.md:rl-1.g-v-2026-10.pdf"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "special-deductions",
+      "name": "Clergy Residence, PA & PSPA",
+      "items": [
+        {
+          "id": "sp-src-t1223",
+          "scope": "CA",
+          "dimension": "primary_source",
+          "weight": 2,
+          "title": "Form T1223 (25), T4084 (2023), and T4104 (2023) read and cited",
+          "status": "done",
+          "note": "Recorded in docs/sources.md",
+          "evidence": [
+            "docs/sources.md:t1223-25e.pdf",
+            "docs/sources.md:t4084/pension-adjustment-guide.html",
+            "docs/sources.md:t4104/past-service-pension-adjustment-guide.html"
+          ]
+        },
+        {
+          "id": "sp-src-guides",
+          "scope": "CA",
+          "dimension": "primary_source",
+          "weight": 1,
+          "title": "Newer editions of T1223, T4084 and T4104 checked",
+          "status": "done",
+          "note": "T4084 is still of 2023 and T1223 still (25). T4104 has an edition of December 16, 2026: its formulas and every example we encode are the same; the rest of the two editions could not be compared",
+          "evidence": [
+            "docs/sources.md:t4104-26e.pdf",
+            "docs/sources.md:Guide T4084 is still the edition of"
+          ]
+        },
+        {
+          "id": "sp-core-rules",
+          "scope": "CA",
+          "dimension": "core_rules",
+          "weight": 5,
+          "title": "Clergy residence deduction, Pension Adjustment (PA), and PSPA calculations",
+          "status": "done",
+          "note": "Implemented in TaxLean/Clergy.lean, Pension.lean, Pspa.lean",
+          "evidence": [
+            "TaxLean/Clergy.lean:calculate",
+            "TaxLean/Pension.lean:adjustment",
+            "TaxLean/Pspa.lean:individual"
+          ]
+        },
+        {
+          "id": "sp-clergy-housing",
+          "scope": "CA",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "Clergy housing deduction",
+          "status": "out-of-scope",
+          "note": "Duplicate of sp-core-rules: TaxLean/Clergy.lean follows form T1223 with housing provided, owned or rented. Maintainer decision, 2026-12-18"
+        },
+        {
+          "id": "sp-pa-limits",
+          "scope": "CA",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "Pension adjustment compared with the year's limits",
+          "status": "done",
+          "note": "oracle t4 gives `pension`: how far the adjustment is over the lesser of the money purchase limit and 18% of earnings, and the same for deferred profit sharing with half the limit",
+          "evidence": [
+            "TaxLean/Pension.lean:limits",
+            "TaxLean/Pension.lean:limits_within",
+            "TaxLean/Pension.lean:moneyPurchaseLimit"
+          ]
+        },
+        {
+          "id": "sp-pspa-plan-types",
+          "scope": "CA",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "PSPA for specified multi-employer plans, years before 1995, and money purchase plans",
+          "status": "out-of-scope",
+          "note": "Not covered: the caller works out first which part of an increase CRA lets you leave out. Confirm with maintainer whether to implement or mark out-of-scope. Maintainer decision, 2026-12-18: out-of-scope"
+        },
+        {
+          "id": "sp-proofs-core",
+          "scope": "CA",
+          "dimension": "proofs",
+          "weight": 4,
+          "title": "Clergy deduction range, pension adjustment shares add up, and PSPA method agreement proved",
+          "status": "done",
+          "note": "deduction_range in Clergy.lean, shares_total in Pension.lean, modified_basic and individual_certified in Pspa.lean",
+          "evidence": [
+            "TaxLean/Clergy.lean:deduction_range",
+            "TaxLean/Pension.lean:shares_total",
+            "TaxLean/Pspa.lean:modified_basic",
+            "TaxLean/Pspa.lean:individual_certified"
+          ]
+        },
+        {
+          "id": "sp-diff-examples",
+          "scope": "CA",
+          "dimension": "differential_tests",
+          "weight": 4,
+          "title": "CRA worked examples for T1223, T4084, and T4104 verified",
+          "status": "done",
+          "note": "Checked in Lean and test suite",
+          "evidence": [
+            "TaxLean/Clergy.lean:example : (calculate { income := 5450000, months := 12, provided := 1950000 }).taxable = 3500000",
+            "TaxLean/Pension.lean:example : credit 302556 (.profitSharing 900000 11000 0) = 911000",
+            "TaxLean/Pspa.lean:example : [modified 5620000 5620000 0 0 0, modified 1800000 1980000 350000 850000 0] = [0, 1020000]"
+          ]
+        }
+      ]
+    }
+  ]
+}

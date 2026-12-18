@@ -55,7 +55,24 @@ We read these on December 17, 2026.
 | Nunavut | [Payroll Tax Act](https://www.nunavutlegislation.ca/en/consolidated-law/payroll-tax-act-consolidation), s. 3, consolidated to June 13, 2016 | |
 | Northwest Territories | [Payroll Tax Act](https://gnwt.ca/resources/payroll-tax-act), s. 1 and 3, and [Regulations](https://gnwt.ca/node/138925?justice=en), s. 2 to 7 | [Payroll tax](https://www.fin.gov.nt.ca/en/services/payroll-tax/payroll-tax-employees) |
 
-Ontario's laws site and Nunavut's government site refuse automated downloads.
+Ontario's laws site and Nunavut's government site refuse automated downloads. A person saved Ontario's Act as consolidated
+from November 27, 2025 (last amendment 2025, c. 15, Sched. 9), and we read section 2.1 in that copy. For associated employers
+that were not all there for the whole year we follow its subsections (4.0.1) to (8.1), and sections 17 and 18 of British
+Columbia's Act.
+
+Manitoba's examples in `TaxLean/PayrollTax.lean` are from bulletins
+[HE 001](https://www.gov.mb.ca/finance/taxation/pubs/bulletins/001he.pdf) and
+[HE 003](https://www.gov.mb.ca/finance/taxation/pubs/bulletins/003he.pdf), revised in January 2026. On December 18, 2026 we
+found no worked example from Newfoundland and Labrador, the Northwest Territories or Nunavut.
+
+Nunavut's site lists five amendments since the consolidation of 2016, and we read all five: S.Nu. 2020, c. 15, s. 121,
+142(3) and 147(1), S.Nu. 2023, c. 17, s. 2, S.Nu. 2024, c. 6, s. 7, S.Nu. 2025, c. 14, s. 18 and S.Nu. 2025, c. 15, s. 38.
+None changes the rate, the $5,000 or the share of days. The share of days and the $5,000 are from section 3(2) to (2.21) of
+each territory's Act and section 2 of each one's Payroll Tax Regulations. For the Northwest Territories we read the Act and
+the Regulations (R-049-93, as amended to R-093-2024) in copies that a person saved on December 18, 2026, because the site
+does not answer automated downloads. Nunavut's
+[guide for employers](https://www.gov.nu.ca/sites/default/files/documents/2021-10/payroll_guide_-_guide_to_payroll_tax_withholding_and_reporting_-_web_december_2011.pdf)
+says the same.
 
 ## Workers' compensation
 
@@ -65,6 +82,29 @@ read on December 17, 2026. We checked it against [Ontario](https://www.wsib.ca/e
 [Yukon](https://www.wcb.yk.ca/web-0021/web-0022/web-0029/web-0030) and the
 [Northwest Territories and Nunavut](https://www.wscc.nt.ca/employer-services/employer-rates). Quebec's are the same as
 the QPIP maximum in TP-1015.F.
+
+On December 18, 2026 we checked the other boards' own pages. All the amounts are the same as the table's:
+
+| Board | Years | Page |
+|---|---|---|
+| Alberta | 2024 to 2027 | [Wage replacement](https://www.wcb.ab.ca/claims/benefits-during-your-claim/wage-replacement.html), and [WCB-529](https://www.wcb.ab.ca/assets/pdfs/employers/EFS_Reporting_Payroll_(Assessable_Earnings).pdf) for 2026 and 2027 |
+| British Columbia | 2024 to 2027 | [Maximum wage rates](https://www.worksafebc.com/en/law-policy/claims-rehabilitation/compensation-related-maximum-wage-rates) |
+| Manitoba | 2024 to 2027 | [Adjustment in compensation tables](https://www.wcb.mb.ca/legislation-and-policies/adjustment-in-compensation-tables/), table 2, and the [assessable payroll fact sheet](https://www.wcb.mb.ca/assessable-payroll-fact-sheet/) for 2025 and 2026 |
+| New Brunswick | 2024 to 2027 | [2027 Premium Rate Guide](https://www.worksafenb.ca/media/64289/premium-rate-guide-2027.pdf), page 6 |
+| Newfoundland and Labrador | 2024 to 2026 | [News for Employers, 2023](https://workplacenl.ca/site/uploads/2023/11/2023-News-for-Employers.pdf) and the [2026 bulletin](https://workplacenl.ca/site/uploads/2025/10/AAR2026-bulletin.pdf) |
+| Nova Scotia | 2024 to 2027 | [Maximum assessable earnings](https://www.wcb.ns.ca/employers/workplace-injury-insurance/rates-and-premiums/maximum-assessable) |
+| Prince Edward Island | 2025 to 2027 | [2027 rates](https://www.wcb.pe.ca/news/wcb-pei-announces-2027-rates-and-surplus-distribution) and [annual registration renewal](https://www.wcb.pe.ca/annual-registration-renewal) |
+| Saskatchewan | 2024 to 2027 | [Maximum assessable earnings](https://www.wcbsask.com/maximum-assessable-earnings), and policy [POL 22/2026](https://www.wcbsask.com/policy-and-procedure/maximum-assessable-wage-rate-pol-222026) for 2027, which the table does not have |
+
+A person read two amounts on December 18, 2026, on pages that refuse automated downloads: Newfoundland and Labrador's
+$82,800 for 2027, on WorkplaceNL's [annual assessment](https://workplacenl.ca/employers/manage-my-account/annual-assessment/)
+page, and Prince Edward Island's $78,400 for 2024, in the board's
+[announcement of November 12, 2024](https://www.wcb.pe.ca/Information/NewsItem/1103).
+
+The examples in `TaxLean/Rules/WorkersComp.lean` are from Manitoba's fact sheet, Saskatchewan's page, WCB-529, British Columbia's
+[guide to form 1810](https://www.worksafebc.com/~/media/895CF5BB2F4045D2AD9C57279846CCD1.ashx) for 2025, Nova Scotia's page on
+[rates and premiums](https://www.wcb.ns.ca/employers/workplace-injury-insurance/rates-premiums) and Alberta's
+[help page](https://sam.wcb.ab.ca/accountregistration/helpfiles/information.htm).
 
 The rule that the maximum isn't reduced for part of a year is from
 [British Columbia](https://worksafebc.com/en/resources/law-policy/assessment-practice-directives/5-245-2-a?direct=&lang=en),
@@ -95,6 +135,9 @@ of 2023, with CRA's
 
 The past service adjustment is from CRA's
 [guide T4104](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4104/past-service-pension-adjustment-guide.html) of 2023.
+CRA published a new edition on December 16, 2026 (`t4104-26e.pdf`). On December 18, 2026 its formulas and every example in
+`TaxLean/Pspa.lean` were the same. We could not compare the rest of the two editions. Guide T4084 is still the edition of
+2023, and form T1223 is still (25).
 
 The clergy residence deduction is from form [T1223](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf)
 (25) and CRA's page on
@@ -107,12 +150,19 @@ The RL-1 slip and summary are from Revenu Québec's guides
 [RL-1.G-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/rl-1-g-v/) and
 [RLZ-1.S.G-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/rlz-1-s-g-v/), versions
 2026-10. We compared the rates and maximums for 2025 with versions 2025-10. The summary for
-2024 is from version 2024-10 of its guide, in
-[a copy on another site](https://vsps123.com/en/Guide%20RL-1%20Summary%20English%20RLZ-1.S.G-V(2024-10).pdf). The line numbers are from form
+2024 is from version 2024-10 of its guide. A person saved that guide, form LE-39.0.2-V for 2024 and versions 2026-10 of both
+guides from Revenu Québec's site on December 18, 2026. The line numbers are from form
 [RLZ-1.S-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/rlz-1-s-v/) (2026-10), and the
 labour standards maximums from form
-[LE-39.0.2-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/le-39-0-2-v/) for 2025 to
+[LE-39.0.2-V](https://www.revenuquebec.ca/en/online-services/forms-and-publications/current-details/le-39-0-2-v/) for 2024 to
 2027.
+
+```
+5c5ebb72a76254658f57250d3f17188386a660d673c0f45e49be5bfa50d6cd31  rlz-1.s.g-v-2024-10.pdf
+8f88c50e12e3cde2dcee8f4bbae10040d2e43f1d63994bc2bb16272ed2b7b959  le-39.0.2-v-2024-01.pdf
+2a7e618744c3b4f9d1e74ee78d46a3ddf6eb8dc2ad9103bcccbc69e065e16da1  rl-1.g-v-2026-10.pdf
+e9f02335f02b523a66d553423bb37317e4cb18f7da8778b92091833b764f9248  rlz-1.s.g-v-2026-10.pdf
+```
 
 The check of CPP after a move is from the [Canada Pension Plan](https://laws-lois.justice.gc.ca/PDF/C-8.pdf), sections 4, 8 and
 12, and its [Regulations](https://laws-lois.justice.gc.ca/PDF/C.R.C.,_c._385.pdf), sections 5 to 6.1, both current to November

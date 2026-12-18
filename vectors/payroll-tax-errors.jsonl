@@ -18,7 +18,10 @@
 {"input": {"year": 2026, "province": "ON", "payroll": 9, "groupPayroll": 5, "exemptionShare": 0}, "error": "groupPayroll must not be less than payroll"}
 {"input": {"year": 2026, "province": "ON", "payroll": 5, "groupPayroll": 9, "exemptionShare": 100000001}, "error": "exemptionShare must not be more than the exemption"}
 {"input": {"year": 2026, "province": "BC", "payroll": 5, "charity": true, "groupPayroll": 9, "exemptionShare": 0}, "error": "a charity is not counted with associated employers"}
-{"input": {"year": 2026, "province": "BC", "payroll": 5, "days": 9, "groupPayroll": 9, "exemptionShare": 0}, "error": "days cannot be given with groupPayroll"}
+{"input": {"year": 2026, "province": "BC", "payroll": 5, "groupDays": 9}, "error": "groupDays is for associated employers"}
+{"input": {"year": 2026, "province": "BC", "payroll": 5, "days": 9, "groupDays": 8, "groupPayroll": 9, "exemptionShare": 0}, "error": "groupDays must not be less than days"}
+{"input": {"year": 2026, "province": "ON", "payroll": 5, "groupDays": 366, "groupPayroll": 9, "exemptionShare": 0}, "error": "groupDays must be from 1 to the days in the year"}
+{"input": {"year": 2026, "province": "BC", "payroll": 5, "days": 9, "groupDays": 100, "groupPayroll": 9, "exemptionShare": 27397261}, "error": "exemptionShare must not be more than the exemption"}
 {"input": {"year": 2026, "province": "MB", "payroll": 5, "groupPayroll": 9, "exemptionShare": 0}, "error": "Manitoba counts associated employers as one: give their payroll together"}
 {"input": {"year": 2026, "province": "MB", "payroll": 5, "charity": true}, "error": "charity is for Ontario and British Columbia only"}
 {"input": {"year": 2026, "province": "BC", "payroll": 5, "eligible": false}, "error": "eligible is for Ontario only"}

@@ -12,8 +12,9 @@ was employed for part of the year, or by another employer too (WorkSafeBC, pract
 directive 5-245-2(A); WCB Alberta, WCB-529; WorkSafeNB, "Assessable earnings").
 
 The amounts are from the table of the Association of Workers' Compensation Boards of
-Canada. Quebec's are the same as the QPIP maximum in TP-1015.F. Saskatchewan had no
-amount for 2027 on December 17, 2026.
+Canada, checked against the boards' own pages (`docs/sources.md`). Quebec's are the same
+as the QPIP maximum in TP-1015.F. Saskatchewan's for 2027 is from the board's policy
+POL 22/2026, which the table did not have on December 17, 2026.
 
 Rates are in thousandths of a percent, so $1.30 for each $100 is 1300. No board says
 how to round the premium on one pay. We round to the cent.
@@ -35,7 +36,7 @@ def maximum (year : Nat) (p : Option Province) : Option Int :=
     | some .NU => some [110600, 113900, 117300, 120800]
     | some .ON => some [112500, 117000, 121700, 126700]
     | some .PE => some [78400, 82900, 89300, 93100]
-    | some .SK => some [99945, 104531, 108223]
+    | some .SK => some [99945, 104531, 108223, 112477]
     | some .YT => some [102017, 104975, 107599, 111580]
   if year < 2024 then none else (row.bind (·[year - 2024]?)).map (100 * ·)
 
@@ -85,5 +86,30 @@ theorem year_eq (max' : Int) (pays : List Int) (ytd : Int) (h : ytd ≤ max') (h
 
 theorem premium_nonneg (rate a : Int) (hr : 0 ≤ rate) (ha : 0 ≤ a) : 0 ≤ premium rate a :=
   roundDiv_nonneg _ _ (Int.mul_nonneg hr ha) (by omega)
+
+/-! ## Examples that the boards publish
+
+Rates are for each $100, so $1.89 is 1890, and 3.5% is 3500. -/
+
+/-- All the pay of the workers in a year that is assessable. -/
+def payroll (max' : Int) (workers : List Int) : Int := (workers.map fun w => assessable max' w 0).sum
+
+-- Manitoba's fact sheet: $170,000 and $135,000 in 2025, and $178,000 and $142,000 in 2026.
+example : (maximum 2025 (some .MB)).map (payroll · [17000000, 13500000]) = some 30205000 := by decide
+example : (maximum 2026 (some .MB)).map (payroll · [17800000, 14200000]) = some 31350000 := by decide
+-- Saskatchewan: one worker with $125,000 in 2026, and two.
+example : (maximum 2026 (some .SK)).map (payroll · [12500000]) = some 10822300 := by decide
+example : (maximum 2026 (some .SK)).map (payroll · [12500000, 12500000]) = some 21644600 := by decide
+-- British Columbia's guide to form 1810 for 2025: $125,000 and $130,000 leave out $12,000.
+example : (maximum 2025 (some .BC)).map (payroll · [12500000, 13000000]) = some (25500000 - 1200000) := by decide
+-- Alberta's WCB-529: $120,000 in 2026 leaves out $9,100.
+example : (maximum 2026 (some .AB)).map (payroll · [12000000]) = some (12000000 - 910000) := by decide
+-- Prince Edward Island: $94,000 in 2026 leaves out $4,700.
+example : (maximum 2026 (some .PE)).map (payroll · [9400000]) = some (9400000 - 470000) := by decide
+-- British Columbia: $50,000 at 3.5% is $1,750. Nova Scotia: $300,000 at $1.89 is $5,670.
+-- Alberta: $300,000 at $1.50 is $4,500.
+example : premium 3500 5000000 = 175000 := by decide
+example : premium 1890 30000000 = 567000 := by decide
+example : premium 1500 30000000 = 450000 := by decide
 
 end TaxLean.WorkersComp

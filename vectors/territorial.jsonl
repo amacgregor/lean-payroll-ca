@@ -1,0 +1,70 @@
+{"input": {"remuneration": 0}, "expected": {"share": 0, "tax": 0}}
+{"input": {"remuneration": 1}, "expected": {"share": 1, "tax": 0}}
+{"input": {"remuneration": 499999}, "expected": {"share": 499999, "tax": 10000}}
+{"input": {"remuneration": 500000}, "expected": {"share": 500000, "tax": 10000}}
+{"input": {"remuneration": 500001}, "expected": {"share": 500001, "tax": 10000}}
+{"input": {"remuneration": 12345678}, "expected": {"share": 12345678, "tax": 246914}}
+{"input": {"remuneration": 4000000, "days": 30, "employed": 240}, "expected": {"share": 500000, "tax": 0}}
+{"input": {"remuneration": 4000000, "days": 30, "employed": 240, "outside": true}, "expected": {"share": 500000, "tax": 0}}
+{"input": {"remuneration": 4000000, "days": 30, "employed": 240, "outside": false}, "expected": {"share": 4000000, "tax": 80000}}
+{"input": {"remuneration": 4000800, "days": 30, "employed": 240}, "expected": {"share": 500100, "tax": 10002}}
+{"input": {"remuneration": 4000800, "days": 30, "employed": 240, "outside": true}, "expected": {"share": 500100, "tax": 10002}}
+{"input": {"remuneration": 4000800, "days": 30, "employed": 240, "outside": false}, "expected": {"share": 4000800, "tax": 80016}}
+{"input": {"remuneration": 4000000, "days": 0, "employed": 240}, "expected": {"share": 0, "tax": 0}}
+{"input": {"remuneration": 4000000, "days": 0, "employed": 240, "outside": true}, "expected": {"share": 0, "tax": 0}}
+{"input": {"remuneration": 4000000, "days": 0, "employed": 240, "outside": false}, "expected": {"share": 4000000, "tax": 80000}}
+{"input": {"remuneration": 9000000, "days": 119, "employed": 240}, "expected": {"share": 4462500, "tax": 89250}}
+{"input": {"remuneration": 9000000, "days": 119, "employed": 240, "outside": true}, "expected": {"share": 4462500, "tax": 89250}}
+{"input": {"remuneration": 9000000, "days": 119, "employed": 240, "outside": false}, "expected": {"share": 9000000, "tax": 180000}}
+{"input": {"remuneration": 9000000, "days": 120, "employed": 240}, "expected": {"share": 9000000, "tax": 180000}}
+{"input": {"remuneration": 9000000, "days": 120, "employed": 240, "outside": true}, "expected": {"share": 4500000, "tax": 90000}}
+{"input": {"remuneration": 9000000, "days": 120, "employed": 240, "outside": false}, "expected": {"share": 9000000, "tax": 180000}}
+{"input": {"remuneration": 9000000, "days": 121, "employed": 240}, "expected": {"share": 9000000, "tax": 180000}}
+{"input": {"remuneration": 9000000, "days": 121, "employed": 240, "outside": true}, "expected": {"share": 4537500, "tax": 90750}}
+{"input": {"remuneration": 9000000, "days": 121, "employed": 240, "outside": false}, "expected": {"share": 9000000, "tax": 180000}}
+{"input": {"remuneration": 500000, "days": 365, "employed": 365}, "expected": {"share": 500000, "tax": 10000}}
+{"input": {"remuneration": 500000, "days": 365, "employed": 365, "outside": true}, "expected": {"share": 500000, "tax": 0}}
+{"input": {"remuneration": 500000, "days": 365, "employed": 365, "outside": false}, "expected": {"share": 500000, "tax": 10000}}
+{"input": {"remuneration": 700001, "days": 1, "employed": 3}, "expected": {"share": 233334, "tax": 0}}
+{"input": {"remuneration": 700001, "days": 1, "employed": 3, "outside": true}, "expected": {"share": 233334, "tax": 0}}
+{"input": {"remuneration": 700001, "days": 1, "employed": 3, "outside": false}, "expected": {"share": 700001, "tax": 14000}}
+{"input": {"remuneration": 8951096, "days": 133, "employed": 213, "outside": true}, "expected": {"share": 5589182, "tax": 111784}}
+{"input": {"remuneration": 865768, "days": 31, "employed": 78}, "expected": {"share": 344087, "tax": 0}}
+{"input": {"remuneration": 14068928, "days": 2, "employed": 29, "outside": true}, "expected": {"share": 970271, "tax": 19405}}
+{"input": {"remuneration": 2293234, "days": 51, "employed": 306, "outside": true}, "expected": {"share": 382206, "tax": 0}}
+{"input": {"remuneration": 8045550, "days": 299, "employed": 335}, "expected": {"share": 8045550, "tax": 160911}}
+{"input": {"remuneration": 6710434, "days": 30, "employed": 76, "outside": true}, "expected": {"share": 2648856, "tax": 52977}}
+{"input": {"remuneration": 4770433, "days": 44, "employed": 294, "outside": true}, "expected": {"share": 713942, "tax": 14279}}
+{"input": {"remuneration": 5488166, "days": 27, "employed": 29}, "expected": {"share": 5488166, "tax": 109763}}
+{"input": {"remuneration": 13813993, "days": 121, "employed": 138}, "expected": {"share": 13813993, "tax": 276280}}
+{"input": {"remuneration": 9871280, "days": 0, "employed": 44}, "expected": {"share": 0, "tax": 0}}
+{"input": {"remuneration": 1810834, "days": 38, "employed": 159, "outside": false}, "expected": {"share": 1810834, "tax": 36217}}
+{"input": {"remuneration": 1250345, "days": 7, "employed": 272, "outside": false}, "expected": {"share": 1250345, "tax": 25007}}
+{"input": {"remuneration": 19573344, "days": 166, "employed": 231}, "expected": {"share": 19573344, "tax": 391467}}
+{"input": {"remuneration": 19365869, "days": 48, "employed": 346, "outside": true}, "expected": {"share": 2686595, "tax": 53732}}
+{"input": {"remuneration": 13157968, "days": 38, "employed": 270, "outside": true}, "expected": {"share": 1851862, "tax": 37037}}
+{"input": {"remuneration": 12503057, "days": 4, "employed": 50}, "expected": {"share": 1000245, "tax": 20005}}
+{"input": {"remuneration": 3205505, "days": 23, "employed": 53, "outside": false}, "expected": {"share": 3205505, "tax": 64110}}
+{"input": {"remuneration": 7872989, "days": 55, "employed": 64, "outside": false}, "expected": {"share": 7872989, "tax": 157460}}
+{"input": {"remuneration": 12060259, "days": 116, "employed": 283, "outside": false}, "expected": {"share": 12060259, "tax": 241205}}
+{"input": {"remuneration": 821716, "days": 201, "employed": 264, "outside": false}, "expected": {"share": 821716, "tax": 16434}}
+{"input": {"remuneration": 3452534, "days": 125, "employed": 328, "outside": false}, "expected": {"share": 3452534, "tax": 69051}}
+{"input": {"remuneration": 6908712, "days": 2, "employed": 132}, "expected": {"share": 104677, "tax": 0}}
+{"input": {"remuneration": 11450854, "days": 55, "employed": 278}, "expected": {"share": 2265457, "tax": 45309}}
+{"input": {"remuneration": 8553799, "days": 5, "employed": 52}, "expected": {"share": 822481, "tax": 16450}}
+{"input": {"remuneration": 10385742, "days": 206, "employed": 338}, "expected": {"share": 10385742, "tax": 207715}}
+{"input": {"remuneration": 19001641, "days": 135, "employed": 288}, "expected": {"share": 8907019, "tax": 178140}}
+{"input": {"remuneration": 15388711, "days": 168, "employed": 201}, "expected": {"share": 15388711, "tax": 307774}}
+{"input": {"remuneration": 604893, "days": 168, "employed": 366, "outside": true}, "expected": {"share": 277656, "tax": 0}}
+{"input": {"remuneration": 19669160, "days": 36, "employed": 74}, "expected": {"share": 9568781, "tax": 191376}}
+{"input": {"remuneration": 8887895, "days": 32, "employed": 49, "outside": false}, "expected": {"share": 8887895, "tax": 177758}}
+{"input": {"remuneration": 3196312, "days": 206, "employed": 215}, "expected": {"share": 3196312, "tax": 63926}}
+{"input": {"remuneration": 15522366, "days": 58, "employed": 120}, "expected": {"share": 7502477, "tax": 150050}}
+{"input": {"remuneration": 8451741, "days": 191, "employed": 278}, "expected": {"share": 8451741, "tax": 169035}}
+{"input": {"remuneration": 10400646, "days": 164, "employed": 182, "outside": true}, "expected": {"share": 9372011, "tax": 187440}}
+{"input": {"remuneration": 12048978, "days": 11, "employed": 124}, "expected": {"share": 1068861, "tax": 21377}}
+{"input": {"remuneration": 8509799, "days": 8, "employed": 26, "outside": true}, "expected": {"share": 2618400, "tax": 52368}}
+{"input": {"remuneration": 4151740, "days": 187, "employed": 294, "outside": false}, "expected": {"share": 4151740, "tax": 83035}}
+{"input": {"remuneration": 12558193, "days": 249, "employed": 342}, "expected": {"share": 12558193, "tax": 251164}}
+{"input": {"remuneration": 752166, "days": 44, "employed": 152}, "expected": {"share": 217732, "tax": 0}}
+{"input": {"remuneration": 4270068, "days": 14, "employed": 23}, "expected": {"share": 4270068, "tax": 85401}}

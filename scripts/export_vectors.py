@@ -28,7 +28,7 @@ vectors/disagreements.json how often and by how much each departure matters.
 vectors/payroll-tax.jsonl has employers and years for `oracle payroll-tax`, and `calculator`
 is what British Columbia's calculator gave. vectors/editions.json has the edition for dates around each change. The requests to refuse,
 in vectors/errors.jsonl, payroll-tax-errors.jsonl, pier-errors.jsonl, t4-summary-errors.jsonl, rl1-summary-errors.jsonl,
-clergy-errors.jsonl, pspa-errors.jsonl and t4-errors.jsonl, are written by hand.
+clergy-errors.jsonl, pspa-errors.jsonl, territorial-errors.jsonl and t4-errors.jsonl, are written by hand.
 """
 import collections, json, pathlib, random, subprocess, sys
 import pdoc_cases
@@ -381,6 +381,12 @@ for y in json.loads((out / "amounts.json").read_text())["payrollTaxes"]:
             for share in (0, a["exemption"] // 3, a["exemption"]):
                 for group in (a["exemption"], a.get("top", a.get("limit", 300000000)), a.get("top", a.get("limit", 300000000)) + 1):
                     rows.append(({**q, "payroll": rng.randint(1, group), "groupPayroll": group, "exemptionShare": share}, None))
+                    if key in ("ON", "BC"):  # for part of the year: the group's days, and this employer's
+                        part = random.Random(f"{y['year']} {key} {share} {group}")  # its own, so the other cases stay the same
+                        gd = part.choice([120, 200, 306, 365])
+                        d = part.randint(1, gd)
+                        rows.append(({**q, "payroll": part.randint(1, group), "groupPayroll": group, "exemptionShare": share * gd // 366,
+                                      "days": d, **({"groupDays": gd} if gd < 365 else {})}, None))
 with open(out / "payroll-tax.jsonl", "w") as fh:
     for (x, tax), o in zip(rows, run_tax([x for x, _ in rows])):
         fh.write(json.dumps({"input": x, "expected": o, **({} if tax is None else {"calculator": tax})}) + "\n")
@@ -486,6 +492,12 @@ for e in amounts:
                   [{"type": "DB", "benefit": 36000, "offset": 30000}, {"type": "DB", "benefit": 39000, "offset": 30000}, {"type": "MP", "contributions": 5000}]):
         xs.append({**y, "plans": plans, "pays": [part("ON", 100000)]})
         xs.append({**y, "plans": plans, "pays": [part("ON", 100000), part("BC", 200001), part("AB", 33333)]})
+    # The limits on the pension adjustment: 18% of earnings, the money purchase limit, and half of it for profit sharing.
+    mp = next(l["moneyPurchase"] for l in json.loads((out / "amounts.json").read_text())["benefitLimits"] if l["year"] == y["year"])
+    for comp, plans in ((None, [{"type": "MP", "contributions": 18001}]), (20000000, [{"type": "MP", "contributions": mp}]),
+                        (20000000, [{"type": "MP", "contributions": mp + 100}]), (20000000, [{"type": "DPSP", "contributions": mp // 2 + 100}]),
+                        (5000000, [{"type": "DPSP", "contributions": 900000}, {"type": "DB", "benefit": 30000}]), (0, [{"type": "DB", "benefit": 30000}])):
+        xs.append({**y, "plans": plans, "pays": [part("ON", 100000)], **({} if comp is None else {"compensation": comp})})
     xs.append({**y, "plans": [{"type": "MP", "contributions": 50000}], "died": True, "pays": [part("ON", 100000)]})
     xs.append({**y, "plans": [{"type": "MP", "contributions": 50000}], "pays": [part("ON", 0), part("BC", 0)]})
     # Moves each way, once and more.
@@ -578,6 +590,14 @@ for _ in range(40):
     i = rng.randint(0, 9000000)
     xs.append({"income": i, "months": rng.randint(0, 12), "cost": rng.randint(0, 3000000), "claimed": rng.choice([0, rng.randint(0, 500000)]), "provided": rng.choice([0, rng.randint(0, i)])})
 many = {"clergy": xs}
+# The territories' payroll tax for a year: around $5,000 of share, around half of the days, and all the year inside.
+xs = [{"remuneration": r} for r in (0, 1, 499999, 500000, 500001, 12345678)]
+for r, d, n in ((4000000, 30, 240), (4000800, 30, 240), (4000000, 0, 240), (9000000, 119, 240), (9000000, 120, 240), (9000000, 121, 240), (500000, 365, 365), (700001, 1, 3)):
+    xs += [{"remuneration": r, "days": d, "employed": n}, {"remuneration": r, "days": d, "employed": n, "outside": True}, {"remuneration": r, "days": d, "employed": n, "outside": False}]
+for _ in range(40):
+    n = rng.randint(1, 366)
+    xs.append({"remuneration": rng.randint(0, 20000000), "days": rng.randint(0, n), "employed": n, **rng.choice([{}, {"outside": True}, {"outside": False}])})
+many["territorial"] = xs
 xs = []
 for year in (2024, 2025, 2026, 2027):
     e = {"year": year, "years": [{"year": y, "before": 40000 + y, "after": 60000 + y} for y in (1995, 1996, 1997, 2010, 2023)]}
@@ -597,6 +617,6 @@ for kind, xs in many.items():
     summary[f"{kind}.jsonl"] = {"checked against": None, "cases": len(xs)}
 (out / "disagreements.json").write_text(json.dumps(dict(sorted(disagreements.items(), key=lambda kv: -kv[1]["cases"])), indent=2) + "\n")
 # The files of errors are written by hand, and scripts/test_oracle.py checks them.
-for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl", "t4-errors.jsonl", "t4-summary-errors.jsonl", "rl1-summary-errors.jsonl", "clergy-errors.jsonl", "pspa-errors.jsonl"):
+for name in ("errors.jsonl", "payroll-tax-errors.jsonl", "pier-errors.jsonl", "t4-errors.jsonl", "t4-summary-errors.jsonl", "rl1-summary-errors.jsonl", "clergy-errors.jsonl", "pspa-errors.jsonl", "territorial-errors.jsonl"):
     summary[name] = {"checked against": None, "cases": len((out / name).read_text().splitlines())}
 (out / "summary.json").write_text(json.dumps({"specVersion": spec_version, "files": summary}, indent=2) + "\n")

@@ -1,0 +1,5 @@
+{"input": {"remuneration": -1}, "error": "remuneration must not be negative"}
+{"input": {"remuneration": 100, "days": 5}, "error": "give days and employed together"}
+{"input": {"remuneration": 100, "days": 5, "employed": 0}, "error": "employed must be at least 1"}
+{"input": {"remuneration": 100, "days": 6, "employed": 5}, "error": "days must be from 0 to employed"}
+{"input": {"remuneration": 100, "outside": true}, "error": "outside needs days and employed"}

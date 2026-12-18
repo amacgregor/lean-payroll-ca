@@ -11,6 +11,7 @@ Run these from the project folder. For those marked *oracle*, run `lake build or
 | Update `vectors/` | `export_vectors.py` (oracle) |
 | Test the oracle | `test_oracle.py` (oracle) |
 | Check `vectors/` against `schema/` | `uv run --no-project --with jsonschema python scripts/check_schemas.py` (oracle) |
+| Print or check the readiness scorecard | `readiness.py` (`--check`, `--gate`, `--all-open`, `--json`, `--root`) |
 | Write random PDOC cases | `gen_cases.py`, or `gen_quebec_cases.py` for Quebec |
 | Save a page as text | [`fetch_text.mjs`](#fetch_textmjs) |
 
@@ -73,6 +74,7 @@ has results in it.
 | `gen_webras_more.py` | `more-1.csv` | 26 for 2024 and 2025, later bonuses, extra credits and deductions, pay that varies |
 | `gen_webras_employer.py` | `cases-2027-01-employer.csv` | 9 for employer QPIP and the health services fund |
 | `gen_webras_gaps.py` | `gaps-1.csv` | 12 for benefits, reserve income, exemptions, pensions, commissions with expenses, moves to Quebec, and the primary sector's fund rate |
+| `gen_webras_gaps2.py` | `gaps-2.csv`, `lump-alone-1.csv` | 4 for retroactive increases and the health services fund exemption, and 2 for a bonus with no regular pay, which the tests don't read yet |
 
 Then run `gen_webras_tests.py`, which writes `TaxLean/Editions/QuebecWebras.lean`. It stops if a row contradicts itself.
 If a row has earlier bonuses, fill in the QPP and QPP2 that WebRAS gave on them, in the two `WebRAS: earlier …` columns.

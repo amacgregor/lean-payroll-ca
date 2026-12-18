@@ -42,6 +42,7 @@
 | `scripts/` | The PDOC runner and the generators. [How to run them](../scripts/README.md) |
 | `schema/` | JSON Schemas for a request, a result and the amounts |
 | `docs/sources.md` | Links for every guide and Act, and checksums for the guides |
+| `docs/readiness.json` | Machine-checked readiness scorecard (evidence declarations and `counts` verified by `scripts/readiness.py --check`) |
 | `.github/workflows/ci.yml` | The checks that run on every push and pull request |
 
 ## Add an edition
@@ -102,8 +103,9 @@ When a province gets a new surtax, premium, reduction or credit:
 ## What the build checks
 
 **Proofs for any amounts** (`TaxLean/Rules/`). Tax is never negative, in any province, on regular pay or a bonus.
-Contributions never pass the annual maximum over any sequence of pays. The EI proof leaves out employees who moved to
-or from Quebec during the year. These proofs also hold for future editions.
+Contributions never pass the annual maximum over any sequence of pays. For an employee who moved to or from Quebec during
+the year, EI stays within the rate on what was left of the insurable ceiling, plus a cent of rounding a pay
+(`Transfer.ei_year_moved`). These proofs also hold for future editions.
 
 **Proofs for each edition** (`TaxLean/Verified.lean`), for the federal table and every province's:
 

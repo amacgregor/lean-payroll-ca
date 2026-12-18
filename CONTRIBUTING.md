@@ -19,6 +19,7 @@ python3 scripts/gen_webras_tests.py
 lake build TaxLean oracle
 python3 scripts/export_vectors.py
 python3 scripts/test_oracle.py
+python3 scripts/readiness.py --check
 uv run --no-project --with jsonschema python scripts/check_schemas.py
 ```
 

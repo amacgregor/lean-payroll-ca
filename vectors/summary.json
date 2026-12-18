@@ -1,5 +1,5 @@
 {
-  "specVersion": "5.0.0",
+  "specVersion": "5.1.0",
   "files": {
     "2024-01.jsonl": {
       "checked against": "PDOC",
@@ -65,8 +65,8 @@
     },
     "quebec-webras.jsonl": {
       "checked against": "WebRAS",
-      "cases": 89,
-      "not the published result": 42
+      "cases": 93,
+      "not the published result": 43
     },
     "quebec-rules.jsonl": {
       "checked against": null,
@@ -82,7 +82,7 @@
     },
     "payroll-tax.jsonl": {
       "checked against": "British Columbia's calculator",
-      "cases": 727,
+      "cases": 799,
       "checked": 35
     },
     "pier.jsonl": {
@@ -91,7 +91,7 @@
     },
     "t4.jsonl": {
       "checked against": null,
-      "cases": 487
+      "cases": 511
     },
     "t4-summary.jsonl": {
       "checked against": null,
@@ -105,17 +105,21 @@
       "checked against": null,
       "cases": 63
     },
+    "territorial.jsonl": {
+      "checked against": null,
+      "cases": 70
+    },
     "pspa.jsonl": {
       "checked against": null,
       "cases": 160
     },
     "errors.jsonl": {
       "checked against": null,
-      "cases": 102
+      "cases": 101
     },
     "payroll-tax-errors.jsonl": {
       "checked against": null,
-      "cases": 25
+      "cases": 28
     },
     "pier-errors.jsonl": {
       "checked against": null,
@@ -123,7 +127,7 @@
     },
     "t4-errors.jsonl": {
       "checked against": null,
-      "cases": 86
+      "cases": 87
     },
     "t4-summary-errors.jsonl": {
       "checked against": null,
@@ -140,6 +144,10 @@
     "pspa-errors.jsonl": {
       "checked against": null,
       "cases": 18
+    },
+    "territorial-errors.jsonl": {
+      "checked against": null,
+      "cases": 5
     }
   }
 }

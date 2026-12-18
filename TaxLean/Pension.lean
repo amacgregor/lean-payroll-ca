@@ -15,6 +15,12 @@ credits from the employer's plans. Each credit is rounded to the dollar, half up
 
 The employer's plan text decides the benefit earned. It is part of the request, after the
 limit of 2% of earnings and the reduction for part of a year.
+
+The adjustment has a limit (section 5.1, example 3, and the glossary's "Pension adjustment
+limits"): the lesser of the money purchase limit and 18% of the employee's earnings in the
+year. For deferred profit sharing it is the lesser of half the money purchase limit and the
+18% (section 4). CRA can revoke the registration of a plan that goes over, so `limits` says
+by how much. The guide doesn't say how to round the 18%. We round to the cent.
 -/
 
 namespace TaxLean.Pension
@@ -33,6 +39,18 @@ def benefitLimit : Nat → Option Int
   | 2027 => some 404333
   | _ => none
 
+/-- The money purchase limit, from CRA's table of limits. Cents. -/
+def moneyPurchaseLimit : Nat → Option Int
+  | 2024 => some 3249000
+  | 2025 => some 3381000
+  | 2026 => some 3539000
+  | 2027 => some 3639000
+  | _ => none
+
+/-- The defined benefit limit is a ninth of the money purchase limit, to the cent. -/
+theorem benefit_ninth : ∀ y ∈ [2024, 2025, 2026, 2027],
+    (moneyPurchaseLimit y).map (roundDiv · 9) = benefitLimit y := by decide
+
 /-- Rounds cents to whole dollars, half up. -/
 def toDollar (x : Int) : Int := 100 * roundDiv x 100
 
@@ -42,6 +60,33 @@ def credit (limit : Int) : Plan → Int
   | .definedBenefit b o => toDollar (max 0 (9 * min b limit - o))
 
 def adjustment (limit : Int) (plans : List Plan) : Int := (plans.map (credit limit)).sum
+
+/-- 18% of the year's earnings. -/
+def eighteen (earnings : Int) : Int := roundDiv (18 * earnings) 100
+
+/-- The most that the adjustment and the profit sharing credits can be, and how far over
+they are. -/
+structure Limits where
+  most : Int
+  over : Int
+  profitSharingMost : Int
+  profitSharingOver : Int
+  deriving DecidableEq, Repr
+
+/-- `mp` is the year's money purchase limit and `limit` its defined benefit limit. -/
+def limits (mp limit earnings : Int) (plans : List Plan) : Limits :=
+  let most := min mp (eighteen earnings)
+  let sharingMost := min (mp / 2) (eighteen earnings)
+  let sharing := (plans.map fun | .profitSharing c f p => credit limit (.profitSharing c f p) | _ => 0).sum
+  { most, over := max 0 (adjustment limit plans - most)
+    profitSharingMost := sharingMost, profitSharingOver := max 0 (sharing - sharingMost) }
+
+/-- With nothing over, the adjustment is within the lesser of the money purchase limit and
+18% of earnings. -/
+theorem limits_within (mp limit earnings : Int) (plans : List Plan) (h : (limits mp limit earnings plans).over = 0) :
+    adjustment limit plans ≤ mp ∧ adjustment limit plans ≤ eighteen earnings := by
+  simp only [limits] at h
+  omega
 
 /-- Divides the adjustment between slips in proportion to `weights`, in whole dollars.
 Each slip has the rounded running total less the one before it, so nothing is lost. -/
@@ -94,6 +139,11 @@ example : adjustment 302556 [.definedBenefit 36000 30000, .definedBenefit 39000 
 example : adjustment 302556 [.moneyPurchase 200000 0 0, .definedBenefit 47778 60000] = 570000 := by decide
 /-- Example 19: high earnings, so the benefit is at the limit. -/
 example : credit 302556 (.definedBenefit 315000 60000) = 2663000 := by decide
+/-- Example 1: half the money purchase limit of $27,230 is $13,615. Example 3: 18% of $40,000
+is $7,200, less than the limit, and the credit of $4,100 is within it. -/
+example : (limits 2723000 302556 10000000 [.profitSharing 900000 11000 0]).profitSharingMost = 1361500 := by decide
+example : limits 2723000 302556 4000000 [.moneyPurchase 400000 10000 0] =
+    { most := 720000, over := 0, profitSharingMost := 720000, profitSharingOver := 0 } := by decide
 /-- Examples 22 and 23: part of a year. -/
 example : [36062, 176491].map (fun b => credit 302556 (.definedBenefit b 60000)) = [264600, 1528400] := by decide
 

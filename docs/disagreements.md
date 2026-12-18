@@ -195,7 +195,10 @@ up to $0.47.
   for the tax on a bonus or an increase. This looks like an error.
 * **One cent over the CPP maximum (3 results).** In January 2026, when a bonus reaches the
   maximum, PDOC sometimes deducts one cent more than it.
-* **A cent or two of tax on a bonus or an increase (12 results).** We don't know why.
+* **A cent or two of tax on a bonus or an increase (12 results).** We don't know why. Five are bonuses and seven are
+  increases, in seven provinces and five editions. Only the tax on the bonus or the increase differs, never the tax on
+  the pay, CPP or EI. Of the 14 amounts, PDOC's is lower in 12 and higher in 2, and one is off by two cents. That is
+  what a different order of rounding inside PDOC would give, and no one rule we tried fits all 12.
 
 ## Where the text is unclear
 

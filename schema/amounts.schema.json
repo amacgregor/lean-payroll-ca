@@ -730,7 +730,8 @@
         "additionalProperties": false,
         "required": [
           "year",
-          "limit"
+          "limit",
+          "moneyPurchase"
         ],
         "properties": {
           "year": {
@@ -741,7 +742,12 @@
           "limit": {
             "type": "integer",
             "minimum": 0,
-            "description": "Cents."
+            "description": "The defined benefit limit. Cents."
+          },
+          "moneyPurchase": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The money purchase limit. The pension adjustment is at most the lesser of it and 18% of earnings. Cents."
           }
         }
       }

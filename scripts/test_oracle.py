@@ -240,6 +240,8 @@ assert a["slips"][1]["box24"] == 0 and "box28" not in a["slips"][1], a
 # Box 52: 9 times $861 less $600, divided by income in whole dollars.
 a, = taxes([{**q, "plans": [{"type": "DB", "benefit": 86100}], "pays": [{"province": p, "I": i} for p, i in (("ON", 100000), ("BC", 200000))]}], "t4")
 assert [s["box52"] for s in a["slips"]] == [238300, 476600], a
+# Its limit is 18% of box 14, here $540 of $3,000, and the adjustment is $6,609 over it.
+assert a["pension"] == {"most": 54000, "over": 660900, "profitSharingMost": 54000, "profitSharingOver": 0}, a
 # RL-1 slips: the two examples of box G in the guide for 2026, the example of box O, and a move.
 def rl1(*pays, year=2026):
     return taxes([{"year": year, "P": 26, "pays": [{"province": "QC", **p} for p in pays]}], "t4")[0].get("rl1")
@@ -288,11 +290,14 @@ assert (a["box24"], a["codes"]) == (29700, {"78": 100000, "79": 29700}), a
 a = worker(11, PI=150000, C=8000, fedTax=100, codes={"81": 150000})
 assert (a["box26"], a["box16"], a["box22"], a["box28"]) == (150000, 8000, 100, ["EI"]), a
 # The clergy residence deduction and past service adjustments.
-for kind in ("clergy", "pspa"):
+for kind in ("clergy", "pspa", "territorial"):
     bad = [json.loads(l) for l in (root / f"vectors/{kind}-errors.jsonl").read_text().splitlines()]
     for case, a in zip(bad, taxes([c["input"] for c in bad], kind), strict=True):
         assert a == {"error": case["error"]}, (case, a)
     refused += bad
+# The territories' tax for a year: $5,000 of share is exempt for an employee who normally works outside, and a cent more is not.
+a, c = taxes([{"remuneration": 4000000, "days": 30, "employed": 240}, {"remuneration": 4000800, "days": 30, "employed": 240}], "territorial")
+assert (a, c) == ({"share": 500000, "tax": 0}, {"share": 500100, "tax": 10002}), (a, c)
 a, c = taxes([{"income": 5450000, "months": 12, "provided": 1950000}, {"income": 6000000, "months": 6, "cost": 2500000, "claimed": 100000}], "clergy")
 assert (a["taxable"], c["line10"], c["deduction"]) == (3500000, 2000000, 2000000), (a, c)
 e = {"year": 2026, "years": [{"year": y, "before": b, "after": 3 * b // 2} for y, b in ((2018, 35000), (2019, 36000), (2020, 37000))]}

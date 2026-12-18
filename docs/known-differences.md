@@ -40,7 +40,9 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these
   The Acts don't say how to round, so we round to the cent as British Columbia's calculator does.
 * **Quebec tax on a bonus with no regular pay.** TP-1015.F asks for the estimated income for the rest of the year. We
   estimate it from `LASTI`, and haven't tried it in WebRAS.
-* **The health services fund exemption.** We round half of the contribution once, to the cent.
+* **The health services fund exemption.** We round half of the contribution once, to the cent. WebRAS does the same: it
+  shows 0.74% and $22.20 on $3,000, which is half of its 1.48%. The published formula gives 1.47% and $22.05 there, because
+  of how WebRAS rounds the payroll (`hsfRounding` in [disagreements.md](disagreements.md)).
 * **CRA's review of T4 slips (PIER).** We follow the verification steps on CRA's payroll pages, and get the same amounts as
   their examples. The steps leave out the maximum contribution and the shorter range of CPP2 earnings for a part-year
   employee, and we apply both, as T4127 does. CRA states no amount that it ignores.
@@ -61,20 +63,18 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these
   how to round.
 * **Past service adjustments.** We get the amounts in the examples of CRA's guide T4104 that we tried. It doesn't say how to
   round, so we round each year's credit to the dollar, as the examples do.
-* **The labour standards contribution for 2024.** We don't have that year's form. We use $94,000 as the most for one employee,
-  which is the workers' compensation maximum. The two are the same in 2025, 2026 and 2027.
 * **The T4 Summary.** The employer's CPP is the employees' total, and its EI is their total times its multiple. CRA's page
   says only "your share" for CPP.
 * **The pension adjustment.** We get the amounts in the examples of CRA's guide T4084 that we tried. The guide says to divide
   it between slips by what was earned in each province, and we use box 14.
 * **Workers' compensation.** The maximums are from the boards' national association, which says some are preliminary. We
-  confirmed Ontario for 2026 and 2027, and Yukon, the Northwest Territories and Nunavut for all four years, on the boards'
-  own pages. No board we read says how to round one pay's premium, so we round to the cent.
+  confirmed all of them on the boards' own pages. We get the amounts in the boards' examples. No board we read says how to round one pay's premium, so we round
+  to the cent.
 * **The payroll tax of the Northwest Territories and Nunavut.** PDOC leaves it out, so its take-home pay is 2% of the pay
-  higher than ours. For Nunavut we read the Act as consolidated in 2016, and the site lists later amendments that we haven't
-  read.
+  higher than ours.
 
-The proofs about take-home pay in `Slow.lean` cover Ontario and British Columbia only, for some editions.
+The proofs about take-home pay in `Slow.lean` cover every province and territory outside Quebec for January 2027, and
+Ontario for January 2026. They are for biweekly pay with the basic claim amounts and nothing year-to-date.
 
 ## Before you use it
 
@@ -103,8 +103,9 @@ The proofs about take-home pay in `Slow.lean` cover Ontario and British Columbia
   guide says one under $50 doesn't have to be reported.
 * **Line 19 of the T4 Summary can be a few cents off what you paid.** It is worked out once for the year, and each pay's EI
   is rounded.
-* **Compare the pension adjustment with the year's limits.** We don't. CRA can revoke the registration of a plan that goes
-  over them.
+* **Look at `pension` in the result of `oracle t4`.** `over` is how far the pension adjustment is above the lesser of the
+  money purchase limit and 18% of earnings, and `profitSharingOver` the same for deferred profit sharing, with half that
+  limit. CRA can revoke the registration of a plan that goes over. Earnings are box 14 unless you give `compensation`.
 * **A bonus with no regular pay needs `LASTI`, the most recent regular pay.** T4127 says to use it, and without it the bonus
   would be taxed as the only income of the year. With `"rules"` set to `"pdoc"` or `"webras"` there is no `LASTI`, so that tax
   is too low. The tax isn't always the same as on a bonus paid with that regular pay: T4127 changes only `I`, so the CPP
@@ -112,12 +113,15 @@ The proofs about take-home pay in `Slow.lean` cover Ontario and British Columbia
 * **Decide whether the health services fund exemption applies, and set `HSFEXEMPT`.** It is for agriculture, forestry and
   fishing in 2026 and 2027, and depends on the share of your payroll for eligible activities.
 * **Set `WCBPAY` if some pay isn't assessable for workers' compensation.** Each board has its own list.
-* **Saskatchewan has no 2027 workers' compensation maximum yet.** Give `WCBMAX` when the board publishes it.
 * **Set `PTPAY` for an employee who works both inside and outside the Northwest Territories or Nunavut.** One who normally
-  works outside owes the 2% tax only on the share of days worked there, and nothing if that pay is $5,000 or less in the year.
-  The oracle doesn't work out either one.
-* **An associated employer in Ontario or British Columbia that operated for part of the year is refused.** The limits then
-  depend on every member's days.
+  works outside owes the 2% tax only on the share of days worked there, and nothing if that share is $5,000 or less in the
+  year. `oracle territorial` works out the year's share and tax. For one pay you still decide what to withhold: the
+  Regulations go by what the employer expects.
+* **For associated employers in Ontario or British Columbia that were not all there for the whole year, give `groupDays`.**
+  In Ontario it is the most days of any member, and in British Columbia the days on which at least one member had a
+  permanent establishment there. Give `days` for this employer too: its share is at most the exemption for its own days.
+  The examples in `TaxLean/PayrollTax.lean` are ours, because neither government publishes one with amounts for each member.
+* **A bonus with no regular pay in Quebec.** WebRAS refuses a pay of zero, so nothing checks this case.
 * **Newfoundland and Labrador taxes each establishment of a charity separately.** Make one request for each.
 * **`K3` and `K3P` are credits, not expenses.** Work out the credit on medical expenses or donations first.
 * **Employer EI can be a few cents off T4127's yearly maximum.** It is the employee's rounded premium times 1.4, rounded,

@@ -867,6 +867,11 @@
         17
       ],
       "description": "Box 29, the employment code. Not an employee: 11 placement agency, 12 taxi or other passenger vehicle, 13 barber or hairdresser, 17 fisher. Employee: 14 prescribed salary deferral plan, 15 Seasonal Agricultural Workers Program, 16 works abroad and stays in the CPP."
+    },
+    "compensation": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The employee's earnings for the limit on the pension adjustment, if not the total of box 14. Only with `plans`. Cents."
     }
   }
 }

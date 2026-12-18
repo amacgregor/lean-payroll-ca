@@ -99,4 +99,3 @@
 {"input": {"edition": "2025-01", "province": "QC", "P": 26, "I": 200000, "HSFPAYROLL": 5, "HSFEXEMPT": "full"}, "error": "HSFEXEMPT is for 2026 and 2027 only"}
 {"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "WCBPAY": 5}, "error": "WCBPAY needs WCBRATE"}
 {"input": {"edition": "2027-01", "province": "ON", "P": 26, "I": 200000, "WCBRATE": -5}, "error": "WCBRATE must not be negative"}
-{"input": {"edition": "2027-01", "province": "SK", "P": 26, "I": 200000, "WCBRATE": 1300}, "error": "no maximum on file for workers' compensation there in that year: give WCBMAX"}
