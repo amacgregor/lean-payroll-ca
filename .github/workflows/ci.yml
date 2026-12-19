@@ -31,6 +31,7 @@ jobs:
           python3 scripts/gen_amounts.py
           python3 scripts/gen_pdoc_tests.py
           python3 scripts/gen_webras_tests.py
+          python3 scripts/gen_slow_periods.py
           git add -A
           git diff --cached --exit-code --stat
 

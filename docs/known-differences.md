@@ -73,8 +73,9 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these
 * **The payroll tax of the Northwest Territories and Nunavut.** PDOC leaves it out, so its take-home pay is 2% of the pay
   higher than ours.
 
-The proofs about take-home pay in `Slow.lean` cover every province and territory outside Quebec for January 2027, and
-Ontario for January 2026. They are for biweekly pay with the basic claim amounts and nothing year-to-date.
+The proofs about take-home pay cover every province and territory outside Quebec for January 2027, on weekly, biweekly,
+semi-monthly and monthly pay, and Ontario on biweekly pay for January 2026. They are for the basic claim amounts and nothing
+year-to-date. No proof covers another number of pay periods.
 
 ## Before you use it
 

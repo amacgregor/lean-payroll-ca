@@ -50,4 +50,7 @@ import TaxLean.Editions.Jul2026.Pdoc
 import TaxLean.Editions.Jan2027.Pdoc
 import TaxLean.Editions.Jan2026.Slow
 import TaxLean.Editions.Jan2027.Slow
+import TaxLean.Editions.Jan2027.SlowWeekly
+import TaxLean.Editions.Jan2027.SlowSemiMonthly
+import TaxLean.Editions.Jan2027.SlowMonthly
 import TaxLean.Editions.Jan2024.Pdoc

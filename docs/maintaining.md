@@ -33,7 +33,7 @@
 | `TaxLean/Verified.lean` | The properties each edition must satisfy, and the tactic that proves them |
 | `TaxLean/Editions.lean` | The editions on file, and which one applies on a pay date |
 | `amounts/<yyyy-mm>.json` | Each edition's amounts as T4127 prints them: dollars and decimal rates |
-| `TaxLean/Editions/Jan2027/` | `Amounts` (generated), `Verified`, `Findings`, `Pdoc` (generated), `Slow` |
+| `TaxLean/Editions/Jan2027/` | `Amounts` (generated), `Verified`, `Findings`, `Pdoc` (generated), `Slow`, and `SlowWeekly`, `SlowSemiMonthly` and `SlowMonthly` (generated) |
 | `Oracle.lean` | The command-line program. Reads requests and writes results as JSON |
 | `vectors/` | Test cases and amounts as JSON, for other languages |
 | `pdoc/<yyyy-mm>/` | Recorded PDOC results. [Where they came from](../pdoc/README.md) |

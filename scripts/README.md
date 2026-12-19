@@ -7,6 +7,7 @@ Run these from the project folder. For those marked *oracle*, run `lake build or
 | Change an edition's amounts | Edit `amounts/<yyyy-mm>.json`, then `gen_amounts.py` |
 | Add PDOC results | [`pdoc_run.mjs`](#pdoc_runmjs), then `gen_pdoc_tests.py` |
 | Add WebRAS results | [Enter cases by hand](#webras-cases), then `gen_webras_tests.py` |
+| Change a take-home proof in `Slow.lean` | `gen_slow_periods.py`, which writes the proofs for the other pay periods |
 | Run British Columbia's employer health tax calculator | [`bc_eht_run.mjs`](#bc_eht_runmjs) |
 | Update `vectors/` | `export_vectors.py` (oracle) |
 | Test the oracle | `test_oracle.py` (oracle) |

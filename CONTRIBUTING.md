@@ -16,6 +16,7 @@ real person's pay. Change the amounts first.
 python3 scripts/gen_amounts.py
 python3 scripts/gen_pdoc_tests.py
 python3 scripts/gen_webras_tests.py
+python3 scripts/gen_slow_periods.py
 lake build TaxLean oracle
 python3 scripts/export_vectors.py
 python3 scripts/test_oracle.py

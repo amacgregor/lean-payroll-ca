@@ -31,4 +31,5 @@ Change the source and run the script:
 | `TaxLean/Editions/*/Amounts.lean` | `amounts/` | `scripts/gen_amounts.py` |
 | `TaxLean/Editions/*/Pdoc.lean` | `pdoc/` | `scripts/gen_pdoc_tests.py` |
 | `TaxLean/Editions/QuebecWebras.lean` | `webras/` | `scripts/gen_webras_tests.py` |
+| `TaxLean/Editions/Jan2027/Slow{Weekly,SemiMonthly,Monthly}.lean` | `TaxLean/Editions/Jan2027/Slow.lean` | `scripts/gen_slow_periods.py` |
 | `vectors/`, except `errors.jsonl` and `*-errors.jsonl` | The oracle and the recorded results | `scripts/export_vectors.py` |

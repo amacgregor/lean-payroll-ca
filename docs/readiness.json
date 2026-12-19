@@ -135,9 +135,9 @@
           "scope": "ALL",
           "dimension": "proofs",
           "weight": 2,
-          "title": "Take-home pay is never negative, proved for every province and territory outside Quebec for January 2027",
+          "title": "Take-home pay is never negative, proved for every province and territory outside Quebec for January 2027, on weekly, biweekly, semi-monthly and monthly pay",
           "status": "done",
-          "note": "Biweekly pay with the basic claim amounts and nothing year-to-date, for every gross amount. Older editions are item ded-proofs-takehome-older",
+          "note": "With the basic claim amounts and nothing year-to-date, for every gross amount. 48 theorems; the three other pay periods are generated from the biweekly proofs by scripts/gen_slow_periods.py. Other numbers of pay periods and older editions are item ded-proofs-takehome-older",
           "evidence": [
             "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_ab",
             "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_bc",
@@ -150,7 +150,16 @@
             "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_on",
             "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_pe",
             "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_sk",
-            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_yt"
+            "TaxLean/Editions/Jan2027/Slow.lean:netPay_nonneg_biweekly_yt",
+            "TaxLean/Editions/Jan2027/SlowWeekly.lean:netPay_nonneg_weekly_on",
+            "TaxLean/Editions/Jan2027/SlowWeekly.lean:netPay_nonneg_weekly_ab",
+            "TaxLean/Editions/Jan2027/SlowWeekly.lean:netPay_nonneg_weekly_yt",
+            "TaxLean/Editions/Jan2027/SlowSemiMonthly.lean:netPay_nonneg_semimonthly_on",
+            "TaxLean/Editions/Jan2027/SlowSemiMonthly.lean:netPay_nonneg_semimonthly_ab",
+            "TaxLean/Editions/Jan2027/SlowSemiMonthly.lean:netPay_nonneg_semimonthly_yt",
+            "TaxLean/Editions/Jan2027/SlowMonthly.lean:netPay_nonneg_monthly_on",
+            "TaxLean/Editions/Jan2027/SlowMonthly.lean:netPay_nonneg_monthly_ab",
+            "TaxLean/Editions/Jan2027/SlowMonthly.lean:netPay_nonneg_monthly_yt"
           ]
         },
         {
@@ -158,7 +167,7 @@
           "scope": "ALL",
           "dimension": "proofs",
           "weight": 1,
-          "title": "Take-home pay proofs for editions before January 2027, and for other pay periods",
+          "title": "Take-home pay proofs for editions before January 2027, and for pay periods other than 52, 26, 24 and 12",
           "status": "deferred",
           "note": "January 2026 has Ontario only (TaxLean/Editions/Jan2026/Slow.lean); 2024, 2025 and July 2026 have none. Maintainer decision, 2026-12-18: deferred"
         },
