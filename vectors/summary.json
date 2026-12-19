@@ -1,5 +1,5 @@
 {
-  "specVersion": "5.1.1",
+  "specVersion": "5.1.2",
   "files": {
     "2024-01.jsonl": {
       "checked against": "PDOC",
@@ -61,7 +61,7 @@
     },
     "t4127-only.jsonl": {
       "checked against": null,
-      "cases": 492
+      "cases": 552
     },
     "quebec-webras.jsonl": {
       "checked against": "WebRAS",
@@ -70,7 +70,7 @@
     },
     "quebec-rules.jsonl": {
       "checked against": null,
-      "cases": 972
+      "cases": 1008
     },
     "lump-alone.jsonl": {
       "checked against": null,

@@ -321,6 +321,55 @@
           "note": "PDOC has neither, so no calculator can check them. Maintainer decision, 2026-12-18"
         },
         {
+          "id": "ded-diff-fund-rounding",
+          "scope": "CA/MB/NB/NS/SK",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "Cases check the cent rounding of the labour-sponsored fund credits",
+          "status": "done",
+          "note": "Found on 2026-12-19 while porting the rules to Elixir: a library that floored LCF or LCP passed every case. Since 5.1.2 each edition has two cases for the federal credit and for each of the four provinces, where a cent less of credit changes the tax of the pay. https://github.com/amacgregor/lean-payroll-ca/issues/4",
+          "evidence": [
+            "vectors/t4127-only.jsonl:{\"edition\": \"2027-01\", \"province\": \"NS\", \"P\": 12, \"I\": 291530, \"FUNDP\": 873794}",
+            "vectors/t4127-only.jsonl:{\"edition\": \"2027-01\", \"province\": \"SK\", \"P\": 24, \"I\": 597699, \"FUNDP\": 456822}",
+            "scripts/export_vectors.py:The cent rounding of the fund credits"
+          ],
+          "counts": [
+            {
+              "file": "vectors/summary.json",
+              "path": [
+                "files",
+                "t4127-only.jsonl",
+                "cases"
+              ],
+              "equals": 552
+            }
+          ]
+        },
+        {
+          "id": "ded-diff-qc-flat-lump-rounding",
+          "scope": "QC",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "Cases check the rounding in Quebec's 7% threshold for pay that varies",
+          "status": "done",
+          "note": "Found on 2026-12-19 while porting the rules to Elixir: a library that floored the projected year passed every case. Since 5.1.2 each edition has three pairs of cases, one cent over the basic amount and at it. The exporter stops if the threshold is not there. https://github.com/amacgregor/lean-payroll-ca/issues/5",
+          "evidence": [
+            "vectors/quebec-rules.jsonl:{\"edition\": \"2027-01\", \"province\": \"QC\", \"option2\": true, \"P\": 26, \"n\": 3, \"I\": 50000, \"IYTD\": 100001, \"PIYTD\": 100001, \"B\": 654892}",
+            "scripts/export_vectors.py:the rounded total is one cent"
+          ],
+          "counts": [
+            {
+              "file": "vectors/summary.json",
+              "path": [
+                "files",
+                "quebec-rules.jsonl",
+                "cases"
+              ],
+              "equals": 1008
+            }
+          ]
+        },
+        {
           "id": "ded-diff-exempt-midyear",
           "scope": "CA",
           "dimension": "differential_tests",

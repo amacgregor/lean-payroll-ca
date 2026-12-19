@@ -216,6 +216,25 @@ for e in amounts:
             if i == 4: x["CPPX"] = True
             if i == 5: x["EIX"] = True
             cases.append(x)
+# The cent rounding of the fund credits: costs where the credit rounds up, and a cent less of credit changes the
+# tax of the pay. Each candidate has a neighbour with a lower cost and that lower credit. The first two that differ
+# from their neighbour are kept. A library that drops the fraction fails them.
+for e in amounts:
+    for prov, field, num, den, most in (("ON", "FUND", 15, 100, 499999), ("MB", "FUNDP", 15, 100, 1199999), ("NB", "FUNDP", 20, 100, 999999),
+                                        ("NS", "FUNDP", 20, 100, 999999), ("SK", "FUNDP", 175, 1000, 499999)):
+        own, pairs = random.Random(f"fund {e['edition']} {prov}"), []
+        while len(pairs) < 400:
+            cost = own.randint(10000, most)
+            less = next((cost - k for k in range(1, 12) if (2 * num * (cost - k) + den) // (2 * den) == num * cost // den), None)
+            if 2 * (num * cost % den) < den or less is None:
+                continue
+            x = {"edition": e["edition"], "province": prov, "P": own.choice([12, 24, 26, 52]), "I": own.randint(250000, 900000)}
+            pairs.append(({**x, field: cost}, {**x, field: less}))
+        key = "fedTax" if field == "FUND" else "provTax"
+        found = [x for (x, _), o, lower in zip(pairs, run([x for x, _ in pairs]), run([y for _, y in pairs])) if o[key] != lower[key]]
+        if len(found) < 2:
+            sys.exit(f"t4127-only: no two cases show the rounding of {field} for {prov} in {e['edition']}")
+        cases += found[:2]
 with open(out / "t4127-only.jsonl", "w") as fh:
     for x, o in zip(cases, run(cases)):
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
@@ -295,6 +314,19 @@ for e in amounts:
     xs.append({**q, "option2": True, "P": 26, "n": 2, "I": 40000, "IYTD": 40000, "B": 50000})
     for left in (1, 500, 3000):
         xs.append({**q, "P": 12, "I": 900000, "QPIPYTD": e["quebec"]["qpipMaxPremium"] - left})
+# Pay that varies with a lump sum, where the projected year has half a cent or more: the rounded total is one cent
+# over the basic amount, so there is no flat 7%, and then one cent less, so there is. A library that drops the
+# fraction gives the 7% in the first of each two.
+edge = []
+for e in amounts:
+    for P, n, now, before in ((26, 3, 50000, 100001), (53, 2, 25000, 25001), (52, 7, 17143, 102860)):
+        assert 2 * (P * (now + before) % n) >= n
+        B = e["quebec"]["basicAmount"] + 1 - (2 * P * (now + before) + n) // (2 * n)
+        edge += [{"edition": e["edition"], "province": "QC", "option2": True, "P": P, "n": n, "I": now, "IYTD": before, "PIYTD": before, "B": b} for b in (B, B - 1)]
+for x, o in zip(edge, run(edge)):
+    if (o["bonusTax"] == 0) != (edge.index(x) % 2 == 0):
+        sys.exit(f"quebec-rules: the 7% threshold is not where the case puts it: {x}")
+xs += edge
 with open(out / "quebec-rules.jsonl", "w") as fh:
     for x, o in zip(xs, run(xs)):
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
