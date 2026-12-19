@@ -387,6 +387,20 @@ for y in json.loads((out / "amounts.json").read_text())["payrollTaxes"]:
                         d = part.randint(1, gd)
                         rows.append(({**q, "payroll": part.randint(1, group), "groupPayroll": group, "exemptionShare": share * gd // 366,
                                       "days": d, **({"groupDays": gd} if gd < 365 else {})}, None))
+# For part of the year: the payroll at the rounded end of Ontario's limit and of the notch band, and a cent on each
+# side, for days where rounding goes up. A library that drops the fraction fails these. No random numbers, so the
+# cases above stay the same.
+for y in json.loads((out / "amounts.json").read_text())["payrollTaxes"]:
+    full = 366 if y["year"] % 4 == 0 and (y["year"] % 100 != 0 or y["year"] % 400 == 0) else 365
+    for key, field, base in (("ON", "limit", full), ("BC", "top", 365), ("BCcharity", "top", 365), ("MB", "top", full)):
+        a, q = y[key], {"year": y["year"], "province": key[:2], **({"charity": True} if key == "BCcharity" else {})}
+        up = [d for d in range(1, base) if 2 * (a[field] * d % base) >= base]
+        for d in (up[0], up[len(up) // 3], up[2 * len(up) // 3], up[-1]):
+            end = (2 * a[field] * d + base) // (2 * base)
+            rows += [({**q, "payroll": p, "days": d}, None) for p in (end - 1, end, end + 1)]
+            if key in ("ON", "BC"):  # associated employers, with the group's payroll at the end
+                share = (2 * a["exemption"] * d + base) // (2 * base) // 2
+                rows.append(({**q, "payroll": end // 2, "groupPayroll": end, "exemptionShare": share, "days": d, "groupDays": d}, None))
 with open(out / "payroll-tax.jsonl", "w") as fh:
     for (x, tax), o in zip(rows, run_tax([x for x, _ in rows])):
         fh.write(json.dumps({"input": x, "expected": o, **({} if tax is None else {"calculator": tax})}) + "\n")
@@ -605,6 +619,9 @@ for year in (2024, 2025, 2026, 2027):
     xs += [e, {**e, "transfers": 100000, "excess": 5}, {**e, "transfers": 10**9}, up, {**up, "method": "modified", "paid": 850000, "nonVested": 350000}]
     xs += [{**e, "years": [{"year": 2010, "before": 198000, "after": 180000}], "method": "modified", "paid": p, "nonVested": 350000} for p in (850000, 5)]
     xs += [{**up, "method": "individual", "room": r, "assets": a, "service": 24, "age": g, "liability": l} for r in (2000000, -5000000) for a in (90000000, 200000000) for g, l in ((59, 92938700), (30, 50000000))]
+    # The savings of an individual plan, where the cents of assets x years / (age - 18) round up to 50: by 2, 3 and 35.
+    xs += [{"year": year, "years": [{"year": 2020}], "method": "individual", "room": 0, "age": g, "service": s, "assets": v, "liability": l}
+           for g, s, v, l in ((20, 1, 99, 100000), (21, 1, 149, 100000), (60, 10, 3500174, 5000000))]
     for _ in range(25):
         ys = [{"year": y, "before": rng.randint(0, 200000), "after": rng.randint(100000, 450000)} for y in range(rng.randint(1995, 2023), 2024)]
         xs.append({"year": year, "years": ys, "transfers": rng.choice([0, rng.randint(0, 5000000)]), "room": rng.randint(-1000000, 6000000), "accumulated": rng.choice([0, 100000]), "withdrawals": rng.choice([0, 50000]), "reversal": rng.choice([0, 70000])})

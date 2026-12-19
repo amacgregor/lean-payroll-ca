@@ -12,6 +12,11 @@ for the files and how to change a rule. To write a library, start with [docs/wri
 * Run one PDOC session at a time, with `scripts/pdoc_run.mjs`, and keep the pause between cases.
 * Never edit recorded results in `pdoc/` or `webras/` to make a test pass.
 * Never use `sorry` or `native_decide`.
+* A library gives every public field a descriptive name, and keeps its name in the spec in the doc comment and in a
+  field reference. [docs/writing-a-library.md](docs/writing-a-library.md#names) has the rule.
+* Every release, of this repository and of a library, has a "Waiting on a publisher" section in its notes. It lists the
+  rules that no government has published yet and what happens until then. [docs/maintaining.md](docs/maintaining.md#versions)
+  has what to write.
 * Use integers for money. Amounts are in cents and most rates are in basis points. [`schema/`](schema) has every unit.
 
 ## Readiness gate

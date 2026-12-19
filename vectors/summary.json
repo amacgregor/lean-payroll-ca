@@ -1,5 +1,5 @@
 {
-  "specVersion": "5.1.0",
+  "specVersion": "5.1.1",
   "files": {
     "2024-01.jsonl": {
       "checked against": "PDOC",
@@ -82,7 +82,7 @@
     },
     "payroll-tax.jsonl": {
       "checked against": "British Columbia's calculator",
-      "cases": 799,
+      "cases": 1023,
       "checked": 35
     },
     "pier.jsonl": {
@@ -111,7 +111,7 @@
     },
     "pspa.jsonl": {
       "checked against": null,
-      "cases": 160
+      "cases": 172
     },
     "errors.jsonl": {
       "checked against": null,

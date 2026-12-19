@@ -544,6 +544,55 @@
             "TaxLean/Editions/QuebecWebras.lean:example : Employer.hsfAfter .half jan2027.asWebras .primary 150600000 300000 = 2220",
             "TaxLean/Editions/QuebecWebras.lean:example : Employer.hsfAfter .full jan2027.asWebras .primary 150600000 300000 = 0"
           ]
+        },
+        {
+          "id": "emp-diff-on-part-year-limit",
+          "scope": "ON",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "No case checks the rounding of Ontario's part-year payroll limit",
+          "status": "done",
+          "note": "Found on 2026-12-19 while porting the rules to Rust: a wrong rounding passed every case. Since 5.1.1 the cases have the payroll at the rounded limit and a cent on each side, for four numbers of days in each year, alone and in a group. https://github.com/amacgregor/lean-payroll-ca/issues/2",
+          "evidence": [
+            "vectors/payroll-tax.jsonl:{\"year\": 2024, \"province\": \"ON\", \"payroll\": 4098361, \"days\": 3}, \"expected\": {\"exemption\": 819672,",
+            "scripts/export_vectors.py:the payroll at the rounded end of Ontario's limit"
+          ],
+          "counts": [
+            {
+              "file": "vectors/summary.json",
+              "path": [
+                "files",
+                "payroll-tax.jsonl",
+                "cases"
+              ],
+              "equals": 1023
+            }
+          ]
+        },
+        {
+          "id": "emp-diff-notch-part-year-top",
+          "scope": "BC/MB",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "No case checks the rounding of the part-year band end",
+          "status": "done",
+          "note": "Found on 2026-12-19 while porting the rules to Rust: a wrong rounding passed every case. Since 5.1.1 the cases have the payroll at the rounded band end and a cent on each side, for four numbers of days in each year. The tax is the same either way, so a library must compare every key. https://github.com/amacgregor/lean-payroll-ca/issues/3",
+          "evidence": [
+            "vectors/payroll-tax.jsonl:{\"year\": 2026, \"province\": \"BC\", \"payroll\": 410959, \"days\": 1}, \"expected\": {\"exemption\": 273973, \"rate\": 5850,",
+            "vectors/payroll-tax.jsonl:{\"year\": 2026, \"province\": \"MB\", \"payroll\": 50684932, \"days\": 37}, \"expected\": {\"exemption\": 25342466, \"rate\": 4300,",
+            "docs/writing-a-library.md:Compare every key of `expected`"
+          ],
+          "counts": [
+            {
+              "file": "vectors/summary.json",
+              "path": [
+                "files",
+                "payroll-tax.jsonl",
+                "cases"
+              ],
+              "equals": 1023
+            }
+          ]
         }
       ]
     },
@@ -916,6 +965,30 @@
             "TaxLean/Clergy.lean:example : (calculate { income := 5450000, months := 12, provided := 1950000 }).taxable = 3500000",
             "TaxLean/Pension.lean:example : credit 302556 (.profitSharing 900000 11000 0) = 911000",
             "TaxLean/Pspa.lean:example : [modified 5620000 5620000 0 0 0, modified 1800000 1980000 350000 850000 0] = [0, 1020000]"
+          ]
+        },
+        {
+          "id": "sp-diff-individual-savings",
+          "scope": "CA",
+          "dimension": "differential_tests",
+          "weight": 1,
+          "title": "No case checks the cent rounding of an individual pension plan's savings",
+          "status": "done",
+          "note": "Found on 2026-12-19 while porting the rules to Rust: a wrong rounding passed every case. Since 5.1.1 each year has three cases where the cents round up to 50, with divisors 2, 3 and 35. https://github.com/amacgregor/lean-payroll-ca/issues/1",
+          "evidence": [
+            "vectors/pspa.jsonl:\"age\": 20, \"service\": 1, \"assets\": 99, \"liability\": 100000}, \"expected\": {\"after\": 0, \"before\": 0, \"certified\": true, \"most\": 800000, \"pspa\": 100,",
+            "vectors/pspa.jsonl:\"assets\": 3500174, \"liability\": 5000000}, \"expected\": {\"after\": 0, \"before\": 0, \"certified\": true, \"most\": 800000, \"pspa\": 800000, \"transfer\": 200100,"
+          ],
+          "counts": [
+            {
+              "file": "vectors/summary.json",
+              "path": [
+                "files",
+                "pspa.jsonl",
+                "cases"
+              ],
+              "equals": 172
+            }
           ]
         }
       ]

@@ -56,9 +56,28 @@ Don't round the CPP exemption for a period. Divide the annual exemption by `P` a
 Most rates are in basis points. QPIP rates, `WCBRATE` and the rates in `payrollTaxes` are parts per 100,000, the federal abatement is parts per 1,000, and
 most `hsf` rates are ten-thousandths of a percent.
 
+## Names
+
+The test cases and the schemas use the guides' symbols, such as `F`, `D1` and `box14`. A library does not show
+those to its users.
+
+* Give every public field, method and result a name that says what it is, such as `pension_contributions` for `F`
+  and `employment_income` for box 14. Use a symbol only where no plain name exists.
+* End the doc comment of each one with its name in the spec, as `Spec: F`. A reader can then find it in the guide
+  and in the test cases.
+* Keep a field reference in the library's `docs/`. It lists every public name with its name in the spec and the
+  schema's description. Write it with a script that reads [`schema/`](../schema), and make the script stop if
+  the spec has a field that the library lacks.
+* Use the same names in every library, in the case style of its language: `pension_contributions` in Rust and
+  Elixir, `pensionContributions` in TypeScript. Take them from a library that exists before you invent one.
+* Internal code that ports a rule can keep the guide's symbols, so that it reads against the Lean source.
+
 ## Test cases
 
 Each line of a `.jsonl` file is one case, with an `input` and the `expected` result by the published formulas.
+
+Compare every key of `expected`, not the tax alone. Some cases catch a wrong rounding only in another key. At the end
+of a part-year band in British Columbia or Manitoba, the tax is the same but `exemption`, `rate` and `taxable` are not.
 
 | File in `vectors/` | Cases |
 |---|---|
@@ -103,3 +122,8 @@ echo '{"edition":"2027-01","province":"BC","P":26,"I":250000}' | .lake/build/bin
 
 Pin your library to one `specVersion` and say which in its README. The first number changes when your code has
 to change, the second for a new edition, field or kind of case, and the third for anything else.
+
+Each release of a library says what is waiting on a publisher, in a section of that name in its release notes and its
+changelog. Copy the list from the release notes of the `specVersion` that you pin, and add what it means for your
+users. For example: "No July 2027 edition exists yet, so pay dates from July to December 2027 use the January
+amounts." Write "Nothing" if the list is empty.

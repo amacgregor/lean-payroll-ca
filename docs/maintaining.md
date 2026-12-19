@@ -93,6 +93,17 @@ Run the exporter, commit, and tag the commit with the same version, such as `v1.
 Then publish a release on GitHub for the tag. Say in its notes what is new for a library: fields, kinds of case, and
 any result that changed.
 
+Every release also says what is waiting on a publisher. Sometimes a government has not published a rule yet, such as
+a July edition of T4127 or the next year's RL-1 summary guide. Sometimes a guide is silent, and the rules refuse the
+case until the agency says. Give the notes a section named "Waiting on a publisher", and list each of these in it:
+
+* what is missing, and who publishes it
+* what the rules do until then, such as use the January amounts or refuse the request
+* when it is expected, if anyone has said
+
+Take the list from the `deferred` items in [`readiness.json`](readiness.json) that wait on a publisher. Write "Nothing"
+if the list is empty, so that a reader knows it was checked.
+
 ```sh
 git tag -a v1.0.0 -m "Version 1.0.0"
 git push origin main v1.0.0
