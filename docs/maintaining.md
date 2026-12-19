@@ -90,6 +90,15 @@ read CRA's T4 page for new codes. For Quebec, read the guides RL-1.G-V and RLZ-1
 
 Run the exporter, commit, and tag the commit with the same version, such as `v1.0.0`.
 
+Then publish a release on GitHub for the tag. Say in its notes what is new for a library: fields, kinds of case, and
+any result that changed.
+
+```sh
+git tag -a v1.0.0 -m "Version 1.0.0"
+git push origin main v1.0.0
+gh release create v1.0.0 --verify-tag --title "Version 1.0.0" --notes-file notes.md
+```
+
 ## Add a province rule
 
 When a province gets a new surtax, premium, reduction or credit:
