@@ -34,6 +34,7 @@ Change the source and run the script:
 | Files | Source | Script |
 |---|---|---|
 | `TaxLean/Editions/*/Amounts.lean` | `amounts/` | `scripts/gen_amounts.py` |
+| `printed/` | The documents in `spec/` | `scripts/parse_sources.py` |
 | `TaxLean/Editions/*/Pdoc.lean` | `pdoc/` | `scripts/gen_pdoc_tests.py` |
 | `TaxLean/Editions/QuebecWebras.lean` | `webras/` | `scripts/gen_webras_tests.py` |
 | `TaxLean/Editions/Jan2027/Slow{Weekly,SemiMonthly,Monthly}.lean` | `TaxLean/Editions/Jan2027/Slow.lean` | `scripts/gen_slow_periods.py` |

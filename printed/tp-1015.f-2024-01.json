@@ -1,0 +1,72 @@
+{
+  "document": "tp-1015.f-2024-01.pdf",
+  "sha256": "c8c88adad769ee9811967536e2e28e3edc52f5b4338f78e95c4b278116a5775b",
+  "amounts": {
+    "cpp.exemption": [
+      {"at": "page 7, Basic exemption", "printed": "3,500"}
+    ],
+    "cpp.max2": [
+      {"at": "page 7, Employee's maximum second additional contribution", "printed": "188"}
+    ],
+    "cpp.rate2": [
+      {"at": "page 7, Second additional contribution rate", "printed": "4%"}
+    ],
+    "cpp.yampe": [
+      {"at": "page 7, Additional maximum pensionable earnings ($68,500 × 107%)", "printed": "73,200"}
+    ],
+    "cpp.ympe": [
+      {"at": "page 7, Maximum pensionable earnings", "printed": "68,500"}
+    ],
+    "quebec.hsf.general": [
+      {"at": "health services fund, W for other employers", "printed": ["1.2485", "0.4015"]}
+    ],
+    "quebec.hsf.primary": [
+      {"at": "health services fund, W for primary and manufacturing", "printed": ["0.7869", "0.4631"]}
+    ],
+    "quebec.hsf.public": [
+      {"at": "health services fund, W for the public sector", "printed": "4.26"}
+    ],
+    "quebec.hsf.upper": [
+      {"at": "health services fund, S", "printed": "7,500,000"}
+    ],
+    "quebec.qpip.employerMax": [
+      {"at": "page 8, Employer's maximum premium (per employee) ($94,000 × 0.00692)", "printed": "650.48"}
+    ],
+    "quebec.qpip.employerRate": [
+      {"at": "page 8, Employer's premium rate", "printed": "0.692%"}
+    ],
+    "quebec.qpip.maxInsurable": [
+      {"at": "page 8, Maximum insurable earnings", "printed": "94,000"}
+    ],
+    "quebec.qpip.maxPremium": [
+      {"at": "page 8, Employee's maximum premium ($94,000 × 0.00494)", "printed": "464.36"}
+    ],
+    "quebec.qpip.rate": [
+      {"at": "page 8, Employee's premium rate", "printed": "0.494%"}
+    ],
+    "quebec.qpp.baseRate": [
+      {"at": "QPP data, base contribution rate", "printed": "5.40%"}
+    ],
+    "quebec.qpp.maxTotal": [
+      {"at": "page 7, Employee's maximum contribution", "printed": "4,160"}
+    ],
+    "quebec.qpp.rate": [
+      {"at": "page 7, Contribution rate (base contribution rate of 5.40% and first additional contribution rate of 1%)", "printed": "6.40%"}
+    ],
+    "quebec.tax.A": [
+      {"at": "page 5, income tax rates, thresholds and constants, A", "printed": ["0", "51,780", "103,545", "126,000"]}
+    ],
+    "quebec.tax.K": [
+      {"at": "page 5, income tax rates, thresholds and constants, K", "printed": ["0", "2,589", "7,766", "9,971"]}
+    ],
+    "quebec.tax.T": [
+      {"at": "page 5, income tax rates, thresholds and constants, T", "printed": ["14%", "19%", "24%", "25.75%"]}
+    ],
+    "quebec.tax.basic": [
+      {"at": "page 5, Basic personal amount", "printed": "18,056"}
+    ],
+    "quebec.tax.workersMax": [
+      {"at": "maximum deduction for workers", "printed": "1,380"}
+    ]
+  }
+}

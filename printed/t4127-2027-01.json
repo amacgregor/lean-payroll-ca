@@ -1,0 +1,360 @@
+{
+  "document": "t4127-2027.txt",
+  "sha256": "bbf0eb9b16b4fc6a91bd47fd7cee6c082cef3ee677d690bf1d8c32a6b278f450",
+  "amounts": {
+    "cpp.baseRate": [
+      {"at": "Table 8.4, CPP (Canada except QC), Base Employee and Employer Contribution Rate", "printed": "0.0475"}
+    ],
+    "cpp.exemption": [
+      {"at": "Table 8.3, CPP (Canada except QC), Basic Exemption", "printed": "3,500.00"},
+      {"at": "Table 8.3, QPP (QC), Basic Exemption", "printed": "3,500.00"}
+    ],
+    "cpp.max2": [
+      {"at": "Table 8.6, CPP (Canada except QC), Maximum Second Additional Employee and Employer Contribution", "printed": "428.00"},
+      {"at": "Table 8.6, QPP (QC), Maximum Second Additional Employee and Employer Contribution", "printed": "428.00"}
+    ],
+    "cpp.maxBase": [
+      {"at": "Table 8.4, CPP (Canada except QC), Maximum Base Employee and Employer Contribution", "printed": "3,477.00"}
+    ],
+    "cpp.maxTotal": [
+      {"at": "Table 8.3, CPP (Canada except QC), Maximum Employee and Employer Total Contribution", "printed": "4,209.00"}
+    ],
+    "cpp.rate": [
+      {"at": "Table 8.3, CPP (Canada except QC), Employee and Employer Total Contribution Rate", "printed": "0.0575"}
+    ],
+    "cpp.rate2": [
+      {"at": "Table 8.6, CPP (Canada except QC), Second Additional Employee and Employer Contribution Rate", "printed": "0.0400"},
+      {"at": "Table 8.6, QPP (QC), Second Additional Employee and Employer Contribution Rate", "printed": "0.0400"}
+    ],
+    "cpp.yampe": [
+      {"at": "Table 8.6, CPP (Canada except QC), Year's Additional Maximum Pensionable Earnings (YAMPE)", "printed": "87,400.00"},
+      {"at": "Table 8.6, QPP (QC), Year's Additional Maximum Pensionable Earnings (YAMPE)", "printed": "87,400.00"}
+    ],
+    "cpp.ympe": [
+      {"at": "Table 8.3, CPP (Canada except QC), Year's Maximum Pensionable Earnings (YMPE)", "printed": "76,700.00"},
+      {"at": "Table 8.3, QPP (QC), Year's Maximum Pensionable Earnings (YMPE)", "printed": "76,700.00"},
+      {"at": "Table 8.4, CPP (Canada except QC), Year's Maximum Pensionable Earnings (YMPE)", "printed": "76,700.00"},
+      {"at": "Table 8.4, QPP (QC), Year's Maximum Pensionable Earnings (YMPE)", "printed": "76,700.00"},
+      {"at": "Table 8.6, CPP (Canada except QC), Year's Maximum Pensionable Earnings (YMPE)", "printed": "76,700.00"},
+      {"at": "Table 8.6, QPP (QC), Year's Maximum Pensionable Earnings (YMPE)", "printed": "76,700.00"}
+    ],
+    "ei.maxInsurable": [
+      {"at": "Table 8.7, Canada except QC, Maximum Annual Insurable Earnings", "printed": "70,800.00"},
+      {"at": "Table 8.7, QC, Maximum Annual Insurable Earnings", "printed": "70,800.00"}
+    ],
+    "ei.maxPremium": [
+      {"at": "Table 8.7, Canada except QC, Maximum Annual Employee Premium", "printed": "1,161.12"}
+    ],
+    "ei.rate": [
+      {"at": "Table 8.7, Canada except QC, Employee Contribution Rate", "printed": "0.0164"}
+    ],
+    "federal.A": [
+      {"at": "Table 8.1, Federal, A", "printed": ["0", "60,044", "120,088", "186,157", "265,203"]}
+    ],
+    "federal.K": [
+      {"at": "Table 8.1, Federal, K", "printed": ["0", "3,903", "10,508", "16,092", "26,701"]}
+    ],
+    "federal.R": [
+      {"at": "Table 8.1, Federal, R", "printed": ["0.1400", "0.2050", "0.2600", "0.2900", "0.3300"]}
+    ],
+    "federal.bpaEnd": [
+      {"at": "Chapter 2, BPAF", "printed": "265,203"}
+    ],
+    "federal.bpaMax": [
+      {"at": "Table 8.9 (Federal), 1, Option 1, TC ($)", "printed": "16,879.00"},
+      {"at": "Chapter 2, BPAF", "printed": "16,879"}
+    ],
+    "federal.bpaMin": [
+      {"at": "Chapter 2, BPAF", "printed": "15,214"}
+    ],
+    "federal.bpaStart": [
+      {"at": "Chapter 2, BPAF", "printed": "186,157"}
+    ],
+    "federal.cea": [
+      {"at": "Table 8.2, Federal, CEA", "printed": "1,540"},
+      {"at": "Table 8.2, YT, CEA", "printed": "1,540"}
+    ],
+    "provinces.AB.A": [
+      {"at": "Table 8.1, AB, A", "printed": ["0", "62,424", "157,344", "188,813", "251,750", "377,625"]}
+    ],
+    "provinces.AB.KP": [
+      {"at": "Table 8.1, AB, KP", "printed": ["0", "1,248", "4,395", "6,283", "8,801", "12,577"]}
+    ],
+    "provinces.AB.V": [
+      {"at": "Table 8.1, AB, V", "printed": ["0.0800", "0.1000", "0.1200", "0.1300", "0.1400", "0.1500"]}
+    ],
+    "provinces.AB.basic": [
+      {"at": "Table 8.2, AB, Basic amount", "printed": "23,225"},
+      {"at": "Table 8.10 (Alberta), 1, Option 1, TCP ($)", "printed": "23,225.00"}
+    ],
+    "provinces.AB.rule.floor": [
+      {"at": "Chapter 4, Alberta, K5P", "printed": "4,993.92"}
+    ],
+    "provinces.AB.rule.rate": [
+      {"at": "Chapter 4, Alberta, K5P", "printed": "0.25"}
+    ],
+    "provinces.BC.A": [
+      {"at": "Table 8.1, BC, A", "printed": ["0", "50,363", "100,728", "115,648", "140,430", "190,405", "265,545"]}
+    ],
+    "provinces.BC.KP": [
+      {"at": "Table 8.1, BC, KP", "printed": ["0", "1,058", "3,878", "5,948", "9,332", "13,331", "23,156"]}
+    ],
+    "provinces.BC.V": [
+      {"at": "Table 8.1, BC, V", "printed": ["0.0560", "0.0770", "0.1050", "0.1229", "0.1470", "0.1680", "0.2050"]}
+    ],
+    "provinces.BC.basic": [
+      {"at": "Table 8.2, BC, Basic amount", "printed": "13,216"},
+      {"at": "Table 8.11 (British Columbia), 1, Option 1, TCP ($)", "printed": "13,216.00"}
+    ],
+    "provinces.BC.rule.reductionBase": [
+      {"at": "Table 8.2, BC, S2", "printed": "690"},
+      {"at": "Chapter 4, British Columbia, S", "printed": "690"}
+    ],
+    "provinces.BC.rule.reductionEnd": [
+      {"at": "Chapter 4, British Columbia, S", "printed": "44,952"}
+    ],
+    "provinces.BC.rule.reductionRate": [
+      {"at": "Chapter 4, British Columbia, S", "printed": "3.56%"}
+    ],
+    "provinces.BC.rule.reductionStart": [
+      {"at": "Chapter 4, British Columbia, S", "printed": "25,570"}
+    ],
+    "provinces.MB.A": [
+      {"at": "Table 8.1, MB, A", "printed": ["0", "47,000", "100,000"]}
+    ],
+    "provinces.MB.KP": [
+      {"at": "Table 8.1, MB, KP", "printed": ["0", "917", "5,567"]}
+    ],
+    "provinces.MB.V": [
+      {"at": "Table 8.1, MB, V", "printed": ["0.1080", "0.1275", "0.1740"]}
+    ],
+    "provinces.MB.basic": [
+      {"at": "Table 8.12 (Manitoba), 1, Option 1, TCP ($)", "printed": "15,780.00"},
+      {"at": "Chapter 2, BPAMB", "printed": "15,780"}
+    ],
+    "provinces.MB.claim.floor": [
+      {"at": "Chapter 2, BPAMB", "printed": "0"}
+    ],
+    "provinces.MB.claim.start": [
+      {"at": "Chapter 2, BPAMB", "printed": "200,000"}
+    ],
+    "provinces.MB.claim.stop": [
+      {"at": "Chapter 2, BPAMB", "printed": "400,000"}
+    ],
+    "provinces.NB.A": [
+      {"at": "Table 8.1, NB, A", "printed": ["0", "53,693", "107,388", "198,902"]}
+    ],
+    "provinces.NB.KP": [
+      {"at": "Table 8.1, NB, KP", "printed": ["0", "2,470", "4,618", "11,579"]}
+    ],
+    "provinces.NB.V": [
+      {"at": "Table 8.1, NB, V", "printed": ["0.0940", "0.1400", "0.1600", "0.1950"]}
+    ],
+    "provinces.NB.basic": [
+      {"at": "Table 8.2, NB, Basic amount", "printed": "14,019"},
+      {"at": "Table 8.13 (New Brunswick), 1, Option 1, TCP ($)", "printed": "14,019.00"}
+    ],
+    "provinces.NL.A": [
+      {"at": "Table 8.1, NL, A", "printed": ["0", "46,152", "92,303", "164,792", "230,710", "294,734", "589,469", "1,178,938"]}
+    ],
+    "provinces.NL.KP": [
+      {"at": "Table 8.1, NL, KP", "printed": ["0", "2,677", "3,877", "7,173", "11,787", "14,734", "17,681", "23,576"]}
+    ],
+    "provinces.NL.V": [
+      {"at": "Table 8.1, NL, V", "printed": ["0.0870", "0.1450", "0.1580", "0.1780", "0.1980", "0.2080", "0.2130", "0.2180"]}
+    ],
+    "provinces.NL.basic": [
+      {"at": "Table 8.2, NL, Basic amount", "printed": "15,495"},
+      {"at": "Table 8.14 (Newfoundland and Labrador), 1, Option 1, TCP ($)", "printed": "15,495.00"}
+    ],
+    "provinces.NS.A": [
+      {"at": "Table 8.1, NS, A", "printed": ["0", "32,080", "64,160", "100,827", "162,624"]}
+    ],
+    "provinces.NS.KP": [
+      {"at": "Table 8.1, NS, KP", "printed": ["0", "1,976", "3,080", "3,917", "9,608"]}
+    ],
+    "provinces.NS.V": [
+      {"at": "Table 8.1, NS, V", "printed": ["0.0879", "0.1495", "0.1667", "0.1750", "0.2100"]}
+    ],
+    "provinces.NS.basic": [
+      {"at": "Table 8.2, NS, Basic amount", "printed": "12,350"},
+      {"at": "Table 8.15 (Nova Scotia), 1, Option 1, TCP ($)", "printed": "12,350.00"}
+    ],
+    "provinces.NT.A": [
+      {"at": "Table 8.1, NT, A", "printed": ["0", "54,381", "108,765", "176,827"]}
+    ],
+    "provinces.NT.KP": [
+      {"at": "Table 8.1, NT, KP", "printed": ["0", "1,468", "5,384", "8,655"]}
+    ],
+    "provinces.NT.V": [
+      {"at": "Table 8.1, NT, V", "printed": ["0.0590", "0.0860", "0.1220", "0.1405"]}
+    ],
+    "provinces.NT.basic": [
+      {"at": "Table 8.2, NT, Basic amount", "printed": "18,672"},
+      {"at": "Table 8.16 (Northwest Territories), 1, Option 1, TCP ($)", "printed": "18,672.00"}
+    ],
+    "provinces.NU.A": [
+      {"at": "Table 8.1, NU, A", "printed": ["0", "57,252", "114,503", "186,156"]}
+    ],
+    "provinces.NU.KP": [
+      {"at": "Table 8.1, NU, KP", "printed": ["0", "1,718", "4,008", "8,662"]}
+    ],
+    "provinces.NU.V": [
+      {"at": "Table 8.1, NU, V", "printed": ["0.0400", "0.0700", "0.0900", "0.1150"]}
+    ],
+    "provinces.NU.basic": [
+      {"at": "Table 8.2, NU, Basic amount", "printed": "20,170"},
+      {"at": "Table 8.17 (Nunavut), 1, Option 1, TCP ($)", "printed": "20,170.00"}
+    ],
+    "provinces.ON.A": [
+      {"at": "Table 8.1, ON, A", "printed": ["0", "55,023", "110,049", "150,000", "220,000"]}
+    ],
+    "provinces.ON.KP": [
+      {"at": "Table 8.1, ON, KP", "printed": ["0", "2,256", "4,468", "5,968", "8,168"]}
+    ],
+    "provinces.ON.V": [
+      {"at": "Table 8.1, ON, V", "printed": ["0.0505", "0.0915", "0.1116", "0.1216", "0.1316"]}
+    ],
+    "provinces.ON.basic": [
+      {"at": "Table 8.2, ON, Basic amount", "printed": "13,261"},
+      {"at": "Table 8.18 (Ontario), 1, Option 1, TCP ($)", "printed": "13,261.00"}
+    ],
+    "provinces.ON.rule.dependant": [
+      {"at": "Chapter 4, Ontario, Y, disabled dependants", "printed": "566"},
+      {"at": "Chapter 4, Ontario, Y, dependants under age 19", "printed": "566"}
+    ],
+    "provinces.ON.rule.reductionBase": [
+      {"at": "Table 8.2, ON, S2", "printed": "306"},
+      {"at": "Chapter 4, Ontario, S", "printed": "306"}
+    ],
+    "provinces.ON.rule.surtax1": [
+      {"at": "Table 8.2, ON, line 2, T4 to V1", "printed": "5,940"},
+      {"at": "Chapter 4, Ontario, V1", "printed": "5,940"}
+    ],
+    "provinces.ON.rule.surtax2": [
+      {"at": "Table 8.2, ON, line 3, T4 to V1", "printed": "7,603"},
+      {"at": "Chapter 4, Ontario, V1", "printed": "7,603"}
+    ],
+    "provinces.PE.A": [
+      {"at": "Table 8.1, PE, A", "printed": ["0", "33,928", "65,820", "106,890", "142,520", "200,000"]}
+    ],
+    "provinces.PE.KP": [
+      {"at": "Table 8.1, PE, KP", "printed": ["0", "1,347", "3,407", "4,497", "6,464", "8,464"]}
+    ],
+    "provinces.PE.V": [
+      {"at": "Table 8.1, PE, V", "printed": ["0.0950", "0.1347", "0.1660", "0.1762", "0.1900", "0.2000"]}
+    ],
+    "provinces.PE.basic": [
+      {"at": "Table 8.2, PE, Basic amount", "printed": "15,000"},
+      {"at": "Table 8.19 (Prince Edward Island), 1, Option 1, TCP ($)", "printed": "15,000.00"}
+    ],
+    "provinces.SK.A": [
+      {"at": "Table 8.1, SK, A", "printed": ["0", "55,950", "159,856"]}
+    ],
+    "provinces.SK.KP": [
+      {"at": "Table 8.1, SK, KP", "printed": ["0", "1,119", "4,316"]}
+    ],
+    "provinces.SK.V": [
+      {"at": "Table 8.1, SK, V", "printed": ["0.1050", "0.1250", "0.1450"]}
+    ],
+    "provinces.SK.basic": [
+      {"at": "Table 8.2, SK, Basic amount", "printed": "21,411"},
+      {"at": "Table 8.20 (Saskatchewan), 1, Option 1, TCP ($)", "printed": "21,411.00"}
+    ],
+    "provinces.YT.A": [
+      {"at": "Table 8.1, YT, A", "printed": ["0", "60,044", "120,088", "186,157", "500,000"]}
+    ],
+    "provinces.YT.KP": [
+      {"at": "Table 8.1, YT, KP", "printed": ["0", "1,561", "3,843", "7,380", "18,380"]}
+    ],
+    "provinces.YT.V": [
+      {"at": "Table 8.1, YT, V", "printed": ["0.0640", "0.0900", "0.1090", "0.1280", "0.1500"]}
+    ],
+    "provinces.YT.basic": [
+      {"at": "Table 8.21 (Yukon), 1, Option 1, TCP ($)", "printed": "16,879.00"}
+    ],
+    "quebec.abatement": [
+      {"at": "Table 8.2, QC, Abatement", "printed": "0.165"}
+    ],
+    "quebec.ei.maxPremium": [
+      {"at": "Table 8.7, QC, Maximum Annual Employee Premium", "printed": "913.32"}
+    ],
+    "quebec.ei.rate": [
+      {"at": "Table 8.7, QC, Employee Contribution Rate", "printed": "0.0129"}
+    ],
+    "quebec.qpip.employerMax": [
+      {"at": "Table 8.8, QC, Maximum Annual Employer Premium", "printed": "638.12"}
+    ],
+    "quebec.qpip.employerRate": [
+      {"at": "Table 8.8, QC, Employer Contribution Rate", "printed": "0.00602"}
+    ],
+    "quebec.qpip.maxInsurable": [
+      {"at": "Table 8.8, QC, Maximum Annual Insurable Earnings", "printed": "106,000.00"}
+    ],
+    "quebec.qpip.maxPremium": [
+      {"at": "Table 8.8, QC, Maximum Annual Employee Premium", "printed": "455.80"}
+    ],
+    "quebec.qpip.rate": [
+      {"at": "Table 8.8, QC, Employee Contribution Rate", "printed": "0.00430"}
+    ],
+    "quebec.qpp.baseRate": [
+      {"at": "Table 8.4, QPP (QC), Base Employee and Employer Contribution Rate", "printed": "0.0530"}
+    ],
+    "quebec.qpp.maxBase": [
+      {"at": "Table 8.4, QPP (QC), Maximum Base Employee and Employer Contribution", "printed": "3,879.60"}
+    ],
+    "quebec.qpp.maxTotal": [
+      {"at": "Table 8.3, QPP (QC), Maximum Employee and Employer Total Contribution", "printed": "4,611.60"}
+    ],
+    "quebec.qpp.rate": [
+      {"at": "Table 8.3, QPP (QC), Employee and Employer Total Contribution Rate", "printed": "0.0630"}
+    ],
+    "rules.fund.Federal.max": [
+      {"at": "Table 8.2, Federal, LCP amount", "printed": "750"}
+    ],
+    "rules.fund.Federal.rate": [
+      {"at": "Table 8.2, Federal, LCP rate", "printed": "0.150"}
+    ],
+    "rules.fund.MB.max": [
+      {"at": "Table 8.2, MB, LCP amount", "printed": "1,800"}
+    ],
+    "rules.fund.MB.rate": [
+      {"at": "Table 8.2, MB, LCP rate", "printed": "0.150"}
+    ],
+    "rules.fund.NB.max": [
+      {"at": "Table 8.2, NB, LCP amount", "printed": "2,000"}
+    ],
+    "rules.fund.NB.rate": [
+      {"at": "Table 8.2, NB, LCP rate", "printed": "0.200"}
+    ],
+    "rules.fund.NS.max": [
+      {"at": "Table 8.2, NS, LCP amount", "printed": "2,000"}
+    ],
+    "rules.fund.NS.rate": [
+      {"at": "Table 8.2, NS, LCP rate", "printed": "0.200"}
+    ],
+    "rules.fund.SK.max": [
+      {"at": "Table 8.2, SK, LCP amount", "printed": "875"}
+    ],
+    "rules.fund.SK.rate": [
+      {"at": "Table 8.2, SK, LCP rate", "printed": "0.175"}
+    ],
+    "rules.healthPremium.A": [
+      {"at": "Chapter 4, Ontario, V2", "printed": ["20,000", "36,000", "48,000", "72,000", "200,000"]}
+    ],
+    "rules.healthPremium.max": [
+      {"at": "Chapter 4, Ontario, V2", "printed": ["300", "450", "600", "750", "900"]}
+    ],
+    "rules.healthPremium.rate": [
+      {"at": "Chapter 4, Ontario, V2", "printed": ["0.06", "0.06", "0.25", "0.25", "0.25"]}
+    ],
+    "rules.surtax1": [
+      {"at": "Table 8.2, ON, line 2, V1 rate", "printed": "0.20"},
+      {"at": "Chapter 4, Ontario, V1", "printed": "0.20"}
+    ],
+    "rules.surtax2": [
+      {"at": "Table 8.2, ON, line 3, V1 rate", "printed": "0.36"},
+      {"at": "Chapter 4, Ontario, V1", "printed": "0.36"}
+    ]
+  }
+}

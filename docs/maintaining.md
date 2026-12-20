@@ -33,6 +33,7 @@
 | `TaxLean/Verified.lean` | The properties each edition must satisfy, and the tactic that proves them |
 | `TaxLean/Editions.lean` | The editions on file, and which one applies on a pay date |
 | `amounts/<yyyy-mm>.json` | Each edition's amounts as T4127 prints them: dollars and decimal rates |
+| `printed/` | The same amounts as T4127 and TP-1015.F print them, with the place of each one. `scripts/parse_sources.py` reads them in the documents |
 | `TaxLean/Editions/Jan2027/` | `Amounts` (generated), `Verified`, `Findings`, `Pdoc` (generated), `Slow`, and `SlowWeekly`, `SlowSemiMonthly` and `SlowMonthly` (generated) |
 | `Oracle.lean` | The command-line program. Reads requests and writes results as JSON |
 | `vectors/` | Test cases and amounts as JSON, for other languages |
@@ -47,21 +48,21 @@
 
 ## Add an edition
 
-1. Copy `amounts/2027-01.json` to a new file, for example
+1. Save the document, add it to `docs/sources.md` with its checksum, and run
+   [`parse_sources.py`](../scripts/README.md#parse_sourcespy).
+2. Copy `amounts/2027-01.json` to a new file, for example
    `amounts/2027-07.json`. Set `name` and `effective`, and enter the amounts
-   from T4127 Chapter 8.
-2. Run `python3 scripts/gen_amounts.py`. It writes the edition's
+   from T4127 Chapter 8. Don't copy them from `printed/`, or the check in step 3 compares the script with itself.
+3. Run `python3 scripts/check_amounts.py`, and then `python3 scripts/gen_amounts.py`. The second writes the edition's
    `Amounts.lean`.
-3. Copy `Verified.lean` from another edition and change the names. Add the
+4. Copy `Verified.lean` from another edition and change the names. Add the
    edition to `editions` in `TaxLean/Editions.lean`, and its files to
    `TaxLean.lean`.
-4. Run `lake build`. It catches most typing errors in a rate table, because each `K` must agree with the
-   rates and thresholds.
-5. [Record PDOC results](../scripts/README.md#pdoc_runmjs) for every province, some with year-to-date amounts. Run
+5. Run `lake build`. Each `K` must agree with the rates and thresholds.
+6. [Record PDOC results](../scripts/README.md#pdoc_runmjs) for every province, some with year-to-date amounts. Run
    `python3 scripts/gen_pdoc_tests.py` and build again. If this fails, a rule has changed and not only an amount.
-6. Raise the second number of `specVersion` in `Oracle.lean`, run `lake build oracle`, and then
+7. Raise the second number of `specVersion` in `Oracle.lean`, run `lake build oracle`, and then
    `python3 scripts/export_vectors.py`.
-7. Add the document to `docs/sources.md`.
 
 For a new calendar year, also add the year to `years` in `TaxLean/PayrollTax.lean`. Check each province's page for new
 thresholds first. Ontario adjusts its exemption for inflation in 2029. Add
@@ -121,6 +122,15 @@ When a province gets a new surtax, premium, reduction or credit:
 3. Set the rule in the edition's `amounts/` file, regenerate, and build.
 
 ## What the build checks
+
+**Amounts** (`scripts/check_amounts.py`, in CI and not in `lake build`). Every amount in `amounts/` is the one that T4127 or
+TP-1015.F prints, in every place that prints it. A July edition is compared with its own document, and with January's for
+what July doesn't print. The check fails if a document prints an amount that the edition doesn't have. It also covers the
+amounts that are in the rules because they never changed: the rates and limits of the labour-sponsored fund credits, and Ontario's
+surtax rates and health premium. For those it compares the documents with a copy in the script, and not with the Lean rules.
+
+It doesn't check which rule a province has, the settings for the calculators, or the amounts from other documents, such as
+those in `TaxLean/PayrollTax.lean`.
 
 **Proofs for any amounts** (`TaxLean/Rules/`). Tax is never negative, in any province, on regular pay or a bonus.
 Contributions never pass the annual maximum over any sequence of pays. For an employee who moved to or from Quebec during

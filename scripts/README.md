@@ -4,7 +4,9 @@ Run these from the project folder. For those marked *oracle*, run `lake build or
 
 | To | Run |
 |---|---|
-| Change an edition's amounts | Edit `amounts/<yyyy-mm>.json`, then `gen_amounts.py` |
+| Change an edition's amounts | Edit `amounts/<yyyy-mm>.json`, then `check_amounts.py` and `gen_amounts.py` |
+| Read the amounts in T4127 and TP-1015.F | [`parse_sources.py`](#parse_sourcespy), which writes `printed/` |
+| Check `amounts/` against the documents | `check_amounts.py`. It reads `printed/`, so it doesn't need the documents |
 | Add PDOC results | [`pdoc_run.mjs`](#pdoc_runmjs), then `gen_pdoc_tests.py` |
 | Add WebRAS results | [Enter cases by hand](#webras-cases), then `gen_webras_tests.py` |
 | Change a take-home proof in `Slow.lean` | `gen_slow_periods.py`, which writes the proofs for the other pay periods |
@@ -22,6 +24,17 @@ hold code that the others share.
 `export_vectors.py` stops if the oracle, with a calculator's switches on, doesn't give that calculator's recorded
 results. It leaves `errors.jsonl` and the `*-errors.jsonl` files in `vectors/` alone. Add a line there by hand for each new kind of bad request, and
 `test_oracle.py` will check it.
+
+## `parse_sources.py`
+
+Finds each amount in the documents by its table, row and column, or by the words of its formula. It writes the amount as
+printed, with the place, to `printed/`. Run it after you add or replace a document:
+
+1. Save the document in `spec/`: T4127 with [`fetch_text.mjs`](#fetch_textmjs), and TP-1015.F by hand as a PDF.
+2. Put its checksum in [`docs/sources.md`](../docs/sources.md). The script stops if the file has another one.
+3. Run `python3 scripts/parse_sources.py`. The PDF files need `pdftotext`, from poppler.
+
+It stops if a table or a formula has a form that it doesn't know. Change the script then, and not `printed/`.
 
 ## `pdoc_run.mjs`
 

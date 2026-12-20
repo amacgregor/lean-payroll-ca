@@ -1,0 +1,220 @@
+{
+  "document": "t4127-2026-07.txt",
+  "sha256": "dae14b735b0dda813d6add6c1ce065b5b37b3b874e41ee8f4e0823cedfd1966e",
+  "amounts": {
+    "federal.A": [
+      {"at": "Table 8.1, Federal, A", "printed": ["0", "58,523", "117,045", "181,440", "258,482"]}
+    ],
+    "federal.K": [
+      {"at": "Table 8.1, Federal, K", "printed": ["0", "3,804", "10,241", "15,685", "26,024"]}
+    ],
+    "federal.R": [
+      {"at": "Table 8.1, Federal, R", "printed": ["0.1400", "0.2050", "0.2600", "0.2900", "0.3300"]}
+    ],
+    "federal.cea": [
+      {"at": "Table 8.2, Federal, CEA", "printed": "1,501"},
+      {"at": "Table 8.2, YT, CEA", "printed": "1,501"}
+    ],
+    "provinces.AB.A": [
+      {"at": "Table 8.1, AB, A", "printed": ["0", "61,200", "154,259", "185,111", "246,813", "370,220"]}
+    ],
+    "provinces.AB.KP": [
+      {"at": "Table 8.1, AB, KP", "printed": ["0", "1,224", "4,309", "6,160", "8,628", "12,331"]}
+    ],
+    "provinces.AB.V": [
+      {"at": "Table 8.1, AB, V", "printed": ["0.0800", "0.1000", "0.1200", "0.1300", "0.1400", "0.1500"]}
+    ],
+    "provinces.AB.basic": [
+      {"at": "Table 8.2, AB, Basic amount", "printed": "22,769"}
+    ],
+    "provinces.BC.A": [
+      {"at": "Table 8.1, BC, A", "printed": ["0", "50,363", "100,728", "115,648", "140,430", "190,405", "265,545"]}
+    ],
+    "provinces.BC.KP": [
+      {"at": "Table 8.1, BC, KP", "printed": ["0", "786", "3,606", "5,676", "9,061", "13,059", "22,884"]}
+    ],
+    "provinces.BC.V": [
+      {"at": "Table 8.1, BC, V", "printed": ["0.0614", "0.0770", "0.1050", "0.1229", "0.1470", "0.1680", "0.2050"]}
+    ],
+    "provinces.BC.basic": [
+      {"at": "Table 8.2, BC, Basic amount", "printed": "13,216"},
+      {"at": "Table 8.11 (British Columbia), 1, Option 1, TCP ($)", "printed": "13,216.00"}
+    ],
+    "provinces.BC.rule.reductionBase": [
+      {"at": "Table 8.2, BC, S2", "printed": "805"},
+      {"at": "Chapter 4, British Columbia, S", "printed": "805"}
+    ],
+    "provinces.BC.rule.reductionEnd": [
+      {"at": "Chapter 4, British Columbia, S", "printed": "44,952"}
+    ],
+    "provinces.BC.rule.reductionRate": [
+      {"at": "Chapter 4, British Columbia, S", "printed": "3.56%"}
+    ],
+    "provinces.BC.rule.reductionStart": [
+      {"at": "Chapter 4, British Columbia, S", "printed": "25,570"}
+    ],
+    "provinces.MB.A": [
+      {"at": "Table 8.1, MB, A", "printed": ["0", "47,000", "100,000"]}
+    ],
+    "provinces.MB.KP": [
+      {"at": "Table 8.1, MB, KP", "printed": ["0", "917", "5,567"]}
+    ],
+    "provinces.MB.V": [
+      {"at": "Table 8.1, MB, V", "printed": ["0.1080", "0.1275", "0.1740"]}
+    ],
+    "provinces.NB.A": [
+      {"at": "Table 8.1, NB, A", "printed": ["0", "52,333", "104,666", "193,861"]}
+    ],
+    "provinces.NB.KP": [
+      {"at": "Table 8.1, NB, KP", "printed": ["0", "2,407", "4,501", "11,286"]}
+    ],
+    "provinces.NB.V": [
+      {"at": "Table 8.1, NB, V", "printed": ["0.0940", "0.1400", "0.1600", "0.1950"]}
+    ],
+    "provinces.NB.basic": [
+      {"at": "Table 8.2, NB, Basic amount", "printed": "13,664"}
+    ],
+    "provinces.NL.A": [
+      {"at": "Table 8.1, NL, A", "printed": ["0", "44,678", "89,354", "159,528", "223,340", "285,319", "570,638", "1,141,275"]}
+    ],
+    "provinces.NL.KP": [
+      {"at": "Table 8.1, NL, KP", "printed": ["0", "2,591", "3,753", "6,943", "11,410", "14,263", "17,117", "22,823"]}
+    ],
+    "provinces.NL.V": [
+      {"at": "Table 8.1, NL, V", "printed": ["0.0870", "0.1450", "0.1580", "0.1780", "0.1980", "0.2080", "0.2130", "0.2180"]}
+    ],
+    "provinces.NL.basic": [
+      {"at": "Table 8.2, NL, Basic amount", "printed": "15,000"},
+      {"at": "Table 8.14 (Newfoundland and Labrador), 1, Option 1, TCP ($)", "printed": "15,000.00"}
+    ],
+    "provinces.NS.A": [
+      {"at": "Table 8.1, NS, A", "printed": ["0", "30,995", "61,991", "97,417", "157,124"]}
+    ],
+    "provinces.NS.KP": [
+      {"at": "Table 8.1, NS, KP", "printed": ["0", "1,909", "2,976", "3,784", "9,283"]}
+    ],
+    "provinces.NS.V": [
+      {"at": "Table 8.1, NS, V", "printed": ["0.0879", "0.1495", "0.1667", "0.1750", "0.2100"]}
+    ],
+    "provinces.NS.basic": [
+      {"at": "Table 8.2, NS, Basic amount", "printed": "11,932"}
+    ],
+    "provinces.NT.A": [
+      {"at": "Table 8.1, NT, A", "printed": ["0", "53,003", "106,009", "172,346"]}
+    ],
+    "provinces.NT.KP": [
+      {"at": "Table 8.1, NT, KP", "printed": ["0", "1,431", "5,247", "8,436"]}
+    ],
+    "provinces.NT.V": [
+      {"at": "Table 8.1, NT, V", "printed": ["0.0590", "0.0860", "0.1220", "0.1405"]}
+    ],
+    "provinces.NT.basic": [
+      {"at": "Table 8.2, NT, Basic amount", "printed": "18,198"}
+    ],
+    "provinces.NU.A": [
+      {"at": "Table 8.1, NU, A", "printed": ["0", "55,801", "111,602", "181,439"]}
+    ],
+    "provinces.NU.KP": [
+      {"at": "Table 8.1, NU, KP", "printed": ["0", "1,674", "3,906", "8,442"]}
+    ],
+    "provinces.NU.V": [
+      {"at": "Table 8.1, NU, V", "printed": ["0.0400", "0.0700", "0.0900", "0.1150"]}
+    ],
+    "provinces.NU.basic": [
+      {"at": "Table 8.2, NU, Basic amount", "printed": "19,659"}
+    ],
+    "provinces.ON.A": [
+      {"at": "Table 8.1, ON, A", "printed": ["0", "53,891", "107,785", "150,000", "220,000"]}
+    ],
+    "provinces.ON.KP": [
+      {"at": "Table 8.1, ON, KP", "printed": ["0", "2,210", "4,376", "5,876", "8,076"]}
+    ],
+    "provinces.ON.V": [
+      {"at": "Table 8.1, ON, V", "printed": ["0.0505", "0.0915", "0.1116", "0.1216", "0.1316"]}
+    ],
+    "provinces.ON.basic": [
+      {"at": "Table 8.2, ON, Basic amount", "printed": "12,989"}
+    ],
+    "provinces.ON.rule.reductionBase": [
+      {"at": "Table 8.2, ON, S2", "printed": "300"}
+    ],
+    "provinces.ON.rule.surtax1": [
+      {"at": "Table 8.2, ON, line 2, T4 to V1", "printed": "5,818"}
+    ],
+    "provinces.ON.rule.surtax2": [
+      {"at": "Table 8.2, ON, line 3, T4 to V1", "printed": "7,446"}
+    ],
+    "provinces.PE.A": [
+      {"at": "Table 8.1, PE, A", "printed": ["0", "33,928", "65,820", "106,890", "142,520", "200,000"]}
+    ],
+    "provinces.PE.KP": [
+      {"at": "Table 8.1, PE, KP", "printed": ["0", "1,347", "3,407", "4,497", "6,464", "10,464"]}
+    ],
+    "provinces.PE.V": [
+      {"at": "Table 8.1, PE, V", "printed": ["0.0950", "0.1347", "0.1660", "0.1762", "0.1900", "0.2100"]}
+    ],
+    "provinces.PE.basic": [
+      {"at": "Table 8.2, PE, Basic amount", "printed": "15,000"}
+    ],
+    "provinces.SK.A": [
+      {"at": "Table 8.1, SK, A", "printed": ["0", "54,532", "155,805"]}
+    ],
+    "provinces.SK.KP": [
+      {"at": "Table 8.1, SK, KP", "printed": ["0", "1,091", "4,207"]}
+    ],
+    "provinces.SK.V": [
+      {"at": "Table 8.1, SK, V", "printed": ["0.1050", "0.1250", "0.1450"]}
+    ],
+    "provinces.SK.basic": [
+      {"at": "Table 8.2, SK, Basic amount", "printed": "20,381"}
+    ],
+    "provinces.YT.A": [
+      {"at": "Table 8.1, YT, A", "printed": ["0", "58,523", "117,045", "181,440", "500,000"]}
+    ],
+    "provinces.YT.KP": [
+      {"at": "Table 8.1, YT, KP", "printed": ["0", "1,522", "3,745", "7,193", "18,193"]}
+    ],
+    "provinces.YT.V": [
+      {"at": "Table 8.1, YT, V", "printed": ["0.0640", "0.0900", "0.1090", "0.1280", "0.1500"]}
+    ],
+    "quebec.abatement": [
+      {"at": "Table 8.2, QC, Abatement", "printed": "0.165"}
+    ],
+    "rules.fund.Federal.max": [
+      {"at": "Table 8.2, Federal, LCP amount", "printed": "750"}
+    ],
+    "rules.fund.Federal.rate": [
+      {"at": "Table 8.2, Federal, LCP rate", "printed": "0.150"}
+    ],
+    "rules.fund.MB.max": [
+      {"at": "Table 8.2, MB, LCP amount", "printed": "1,800"}
+    ],
+    "rules.fund.MB.rate": [
+      {"at": "Table 8.2, MB, LCP rate", "printed": "0.150"}
+    ],
+    "rules.fund.NB.max": [
+      {"at": "Table 8.2, NB, LCP amount", "printed": "2,000"}
+    ],
+    "rules.fund.NB.rate": [
+      {"at": "Table 8.2, NB, LCP rate", "printed": "0.200"}
+    ],
+    "rules.fund.NS.max": [
+      {"at": "Table 8.2, NS, LCP amount", "printed": "2,000"}
+    ],
+    "rules.fund.NS.rate": [
+      {"at": "Table 8.2, NS, LCP rate", "printed": "0.200"}
+    ],
+    "rules.fund.SK.max": [
+      {"at": "Table 8.2, SK, LCP amount", "printed": "875"}
+    ],
+    "rules.fund.SK.rate": [
+      {"at": "Table 8.2, SK, LCP rate", "printed": "0.175"}
+    ],
+    "rules.surtax1": [
+      {"at": "Table 8.2, ON, line 2, V1 rate", "printed": "0.200"}
+    ],
+    "rules.surtax2": [
+      {"at": "Table 8.2, ON, line 3, V1 rate", "printed": "0.360"}
+    ]
+  }
+}

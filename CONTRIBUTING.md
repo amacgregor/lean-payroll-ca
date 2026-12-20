@@ -13,6 +13,7 @@ real person's pay. Change the amounts first.
 ## Before you open a pull request
 
 ```sh
+python3 scripts/check_amounts.py
 python3 scripts/gen_amounts.py
 python3 scripts/gen_pdoc_tests.py
 python3 scripts/gen_webras_tests.py

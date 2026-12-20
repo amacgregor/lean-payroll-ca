@@ -100,8 +100,10 @@ Lean proves that, for every input:
 * Before credits, CRA's shortcut formula is within 50 cents a year of the tax from the brackets.
   Quebec's is within a dollar.
 
-A proof can't show that a formula was copied correctly from the document. For that, we ran the same pays
-through CRA's calculator (PDOC) and Revenu Québec's (WebRAS) and compared every amount to the cent:
+A proof can't show that an amount or a formula was copied correctly from the document. For the amounts, a script reads
+T4127 and TP-1015.F, and a [check](docs/maintaining.md#what-the-build-checks) compares ours with every place that prints
+them. For the formulas, we ran the same pays through CRA's calculator (PDOC) and Revenu Québec's (WebRAS) and compared every
+amount to the cent:
 
 | Calculator | Pays compared | Same as the published formulas | Same after copying the calculator's differences |
 |---|---:|---:|---:|

@@ -1,7 +1,8 @@
 # Sources
 
 The guides belong to CRA and Revenu Québec and aren't in this repository. Git ignores `spec/`, so you can keep copies
-there.
+there. `printed/` has the amounts that we read in T4127 and TP-1015.F, with the table, row and column of each one and the
+checksum of the document.
 
 ## T4127, Payroll Deductions Formulas (CRA)
 

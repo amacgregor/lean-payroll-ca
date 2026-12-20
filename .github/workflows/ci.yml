@@ -35,6 +35,10 @@ jobs:
           git add -A
           git diff --cached --exit-code --stat
 
+      # The documents aren't in the repository, so this compares with what parse_sources.py read in them.
+      - name: Amounts match the documents
+        run: python3 scripts/check_amounts.py
+
       # Every proof, and every recorded result of the calculators.
       - uses: leanprover/lean-action@v1
         with:
