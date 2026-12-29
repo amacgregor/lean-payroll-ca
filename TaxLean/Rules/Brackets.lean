@@ -86,4 +86,30 @@ is rounded. It never goes down by more than one dollar. -/
 def DipBound (t : Table) : Prop :=
   ∀ a b : Int, a ≤ b → t.published a - t.published b ≤ 1000000
 
+
+/-- Rounding `R × A` to the cent, as the code does, moves the published formula by at most half
+a cent. -/
+theorem rateTaxFrom_near : ∀ (rest : List Bracket) (b : Bracket) (a : Int),
+    publishedFrom b rest a - 5000 ≤ 10000 * rateTaxFrom b rest a ∧
+      10000 * rateTaxFrom b rest a ≤ publishedFrom b rest a + 5000
+  | [], b, a => by simp only [rateTaxFrom, publishedFrom, roundDiv]; omega
+  | b' :: rest, b, a => by
+    simp only [rateTaxFrom, publishedFrom]
+    split
+    · simp only [roundDiv]; omega
+    · exact rateTaxFrom_near rest b' a
+
+/-- `rateTax` is within half a cent of `published`. -/
+theorem rateTax_near (t : Table) (a : Int) :
+    t.published a - 5000 ≤ 10000 * t.rateTax a ∧ 10000 * t.rateTax a ≤ t.published a + 5000 :=
+  rateTaxFrom_near t.rest t.first a
+
+/-- So in a table that is `Close`, the tax the code works out is within 50 and a half cents of
+the statutory tax. -/
+theorem rateTax_close (t : Table) (h : t.Close) (a : Int) :
+    t.statutory a - 505000 ≤ 10000 * t.rateTax a ∧ 10000 * t.rateTax a ≤ t.statutory a + 505000 := by
+  have := h a
+  have := rateTax_near t a
+  omega
+
 end TaxLean.Table

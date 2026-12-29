@@ -19,6 +19,7 @@ python3 scripts/gen_pdoc_tests.py
 python3 scripts/gen_webras_tests.py
 python3 scripts/gen_slow_periods.py
 lake build TaxLean oracle
+lake env lean scripts/lint_defaults.lean
 python3 scripts/export_vectors.py
 python3 scripts/test_oracle.py
 python3 scripts/readiness.py --check

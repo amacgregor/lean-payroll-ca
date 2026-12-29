@@ -75,7 +75,8 @@ PDOC is CRA's calculator and WebRAS is Revenu Québec's. We couldn't check these
 
 The proofs about take-home pay cover every province and territory outside Quebec for January 2027, on weekly, biweekly,
 semi-monthly and monthly pay, and Ontario on biweekly pay for January 2026. They are for the basic claim amounts and nothing
-year-to-date. No proof covers another number of pay periods.
+year-to-date. In the Northwest Territories and Nunavut they are after the 2% payroll tax. They are proved on the per-pay
+rules, not on `calculate`. No proof covers another number of pay periods.
 
 ## Before you use it
 

@@ -1,6 +1,11 @@
 {
   "schemaVersion": 3,
   "project": "lean-payroll-ca",
+  "claims": {
+    "file": "TaxLean/Claims.lean",
+    "readme": "README.md",
+    "section": "Checks"
+  },
   "activeDomain": "deductions",
   "dimensions": [
     "primary_source",
@@ -122,7 +127,7 @@
           "weight": 4,
           "title": "Core invariants proved (non-negative tax, CPP/CPP2/EI/QPIP caps, CRA shortcut within 50c, QC within $1)",
           "status": "done",
-          "note": "The caps and non-negative tax are proved on the result of calculate in TaxLean/Payroll.lean, for every request that check accepts (issue #6). The 50c and $1 bounds are in TaxLean/Verified.lean and per-edition Verified.lean",
+          "note": "The caps and non-negative tax are proved on the result of calculate in TaxLean/Payroll.lean, for every request that check accepts (issue #6), and over a year of pays of any kind. The 50c and $1 bounds are in TaxLean/Verified.lean and per-edition Verified.lean; the code's rounding to the cent adds up to half a cent (rateTax_close). TaxLean/Claims.lean states each claim",
           "evidence": [
             "TaxLean/Payroll.lean:C_cap",
             "TaxLean/Payroll.lean:C2_cap",
@@ -135,7 +140,12 @@
             "TaxLean/Rules/Deduction.lean:provTax_nonneg",
             "TaxLean/Rules/Deduction.lean:C_cap",
             "TaxLean/Rules/QuebecTax.lean:qpip_cap",
-            "TaxLean/Editions/QuebecTax.lean:table_jan2027"
+            "TaxLean/Editions/QuebecTax.lean:table_jan2027",
+            "TaxLean/Claims.lean:contributions_capped",
+            "TaxLean/Claims.lean:contributions_capped_year",
+            "TaxLean/Claims.lean:income_tax_nonneg",
+            "TaxLean/Claims.lean:shortcut_close",
+            "TaxLean/Rules/Brackets.lean:rateTax_close"
           ]
         },
         {
@@ -149,7 +159,8 @@
           "evidence": [
             "TaxLean/Rules/Transfer.lean:ei_moved_le",
             "TaxLean/Rules/Transfer.lean:ei_year_moved",
-            "TaxLean/Editions/Transfer.lean:ei_ceiling"
+            "TaxLean/Editions/Transfer.lean:ei_ceiling",
+            "TaxLean/Claims.lean:ei_after_move"
           ]
         },
         {
@@ -157,7 +168,7 @@
           "scope": "ALL",
           "dimension": "proofs",
           "weight": 2,
-          "title": "Take-home pay is never negative, proved for every province and territory outside Quebec for January 2027, on weekly, biweekly, semi-monthly and monthly pay",
+          "title": "Take-home pay is never negative on the per-pay rules, proved for every province and territory outside Quebec for January 2027, on weekly, biweekly, semi-monthly and monthly pay; in NT and NU after the 2% payroll tax",
           "status": "done",
           "note": "With the basic claim amounts and nothing year-to-date, for every gross amount. 48 theorems; the three other pay periods are generated from the biweekly proofs by scripts/gen_slow_periods.py. Other numbers of pay periods and older editions are item ded-proofs-takehome-older",
           "evidence": [
@@ -181,7 +192,8 @@
             "TaxLean/Editions/Jan2027/SlowSemiMonthly.lean:netPay_nonneg_semimonthly_yt",
             "TaxLean/Editions/Jan2027/SlowMonthly.lean:netPay_nonneg_monthly_on",
             "TaxLean/Editions/Jan2027/SlowMonthly.lean:netPay_nonneg_monthly_ab",
-            "TaxLean/Editions/Jan2027/SlowMonthly.lean:netPay_nonneg_monthly_yt"
+            "TaxLean/Editions/Jan2027/SlowMonthly.lean:netPay_nonneg_monthly_yt",
+            "TaxLean/Claims.lean:takehome_nonneg"
           ]
         },
         {
@@ -524,7 +536,8 @@
             "TaxLean/PayrollTax.lean:no_jump",
             "TaxLean/PayrollTax.lean:notch_mono",
             "TaxLean/PayrollTax.lean:notch_le",
-            "TaxLean/PayrollTax.lean:ontario_jump"
+            "TaxLean/PayrollTax.lean:ontario_jump",
+            "TaxLean/Claims.lean:payroll_tax_shape"
           ]
         },
         {
@@ -539,7 +552,8 @@
             "TaxLean/Rules/Territorial.lean:share_le",
             "TaxLean/Rules/Territorial.lean:year_tax_le",
             "TaxLean/Rules/Territorial.lean:year_inside",
-            "TaxLean/Rules/Territorial.lean:year_close"
+            "TaxLean/Rules/Territorial.lean:year_close",
+            "TaxLean/Claims.lean:territorial_tax"
           ]
         },
         {
@@ -762,7 +776,8 @@
           "status": "done",
           "note": "year_eq in TaxLean/Rules/WorkersComp.lean: assessable earnings are the lesser of the maximum and total pay, for pays that are not negative",
           "evidence": [
-            "TaxLean/Rules/WorkersComp.lean:year_eq"
+            "TaxLean/Rules/WorkersComp.lean:year_eq",
+            "TaxLean/Claims.lean:wcb_assessable"
           ]
         },
         {
@@ -893,12 +908,14 @@
           "scope": "ALL",
           "dimension": "proofs",
           "weight": 4,
-          "title": "Prove T4 CPP/EI shortfall bound from per-pay rounding",
+          "title": "Prove T4 CPP/CPP2/EI shortfall bound from per-pay rounding",
           "status": "done",
-          "note": "Proved within half a cent per pay in Lean",
+          "note": "Proved within half a cent per pay in Lean, on the per-pay rules for regular pay, for an employee with no QPP or QPP2 in the year and, for EI, who didn't move to or from Quebec",
           "evidence": [
             "TaxLean/Pier.lean:cpp_short",
-            "TaxLean/Pier.lean:ei_short"
+            "TaxLean/Pier.lean:ei_short",
+            "TaxLean/Pier.lean:cpp2_short",
+            "TaxLean/Claims.lean:year_end_short"
           ]
         },
         {
@@ -1021,7 +1038,8 @@
             "TaxLean/Clergy.lean:deduction_range",
             "TaxLean/Pension.lean:shares_total",
             "TaxLean/Pspa.lean:modified_basic",
-            "TaxLean/Pspa.lean:individual_certified"
+            "TaxLean/Pspa.lean:individual_certified",
+            "TaxLean/Claims.lean:special_payments"
           ]
         },
         {

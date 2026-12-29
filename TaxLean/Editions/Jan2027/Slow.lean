@@ -744,8 +744,8 @@ theorem reduction_nonneg_nt (t a : Int) (h : 0 ≤ t) : 0 ≤ jan2027.nt.rule.S 
   tax_arith
 
 /-- On biweekly pay in the Northwest Territories, with the basic claim amounts and nothing
-year-to-date, take-home pay is never negative, for every gross amount. -/
-theorem netPay_nonneg_biweekly_nt : NetPayNonneg jan2027 .NT 26 := by
+year-to-date, take-home pay after the 2% payroll tax is never negative, for every gross amount. -/
+theorem netPay_nonneg_biweekly_nt : NetPayNonnegTerritorial jan2027 .NT 26 := by
   intro i hi
   generalize hx : basic jan2027 .NT 26 i = x
   have hC : 0 ≤ C jan2027 x ∧ 20000 * C jan2027 x ≤ 2 * 575 * i + 10000 ∨ C jan2027 x ≤ 1 ∧ 13461 < i ∧ 0 ≤ C jan2027 x := by
@@ -812,7 +812,7 @@ theorem netPay_nonneg_biweekly_nt : NetPayNonneg jan2027 .NT 26 := by
   have hn : netPay jan2027 x = i - 0 - 0 - 0 - roundDiv (T1 jan2027 x) 26
       - roundDiv (max 0 (T4 jan2027 x + V1 jan2027 x + V2 jan2027 x - S jan2027 x - 0)) 26 - 0 - C jan2027 x - C2 jan2027 x - EI jan2027 x := by
     subst hx; rfl
-  rw [hn]; unfold roundDiv
+  rw [hn]; unfold Territorial.tax Territorial.rate roundDiv
   omega
 
 /-- Federal tax before credits is at most 33.0% of income. -/
@@ -843,8 +843,8 @@ theorem reduction_nonneg_nu (t a : Int) (h : 0 ≤ t) : 0 ≤ jan2027.nu.rule.S 
   tax_arith
 
 /-- On biweekly pay in Nunavut, with the basic claim amounts and nothing
-year-to-date, take-home pay is never negative, for every gross amount. -/
-theorem netPay_nonneg_biweekly_nu : NetPayNonneg jan2027 .NU 26 := by
+year-to-date, take-home pay after the 2% payroll tax is never negative, for every gross amount. -/
+theorem netPay_nonneg_biweekly_nu : NetPayNonnegTerritorial jan2027 .NU 26 := by
   intro i hi
   generalize hx : basic jan2027 .NU 26 i = x
   have hC : 0 ≤ C jan2027 x ∧ 20000 * C jan2027 x ≤ 2 * 575 * i + 10000 ∨ C jan2027 x ≤ 1 ∧ 13461 < i ∧ 0 ≤ C jan2027 x := by
@@ -911,7 +911,7 @@ theorem netPay_nonneg_biweekly_nu : NetPayNonneg jan2027 .NU 26 := by
   have hn : netPay jan2027 x = i - 0 - 0 - 0 - roundDiv (T1 jan2027 x) 26
       - roundDiv (max 0 (T4 jan2027 x + V1 jan2027 x + V2 jan2027 x - S jan2027 x - 0)) 26 - 0 - C jan2027 x - C2 jan2027 x - EI jan2027 x := by
     subst hx; rfl
-  rw [hn]; unfold roundDiv
+  rw [hn]; unfold Territorial.tax Territorial.rate roundDiv
   omega
 
 /-- Federal tax before credits is at most 33.0% of income. -/

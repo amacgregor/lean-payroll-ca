@@ -434,6 +434,84 @@ def validate(data, repo_root: Path) -> list[str]:
     if active is not None and active not in domain_ids:
         errors.append(f"activeDomain {active!r} does not match any domain id")
 
+    errors.extend(check_claims(data, repo_root, lean_cache))
+    return errors
+
+
+def readme_bullets(text: str, heading: str) -> list[str] | None:
+    """The bullets of the README section under `## heading`, each with its continuation lines."""
+    match = re.search(rf"^## {re.escape(heading)}[ \t]*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if match is None:
+        return None
+    bullets: list[str] = []
+    open_bullet = False
+    for line in match.group(1).splitlines():
+        if re.match(r"^[*-] ", line):
+            bullets.append(line[2:].strip())
+            open_bullet = True
+        elif open_bullet and line.startswith("  ") and line.strip():
+            bullets[-1] += " " + line.strip()
+        else:
+            open_bullet = False
+    return bullets
+
+
+def check_claims(data: dict, repo_root: Path, lean_cache: dict[Path, str]) -> list[str]:
+    """A proof claim must cite a theorem in the claims file.
+
+    The claims file states each claim in Lean, on what the library returns. If a theorem changes
+    so that it no longer proves the claim, the claims file stops building. So every proofs item
+    that is done, and every bullet of the README section that lists the proofs, cites a theorem
+    there.
+    """
+    claims = data.get("claims")
+    if claims is None:
+        return []
+    if not isinstance(claims, dict) or not all(
+        isinstance(claims.get(k), str) and claims[k] for k in ("file", "readme", "section")
+    ):
+        return ["claims must be an object with non-empty strings file, readme and section"]
+    errors: list[str] = []
+    claims_path = repo_root / claims["file"]
+    if not claims_path.is_file():
+        return [f"claims.file not found: {claims['file']}"]
+    text, err = read_cached_text(claims_path, lean_cache)
+    if text is None:
+        return [f"could not read claims.file {claims['file']}: {err}"]
+    stripped = strip_lean_comments(text)
+    declared = set(re.findall(r"\b(?:theorem|lemma)\s+(?:[A-Za-z0-9_']+\.)*([A-Za-z0-9_']+)", stripped))
+    if not declared:
+        errors.append(f"claims.file {claims['file']} declares no theorem")
+
+    for domain in data.get("domains", []):
+        for item in domain.get("items", []):
+            if item.get("dimension") != "proofs" or item.get("status") != "done":
+                continue
+            cited = [
+                e.split(":", 1)[1]
+                for e in item.get("evidence") or []
+                if isinstance(e, str) and e.split(":", 1)[0] == claims["file"] and ":" in e
+            ]
+            if not any(c.split(".")[-1] in declared for c in cited):
+                errors.append(
+                    f"proofs item {item.get('id')!r} is done but cites no theorem in {claims['file']}"
+                )
+
+    readme_path = repo_root / claims["readme"]
+    if not readme_path.is_file():
+        return errors + [f"claims.readme not found: {claims['readme']}"]
+    bullets = readme_bullets(readme_path.read_text(encoding="utf-8"), claims["section"])
+    if bullets is None:
+        return errors + [f"{claims['readme']} has no section '## {claims['section']}'"]
+    if not bullets:
+        errors.append(f"{claims['readme']} section '{claims['section']}' has no bullets")
+    for bullet in bullets:
+        names = {n.split(".")[-1] for n in re.findall(r"`([A-Za-z_][A-Za-z0-9_.']*)`", bullet)}
+        if not names & declared:
+            errors.append(
+                f"{claims['readme']} '{claims['section']}': this claim cites no theorem in "
+                f"{claims['file']}: {bullet[:80]}"
+            )
     return errors
 
 

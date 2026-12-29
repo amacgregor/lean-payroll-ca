@@ -44,6 +44,10 @@ jobs:
         with:
           build-args: "TaxLean oracle"
 
+      # A theorem that leaves out an argument with a default covers only the default.
+      - name: No statement leaves an argument at its default
+        run: lake env lean scripts/lint_defaults.lean
+
       - name: Vectors are up to date
         run: |
           python3 scripts/export_vectors.py

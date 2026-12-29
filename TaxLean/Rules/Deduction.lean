@@ -1,4 +1,5 @@
 import TaxLean.Rules.Extras
+import TaxLean.Rules.Territorial
 
 /-!
 # Per-pay-period deductions, T4127 Option 1, salaried
@@ -585,5 +586,10 @@ def MaximumsConsistent (e : Edition) : Prop :=
 `P` pay periods is never negative, for every gross amount. -/
 def NetPayNonneg (e : Edition) (province : Province) (P : Int) : Prop :=
   ∀ i : Int, 0 ≤ i → 0 ≤ netPay e (basic e province P i)
+
+/-- Take-home pay is never negative after the payroll tax that employees in the Northwest
+Territories and Nunavut pay on the same pay. -/
+def NetPayNonnegTerritorial (e : Edition) (province : Province) (P : Int) : Prop :=
+  ∀ i : Int, 0 ≤ i → 0 ≤ netPay e (basic e province P i) - Territorial.tax i
 
 end TaxLean.Deduction
