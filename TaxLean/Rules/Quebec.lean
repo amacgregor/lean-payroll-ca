@@ -160,10 +160,17 @@ theorem eiYear_bounded (e : Edition) (x : Deduction.Input) (pays : List Int) (d 
       Deduction.eiYear e.forQuebec x d pays ≤ e.quebec.eiMaxPremium :=
   Deduction.eiYear_bounded e.forQuebec x pays d hm h0 h1
 
-/-- Annual federal tax is never negative. -/
-theorem T1_nonneg (e : Edition) (tc a cb eb ip inc : Int) : 0 ≤ T1 e tc a cb eb ip inc := by
+/-- Annual federal tax is never negative, with or without extra deductions and credits. -/
+theorem T1_nonneg (e : Edition) (tc a cb eb ip inc : Int) (x : Extras := {}) :
+    0 ≤ T1 e tc a cb eb ip inc x := by
   unfold T1 abate
   omega
+
+/-- Federal tax on a commission payment is never negative. -/
+theorem commission_fed_nonneg (e : Edition) (x : Commission.Input) (hG : 0 ≤ x.G) (hI : 0 < x.I1) :
+    0 ≤ (commission e x).fed := by
+  have h : 0 ≤ commissionT1 e x := by unfold commissionT1; apply T1_nonneg
+  exact roundDiv_nonneg _ _ (Int.mul_nonneg h hG) hI
 
 /-- Federal tax on a bonus is never negative. -/
 theorem fedB_nonneg (e : Edition) (y : Bonus.Input) : 0 ≤ (bonus e y).fedB := by

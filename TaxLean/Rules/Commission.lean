@@ -168,6 +168,14 @@ theorem EI_cap (e : Edition) (x : Input) (hm : x.moved = false) (h1 : x.D1 ≤ e
   simp only [EI, hm, Bool.false_and, Bool.false_eq_true, ite_false]
   omega
 
+/-- Federal tax on a commission payment is never negative. -/
+theorem fedTax_nonneg (e : Edition) (x : Input) (hG : 0 ≤ x.G) (hI : 0 < x.I1) : 0 ≤ fedTax e x :=
+  roundDiv_nonneg _ _ (Int.mul_nonneg (Annual.fedTax_nonneg ..) hG) hI
+
+/-- Provincial tax on a commission payment is never negative. -/
+theorem provTax_nonneg (e : Edition) (x : Input) (hG : 0 ≤ x.G) (hI : 0 < x.I1) : 0 ≤ provTax e x :=
+  roundDiv_nonneg _ _ (Int.mul_nonneg (Annual.provTax_nonneg ..) hG) hI
+
 /-- The exemption for a payment is never less than the weekly exemption. -/
 theorem exemption_min (e : Edition) (x : Input) (h : x.P = none) : e.cpp.exemption / 52 ≤ exemption e x := by
   unfold exemption

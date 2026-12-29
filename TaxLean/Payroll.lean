@@ -675,31 +675,28 @@ def calculate (e : Edition) (r : Request) : Except String Result := do
 
 For every request, edition, province, kind of pay and source of rules. -/
 
-/-- CPP or QPP never passes the annual maximum. -/
-theorem C_cap (e : Edition) (r : Request)
-    (h : r.D ≤ Deduction.lessOther (r.plan e) (Deduction.prorate (r.plan e).cpp.maxTotal r.PM) r.DT) :
-    0 ≤ (compute e r).C ∧
-      r.D + (compute e r).C ≤ Deduction.lessOther (r.plan e) (Deduction.prorate (r.plan e).cpp.maxTotal r.PM) r.DT := by
+/-- CPP or QPP never passes the annual maximum. If the year-to-date amount is already past it,
+nothing is added. -/
+theorem C_cap (e : Edition) (r : Request) :
+    0 ≤ (compute e r).C ∧ r.D + (compute e r).C ≤
+      max r.D (Deduction.lessOther (r.plan e) (Deduction.prorate (r.plan e).cpp.maxTotal r.PM) r.DT) := by
   have hs : (r.salary e).D = r.D ∧ (r.salary e).PM = r.PM ∧ (r.salary e).DT = r.DT := by
     unfold Request.salary; simp only; split <;> exact ⟨rfl, rfl, rfl⟩
-  have hc : ∀ c, (r.toCommission e c).D = r.D ∧ (r.toCommission e c).PM = r.PM ∧ (r.toCommission e c).DT = r.DT := by
+  have hc : ∀ c, (r.toCommission e c).D = r.D ∧ (r.toCommission e c).PM = r.PM ∧
+      (r.toCommission e c).DT = r.DT := by
     intro c; unfold Request.toCommission; simp only; split <;> exact ⟨rfl, rfl, rfl⟩
   change 0 ≤ r.C e ∧ r.D + r.C e ≤ _
   unfold Request.C
   split
-  · next c _ =>
-    have := TaxLean.Commission.C_cap (r.plan e) (r.toCommission e c) (by rw [(hc c).1, (hc c).2.1, (hc c).2.2]; exact h)
-    rwa [(hc c).1, (hc c).2.1, (hc c).2.2] at this
+  · next c _ => unfold TaxLean.Commission.C; rw [(hc c).1, (hc c).2.1, (hc c).2.2]; omega
   · have hb : (r.bonus e).pay = r.salary e := rfl
-    have := Bonus.C_cap (r.plan e) (r.bonus e) (by
-      rw [hb]; unfold Deduction.cppMaxTotal; rw [hs.1, hs.2.1, hs.2.2]; exact h)
-    rw [hb] at this
-    unfold Deduction.cppMaxTotal at this
-    rwa [hs.1, hs.2.1, hs.2.2] at this
+    unfold Bonus.C Deduction.cppMaxTotal; rw [hb, hs.1, hs.2.1, hs.2.2]
+    split <;> omega
 
-/-- EI never passes the annual maximum. After a move see `Transfer.ei_stops`. -/
-theorem EI_cap (e : Edition) (r : Request) (hm : r.moved = false) (h : r.D1 ≤ (r.plan e).ei.maxPremium) :
-    0 ≤ (compute e r).EI ∧ r.D1 + (compute e r).EI ≤ (r.plan e).ei.maxPremium := by
+/-- EI never passes the annual maximum. If the year-to-date amount is already past it, nothing is
+added. After a move see `Transfer.ei_stops`. -/
+theorem EI_cap (e : Edition) (r : Request) (hm : r.moved = false) :
+    0 ≤ (compute e r).EI ∧ r.D1 + (compute e r).EI ≤ max r.D1 (r.plan e).ei.maxPremium := by
   have hs : (r.salary e).D1 = r.D1 ∧ (r.salary e).moved = r.moved := by
     unfold Request.salary; simp only; split <;> exact ⟨rfl, rfl⟩
   have hc : ∀ c, (r.toCommission e c).D1 = r.D1 ∧ (r.toCommission e c).moved = r.moved := by
@@ -708,10 +705,307 @@ theorem EI_cap (e : Edition) (r : Request) (hm : r.moved = false) (h : r.D1 ≤ 
   unfold Request.EI
   split
   · next c _ =>
-    have := TaxLean.Commission.EI_cap (r.plan e) (r.toCommission e c) (by rw [(hc c).2, hm]) (by rw [(hc c).1]; exact h)
-    rwa [(hc c).1] at this
+    simp only [TaxLean.Commission.EI, (hc c).1, (hc c).2, hm, Bool.false_and, Bool.false_eq_true, ite_false]
+    omega
   · have hb : (r.bonus e).pay = r.salary e := rfl
-    have := Bonus.EI_cap (r.plan e) (r.bonus e) (by rw [hb, hs.2, hm]) (by rw [hb, hs.1]; exact h)
-    rwa [hb, hs.1] at this
+    simp only [Bonus.EI, Deduction.eiMoved, hb, hs.1, hs.2, hm, Bool.false_and, Bool.false_eq_true, ite_false]
+    omega
+
+/-- CPP2 or QPP2 never passes the annual maximum. If the year-to-date amount is already past it,
+nothing is added. -/
+theorem C2_cap (e : Edition) (r : Request) :
+    0 ≤ (compute e r).C2 ∧
+      r.D2 + (compute e r).C2 ≤ max r.D2 (Deduction.prorate (r.plan e).cpp.max2 r.PM - r.D2T) := by
+  have hs : (r.salary e).D2 = r.D2 ∧ (r.salary e).PM = r.PM ∧ (r.salary e).D2T = r.D2T := by
+    unfold Request.salary; simp only; split <;> exact ⟨rfl, rfl, rfl⟩
+  have hc : ∀ c, (r.toCommission e c).D2 = r.D2 ∧ (r.toCommission e c).PM = r.PM ∧
+      (r.toCommission e c).D2T = r.D2T := by
+    intro c; unfold Request.toCommission; simp only; split <;> exact ⟨rfl, rfl, rfl⟩
+  change 0 ≤ r.C2 e ∧ r.D2 + r.C2 e ≤ _
+  unfold Request.C2
+  split
+  · next c _ => unfold TaxLean.Commission.C2; rw [(hc c).1, (hc c).2.1, (hc c).2.2]; omega
+  · have hb : (r.bonus e).pay = r.salary e := rfl
+    unfold Bonus.C2 Deduction.cppMax2; rw [hb, hs.1, hs.2.1, hs.2.2]; omega
+
+/-- QPIP never passes the annual maximum. If the year-to-date amount is already past it, nothing
+is added. Outside Quebec it is zero. -/
+theorem QPIP_cap (e : Edition) (r : Request) :
+    0 ≤ (compute e r).QPIP ∧
+      r.QPIPYTD + (compute e r).QPIP ≤ max r.QPIPYTD (r.edition e).quebec.qpipMaxPremium := by
+  change 0 ≤ r.QPIP e ∧ r.QPIPYTD + r.QPIP e ≤ _
+  unfold Request.QPIP QuebecTax.qpip
+  split <;> omega
+
+/-- Federal tax, and the tax of a province other than Quebec, on the pay and on the lump sum. -/
+theorem taxes_nonneg (e : Edition) (r : Request) (hP : ∀ P, r.P = some P → 0 < P)
+    (hpay : 0 ≤ r.pay) (hI : ∀ c, r.commission = some c → 0 < c.I1) :
+    0 ≤ (taxes e r).1.fed.pay ∧ 0 ≤ (taxes e r).1.fed.lump ∧
+      0 ≤ (taxes e r).1.prov.pay ∧ 0 ≤ (taxes e r).1.prov.lump := by
+  have hp : 0 < (r.salary e).P := by
+    have : (r.salary e).P = r.P.getD 1 := by unfold Request.salary; simp only; split <;> rfl
+    rw [this]
+    cases h : r.P with
+    | none => simp
+    | some P => simpa using hP P h
+  unfold taxes
+  split
+  · next _ _ c hc =>
+    have hx : (r.toCommission e c).I1 = c.I1 ∧ (r.toCommission e c).G = r.pay := by
+      unfold Request.toCommission; simp only; split <;> exact ⟨rfl, rfl⟩
+    have hG : 0 ≤ (r.toCommission e c).G := by rw [hx.2]; exact hpay
+    have hI1 : 0 < (r.toCommission e c).I1 := by rw [hx.1]; exact hI c hc
+    unfold commissionTaxes; simp only
+    split
+    · exact ⟨Quebec.commission_fed_nonneg _ _ hG hI1, Int.le_refl 0, Int.le_refl 0, Int.le_refl 0⟩
+    · exact ⟨TaxLean.Commission.fedTax_nonneg _ _ hG hI1, Int.le_refl 0,
+        TaxLean.Commission.provTax_nonneg _ _ hG hI1, Int.le_refl 0⟩
+  · next _ _ v _ _ =>
+    have t := fun q => Cumulative.tax_nonneg q (r.cumulative e v)
+    unfold variesTax; simp only
+    refine ⟨?_, ?_, Int.le_refl 0, Int.le_refl 0⟩ <;> split
+    · exact (t _).2.2.1
+    · exact (t _).1
+    · exact (t _).2.2.2
+    · exact (t _).2.1
+  · have ht := fun q n => Retro.tax_nonneg q (r.retro e n)
+    have fed := fun {q tc a cb eb ip inc x} =>
+      roundDiv_nonneg _ _ (Quebec.T1_nonneg q tc a cb eb ip inc x) hp
+    unfold fixedTaxes; simp only
+    split
+    · split
+      · exact ⟨fed, Int.le_refl 0, Int.le_refl 0, Int.le_refl 0⟩
+      · exact ⟨Deduction.fedTax_nonneg _ _ hp, Int.le_refl 0, Deduction.provTax_nonneg _ _ hp, Int.le_refl 0⟩
+    · split
+      · refine ⟨?_, ?_, Int.le_refl 0, Int.le_refl 0⟩ <;> split
+        · unfold Retro.quebec; split <;> exact fed
+        · exact fed
+        · exact (ht _ _).2.2
+        · exact Quebec.fedB_nonneg _ _
+      · refine ⟨?_, ?_, ?_, ?_⟩ <;> split
+        · unfold Retro.deductions; split <;> exact roundDiv_nonneg _ _ (Annual.fedTax_nonneg ..) hp
+        · exact roundDiv_nonneg _ _ (Annual.fedTax_nonneg ..) hp
+        · exact (ht _ _).1
+        · exact (Bonus.bonusTax_nonneg _ _).1
+        · unfold Retro.deductions; split <;> exact roundDiv_nonneg _ _ (Annual.provTax_nonneg ..) hp
+        · exact roundDiv_nonneg _ _ (Annual.provTax_nonneg ..) hp
+        · exact (ht _ _).2.1
+        · exact (Bonus.bonusTax_nonneg _ _).2
+
+/-- Quebec income tax, on the pay and on the lump sum. -/
+theorem quebecTax_nonneg (e : Edition) (r : Request) (hB : 0 ≤ r.B) (t : Tax)
+    (h : quebecTax e r = some t) : 0 ≤ t.pay ∧ 0 ≤ t.lump := by
+  have hy : (r.forQuebecTax e).B = r.B := rfl
+  have flat : 0 ≤ QuebecTax.flat (r.forQuebecTax e) := by
+    unfold QuebecTax.flat roundDiv; rw [hy]; omega
+  have varies : ∀ q c u, 0 ≤ QuebecTax.taxVaries q c u := by
+    intro q c u; unfold QuebecTax.taxVaries; split
+    · exact QuebecTax.webras_cumulative_nonneg q c u
+    · exact QuebecTax.cumulative_nonneg q c u
+  unfold quebecTax at h
+  split at h
+  · split at h <;> cases h
+    unfold quebecVaries; simp only; split
+    · exact ⟨varies _ _ _, flat⟩
+    · exact ⟨varies _ _ _, Int.le_refl 0⟩
+  · cases h
+    have w := fun g => QuebecTax.withheld_nonneg (r.edition e) (r.claims e) (r.forQuebecTax e) g
+      { P := 1, n := 1, G := 0 } (by rw [hy]; exact hB)
+    unfold quebecFixed; simp only
+    refine ⟨(w ⟨0, 0, 0, 0, 0⟩).1, ?_⟩
+    split
+    · exact (w _).2.1
+    · exact Int.le_refl 0
+
+/-- The provincial part, or Quebec income tax, on the pay and on the lump sum. -/
+theorem provTax_nonneg (e : Edition) (r : Request) (hP : ∀ P, r.P = some P → 0 < P)
+    (hpay : 0 ≤ r.pay) (hB : 0 ≤ r.B) (hI : ∀ c, r.commission = some c → 0 < c.I1) (p : Tax)
+    (h : (if r.qc then quebecTax e r else some (taxes e r).1.prov) = some p) :
+    0 ≤ p.pay ∧ 0 ≤ p.lump := by
+  split at h
+  · exact quebecTax_nonneg e r hB p h
+  · cases h
+    have ⟨_, _, p1, p2⟩ := taxes_nonneg e r hP hpay hI
+    exact ⟨p1, p2⟩
+
+/-- Income tax is never negative: the total on the pay and on the lump sum, and the federal
+and provincial parts of each. -/
+theorem tax_nonneg (e : Edition) (r : Request) (hP : ∀ P, r.P = some P → 0 < P)
+    (hpay : 0 ≤ r.pay) (hB : 0 ≤ r.B) (hI : ∀ c, r.commission = some c → 0 < c.I1) :
+    (∀ t, (compute e r).tax = some t → 0 ≤ t) ∧ (∀ t, (compute e r).bonusTax = some t → 0 ≤ t) ∧
+      (∀ t, (compute e r).fedTax = some t → 0 ≤ t) ∧ (∀ t, (compute e r).provTax = some t → 0 ≤ t) ∧
+      (∀ t, (compute e r).fedBonus = some t → 0 ≤ t) ∧
+      (∀ t, (compute e r).provBonus = some t → 0 ≤ t) := by
+  have ⟨f1, f2, _, _⟩ := taxes_nonneg e r hP hpay hI
+  have hprov := provTax_nonneg e r hP hpay hB hI
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro t h
+    change Option.map _ (if r.qc then quebecTax e r else some (taxes e r).1.prov) = some t at h
+    obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact Int.add_nonneg f1 (hprov p hp).1
+  · intro t h
+    change (if r.lump.isSome then Option.map _ (if r.qc then quebecTax e r else some (taxes e r).1.prov)
+      else none) = some t at h
+    split at h
+    · obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.mp h
+      exact Int.add_nonneg f2 (hprov p hp).2
+    · cases h
+  · intro t h
+    change (if (taxes e r).2 then some (taxes e r).1.fed.pay else none) = some t at h
+    split at h
+    · cases h; exact f1
+    · cases h
+  · intro t h
+    change (if (taxes e r).2 then Option.map (·.pay)
+      (if r.qc then quebecTax e r else some (taxes e r).1.prov) else none) = some t at h
+    split at h
+    · obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.mp h
+      exact (hprov p hp).1
+    · cases h
+  · intro t h
+    change (if (taxes e r).2 && r.lump.isSome then some (taxes e r).1.fed.lump else none) = some t at h
+    split at h
+    · cases h; exact f2
+    · cases h
+  · intro t h
+    change (if (taxes e r).2 && r.lump.isSome then Option.map (·.lump)
+      (if r.qc then quebecTax e r else some (taxes e r).1.prov) else none) = some t at h
+    split at h
+    · obtain ⟨p, hp, rfl⟩ := Option.map_eq_some_iff.mp h
+      exact (hprov p hp).2
+    · cases h
+
+
+/-! ## What `check` guarantees
+
+`calculate` runs `check` before `compute`. These theorems carry the assumptions of `tax_nonneg`
+from `check` to the result of `calculate`. -/
+
+private theorem refuse_bind {α} (b : Bool) (w : String) (k : Unit → Except String α) :
+    (refuse b w >>= k) = if b then .error w else k () := by
+  cases b <;> rfl
+
+private theorem bind_ok {ε α β} {m : Except ε α} {k : α → Except ε β} {b : β}
+    (h : (m >>= k) = .ok b) : ∃ a, m = .ok a ∧ k a = .ok b := by
+  cases m with
+  | error x => cases h
+  | ok a => exact ⟨a, rfl, h⟩
+
+private theorem ite_error_ok {α} {c : Prop} [Decidable c] {w : String} {k : Except String α} {a : α}
+    (h : (if c then .error w else k) = .ok a) : ¬c ∧ k = .ok a := by
+  split at h
+  · cases h
+  · next hc => exact ⟨hc, h⟩
+
+private theorem ite_error_peel {α} {c : Prop} [Decidable c] {w : String} {k : Except String α} {a : α}
+    {goal : Prop} (hk : k = .ok a → goal) : (if c then .error w else k) = .ok a → goal :=
+  fun h => hk (ite_error_ok h).2
+
+/-- A loop whose every step succeeds and goes on holds for every element. -/
+private theorem forIn_ok {α β ε} (p : α → Prop) (f : α → β → Except ε (ForInStep β))
+    (hf : ∀ a b s, f a b = .ok s → p a ∧ ∃ b', s = .yield b') :
+    ∀ (l : List α) (b u : β), forIn l b f = .ok u → ∀ a ∈ l, p a := by
+  intro l
+  induction l with
+  | nil => intro _ _ _ a ha; cases ha
+  | cons x xs ih =>
+    intro b u h a ha
+    simp only [List.forIn_cons] at h
+    obtain ⟨s, hs, h⟩ := bind_ok h
+    obtain ⟨px, b', rfl⟩ := hf x b s hs
+    cases ha with
+    | head => exact px
+    | tail _ ha => exact ih b' u h a ha
+
+/-- A request that `check` accepts has no negative amount. -/
+theorem check_amounts (e : Edition) (r : Request) (h : check e r = .ok ()) :
+    ∀ kv ∈ amounts r, 0 ≤ kv.2 := by
+  unfold check at h
+  obtain ⟨_, hl, _⟩ := bind_ok h
+  refine forIn_ok (fun kv : String × Int => 0 ≤ kv.2) _ ?_ _ _ _ hl
+  intro ⟨k, v⟩ b s hs
+  simp only [refuse_bind] at hs
+  split at hs
+  · cases hs
+  · next hc => cases hs; exact ⟨by simpa using hc, _, rfl⟩
+
+/-- A request that `check` accepts has a positive number of pay periods. -/
+theorem check_P (e : Edition) (r : Request) (h : check e r = .ok ()) : ∀ P, r.P = some P → 0 < P := by
+  intro P hP
+  unfold check at h
+  obtain ⟨_, _, h⟩ := bind_ok h
+  simp only [refuse_bind, hP] at h
+  iterate 6 obtain ⟨_, h⟩ := ite_error_ok h
+  obtain ⟨hc, _⟩ := ite_error_ok h
+  simpa using hc
+
+/-- A commission that `check` accepts has a positive `I1`. -/
+theorem check_I1 (e : Edition) (r : Request) (h : check e r = .ok ()) :
+    ∀ c, r.commission = some c → 0 < c.I1 := by
+  intro c hc
+  apply Int.not_le.mp
+  intro hn
+  have hd : decide (c.I1 ≤ 0) = true := by simpa using hn
+  unfold check at h
+  obtain ⟨_, _, h⟩ := bind_ok h
+  simp only [refuse_bind, hc, hd, ite_true] at h
+  iterate 6 obtain ⟨_, h⟩ := ite_error_ok h
+  cases hP : r.P with
+  | none =>
+    simp only [hP] at h
+    repeat' (first | (revert h; refine ite_error_peel ?_; intro h) | split at h)
+    all_goals cases h
+  | some P =>
+    cases hN : r.n with
+    | none =>
+      simp only [hP, hN] at h
+      repeat' (first | (revert h; refine ite_error_peel ?_; intro h) | split at h)
+      all_goals cases h
+    | some n =>
+      simp only [hP, hN] at h
+      repeat' (first | (revert h; refine ite_error_peel ?_; intro h) | split at h)
+      all_goals cases h
+
+/-- A request that `check` accepts meets the assumptions of `tax_nonneg`. -/
+theorem check_ok (e : Edition) (r : Request) (h : check e r = .ok ()) :
+    (∀ P, r.P = some P → 0 < P) ∧ 0 ≤ r.pay ∧ 0 ≤ r.B ∧ (∀ c, r.commission = some c → 0 < c.I1) := by
+  have ha := check_amounts e r h
+  have hpay : ("pay", r.pay) ∈ amounts r := by
+    dsimp only [amounts]
+    repeat apply List.mem_append_left
+    exact List.mem_cons_self ..
+  refine ⟨check_P e r h, ha _ hpay, ?_, check_I1 e r h⟩
+  unfold Request.B
+  cases hl : r.lump with
+  | none => exact Int.le_refl 0
+  | some l =>
+    have hB : ("B", l.amount) ∈ amounts r := by
+      dsimp only [amounts]
+      apply List.mem_append_left
+      apply List.mem_append_left
+      apply List.mem_append_right
+      rw [hl]
+      apply List.mem_append_left
+      exact List.mem_cons_self ..
+    exact ha _ hB
+
+/-- `calculate` gives the result of `compute`, on the request without the year-to-date amounts
+of an exempt plan. So `C_cap`, `C2_cap`, `EI_cap` and `QPIP_cap` hold for every result. -/
+theorem calculate_eq (e : Edition) (r : Request) (res : Result) (h : calculate e r = .ok res) :
+    check e r.dropExempt = .ok () ∧ res = compute e r.dropExempt := by
+  unfold calculate at h
+  obtain ⟨u, hc, h⟩ := bind_ok h
+  cases h
+  exact ⟨hc, rfl⟩
+
+/-- Income tax in every result of `calculate` is never negative: the total on the pay and on
+the lump sum, and the federal and provincial parts of each. -/
+theorem calculate_tax_nonneg (e : Edition) (r : Request) (res : Result) (h : calculate e r = .ok res) :
+    (∀ t, res.tax = some t → 0 ≤ t) ∧ (∀ t, res.bonusTax = some t → 0 ≤ t) ∧
+      (∀ t, res.fedTax = some t → 0 ≤ t) ∧ (∀ t, res.provTax = some t → 0 ≤ t) ∧
+      (∀ t, res.fedBonus = some t → 0 ≤ t) ∧ (∀ t, res.provBonus = some t → 0 ≤ t) := by
+  obtain ⟨hc, rfl⟩ := calculate_eq e r res h
+  obtain ⟨hP, hpay, hB, hI⟩ := check_ok e _ hc
+  exact tax_nonneg e _ hP hpay hB hI
 
 end TaxLean.Payroll
