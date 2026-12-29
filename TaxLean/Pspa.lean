@@ -103,9 +103,10 @@ theorem modified_basic (after before : Int) : modified after before 0 0 0 = basi
   unfold modified basic
   omega
 
-/-- After the transfer, CRA can certify an individual plan's PSPA. -/
-theorem individual_certified (increase : Int) (x : Individual) (r : Room) (h : 0 ≤ r.most) :
-    (individual increase x r).2 ≤ r.most := by
+/-- After the transfer, the PSPA of an individual plan is at most what CRA can certify. When
+that is negative, the PSPA is at most zero. -/
+theorem individual_certified (increase : Int) (x : Individual) (r : Room) :
+    (individual increase x r).2 ≤ max 0 r.most := by
   simp only [individual]
   omega
 

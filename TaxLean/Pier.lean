@@ -287,8 +287,118 @@ theorem ei_short (e : Edition) (x : Input) (hq : e.ei.minCent = false) (ha : x.a
   unfold ei
   omega
 
+/-- CPP2 after a list of pays, from `d` of CPP2 and `p` of pensionable pay so far in the year. -/
+def cpp2Year (e : Edition) (x : Input) : Int → Int → List Int → Int
+  | d, _, [] => d
+  | d, p, i :: rest => cpp2Year e x (d + C2 e { x with I := i, D2 := d, PIYTD := p }) (p + i) rest
+
+/-- CPP2 only goes up over the year. -/
+theorem cpp2Year_ge_start (e : Edition) (x : Input) :
+    ∀ (pays : List Int) (d p : Int), d ≤ cpp2Year e x d p pays
+  | [], _, _ => by simp [cpp2Year]
+  | i :: rest, d, p => by
+    have h0 : 0 ≤ C2 e { x with I := i, D2 := d, PIYTD := p } := by unfold C2; omega
+    have := cpp2Year_ge_start e x rest (d + C2 e { x with I := i, D2 := d, PIYTD := p }) (p + i)
+    unfold cpp2Year
+    omega
+
+/-- Once CPP2 is at the maximum, no pay adds to it. -/
+theorem cpp2Year_fixed (e : Edition) (x : Input) :
+    ∀ (pays : List Int) (p : Int), cpp2Year e x (cppMax2 e x) p pays = cppMax2 e x
+  | [], _ => rfl
+  | i :: rest, p => by
+    have : cppMax2 e x + C2 e { x with I := i, D2 := cppMax2 e x, PIYTD := p } = cppMax2 e x := by
+      have : C2 e { x with I := i, D2 := cppMax2 e x, PIYTD := p } =
+        max 0 (min (cppMax2 e x - cppMax2 e x)
+          (roundDiv (e.cpp.rate2 * (p + (i + x.adjGross) - max p (cppYmpe e x))) 10000)) := rfl
+      omega
+    unfold cpp2Year
+    rw [this, cpp2Year_fixed e x rest]
+
+/-- One pay's CPP2, before the maximum, is at least the rate on what the pay adds above the
+YMPE, less half a cent. -/
+theorem cpp2_step (r Y p i : Int) (hr : 0 ≤ r) :
+    r * max 0 (p + i - Y) - r * max 0 (p - Y) - 5000 ≤
+      10000 * max 0 (roundDiv (r * (p + i - max p Y)) 10000) := by
+  by_cases hA : p + i ≤ Y
+  · have h1 : max 0 (p + i - Y) = 0 := by omega
+    have h2 : 0 ≤ r * max 0 (p - Y) := Int.mul_nonneg hr (by omega)
+    rw [h1, Int.mul_zero]
+    omega
+  · by_cases hB : Y ≤ p
+    · have h1 : max 0 (p + i - Y) = (p - Y) + i := by omega
+      have h2 : max 0 (p - Y) = p - Y := by omega
+      have h3 : p + i - max p Y = i := by omega
+      have h4 := roundDiv_ge (r * i)
+      rw [h1, h2, h3, Int.mul_add]
+      omega
+    · have h1 : max 0 (p + i - Y) = p + i - Y := by omega
+      have h2 : max 0 (p - Y) = 0 := by omega
+      have h3 : p + i - max p Y = p + i - Y := by omega
+      have h4 := roundDiv_ge (r * (p + i - Y))
+      rw [h1, h2, h3, Int.mul_zero]
+      omega
+
+/-- CPP2 after a list of pays is at the maximum, or within half a cent a pay of the rate on the
+pay above the YMPE. -/
+theorem cpp2Year_ge (e : Edition) (x : Input) (hg : x.adjGross = 0) (hr : 0 ≤ e.cpp.rate2) :
+    ∀ (pays : List Int) (d p : Int), d ≤ cppMax2 e x →
+      cpp2Year e x d p pays = cppMax2 e x ∨
+        10000 * d + e.cpp.rate2 * max 0 (p + pays.sum - cppYmpe e x) - e.cpp.rate2 * max 0 (p - cppYmpe e x)
+          - 5000 * pays.length ≤ 10000 * cpp2Year e x d p pays
+  | [], d, p, _ => by right; simp [cpp2Year]
+  | i :: rest, d, p, hd => by
+    have hc : C2 e { x with I := i, D2 := d, PIYTD := p } =
+        max 0 (min (cppMax2 e x - d)
+          (roundDiv (e.cpp.rate2 * (p + i - max p (cppYmpe e x))) 10000)) := by
+      simp only [C2, W, hg, Int.add_zero]
+      rfl
+    have hs := cpp2_step e.cpp.rate2 (cppYmpe e x) p i hr
+    unfold cpp2Year
+    rw [hc]
+    generalize roundDiv (e.cpp.rate2 * (p + i - max p (cppYmpe e x))) 10000 = q at *
+    by_cases hfull : cppMax2 e x - d ≤ q
+    · left
+      have : d + max 0 (min (cppMax2 e x - d) q) = cppMax2 e x := by omega
+      rw [this]
+      exact cpp2Year_fixed e x rest (p + i)
+    · rcases cpp2Year_ge e x hg hr rest (d + max 0 (min (cppMax2 e x - d) q)) (p + i) (by omega) with h | h
+      · exact Or.inl h
+      · right
+        have hsum : p + (i :: rest).sum = p + i + rest.sum := by simp [List.sum_cons]; omega
+        rw [hsum, List.length_cons]
+        have hm : max 0 (min (cppMax2 e x - d) q) = max 0 q := by omega
+        push_cast
+        omega
+
+/-- If CPP2 was right on every pay, the review finds a shortfall of at most half a cent a pay
+and half a cent. This is for an employee with no QPP2 in the year. -/
+theorem cpp2_short (e : Edition) (x : Input) (hg : x.adjGross = 0) (ht : x.D2T = 0)
+    (hr : 0 ≤ e.cpp.rate2) (hm : 0 ≤ prorate e.cpp.max2 x.PM) (hY : 0 ≤ prorate e.cpp.ympe x.PM)
+    (pays : List Int) :
+    2 * cpp2 e x.PM pays.sum ≤ 2 * cpp2Year e x 0 0 pays + pays.length + 1 := by
+  have hmax : cppMax2 e x = prorate e.cpp.max2 x.PM := by simp [cppMax2, ht]
+  have hy : cppYmpe e x = prorate e.cpp.ympe x.PM := rfl
+  have h0 := cpp2Year_ge_start e x pays 0 0
+  have hl := roundDiv_le (e.cpp.rate2 * (pays.sum - prorate e.cpp.ympe x.PM))
+  unfold cpp2
+  rcases cpp2Year_ge e x hg hr pays 0 0 (by omega) with h | h
+  · rw [h, hmax]; omega
+  · rw [hy] at h
+    have hz : max 0 (0 - prorate e.cpp.ympe x.PM) = 0 := by omega
+    simp only [hz, Int.mul_zero, Int.zero_add, Int.sub_zero] at h
+    by_cases hp : pays.sum ≤ prorate e.cpp.ympe x.PM
+    · have : e.cpp.rate2 * (pays.sum - prorate e.cpp.ympe x.PM) ≤ 0 :=
+        Int.mul_nonpos_of_nonneg_of_nonpos hr (by omega)
+      have : roundDiv (e.cpp.rate2 * (pays.sum - prorate e.cpp.ympe x.PM)) 10000 ≤ 0 := by
+        unfold roundDiv; omega
+      omega
+    · have : max 0 (pays.sum - prorate e.cpp.ympe x.PM) = pays.sum - prorate e.cpp.ympe x.PM := by omega
+      rw [this] at h
+      omega
+
 /-- The amounts of every edition meet the conditions. -/
 theorem conditions : ∀ e ∈ editions, e.cpp.minCent = false ∧ e.ei.minCent = false ∧ 0 ≤ e.cpp.rate ∧
-    0 ≤ e.cpp.exemption ∧ 0 ≤ e.cpp.maxTotal ∧ 0 ≤ e.ei.maxPremium := by decide
+    0 ≤ e.cpp.exemption ∧ 0 ≤ e.cpp.maxTotal ∧ 0 ≤ e.ei.maxPremium ∧ 0 ≤ e.cpp.rate2 := by decide
 
 end TaxLean.Pier

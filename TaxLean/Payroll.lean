@@ -737,6 +737,50 @@ theorem QPIP_cap (e : Edition) (r : Request) :
   unfold Request.QPIP QuebecTax.qpip
   split <;> omega
 
+/-! ## A year of pays
+
+Each pay's year-to-date amount counts what the pays before it took. If every pay has the same
+maximum, the year never passes it, whatever the pays are: regular pay, bonuses or commissions. -/
+
+/-- The year-to-date amount after `rs`, from `d`, where `add r d` is what pay `r` takes when
+the year-to-date amount is `d`. -/
+def yearTo (add : Request → Int → Int) : Int → List Request → Int
+  | d, [] => d
+  | d, r :: rs => yearTo add (d + add r d) rs
+
+theorem yearTo_le (add : Request → Int → Int) (M : Int) :
+    ∀ rs : List Request, (∀ r ∈ rs, ∀ d, d + add r d ≤ max d M) → ∀ d, d ≤ M → yearTo add d rs ≤ M
+  | [], _, _, hd => hd
+  | r :: rs, h, d, hd => by
+    have hr := h r (by simp) d
+    exact yearTo_le add M rs (fun r' hr' => h r' (by simp [hr'])) _ (by omega)
+
+/-- CPP or QPP over a year of pays never passes the maximum. -/
+theorem C_year (e : Edition) (rs : List Request) (M : Int)
+    (hM : ∀ r ∈ rs, Deduction.lessOther (r.plan e) (Deduction.prorate (r.plan e).cpp.maxTotal r.PM) r.DT = M)
+    (d : Int) (hd : d ≤ M) : yearTo (fun r d => (compute e { r with D := d }).C) d rs ≤ M :=
+  yearTo_le _ M rs (fun r hr d => by rw [← hM r hr]; exact (C_cap e { r with D := d }).2) d hd
+
+/-- CPP2 or QPP2 over a year of pays never passes the maximum. -/
+theorem C2_year (e : Edition) (rs : List Request) (M : Int)
+    (hM : ∀ r ∈ rs, Deduction.prorate (r.plan e).cpp.max2 r.PM - r.D2T = M)
+    (d : Int) (hd : d ≤ M) : yearTo (fun r d => (compute e { r with D2 := d }).C2) d rs ≤ M :=
+  yearTo_le _ M rs (fun r hr d => by rw [← hM r hr]; exact (C2_cap e { r with D2 := d }).2) d hd
+
+/-- EI over a year of pays never passes the maximum, for an employee who didn't move to or from
+Quebec. -/
+theorem EI_year (e : Edition) (rs : List Request) (M : Int) (hm : ∀ r ∈ rs, r.moved = false)
+    (hM : ∀ r ∈ rs, (r.plan e).ei.maxPremium = M)
+    (d : Int) (hd : d ≤ M) : yearTo (fun r d => (compute e { r with D1 := d }).EI) d rs ≤ M :=
+  yearTo_le _ M rs (fun r hr d => by
+    rw [← hM r hr]; exact (EI_cap e { r with D1 := d } (hm r hr)).2) d hd
+
+/-- QPIP over a year of pays never passes the maximum. -/
+theorem QPIP_year (e : Edition) (rs : List Request) (M : Int)
+    (hM : ∀ r ∈ rs, (r.edition e).quebec.qpipMaxPremium = M)
+    (d : Int) (hd : d ≤ M) : yearTo (fun r d => (compute e { r with QPIPYTD := d }).QPIP) d rs ≤ M :=
+  yearTo_le _ M rs (fun r hr d => by rw [← hM r hr]; exact (QPIP_cap e { r with QPIPYTD := d }).2) d hd
+
 /-- Federal tax, and the tax of a province other than Quebec, on the pay and on the lump sum. -/
 theorem taxes_nonneg (e : Edition) (r : Request) (hP : ∀ P, r.P = some P → 0 < P)
     (hpay : 0 ≤ r.pay) (hI : ∀ c, r.commission = some c → 0 < c.I1) :

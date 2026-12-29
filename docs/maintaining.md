@@ -132,34 +132,49 @@ surtax rates and health premium. For those it compares the documents with a copy
 It doesn't check which rule a province has, the settings for the calculators, or the amounts from other documents, such as
 those in `TaxLean/PayrollTax.lean`.
 
-**Proofs for any amounts** (`TaxLean/Rules/`). Tax is never negative, in any province, on regular pay or a bonus.
-Contributions never pass the annual maximum over any sequence of pays. For an employee who moved to or from Quebec during
-the year, EI stays within the rate on what was left of the insurable ceiling, plus a cent of rounding a pay
-(`Transfer.ei_year_moved`). These proofs also hold for future editions.
+**Proofs for any amounts** (`TaxLean/Payroll.lean`, `TaxLean/Rules/`). For every request that `calculate` accepts,
+income tax is never negative, and CPP, CPP2, EI and QPIP keep the year within the maximum. Over a year of pays of any
+kind, each counting the ones before it, the contributions never pass the maximum (`Payroll.C_year` and the others). For an
+employee who moved to or from Quebec during the year, EI stays within the rate on what was left of the insurable
+ceiling, plus a cent of rounding a pay (`Transfer.ei_year_moved`). These proofs also hold for future editions.
+
+**Claims** (`TaxLean/Claims.lean`). Each claim that the README or `docs/readiness.json` makes is a theorem there, whose
+statement is the claim. `scripts/readiness.py --check` fails if a README check or a finished proofs item cites none. A
+claim about what the library returns is stated on `calculate`. A claim proved only on the per-pay rules says so.
+
+**Default arguments** (`scripts/lint_defaults.lean`). A theorem about `f x` covers only the default of each argument of
+`f` that it leaves out. If `f` gains a parameter with a default, the old theorem still builds and covers less. The lint
+fails on any statement that leaves an argument at its default, unless the statement is in its list with the reason.
 
 **Proofs for each edition** (`TaxLean/Verified.lean`), for the federal table and every province's:
 
-* The published `R × A − K` formula is within 50 cents of the statutory tax.
+* The published `R × A − K` formula is within 50 cents of the statutory tax. The code rounds `R × A` to the cent,
+  which adds up to half a cent (`Table.rateTax_close`).
 * Each published constant is the exact one rounded to the dollar.
 * The published maximums match the ceilings and rates.
 
 Quebec drops the cents of its constants, so its formula is up to a dollar above the statutory tax and never below
-(`TaxLean/Editions/QuebecTax.lean`). `TaxLean/Editions/*/Findings.lean` has results about single editions, such as the
+(`TaxLean/Editions/QuebecTax.lean`). With the rounding to the cent, it can be half a cent below. `TaxLean/Editions/*/Findings.lean` has results about single editions, such as the
 largest drop in tax when income rises.
 
-**Proofs for payroll taxes on employers** (`TaxLean/PayrollTax.lean`). In British Columbia, Manitoba, and Newfoundland and
-Labrador a larger payroll never has a smaller tax. Ontario's tax rises by $19,500 when payroll passes $5 million.
+**Proofs for payroll taxes on employers** (`TaxLean/PayrollTax.lean`). For one employer alone over a full year, in British
+Columbia, Manitoba, and Newfoundland and Labrador a larger payroll never has a smaller tax. An associated employer's tax
+depends on the group's payroll and its share of the exemption, so it can drop when the group's payroll passes the end
+of the band. Ontario's tax rises by $19,500 when payroll passes $5 million.
 
 **Proof for workers' compensation** (`TaxLean/Rules/WorkersComp.lean`). However the year's pay is split, the assessable
 earnings are the total pay or the maximum, whichever is less.
 
-**Proofs for T4 slips** (`TaxLean/T4.lean`). The slips add up to the pays, for every amount. Boxes 24 and 26 on all the
+**Proofs for T4 slips** (`TaxLean/T4.lean`). For each amount of a pay, the slips of all the provinces add up to the pays
+(`T4.groups_total`). The maximums change nothing but the two kinds of earnings. Boxes 24 and 26 on all the
 slips are the year's earnings or the maximum, whichever is less. The shares of a pension adjustment add up to it
 (`TaxLean/Pension.lean`). Box G of an RL-1 slip is never over its maximum, and training expenditures are used once
 (`TaxLean/RL1.lean`).
 
-**Proofs for CRA's yearly check** (`TaxLean/Pier.lean`). If CPP was right on every pay, and there were no more pays than the year's
-pay periods, CPP is short by at most half a cent a pay, and half a cent. EI has the same limit with no condition.
+**Proofs for CRA's yearly check** (`TaxLean/Pier.lean`). If CPP, CPP2 and EI were right on every pay, the check finds
+each short by at most half a cent a pay, and half a cent. For CPP, there are no more pays than the year's pay periods.
+The proofs are for an employee with no QPP or QPP2 in the year and, for EI, one who didn't move to or from Quebec. They
+are proved on the rules for regular pay (`Claims.year_end_short`).
 
 **Recorded results**, matched to the cent:
 

@@ -22,6 +22,7 @@ import TaxLean.Rules.Exempt
 import TaxLean.Rules.Territorial
 import TaxLean.Rules.WorkersComp
 import TaxLean.Payroll
+import TaxLean.Claims
 import TaxLean.PayrollTax
 import TaxLean.Pension
 import TaxLean.Pier

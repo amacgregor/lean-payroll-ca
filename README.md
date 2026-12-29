@@ -90,20 +90,21 @@ workers' compensation rate. See [Limits](docs/known-differences.md).
 
 ## Checks
 
-Lean proves these for every request that `calculate` accepts:
+Lean proves the claims below. [`TaxLean/Claims.lean`](TaxLean/Claims.lean) states each one in Lean, and the build fails
+if a theorem stops proving it.
 
-* CPP or QPP, CPP2 or QPP2, EI and QPIP stay within their yearly maximums. If the amount so far this year is already
-  past a maximum, the pay adds nothing to it. For EI, this leaves out employees who moved to or from Quebec during
-  the year.
-* Income tax is never negative. This covers the tax on the pay and on a lump sum, and the federal and provincial parts.
-
-The theorems are `C_cap`, `C2_cap`, `EI_cap`, `QPIP_cap` and `calculate_tax_nonneg`, in
-[`TaxLean/Payroll.lean`](TaxLean/Payroll.lean). Lean also proves that:
-
-* CPP and EI that were right on every pay are short on the T4 slip by at most half a cent for each pay, and half a cent
-  more. For CPP, this is with no more pays than the year's pay periods.
-* Before credits, CRA's shortcut formula is within 50 cents a year of the tax from the brackets.
-  Quebec's is within a dollar.
+* For every request that `calculate` accepts, CPP or QPP, CPP2 or QPP2, EI and QPIP stay within their yearly maximums.
+  If the amount so far this year is already past a maximum, the pay adds nothing to it. Over a year of pays of any
+  kind, the total stays within the maximum. For EI, this leaves out employees who moved to or from Quebec during the
+  year. See `contributions_capped` and `contributions_capped_year`.
+* For every request that `calculate` accepts, income tax is never negative. This covers the tax on the pay and on a
+  lump sum, and the federal and provincial parts. See `income_tax_nonneg`.
+* CPP, CPP2 and EI that were right on every pay are short on the T4 slip by at most half a cent for each pay, and half
+  a cent more. For CPP, this is with no more pays than the year's pay periods. It is for an employee with no QPP in
+  the year, and for EI, one who didn't move to or from Quebec. It is proved on the rules for regular pay. See
+  `year_end_short`.
+* Before credits, CRA's shortcut formula is within 50 cents a year of the tax from the brackets, and Quebec's is within
+  a dollar. Rounding to the cent adds up to half a cent. See `shortcut_close`.
 
 A proof can't show that an amount or a formula was copied correctly from the document. For the amounts, a script reads
 T4127 and TP-1015.F, and a [check](docs/maintaining.md#what-the-build-checks) compares ours with every place that prints
