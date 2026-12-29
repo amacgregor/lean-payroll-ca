@@ -10,8 +10,9 @@ properties of them, such as that tax is never negative.
 The rules are the formulas in CRA's T4127 and Revenu Québec's TP-1015.F. Neither agency publishes code for
 them, the documents leave some rounding open, and the official calculators sometimes give a different answer.
 
-This repository is the reference for payroll libraries in Ruby, Elixir, Rust, Go and other languages. None of
-those is written yet.
+This repository is the reference for payroll libraries in Ruby, Elixir, Rust, Go and other languages. Two are
+public: [payroll-ca-rs](https://github.com/amacgregor/payroll-ca-rs) for Rust and
+[payroll-ca-ex](https://github.com/amacgregor/payroll-ca-ex) for Elixir. The others aren't written yet.
 
 ## Quick start
 
