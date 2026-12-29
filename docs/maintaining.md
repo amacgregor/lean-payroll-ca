@@ -48,21 +48,38 @@
 
 ## Add an edition
 
-1. Save the document, add it to `docs/sources.md` with its checksum, and run
+1. Save the document in `spec/`, add it to `docs/sources.md` with its checksum, and run
    [`parse_sources.py`](../scripts/README.md#parse_sourcespy).
 2. Copy `amounts/2027-01.json` to a new file, for example
    `amounts/2027-07.json`. Set `name` and `effective`, and enter the amounts
    from T4127 Chapter 8. Don't copy them from `printed/`, or the check in step 3 compares the script with itself.
 3. Run `python3 scripts/check_amounts.py`, and then `python3 scripts/gen_amounts.py`. The second writes the edition's
    `Amounts.lean`.
-4. Copy `Verified.lean` from another edition and change the names. Add the
-   edition to `editions` in `TaxLean/Editions.lean`, and its files to
-   `TaxLean.lean`.
+4. Copy `Verified.lean` from another edition and change the names. Then add the edition to each file that has
+   something for every edition:
+   * `TaxLean/Editions.lean`: import its `Amounts`, and add it to `editions`
+   * `TaxLean.lean`: import its `Verified`
+   * `TaxLean/Editions/QuebecTax.lean`: add `table_<name>`
+   * `TaxLean/Claims.lean`: import its `Verified`, add a case to `shortcut_close`, and add it to the list in
+     `ei_after_move`
+   * `TaxLean/Editions/Quebec.lean` and `TaxLean/Editions/Employer.lean`: add `verified_<name>`
+   * `TaxLean/Editions/Transfer.lean`: add it to the lists in `settled` and `ei_ceiling`
+
+   The build fails if `TaxLean/Editions.lean` or `shortcut_close` leaves the edition out. It doesn't fail if one of
+   the other places leaves it out, so check each one.
 5. Run `lake build`. Each `K` must agree with the rates and thresholds.
-6. [Record PDOC results](../scripts/README.md#pdoc_runmjs) for every province, some with year-to-date amounts. Run
-   `python3 scripts/gen_pdoc_tests.py` and build again. If this fails, a rule has changed and not only an amount.
+6. [Record PDOC results](../scripts/README.md#pdoc_runmjs) for every province and territory, some with year-to-date
+   amounts. Run `python3 scripts/gen_pdoc_tests.py`, import the edition's `Pdoc` in `TaxLean.lean`, and build again. If
+   this fails, a rule has changed and not only an amount. `scripts/check_pdoc.py` fails until the build compares the
+   edition with these results.
 7. Raise the second number of `specVersion` in `Oracle.lean`, run `lake build oracle`, and then
-   `python3 scripts/export_vectors.py`.
+   `python3 scripts/export_vectors.py`. The exporter rewrites most files in `vectors/`, and moves the WebRAS cases
+   whose pay date is in the new edition to it.
+
+   Then make the counts in `docs/readiness.json` the same as `vectors/summary.json`. The new edition adds cases to
+   files such as `t4127-only.jsonl` and `quebec-rules.jsonl`, and `readiness.py --check` fails until the counts agree.
+   Also add the edition's `<yyyy-mm>.jsonl` to the PDOC counts in the items `ded-diff-pdoc-webras` and
+   `ded-diff-pdoc-23`. The check doesn't fail if you leave it out.
 
 For a new calendar year, also add the year to `years` in `TaxLean/PayrollTax.lean`. Check each province's page for new
 thresholds first. Ontario adjusts its exemption for inflation in 2029. Add
