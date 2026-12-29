@@ -1,5 +1,5 @@
 """What a PDOC record means for the rules, when not all of the pay is taxed,
-pensionable and insurable. gen_pdoc_tests.py and export_vectors.py both use this.
+pensionable and insurable. gen_pdoc_tests.py, export_vectors.py and check_pdoc.py use this.
 
 PDOC's field for pay has the income on a reserve in it, and not the benefits or the
 employer's RRSP contribution. `pay` gives what the rules take:
@@ -9,6 +9,10 @@ employer's RRSP contribution. `pay` gives what the rules take:
   IE     insurable earnings
   GROSS  all of it, which PDOC uses in four places instead of PI
 """
+def compared(v):
+    """Whether the build compares the record: PDOC gave a result, and it isn't a known difference."""
+    return not ("err" in v or v.get("fed") is None or "knownDifference" in v)
+
 PARTS = ("VAC", "TBC", "TBI", "TBN", "RRSPER", "RES", "TIPS", "QTB")
 EXEMPT = ("CPPX", "EIX", "QPIPX", "PENSION")
 

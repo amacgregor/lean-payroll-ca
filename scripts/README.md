@@ -8,6 +8,7 @@ Run these from the project folder. For those marked *oracle*, run `lake build or
 | Read the amounts in T4127 and TP-1015.F | [`parse_sources.py`](#parse_sourcespy), which writes `printed/` |
 | Check `amounts/` against the documents | `check_amounts.py`. It reads `printed/`, so it doesn't need the documents |
 | Add PDOC results | [`pdoc_run.mjs`](#pdoc_runmjs), then `gen_pdoc_tests.py` |
+| Check that the build compares each edition with PDOC | `check_pdoc.py` |
 | Add WebRAS results | [Enter cases by hand](#webras-cases), then `gen_webras_tests.py` |
 | Change a take-home proof in `Slow.lean` | `gen_slow_periods.py`, which writes the proofs for the other pay periods |
 | Run British Columbia's employer health tax calculator | [`bc_eht_run.mjs`](#bc_eht_runmjs) |

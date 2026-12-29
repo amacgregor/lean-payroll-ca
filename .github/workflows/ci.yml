@@ -39,6 +39,10 @@ jobs:
       - name: Amounts match the documents
         run: python3 scripts/check_amounts.py
 
+      # Each edition has PDOC results that the build compares, in every province and territory.
+      - name: Every edition has PDOC results
+        run: python3 scripts/check_pdoc.py
+
       # Every proof, and every recorded result of the calculators.
       - uses: leanprover/lean-action@v1
         with:

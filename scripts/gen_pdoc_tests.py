@@ -54,7 +54,7 @@ for ydir in sorted((root / "pdoc").iterdir()):
         cents = (lambda s: int(round(float(s) * 100))) if dollars else int
         out.append(f"/-! ## {f.name} -/\n")
         for v in json.loads(f.read_text()):
-            if "err" in v or v.get("fed") is None or "knownDifference" in v:
+            if not pdoc_cases.compared(v):
                 skipped += 1
                 continue
             prov = v.get("province", "ON")

@@ -132,6 +132,14 @@ surtax rates and health premium. For those it compares the documents with a copy
 It doesn't check which rule a province has, the settings for the calculators, or the amounts from other documents, such as
 those in `TaxLean/PayrollTax.lean`.
 
+**PDOC results for each edition** (`scripts/check_pdoc.py`, in CI and not in `lake build`). Each edition in `amounts/` is
+in `editions`, and the build compares it with PDOC results: at least one for each province and territory, and at least
+one with year-to-date amounts. `TaxLean.lean` must import the edition's `Pdoc.lean`. If an edition leaves something out on
+purpose, `EXEMPT` in the script has it, with the reason.
+
+PDOC leaves out Quebec income tax, so this check doesn't cover it. WebRAS checks Quebec income tax, with cases that a person
+enters by hand, for 2026 and 2027 only.
+
 **Proofs for any amounts** (`TaxLean/Payroll.lean`, `TaxLean/Rules/`). For every request that `calculate` accepts,
 income tax is never negative, and CPP, CPP2, EI and QPIP keep the year within the maximum. Over a year of pays of any
 kind, each counting the ones before it, the contributions never pass the maximum (`Payroll.C_year` and the others). For an
