@@ -90,11 +90,16 @@ workers' compensation rate. See [Limits](docs/known-differences.md).
 
 ## Checks
 
-Lean proves that, for every input:
+Lean proves these for every request that `calculate` accepts:
 
-* CPP, EI and QPIP stay within their yearly maximums. For EI, this leaves out employees who moved to or
-  from Quebec during the year.
-* Tax is never negative.
+* CPP or QPP, CPP2 or QPP2, EI and QPIP stay within their yearly maximums. If the amount so far this year is already
+  past a maximum, the pay adds nothing to it. For EI, this leaves out employees who moved to or from Quebec during
+  the year.
+* Income tax is never negative. This covers the tax on the pay and on a lump sum, and the federal and provincial parts.
+
+The theorems are `C_cap`, `C2_cap`, `EI_cap`, `QPIP_cap` and `calculate_tax_nonneg`, in
+[`TaxLean/Payroll.lean`](TaxLean/Payroll.lean). Lean also proves that:
+
 * CPP and EI that were right on every pay are short on the T4 slip by at most half a cent for each pay, and half a cent
   more. For CPP, this is with no more pays than the year's pay periods.
 * Before credits, CRA's shortcut formula is within 50 cents a year of the tax from the brackets.
