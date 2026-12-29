@@ -3,7 +3,11 @@
     python3 scripts/check_amounts.py
 
 It compares amounts/<yyyy-mm>.json with printed/, which scripts/parse_sources.py
-writes from the documents, so it runs without them. A July edition of T4127
+writes from the documents, so it runs without them. Each file in printed/ must
+be for the document of its name, with the checksum that docs/sources.md gives
+for that document, and have amounts. It can't tell if a file was written by
+hand with a checksum that is also in docs/sources.md: only someone with the
+documents can check that, by running parse_sources.py. A July edition of T4127
 prints only what changed, so the rest must match that year's January edition.
 
 It fails if an amount differs from any place that prints it, if no document
@@ -118,14 +122,46 @@ def check(edition, amounts, printed):
         problems.append(f"{path}: not in the edition, but {at['at']} prints {at['printed']}")
     return sorted(problems), len(ours), compared
 
+def printed_name(document):
+    """The file in printed/ for a document, as parse_sources.py names it: t4127-2027.txt is t4127-2027-01."""
+    guide, year, month = re.fullmatch(r"(.+)-(\d{4})(-\d\d)?\.\w+", document).groups()
+    return f"{guide}-{year}{month or '-01'}"
+
+def checksums():
+    """The checksum of each T4127 and TP-1015.F-V document in docs/sources.md, and the problems."""
+    found, problems = {}, []
+    lines = re.findall(r"^([0-9a-f]{64})  ((?:t4127|tp-1015\.f)-\S+)$", (root / "docs/sources.md").read_text(), re.M)
+    for sha, document in lines:
+        if document in found:
+            problems.append(f"docs/sources.md: {document} has more than one checksum")
+        found[document] = sha
+    return found, problems
+
+def check_printed(printed):
+    """Each file in printed/ is for the document of its name, has its checksum, and has amounts."""
+    sums, problems = checksums()
+    for name, x in sorted(printed.items()):
+        document = x.get("document", "")
+        if document not in sums:
+            problems.append(f"printed/{name}.json: docs/sources.md gives no checksum for its document, {document!r}")
+        elif printed_name(document) != name:
+            problems.append(f"printed/{name}.json: its document is {document}, which parse_sources.py writes to "
+                            f"printed/{printed_name(document)}.json")
+        elif x.get("sha256") != sums[document]:
+            problems.append(f"printed/{name}.json: from another copy of {document} than the one docs/sources.md has. "
+                            f"Run scripts/parse_sources.py")
+        if not x.get("amounts"):
+            problems.append(f"printed/{name}.json: no amounts. parse_sources.py always finds some")
+    problems += [f"docs/sources.md: {document} has no file in printed/. Run scripts/parse_sources.py"
+                 for document in sums if printed_name(document) not in printed]
+    return problems
+
 def main():
     printed = {path.stem: json.loads(path.read_text()) for path in (root / "printed").glob("*.json")}
-    checksums = (root / "docs/sources.md").read_text()
-    failed = False
-    for name, document in sorted(printed.items()):
-        if f"{document['sha256']}  {document['document']}" not in checksums:
-            print(f"printed/{name}.json: from another copy than docs/sources.md has. Run scripts/parse_sources.py")
-            failed = True
+    problems = check_printed(printed)
+    for problem in problems:
+        print(problem)
+    failed = bool(problems)
     for edition in OTHER_GUIDE.keys() - {path.stem for path in (root / "amounts").glob("*.json")}:
         print(f"OTHER_GUIDE has {edition}, which has no file in amounts/")
         failed = True

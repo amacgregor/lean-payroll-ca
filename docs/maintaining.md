@@ -150,6 +150,12 @@ surtax rates and health premium. For those it compares the documents with a copy
 in `printed/` of the edition's year that isn't later than the edition. If an edition uses another version on purpose,
 `OTHER_GUIDE` in the script has it, with the reason.
 
+The documents aren't in the repository, so CI trusts `printed/`. The check fails if a file in `printed/` isn't for the
+document of its name, if its checksum isn't the one that `docs/sources.md` gives for that document, or if it has no
+amounts. It can't find a file written by hand with a checksum that is also in `docs/sources.md`. Only someone who has
+the documents can rebuild `printed/`: save them in `spec/` and run `parse_sources.py`. When a change adds or replaces a
+checksum in `docs/sources.md`, check it against the document.
+
 It doesn't check which rule a province has, the settings for the calculators, or the amounts from other documents, such as
 those in `TaxLean/PayrollTax.lean`.
 
