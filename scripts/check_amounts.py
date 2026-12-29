@@ -8,6 +8,11 @@ prints only what changed, so the rest must match that year's January edition.
 
 It fails if an amount differs from any place that prints it, if no document
 prints it, or if a document prints one that the edition doesn't have.
+
+quebec.tax.source names the version of TP-1015.F-V, such as
+"Revenu Québec TP-1015.F-V (2027-01)". It must be the latest one in printed/
+of the edition's year that isn't later than the edition, unless OTHER_GUIDE
+names the edition.
 """
 import json, pathlib, re, sys
 from fractions import Fraction
@@ -23,6 +28,10 @@ LEFT_OUT = {
     "2025-07": {"provinces.NS.claim": "Chapter 5 gives $11,744 to everyone. The formula is optional, for employers "
                                       "who used the one from January, and isn't modelled"},
 }
+
+# Editions that use another version of TP-1015.F-V than the one for their year, with the reason. For example:
+#   "2028-01": ("2027-07", "Revenu Québec published no version for 2028 before January 1")
+OTHER_GUIDE = {}
 
 # Amounts that are in the Lean rules, because every edition so far has the same ones. If one changes here, the rule
 # needs an amount for each edition. They are LCF and LCP in TaxLean/Rules/Extras.lean, and V1 and V2 in
@@ -54,16 +63,42 @@ def leaves(x, path=""):
         x["rate"] = f"{x.pop('rateNum')}/{x.pop('rateDen')}"
     return {k: v for key, item in x.items() for k, v in leaves(item, f"{path}.{key}".lstrip(".")).items()}
 
+def quebec_guide(edition, amounts, printed):
+    """The version of TP-1015.F-V that the edition names, or None, and the problems with it."""
+    source = amounts.get("quebec", {}).get("tax", {}).get("source")
+    named = re.search(r"TP-1015\.F-V \((\d{4}-\d\d)\)", source if isinstance(source, str) else "")
+    if not named:
+        return None, [f'quebec.tax.source: {json.dumps(source, ensure_ascii=False)}, but it must name the guide as '
+                      f'"TP-1015.F-V (yyyy-mm)", such as "Revenu Québec TP-1015.F-V ({edition[:4]}-01)"']
+    named = named[1]
+    guides = [stem.removeprefix("tp-1015.f-") for stem in printed if stem.startswith("tp-1015.f-")]
+    own = max((g for g in guides if g[:4] == edition[:4] and g <= edition), default=None)
+    if edition in OTHER_GUIDE:
+        other, reason = OTHER_GUIDE[edition]
+        if other == own:
+            return named, [f"OTHER_GUIDE: TP-1015.F-V ({own}) is the guide for {edition} now, so take it out"]
+        if named != other:
+            return named, [f"quebec.tax.source names TP-1015.F-V ({named}), but OTHER_GUIDE gives ({other}): {reason}"]
+        return named, []
+    if own is None:
+        return named, [f"printed/ has no TP-1015.F-V for {edition[:4]}. Save the guide and run scripts/parse_sources.py, "
+                       f"or add the edition to OTHER_GUIDE with the reason"]
+    if named != own:
+        return named, [f"quebec.tax.source names TP-1015.F-V ({named}), but the guide for {edition} is TP-1015.F-V ({own})"]
+    return named, []
+
 def check(edition, amounts, printed):
     """The problems of one edition, and how many amounts and places it compared. `printed` is by document."""
     year, month = edition.split("-")
-    quebec = re.search(r"TP-1015\.F-V \((.+)\)", amounts["quebec"]["tax"]["source"])[1]
+    quebec, problems = quebec_guide(edition, amounts, printed)
+    if problems:
+        return problems, 0, 0
     places = dict(printed[f"t4127-{edition}"]["amounts"])
     if month != "01":
         places = printed[f"t4127-{year}-01"]["amounts"] | places
     for path, found in printed[f"tp-1015.f-{quebec}"]["amounts"].items():
         places[path] = places.get(path, []) + found
-    problems, compared = [], 0
+    compared = 0
     for left_out in LEFT_OUT.get(edition, {}):
         gone = [p for p in places if p.startswith(left_out)]
         if not gone:
@@ -91,6 +126,9 @@ def main():
         if f"{document['sha256']}  {document['document']}" not in checksums:
             print(f"printed/{name}.json: from another copy than docs/sources.md has. Run scripts/parse_sources.py")
             failed = True
+    for edition in OTHER_GUIDE.keys() - {path.stem for path in (root / "amounts").glob("*.json")}:
+        print(f"OTHER_GUIDE has {edition}, which has no file in amounts/")
+        failed = True
     for path in sorted((root / "amounts").glob("*.json")):
         try:
             problems, amounts, places = check(path.stem, json.loads(path.read_text()), printed)

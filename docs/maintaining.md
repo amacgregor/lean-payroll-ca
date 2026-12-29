@@ -146,6 +146,10 @@ what July doesn't print. The check fails if a document prints an amount that the
 amounts that are in the rules because they never changed: the rates and limits of the labour-sponsored fund credits, and Ontario's
 surtax rates and health premium. For those it compares the documents with a copy in the script, and not with the Lean rules.
 
+`quebec.tax.source` names the version of TP-1015.F-V, such as `TP-1015.F-V (2027-01)`. It must be the latest version
+in `printed/` of the edition's year that isn't later than the edition. If an edition uses another version on purpose,
+`OTHER_GUIDE` in the script has it, with the reason.
+
 It doesn't check which rule a province has, the settings for the calculators, or the amounts from other documents, such as
 those in `TaxLean/PayrollTax.lean`.
 
