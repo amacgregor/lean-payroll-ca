@@ -36,7 +36,9 @@ printed, with the place, to `printed/`. Run it after you add or replace a docume
 2. Put its checksum in [`docs/sources.md`](../docs/sources.md). The script stops if the file has another one.
 3. Run `python3 scripts/parse_sources.py`. The PDF files need `pdftotext`, from poppler.
 
-It stops if a table or a formula has a form that it doesn't know. Change the script then, and not `printed/`.
+It fails if a table or a formula isn't there, or has a form that it doesn't know, and names the document and the table.
+Change the script then, and not `printed/`. It also fails if a document isn't the English T4127 or TP-1015.F-V of the
+edition in its file name, such as the French guide TP-1015.F.
 
 ## `pdoc_run.mjs`
 

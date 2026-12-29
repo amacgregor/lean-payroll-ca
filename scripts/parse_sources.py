@@ -6,6 +6,10 @@ It reads the documents in spec/ that docs/sources.md gives a checksum for, and
 stops if one has another checksum. The PDF files need pdftotext (poppler). If a
 document isn't in spec/, its file in printed/ stays as it is.
 
+It fails, and names the document, if the document isn't the English T4127 or
+TP-1015.F-V of the edition in its file name, or if a table or a formula isn't
+there in a form that it knows. The file in printed/ then stays as it is.
+
 Each amount is found by its table, row and column, or by the words of its
 formula. It is written as the document prints it, with the place. A name such
 as provinces.BC.basic is the amount's path in amounts/<yyyy-mm>.json. Names that
@@ -24,6 +28,14 @@ PLACES = {"Federal": "Federal", "AB": "Alberta", "BC": "British Columbia", "MB":
           "NT": "Northwest Territories", "NU": "Nunavut", "ON": "Ontario",
           "PE": "Prince Edward Island", "SK": "Saskatchewan", "YT": "Yukon"}
 MONEY = r"\$(\d+(?:,\d{3})*(?:\.\d\d)?)"
+
+class Missing(Exception):
+    """The document isn't the one expected, or a table or a formula isn't there in a form that this script knows."""
+
+def need(match, what):
+    if match is None:
+        raise Missing(f"{what} isn't there, or has another form")
+    return match
 
 def plain(text):
     for old, new in (("\u00a0", " "), ("\u2013", "-"), ("\u2011", "-"), ("\u2019", "'")):
@@ -52,9 +64,10 @@ class Printed:
 class T4127(Printed):
     """CRA's web page, saved as text. Cells are separated by tabs. A July edition prints only what changed."""
 
-    def __init__(self, text):
+    def __init__(self, text, edition):
         super().__init__()
         self.lines = [line.strip(" ") for line in plain(text).split("\n")]
+        self.identify(edition)
         self.brackets()
         self.other_rates()
         if any(line.startswith("Table 8.3 ") for line in self.lines):
@@ -66,22 +79,39 @@ class T4127(Printed):
             self.basic_amount(f"BPA{p}", f"{claim}.start", f"provinces.{p}.basic", f"{claim}.stop", f"{claim}.floor")
         self.province_rules()
 
-    def after_last(self, start, end):
+    def identify(self, edition):
+        """The first line names the edition: "Payroll Deductions Formulas - 124th Edition Effective January 1, 2027"."""
+        first = next((line for line in self.lines if line.strip()), "")
+        m = re.match(r"Payroll Deductions Formulas - \w+ Edition -? ?Effective (January|July) 1, (\d{4})", first)
+        if not m:
+            french = "Formules pour le calcul des retenues sur la paie" in first or any("T4127(F)" in x for x in self.lines[:5])
+            raise Missing("this is the French T4127. Save the English page" if french else
+                          f"this isn't T4127, whose first line is \"Payroll Deductions Formulas - ... Edition Effective ...\". "
+                          f"Its first line is \"{first[:80]}\"")
+        found = f"{m[2]}-{'01' if m[1] == 'January' else '07'}"
+        if found != edition:
+            raise Missing(f"this is the T4127 edition for {found}, and the file name says {edition}")
+
+    def after_last(self, start, end, what):
         """The lines between `start` and `end`. The last match is the text, and the ones before are the contents."""
-        at = max(i for i, line in enumerate(self.lines) if re.match(start, line))
+        at = max((i for i, line in enumerate(self.lines) if re.match(start, line)), default=None)
+        if at is None:
+            raise Missing(f"{what} isn't there")
         rest = self.lines[at + 1:]
         return rest[:next((i for i, line in enumerate(rest) if re.match(end, line)), len(rest))]
 
     def table(self, title):
-        return self.after_last(title, r"Table 8\.|Claim codes ")
+        return self.after_last(title, r"Table 8\.|Claim codes ", table_name(title))
 
     def chapter(self, n):
-        return squeeze(" ".join(self.after_last(f"Chapter {n} -", f"Chapter {n + 1} -")))
+        return squeeze(" ".join(self.after_last(f"Chapter {n} -", f"Chapter {n + 1} -", f"Chapter {n}")))
 
     def grid(self, title, first):
         """The rows of a table by label, as {column: cell}. `first` is the label of the first row."""
         lines = self.table(title)
-        top = next(i for i, line in enumerate(lines) if line.split("\t")[0].strip() == first)
+        top = next((i for i, line in enumerate(lines) if line.split("\t")[0].strip() == first), None)
+        if top is None:
+            raise Missing(f"{table_name(title)}: the row {first} isn't there")
         # A long column title goes over more than one line.
         header = [squeeze(c).rstrip("*") for c in " ".join(lines[:top]).split("\t")]
         rows = {}
@@ -92,6 +122,8 @@ class T4127(Printed):
         return rows
 
     def cell(self, path, name, rows, row, column):
+        if row not in rows:
+            raise Missing(f"{name}: the row {row} isn't there")
         match = [h for h in rows[row] if re.fullmatch(column, h)]
         assert len(match) == 1, f"{name}, {row}: {len(match)} columns match {column}"
         self.add(path, f"{name}, {row}, {match[0]}", rows[row][match[0]])
@@ -119,6 +151,8 @@ class T4127(Printed):
         name = "Table 8.2"
         rows = self.grid(r"Table 8\.2 ", "Federal")
         for p in list(PLACES)[1:]:
+            if "Basic amount" not in rows.get(p, {}):
+                raise Missing(f"{name}: the row {p}, or its column Basic amount, isn't there")
             # A name, such as BPAMB, stands for an amount that a formula gives.
             if not rows[p]["Basic amount"].startswith("BPA"):
                 self.cell(f"provinces.{p}.basic", name, rows, p, "Basic amount")
@@ -132,7 +166,9 @@ class T4127(Printed):
             self.cell(f"rules.fund.{p}.max", name, rows, p, "LCP amount")
         # Ontario's surtax is on the two lines after its own. Each has a T4 to V1 and a V1 rate.
         lines = [[c for c in (x.strip() for x in line.split("\t")) if c] for line in self.table(r"Table 8\.2 ")]
-        on = next(i for i, cells in enumerate(lines) if cells and cells[0] == "ON")
+        on = next((i for i, cells in enumerate(lines) if cells and cells[0] == "ON"), None)
+        if on is None:
+            raise Missing(f"{name}: the row ON isn't there")
         for i in (1, 2):
             cells = [c for c in lines[on + i] if c != "ON"]
             assert len(cells) == 2, f"Table 8.2, ON: not a surtax line: {cells}"
@@ -206,14 +242,16 @@ class T4127(Printed):
                 self.add(f"{rule}.reduction{key}", at, value)
         rule, at = "provinces.ON.rule", "Chapter 4, Ontario"
         if "V1 = Where T4" in text:
-            m = re.search(rf"Where {MONEY} < T4 ≤ {MONEY}", text)
+            m = need(re.search(rf"Where {MONEY} < T4 ≤ {MONEY}", text), f"{at}, V1, the thresholds")
             self.add(f"{rule}.surtax1", f"{at}, V1", m[1])
             self.add(f"{rule}.surtax2", f"{at}, V1", m[2])
-            self.add(f"{rule}.reductionBase", f"{at}, S", re.search(rf"\[2 × \({MONEY} \+ Y\)\]", text)[1])
+            m = need(re.search(rf"\[2 × \({MONEY} \+ Y\)\]", text), f"{at}, S")
+            self.add(f"{rule}.reductionBase", f"{at}, S", m[1])
             for who in ("disabled dependants", "dependants under age 19"):
-                m = re.search(rf"{MONEY} multiplied by the number of {who}", text)
+                m = need(re.search(rf"{MONEY} multiplied by the number of {who}", text), f"{at}, Y, {who}")
                 self.add(f"{rule}.dependant", f"{at}, Y, {who}", m[1])
-            m = re.search(rf"V1 = \(?([\d.]+) × \(T4 - {MONEY}\)\)? \+ \(?([\d.]+) × \(T4 - {MONEY}\)", text)
+            m = need(re.search(rf"V1 = \(?([\d.]+) × \(T4 - {MONEY}\)\)? \+ \(?([\d.]+) × \(T4 - {MONEY}\)", text),
+                     f"{at}, V1, the rates")
             self.add("rules.surtax1", f"{at}, V1", m[1])
             self.add("rules.surtax2", f"{at}, V1", m[3])
             steps = re.findall(rf"Where (?:{MONEY} < A ≤ {MONEY}|A > {MONEY}), V2 = the lesser of: "
@@ -224,8 +262,9 @@ class T4127(Printed):
 class TP1015(Printed):
     """Revenu Québec's PDF, through pdftotext -layout."""
 
-    def __init__(self, text):
+    def __init__(self, text, edition):
         super().__init__()
+        self.identify(plain(text), edition)
         self.pages = [page.split("\n") for page in plain(text).split("\f")]
         self.brackets()
         self.row("quebec.tax.basic", "Basic personal amount")
@@ -242,15 +281,28 @@ class TP1015(Printed):
         self.row("quebec.qpip.employerRate", "Employer's premium rate")
         self.row("quebec.qpip.employerMax", r"Employer's maximum premium \(per employee\) \(.*\)")
         text = squeeze(plain(text))
-        m = re.search(r"Contribution rate \(base contribution rate of ([\d.]+%)", text)
+        m = need(re.search(r"Contribution rate \(base contribution rate of ([\d.]+%)", text), "QPP data, base contribution rate")
         self.add("quebec.qpp.baseRate", "QPP data, base contribution rate", m[1])
-        m = re.search(rf"The maximum deduction for (?:workers|employment income) is {MONEY} for 20\d\d", text)
+        m = need(re.search(rf"The maximum deduction for (?:workers|employment income) is {MONEY} for 20\d\d", text),
+                 "the maximum deduction for workers")
         self.add("quebec.tax.workersMax", "maximum deduction for workers", m[1])
         self.health_fund(text)
 
+    def identify(self, text, edition):
+        """Each page ends with the form's number and version, such as "TP-1015.F-V (2027-01)"."""
+        versions = set(re.findall(r"TP-1015\.F-V \((\d{4}-\d\d)\)", text))
+        if not versions:
+            french = re.search(r"TP-1015\.F \(\d{4}-\d\d\)", text)
+            raise Missing("this is TP-1015.F, the French guide. Save TP-1015.F-V, the English one" if french else
+                          "this isn't TP-1015.F-V. No page has its number, \"TP-1015.F-V (yyyy-mm)\"")
+        if versions != {edition}:
+            raise Missing(f"this is TP-1015.F-V ({', '.join(sorted(versions))}), and the file name says {edition}")
+
     def brackets(self):
-        page, at = max((i, j) for i, lines in enumerate(self.pages) for j, line in enumerate(lines)
-                       if re.search(r"constants for 20\d\d$", line.rstrip()))
+        page, at = max(((i, j) for i, lines in enumerate(self.pages) for j, line in enumerate(lines)
+                        if re.search(r"constants for 20\d\d$", line.rstrip())), default=(None, None))
+        if page is None:
+            raise Missing("the table of income tax rates, thresholds and constants isn't there")
         rows = []
         for line in self.pages[page][at:at + 20]:
             amounts, rates = re.findall(MONEY, line), re.findall(r"[\d.]+%", line)
@@ -266,7 +318,8 @@ class TP1015(Printed):
     def row(self, path, label):
         found = [(i, squeeze(m[1]), m[2]) for i, lines in enumerate(self.pages) for line in lines
                  if (m := re.fullmatch(rf"\s*({label})\s+(\$?[\d,.]+%?)(?:\s+\d+)?\s*", line))]
-        assert found, f"no row {label}"
+        if not found:
+            raise Missing(f"the row {label} isn't there")
         for page, text, value in found:
             self.add(path, f"page {page + 1}, {text}", value.lstrip("$"))
 
@@ -281,8 +334,13 @@ class TP1015(Printed):
                 self.add("quebec.hsf.primary", at + "primary and manufacturing", [m[1], m[2]])
         for upper in re.findall(rf"S = [\d.]+, if the total payroll is (?:≥|greater than or equal to) {MONEY}", text):
             self.add("quebec.hsf.upper", "health services fund, S", upper)
-        m = re.search(r"If you are a public sector employer, your contribution rate is ([\d.]+)%", text)
+        m = need(re.search(r"If you are a public sector employer, your contribution rate is ([\d.]+)%", text),
+                 at + "the public sector")
         self.add("quebec.hsf.public", at + "the public sector", m[1])
+
+def table_name(title):
+    """A table's name from the pattern of its title: r"Table 8\\.2 " is Table 8.2."""
+    return title.replace("\\", "").strip()
 
 def write(path, document, sha, amounts):
     """One line for each place, so that a diff shows each amount that changed."""
@@ -296,6 +354,7 @@ def write(path, document, sha, amounts):
 if __name__ == "__main__":
     (root / "printed").mkdir(exist_ok=True)
     sources = (root / "docs/sources.md").read_text()
+    failed = False
     for sha, name in re.findall(r"^([0-9a-f]{64})  ((?:t4127|tp-1015\.f)-\S+)$", sources, re.M):
         path = root / "spec" / name
         guide, year, month = re.fullmatch(r"(.+)-(\d{4})(-\d\d)?\.\w+", name).groups()
@@ -304,11 +363,18 @@ if __name__ == "__main__":
             print(f"{name} is not in spec/: {out.name} stays as it is")
             continue
         assert hashlib.sha256(path.read_bytes()).hexdigest() == sha, f"{name}: not the checksum in docs/sources.md"
-        if guide == "t4127":
-            found = T4127(path.read_text())
-        else:
-            run = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True, check=True)
-            found = TP1015(run.stdout)
+        edition = f"{year}{month or '-01'}"
+        try:
+            if guide == "t4127":
+                found = T4127(path.read_text(), edition)
+            else:
+                run = subprocess.run(["pdftotext", "-layout", path, "-"], capture_output=True, text=True, check=True)
+                found = TP1015(run.stdout, edition)
+        except (Missing, AssertionError) as error:
+            print(f"spec/{name}: {error}. printed/{out.name} stays as it is")
+            failed = True
+            continue
         write(out, name, sha, found.amounts)
         print(f"{name} -> printed/{out.name}: {len(found.amounts)} amounts in "
               f"{sum(len(x) for x in found.amounts.values())} places")
+    raise SystemExit(failed)
