@@ -15,7 +15,7 @@ Run these from the project folder. For those marked *oracle*, run `lake build or
 | Update `vectors/` | `export_vectors.py` (oracle) |
 | Test the oracle | `test_oracle.py` (oracle) |
 | Check `vectors/` against `schema/` | `uv run --no-project --with jsonschema python scripts/check_schemas.py` (oracle) |
-| Print or check the readiness scorecard | `readiness.py` (`--check`, `--gate`, `--all-open`, `--json`, `--root`). `--check` also makes each claim cite `TaxLean/Claims.lean` |
+| Print or check the readiness scorecard | `readiness.py` (`--check`, `--gate`, `--all-open`, `--json`, `--root`). `--check` also makes each claim cite `TaxLean/Claims.lean`, and compares the counts in the docs with `vectors/` |
 | Find theorems that leave an argument at its default | `lake env lean scripts/lint_defaults.lean` |
 | Write random PDOC cases | `gen_cases.py`, or `gen_quebec_cases.py` for Quebec |
 | Save a page as text | [`fetch_text.mjs`](#fetch_textmjs) |

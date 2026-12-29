@@ -114,7 +114,7 @@ amount to the cent:
 | Calculator | Pays compared | Same as the published formulas | Same after copying the calculator's differences |
 |---|---:|---:|---:|
 | PDOC | 3,868 | 2,839 | 3,868 |
-| WebRAS | 89 | 47 | 89 |
+| WebRAS | 93 | 50 | 93 |
 
 British Columbia's employer health tax calculator gave the same tax as our rules in all 35 cases we tried. We
 found no calculator for the other three provinces' payroll taxes, or for the territories' tax.

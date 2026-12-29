@@ -12,7 +12,7 @@ echo '{"edition":"2027-01","province":"ON","P":52,"I":6730,"B":1000000,"rules":[
 ## How often it matters
 
 PDOC differs from the formulas in 1,029 of 3,868 recorded results, by one cent in 227 and by more than $10 in 452.
-WebRAS differs in 42 of 89. These aren't rates for real payrolls. We chose most cases to find differences, at annual
+WebRAS differs in 43 of 93. These aren't rates for real payrolls. We chose most cases to find differences, at annual
 maximums, with bonuses or after a move.
 
 For regular pay well below the annual maximums, with no bonus or move, only these apply: `oneCent`, `qppToZero`,
@@ -169,7 +169,7 @@ with form TP-1015.R.13.1-V, WebRAS works it out on the commission after the form
 | `oneCent` | PDOC | 47 | 1 cent | Deducts at least one cent of CPP or EI when the amount is above zero. T4127 does not mention it |
 | `webrasRounding` | WebRAS | 23 | 1 cent | Rounds only the tax. The guide's worked examples round every step |
 | `qppToZero` | Both | 12 | 1 cent | Rounds QPP under half a cent to zero. TP-1015.F says an amount above zero and under one cent is one cent |
-| `hsfRounding` | WebRAS | 8 | 0.01% | Rounds total payroll, in millions, to two decimals before the health services fund rate |
+| `hsfRounding` | WebRAS | 9 | 0.01% | Rounds total payroll, in millions, to two decimals before the health services fund rate |
 | `employerQpip` | WebRAS | 3 | 1 cent | Employer QPIP is 1.4 times the employee's rounded premium. The guide multiplies the pay by the employer's rate |
 
 `oneCent` and `qppToZero` also decide whether PDOC sees the regular pay as under the exemption. So with

@@ -81,6 +81,9 @@
    Also add the edition's `<yyyy-mm>.jsonl` to the PDOC counts in the items `ded-diff-pdoc-webras` and
    `ded-diff-pdoc-23`. The check doesn't fail if you leave it out.
 
+   The check also compares the counts that `README.md`, `docs/maintaining.md` and `docs/disagreements.md` give with
+   `vectors/`, and names each one that differs.
+
 For a new calendar year, also add the year to `years` in `TaxLean/PayrollTax.lean`. Check each province's page for new
 thresholds first. Ontario adjusts its exemption for inflation in 2029. Add
 the year to `maximum` in `TaxLean/Rules/WorkersComp.lean`, and check whether Quebec extended the health services fund
@@ -216,6 +219,6 @@ are proved on the rules for regular pay (`Claims.year_end_short`).
 | Source | Results | Covers | File |
 |---|---:|---|---|
 | PDOC | 3,868 | Every edition and province, with PDOC's switches on. Includes employer CPP and EI | `TaxLean/Editions/*/Pdoc.lean` |
-| WebRAS | 89 | Quebec in 2026 and 2027, with WebRAS's switches on. Includes 11 for employer QPIP and 22 for the health services fund | `TaxLean/Editions/QuebecWebras.lean` |
+| WebRAS | 93 | Quebec in 2026 and 2027, with WebRAS's switches on. Includes 11 for employer QPIP and 24 for the health services fund | `TaxLean/Editions/QuebecWebras.lean` |
 | British Columbia | 35 | Its employer health tax, for employers, charities and associated employers | Checked by `scripts/export_vectors.py` |
 | TP-1015.F | | Its examples of regular and retroactive pay, 2024 to 2027 | `TaxLean/Editions/QuebecTax.lean` |
