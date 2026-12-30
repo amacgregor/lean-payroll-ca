@@ -8,13 +8,14 @@ Run these from the project folder. For those marked *oracle*, run `lake build or
 | Read the amounts in T4127 and TP-1015.F | [`parse_sources.py`](#parse_sourcespy), which writes `printed/` |
 | Check `amounts/` against the documents | `check_amounts.py`. It reads `printed/`, so it doesn't need the documents |
 | Add PDOC results | [`pdoc_run.mjs`](#pdoc_runmjs), then `gen_pdoc_tests.py` |
+| Check that the build compares each edition with PDOC | `check_pdoc.py` |
 | Add WebRAS results | [Enter cases by hand](#webras-cases), then `gen_webras_tests.py` |
 | Change a take-home proof in `Slow.lean` | `gen_slow_periods.py`, which writes the proofs for the other pay periods |
 | Run British Columbia's employer health tax calculator | [`bc_eht_run.mjs`](#bc_eht_runmjs) |
 | Update `vectors/` | `export_vectors.py` (oracle) |
 | Test the oracle | `test_oracle.py` (oracle) |
 | Check `vectors/` against `schema/` | `uv run --no-project --with jsonschema python scripts/check_schemas.py` (oracle) |
-| Print or check the readiness scorecard | `readiness.py` (`--check`, `--gate`, `--all-open`, `--json`, `--root`). `--check` also makes each claim cite `TaxLean/Claims.lean` |
+| Print or check the readiness scorecard | `readiness.py` (`--check`, `--gate`, `--all-open`, `--json`, `--root`). `--check` also makes each claim cite `TaxLean/Claims.lean`, and compares the counts in the docs with `vectors/` |
 | Find theorems that leave an argument at its default | `lake env lean scripts/lint_defaults.lean` |
 | Write random PDOC cases | `gen_cases.py`, or `gen_quebec_cases.py` for Quebec |
 | Save a page as text | [`fetch_text.mjs`](#fetch_textmjs) |
@@ -35,7 +36,9 @@ printed, with the place, to `printed/`. Run it after you add or replace a docume
 2. Put its checksum in [`docs/sources.md`](../docs/sources.md). The script stops if the file has another one.
 3. Run `python3 scripts/parse_sources.py`. The PDF files need `pdftotext`, from poppler.
 
-It stops if a table or a formula has a form that it doesn't know. Change the script then, and not `printed/`.
+It fails if a table or a formula isn't there, or has a form that it doesn't know, and names the document and the table.
+Change the script then, and not `printed/`. It also fails if a document isn't the English T4127 or TP-1015.F-V of the
+edition in its file name, such as the French guide TP-1015.F.
 
 ## `pdoc_run.mjs`
 

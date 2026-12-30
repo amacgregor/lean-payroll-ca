@@ -1,6 +1,6 @@
 {
   "document": "t4127-2027.txt",
-  "sha256": "bbf0eb9b16b4fc6a91bd47fd7cee6c082cef3ee677d690bf1d8c32a6b278f450",
+  "sha256": "9cc36aa708a10af03a611601e7b91f1b83231e6646c0910f7ddee87adb87459d",
   "amounts": {
     "cpp.baseRate": [
       {"at": "Table 8.4, CPP (Canada except QC), Base Employee and Employer Contribution Rate", "printed": "0.0475"}

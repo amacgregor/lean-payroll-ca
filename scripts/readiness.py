@@ -435,6 +435,7 @@ def validate(data, repo_root: Path) -> list[str]:
         errors.append(f"activeDomain {active!r} does not match any domain id")
 
     errors.extend(check_claims(data, repo_root, lean_cache))
+    errors.extend(check_doc_counts(repo_root))
     return errors
 
 
@@ -454,6 +455,102 @@ def readme_bullets(text: str, heading: str) -> list[str] | None:
         else:
             open_bullet = False
     return bullets
+
+
+def doc_counts(repo_root: Path) -> list[tuple[str, str, list[str], str]]:
+    """The counts that the docs quote, as (file, text, values, source). `{}` in the text stands for each value."""
+    vectors = repo_root / "vectors"
+    files = json.loads((vectors / "summary.json").read_text(encoding="utf-8"))["files"]
+    disagreements = json.loads((vectors / "disagreements.json").read_text(encoding="utf-8"))
+    read = lambda name: [json.loads(line) for line in (vectors / name).read_text(encoding="utf-8").splitlines()]
+    number, money = (lambda n: f"{n:,}"), (lambda cents: f"${cents / 100:,.2f}")
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import pdoc_cases
+
+    names = dict(pdoc_cases.PAIRS + pdoc_cases.BONUS_PAIRS + pdoc_cases.EMPLOYER_PAIRS)
+    pdoc_files = [name for name, x in files.items() if x.get("checked against") == "PDOC"]
+    pdoc = sum(files[name]["cases"] for name in pdoc_files)
+    pdoc_diff = sum(files[name]["not the published result"] for name in pdoc_files)
+    largest = [max(abs(v - row["expected"][names[k]]) for k, v in row["pdoc"].items())
+               for name in pdoc_files for row in read(name) if "departures" in row]
+    webras = files["quebec-webras.jsonl"]
+    webras_rows = read("quebec-webras.jsonl")
+    same = webras["cases"] - webras["not the published result"]
+    bc = files["payroll-tax.jsonl"]["checked"]
+    summary, cases = "vectors/summary.json", "vectors/disagreements.json"
+    counts = [
+        ("README.md", "| PDOC | {} | {} | {} |", [number(pdoc), number(pdoc - pdoc_diff), number(pdoc)], summary),
+        ("README.md", "| WebRAS | {} | {} | {} |", [number(webras["cases"]), number(same), number(webras["cases"])], summary),
+        ("README.md", "in all {} cases we tried", [number(bc)], summary),
+        ("README.md", "We found [{} differences]", [number(len(disagreements))], cases),
+        ("docs/disagreements.md", "PDOC differs from the formulas in {} of {} recorded results, by one cent in {} and by "
+         "more than $10 in {}.", [number(pdoc_diff), number(pdoc), number(largest.count(1)),
+                                  number(sum(x > 1000 for x in largest))], "the PDOC files in vectors/"),
+        ("docs/disagreements.md", "WebRAS differs in {} of {}.",
+         [number(webras["not the published result"]), number(webras["cases"])], summary),
+        ("docs/maintaining.md", "| PDOC | {} |", [number(pdoc)], summary),
+        ("docs/maintaining.md", "| WebRAS | {} |", [number(webras["cases"])], summary),
+        ("docs/maintaining.md", "Includes {} for employer QPIP and {} for the health services fund",
+         [number(sum("employerQPIP" in row["webras"] for row in webras_rows)),
+          number(sum("HSFPAYROLL" in row["input"] for row in webras_rows))], "vectors/quebec-webras.jsonl"),
+        ("docs/maintaining.md", "| British Columbia | {} |", [number(bc)], summary),
+    ]
+    return counts
+
+
+def switch_counts(repo_root: Path) -> list[str]:
+    """Each switch in docs/disagreements.md has its cases, and its largest effect where the table has one, as in
+    vectors/disagreements.json. A switch that no table has says them in its section."""
+    disagreements = json.loads((repo_root / "vectors" / "disagreements.json").read_text(encoding="utf-8"))
+    text = (repo_root / "docs" / "disagreements.md").read_text(encoding="utf-8")
+    number, money = (lambda n: f"{n:,}"), (lambda cents: f"${cents / 100:,.2f}")
+    rows, header = {}, None
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            header = None
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if cells[0] == "Switch":
+            header = cells
+        elif header and (m := re.fullmatch(r"\[?`(\w+)`\]?(?:\(#\w+\))?", cells[0])):
+            rows[m[1]] = dict(zip(header, cells))
+    errors, where = [], "docs/disagreements.md"
+    for name, x in disagreements.items():
+        if name in rows:
+            row = rows[name]
+            if row.get("Cases") != number(x["cases"]):
+                errors.append(f"{where}: `{name}` has {row.get('Cases')} cases in its table, but "
+                              f"vectors/disagreements.json has {number(x['cases'])}")
+            if "Largest" in row and row["Largest"] != money(x["largest"]):
+                errors.append(f"{where}: `{name}` has {row['Largest']} as the largest in its table, but "
+                              f"vectors/disagreements.json has {money(x['largest'])}")
+            continue
+        section = re.search(rf"^### {name}\n(.*?)(?=^#|\Z)", text, re.M | re.S)
+        sentence = f"This changes {number(x['cases'])} results, by up to {money(x['largest'])}."
+        if section is None or sentence not in " ".join(section[1].split()):
+            errors.append(f"{where}: `{name}` is in no table, and its section doesn't say {sentence!r}, "
+                          f"from vectors/disagreements.json")
+    return errors
+
+
+def check_doc_counts(repo_root: Path) -> list[str]:
+    """The counts that README.md and the docs quote must be the ones in vectors/."""
+    if not (repo_root / "vectors" / "summary.json").is_file():
+        return []
+    errors, texts = [], {}
+    for rel_file, text, values, source in doc_counts(repo_root):
+        if rel_file not in texts:
+            texts[rel_file] = " ".join((repo_root / rel_file).read_text(encoding="utf-8").split())
+        pattern = re.escape(text).replace(re.escape("{}"), r"(\$?\d[\d,]*(?:\.\d+)?)")
+        found = re.search(pattern, texts[rel_file])
+        expected = text.format(*values)
+        if found is None:
+            errors.append(f"{rel_file}: no text like {text.format(*['…'] * len(values))!r}. "
+                          f"It should be {expected!r}, from {source}")
+        elif list(found.groups()) != values:
+            errors.append(f"{rel_file}: {found[0]!r} should be {expected!r}, from {source}")
+    return errors + switch_counts(repo_root)
 
 
 def check_claims(data: dict, repo_root: Path, lean_cache: dict[Path, str]) -> list[str]:

@@ -41,9 +41,7 @@ KEYS = [("F", "F"), ("U1", "U1"), ("PIYTD", "PIYTD"), ("D_", "D"), ("D", "D"),
         ("K3A", "K3"), ("K3PA", "K3P"),
         ("I1", "I1"), ("E", "E"), ("G", "G"), ("FA", "FA")]
 COUNTS = ("PM", "N", "ER", "RETRON")  # counts, not money
-BONUS_PAIRS = [("fedB", "fedBonus"), ("provB", "provBonus")]
-EMPLOYER_PAIRS = [("cppR", "employerC"), ("cpp2R", "employerC2"), ("eiR", "employerEI")]  # in newer results
-PAIRS = [("fed", "fedTax"), ("prov", "provTax"), ("cpp", "C"), ("cpp2", "C2"), ("ei", "EI")]
+PAIRS, BONUS_PAIRS, EMPLOYER_PAIRS = pdoc_cases.PAIRS, pdoc_cases.BONUS_PAIRS, pdoc_cases.EMPLOYER_PAIRS
 
 def run(xs):
     res = subprocess.run([oracle], input="\n".join(json.dumps(x) for x in xs) + "\n",

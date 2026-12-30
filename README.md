@@ -10,8 +10,9 @@ properties of them, such as that tax is never negative.
 The rules are the formulas in CRA's T4127 and Revenu Québec's TP-1015.F. Neither agency publishes code for
 them, the documents leave some rounding open, and the official calculators sometimes give a different answer.
 
-This repository is the reference for payroll libraries in Ruby, Elixir, Rust, Go and other languages. None of
-those is written yet.
+This repository is the reference for payroll libraries in Ruby, Elixir, Rust, Go and other languages. Two are
+public: [payroll-ca-rs](https://github.com/amacgregor/payroll-ca-rs) for Rust and
+[payroll-ca-ex](https://github.com/amacgregor/payroll-ca-ex) for Elixir. The others aren't written yet.
 
 ## Quick start
 
@@ -114,7 +115,7 @@ amount to the cent:
 | Calculator | Pays compared | Same as the published formulas | Same after copying the calculator's differences |
 |---|---:|---:|---:|
 | PDOC | 3,868 | 2,839 | 3,868 |
-| WebRAS | 89 | 47 | 89 |
+| WebRAS | 93 | 50 | 93 |
 
 British Columbia's employer health tax calculator gave the same tax as our rules in all 35 cases we tried. We
 found no calculator for the other three provinces' payroll taxes, or for the territories' tax.

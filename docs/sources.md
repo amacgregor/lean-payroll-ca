@@ -20,13 +20,17 @@ of the text that `scripts/fetch_text.mjs` saves, so a change of layout also chan
 
 The link for the 124th edition is CRA's page for the current January edition, so the next one will replace it.
 
+On December 29, 2026 the page for the 124th edition had another checksum. CRA had taken the box "Give feedback about
+this page" off the end of the page. The rest of the text was the same, and `parse_sources.py` read the same amounts in
+it.
+
 ```text
 44ba2c774eb946708c54b0c3ccbe863de5a26fda82ca00c19711fd14e2256705  t4127-2024-01.txt
 4d934e4ff15c9cbf33a9b27499ea3c3707fc3bc72ddf059018f19fbeda57eb63  t4127-2025-01.txt
 ff482afbbc7c58dbb162d70444ec4f4938681e223a621985bf9fcfb21d193dc4  t4127-2025-07.txt
 d3521e2282c0581fc49679f40e03e0f8aa0a396b9438cf79929dfcde2e3286a6  t4127-2026-01.txt
 dae14b735b0dda813d6add6c1ce065b5b37b3b874e41ee8f4e0823cedfd1966e  t4127-2026-07.txt
-bbf0eb9b16b4fc6a91bd47fd7cee6c082cef3ee677d690bf1d8c32a6b278f450  t4127-2027.txt
+9cc36aa708a10af03a611601e7b91f1b83231e6646c0910f7ddee87adb87459d  t4127-2027.txt
 ```
 
 ## TP-1015.F-V, Formulas to Calculate Source Deductions and Contributions (Revenu Québec)

@@ -48,21 +48,41 @@
 
 ## Add an edition
 
-1. Save the document, add it to `docs/sources.md` with its checksum, and run
+1. Save the document in `spec/`, add it to `docs/sources.md` with its checksum, and run
    [`parse_sources.py`](../scripts/README.md#parse_sourcespy).
 2. Copy `amounts/2027-01.json` to a new file, for example
    `amounts/2027-07.json`. Set `name` and `effective`, and enter the amounts
    from T4127 Chapter 8. Don't copy them from `printed/`, or the check in step 3 compares the script with itself.
 3. Run `python3 scripts/check_amounts.py`, and then `python3 scripts/gen_amounts.py`. The second writes the edition's
    `Amounts.lean`.
-4. Copy `Verified.lean` from another edition and change the names. Add the
-   edition to `editions` in `TaxLean/Editions.lean`, and its files to
-   `TaxLean.lean`.
+4. Copy `Verified.lean` from another edition and change the names. Then add the edition to each file that has
+   something for every edition:
+   * `TaxLean/Editions.lean`: import its `Amounts`, and add it to `editions`
+   * `TaxLean.lean`: import its `Verified`
+   * `TaxLean/Editions/QuebecTax.lean`: add `table_<name>`
+   * `TaxLean/Claims.lean`: import its `Verified`, add a case to `shortcut_close`, and add it to the list in
+     `ei_after_move`
+   * `TaxLean/Editions/Quebec.lean` and `TaxLean/Editions/Employer.lean`: add `verified_<name>`
+   * `TaxLean/Editions/Transfer.lean`: add it to the lists in `settled` and `ei_ceiling`
+
+   The build fails if `TaxLean/Editions.lean` or `shortcut_close` leaves the edition out. It doesn't fail if one of
+   the other places leaves it out, so check each one.
 5. Run `lake build`. Each `K` must agree with the rates and thresholds.
-6. [Record PDOC results](../scripts/README.md#pdoc_runmjs) for every province, some with year-to-date amounts. Run
-   `python3 scripts/gen_pdoc_tests.py` and build again. If this fails, a rule has changed and not only an amount.
+6. [Record PDOC results](../scripts/README.md#pdoc_runmjs) for every province and territory, some with year-to-date
+   amounts. Run `python3 scripts/gen_pdoc_tests.py`, import the edition's `Pdoc` in `TaxLean.lean`, and build again. If
+   this fails, a rule has changed and not only an amount. `scripts/check_pdoc.py` fails until the build compares the
+   edition with these results.
 7. Raise the second number of `specVersion` in `Oracle.lean`, run `lake build oracle`, and then
-   `python3 scripts/export_vectors.py`.
+   `python3 scripts/export_vectors.py`. The exporter rewrites most files in `vectors/`, and moves the WebRAS cases
+   whose pay date is in the new edition to it.
+
+   Then make the counts in `docs/readiness.json` the same as `vectors/summary.json`. The new edition adds cases to
+   files such as `t4127-only.jsonl` and `quebec-rules.jsonl`, and `readiness.py --check` fails until the counts agree.
+   Also add the edition's `<yyyy-mm>.jsonl` to the PDOC counts in the items `ded-diff-pdoc-webras` and
+   `ded-diff-pdoc-23`. The check doesn't fail if you leave it out.
+
+   The check also compares the counts that `README.md`, `docs/maintaining.md` and `docs/disagreements.md` give with
+   `vectors/`, and names each one that differs.
 
 For a new calendar year, also add the year to `years` in `TaxLean/PayrollTax.lean`. Check each province's page for new
 thresholds first. Ontario adjusts its exemption for inflation in 2029. Add
@@ -129,8 +149,26 @@ what July doesn't print. The check fails if a document prints an amount that the
 amounts that are in the rules because they never changed: the rates and limits of the labour-sponsored fund credits, and Ontario's
 surtax rates and health premium. For those it compares the documents with a copy in the script, and not with the Lean rules.
 
+`quebec.tax.source` names the version of TP-1015.F-V, such as `TP-1015.F-V (2027-01)`. It must be the latest version
+in `printed/` of the edition's year that isn't later than the edition. If an edition uses another version on purpose,
+`OTHER_GUIDE` in the script has it, with the reason.
+
+The documents aren't in the repository, so CI trusts `printed/`. The check fails if a file in `printed/` isn't for the
+document of its name, if its checksum isn't the one that `docs/sources.md` gives for that document, or if it has no
+amounts. It can't find a file written by hand with a checksum that is also in `docs/sources.md`. Only someone who has
+the documents can rebuild `printed/`: save them in `spec/` and run `parse_sources.py`. When a change adds or replaces a
+checksum in `docs/sources.md`, check it against the document.
+
 It doesn't check which rule a province has, the settings for the calculators, or the amounts from other documents, such as
 those in `TaxLean/PayrollTax.lean`.
+
+**PDOC results for each edition** (`scripts/check_pdoc.py`, in CI and not in `lake build`). Each edition in `amounts/` is
+in `editions`, and the build compares it with PDOC results: at least one for each province and territory, and at least
+one with year-to-date amounts. `TaxLean.lean` must import the edition's `Pdoc.lean`. If an edition leaves something out on
+purpose, `EXEMPT` in the script has it, with the reason.
+
+PDOC leaves out Quebec income tax, so this check doesn't cover it. WebRAS checks Quebec income tax, with cases that a person
+enters by hand, for 2026 and 2027 only.
 
 **Proofs for any amounts** (`TaxLean/Payroll.lean`, `TaxLean/Rules/`). For every request that `calculate` accepts,
 income tax is never negative, and CPP, CPP2, EI and QPIP keep the year within the maximum. Over a year of pays of any
@@ -181,6 +219,6 @@ are proved on the rules for regular pay (`Claims.year_end_short`).
 | Source | Results | Covers | File |
 |---|---:|---|---|
 | PDOC | 3,868 | Every edition and province, with PDOC's switches on. Includes employer CPP and EI | `TaxLean/Editions/*/Pdoc.lean` |
-| WebRAS | 89 | Quebec in 2026 and 2027, with WebRAS's switches on. Includes 11 for employer QPIP and 22 for the health services fund | `TaxLean/Editions/QuebecWebras.lean` |
+| WebRAS | 93 | Quebec in 2026 and 2027, with WebRAS's switches on. Includes 11 for employer QPIP and 24 for the health services fund | `TaxLean/Editions/QuebecWebras.lean` |
 | British Columbia | 35 | Its employer health tax, for employers, charities and associated employers | Checked by `scripts/export_vectors.py` |
 | TP-1015.F | | Its examples of regular and retroactive pay, 2024 to 2027 | `TaxLean/Editions/QuebecTax.lean` |
