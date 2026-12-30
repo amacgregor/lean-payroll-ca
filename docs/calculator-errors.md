@@ -1,7 +1,8 @@
 # Calculator errors to report
 
-**We reported errors 1 to 9 to CRA on December 17, 2026. Neither agency has confirmed any of these.** CRA doesn't reply to
-comments on the PDOC page, so run the examples again after each PDOC update to see what was fixed.
+**On December 17, 2026, we reported errors 1 to 9 to CRA and error 10 to Revenu Québec. Neither agency has confirmed any of
+these.** CRA doesn't reply to comments on the PDOC page, and Revenu Québec may not reply either. Run the examples again after
+each update of a calculator to see what was fixed.
 
 PDOC is CRA's calculator and WebRAS is Revenu Québec's. An error is listed here only if the published text is clear.
 Differences that may be on purpose are in [disagreements.md](disagreements.md).
@@ -21,7 +22,7 @@ again on 2026-12-17, and every result was the same. We entered the WebRAS cases 
 | 7 | CRA | Tax jumps when insurable earnings are exactly at the maximum | $2.61 too much tax | Yes | 2026-12-17 |
 | 8 | CRA | CPP one cent over the maximum | 1 cent | Yes | 2026-12-17 |
 | 9 | CRA | Prince Edward Island's fifth threshold, January 2026 | $0.15 a pay too much tax | Yes | 2026-12-17 |
-| 10 | Revenu Québec | No tax on a small lump sum | $35.00 too little tax | Yes | |
+| 10 | Revenu Québec | No tax on a small lump sum | $35.00 too little tax | Yes | 2026-12-17 |
 | 11 | CRA | Quebec-only benefits left out of the QPP credit | Up to $8.21 too much tax | No | |
 
 The effect is the example's. Other pays can be further off.
@@ -194,7 +195,7 @@ before we report it.
 
 ## Before filing
 
-Error 10 is next. The [text to send](calculator-reports.md) is ready.
+The [text of the reports](calculator-reports.md) is a model for the next one.
 
 1. Enter the example again. The calculators change, usually in January and July.
 2. Write down the date and the version that the calculator shows.
