@@ -206,6 +206,15 @@
           "note": "January 2026 has Ontario only (TaxLean/Editions/Jan2026/Slow.lean); 2024, 2025 and July 2026 have none. Maintainer decision, 2026-12-18: deferred"
         },
         {
+          "id": "ded-proofs-new-edition",
+          "scope": "ALL",
+          "dimension": "proofs",
+          "weight": 1,
+          "title": "A new edition can't leave out its per-edition proofs",
+          "status": "open",
+          "note": "Found 2026-12-29 by adding a test July 2027 edition. The build fails if a new edition leaves out its Amounts import in TaxLean/Editions.lean, its table_<name> or its case in Claims.shortcut_close. It doesn't fail if the edition leaves out verified_<name> in TaxLean/Editions/Quebec.lean or TaxLean/Editions/Employer.lean, or its entry in the edition lists of Transfer.settled, Transfer.ei_ceiling and Claims.ei_after_move. State these over editions, so that a missing one fails the build"
+        },
+        {
           "id": "ded-diff-pdoc-webras",
           "scope": "ALL",
           "dimension": "differential_tests",
