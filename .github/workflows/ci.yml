@@ -26,6 +26,13 @@ jobs:
         run: |
           if grep -rnwE "sorry|native_decide" --include=*.lean TaxLean Oracle.lean; then exit 1; fi
 
+      - name: Proofs for every edition use the list of editions
+        run: |
+          if grep -rnE "\[(jan|jul)20[0-9]{2}, *(jan|jul)20[0-9]{2}" --include=*.lean TaxLean Oracle.lean | grep -v "^TaxLean/Editions.lean:"; then
+            echo "Write ∀ e ∈ editions, not a list of editions by name, so that a new edition isn't left out"
+            exit 1
+          fi
+
       - name: Generated Lean files are up to date
         run: |
           python3 scripts/gen_amounts.py

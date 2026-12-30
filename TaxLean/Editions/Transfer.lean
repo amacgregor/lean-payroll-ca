@@ -7,7 +7,7 @@ namespace TaxLean.Transfer
 
 /-- The two plans' maximums convert to each other exactly: a full year in one
 leaves nothing to pay in the other, in both directions. -/
-theorem settled : ∀ e ∈ [jan2024, jan2025, jul2025, jan2026, jul2026, jan2027],
+theorem settled : ∀ e ∈ editions,
     SettledElsewhere e ∧ Deduction.lessOther e.forQuebec e.quebec.qppMaxTotal e.cpp.maxTotal = 0 := by
   unfold SettledElsewhere
   decide
@@ -15,7 +15,7 @@ theorem settled : ∀ e ∈ [jan2024, jan2025, jul2025, jan2026, jul2026, jan202
 /-- In every edition the rate on the whole ceiling is the yearly maximum, in
 Quebec and elsewhere. So `ei_year_moved` from the start of a year is the usual
 maximum. -/
-theorem ei_ceiling : ∀ e ∈ [jan2024, jan2025, jul2025, jan2026, jul2026, jan2027],
+theorem ei_ceiling : ∀ e ∈ editions,
     roundDiv (e.ei.rate * e.ei.maxInsurable) 10000 = e.ei.maxPremium ∧
       roundDiv (e.forQuebec.ei.rate * e.forQuebec.ei.maxInsurable) 10000 = e.quebec.eiMaxPremium := by
   decide

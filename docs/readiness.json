@@ -211,8 +211,14 @@
           "dimension": "proofs",
           "weight": 1,
           "title": "A new edition can't leave out its per-edition proofs",
-          "status": "open",
-          "note": "Found 2026-12-29 by adding a test July 2027 edition. The build fails if a new edition leaves out its Amounts import in TaxLean/Editions.lean, its table_<name> or its case in Claims.shortcut_close. It doesn't fail if the edition leaves out verified_<name> in TaxLean/Editions/Quebec.lean or TaxLean/Editions/Employer.lean, or its entry in the edition lists of Transfer.settled, Transfer.ei_ceiling and Claims.ei_after_move. State these over editions, so that a missing one fails the build"
+          "status": "done",
+          "note": "Claims.editions_verified needs every edition in editions to have its T4127, Quebec table, Quebec and employer proofs, so the build fails until a new edition has them. Transfer.settled, Transfer.ei_ceiling and Claims.ei_after_move use editions, not a list by name, and CI fails if a Lean file lists editions by name. Found 2026-12-29 by adding a test July 2027 edition",
+          "evidence": [
+            "TaxLean/Claims.lean:editions_verified",
+            "TaxLean/Editions/Transfer.lean:settled",
+            "TaxLean/Editions/Transfer.lean:ei_ceiling",
+            "TaxLean/Claims.lean:ei_after_move"
+          ]
         },
         {
           "id": "ded-diff-pdoc-webras",

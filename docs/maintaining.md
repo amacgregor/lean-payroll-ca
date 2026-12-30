@@ -60,13 +60,12 @@
    * `TaxLean/Editions.lean`: import its `Amounts`, and add it to `editions`
    * `TaxLean.lean`: import its `Verified`
    * `TaxLean/Editions/QuebecTax.lean`: add `table_<name>`
-   * `TaxLean/Claims.lean`: import its `Verified`, add a case to `shortcut_close`, and add it to the list in
-     `ei_after_move`
    * `TaxLean/Editions/Quebec.lean` and `TaxLean/Editions/Employer.lean`: add `verified_<name>`
-   * `TaxLean/Editions/Transfer.lean`: add it to the lists in `settled` and `ei_ceiling`
+   * `TaxLean/Claims.lean`: import its `Verified`, and add a case to `editions_verified`
 
-   The build fails if `TaxLean/Editions.lean` or `shortcut_close` leaves the edition out. It doesn't fail if one of
-   the other places leaves it out, so check each one.
+   The build fails if one of these leaves the edition out. The import in `TaxLean.lean` is the exception, but
+   `TaxLean/Claims.lean` imports the same file, so the build still checks it. The other proofs for every edition, such
+   as those in `TaxLean/Editions/Transfer.lean`, use `editions`, so they cover the new edition with no change.
 5. Run `lake build`. Each `K` must agree with the rates and thresholds.
 6. [Record PDOC results](../scripts/README.md#pdoc_runmjs) for every province and territory, some with year-to-date
    amounts. Run `python3 scripts/gen_pdoc_tests.py`, import the edition's `Pdoc` in `TaxLean.lean`, and build again. If
@@ -192,7 +191,11 @@ fails on any statement that leaves an argument at its default, unless the statem
 * The published maximums match the ceilings and rates.
 
 Quebec drops the cents of its constants, so its formula is up to a dollar above the statutory tax and never below
-(`TaxLean/Editions/QuebecTax.lean`). With the rounding to the cent, it can be half a cent below. `TaxLean/Editions/*/Findings.lean` has results about single editions, such as the
+(`TaxLean/Editions/QuebecTax.lean`). With the rounding to the cent, it can be half a cent below.
+
+`Claims.editions_verified` makes every edition in `editions` have these proofs, and Quebec's and the employer's
+(`TaxLean/Editions/Quebec.lean` and `TaxLean/Editions/Employer.lean`), so a new edition can't leave one out. Every other
+proof for all editions uses `editions` too. CI fails if a Lean file lists editions by name. `TaxLean/Editions/*/Findings.lean` has results about single editions, such as the
 largest drop in tax when income rises.
 
 **Proofs for payroll taxes on employers** (`TaxLean/PayrollTax.lean`). For one employer alone over a full year, in British

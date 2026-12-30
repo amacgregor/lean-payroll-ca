@@ -6,6 +6,8 @@ import TaxLean.Pension
 import TaxLean.Pspa
 import TaxLean.Editions
 import TaxLean.Editions.Transfer
+import TaxLean.Editions.Quebec
+import TaxLean.Editions.Employer
 import TaxLean.Editions.QuebecTax
 import TaxLean.Editions.Jan2024.Verified
 import TaxLean.Editions.Jan2025.Verified
@@ -82,7 +84,7 @@ theorem ei_after_move (e : Edition) (pays : List Int) (iytd : Int) (hr : 0 ≤ e
     (0 ≤ Transfer.eiYearMoved e iytd pays ∧
       10000 * Transfer.eiYearMoved e iytd pays ≤
         e.ei.rate * max 0 (e.ei.maxInsurable - iytd) + 10000 * pays.length) ∧
-    (∀ f ∈ [jan2024, jan2025, jul2025, jan2026, jul2026, jan2027],
+    (∀ f ∈ editions,
       roundDiv (f.ei.rate * f.ei.maxInsurable) 10000 = f.ei.maxPremium ∧
         roundDiv (f.forQuebec.ei.rate * f.forQuebec.ei.maxInsurable) 10000 = f.quebec.eiMaxPremium) :=
   ⟨Transfer.ei_year_moved e pays iytd hr hp, Transfer.ei_ceiling⟩
@@ -190,6 +192,24 @@ theorem takehome_nonneg :
     Jan2027.netPay_nonneg_semimonthly_nu,
     Jan2027.netPay_nonneg_monthly_nu⟩
 
+/-! ## Every edition -/
+
+/-- Every edition in `editions` has its amounts proved consistent: T4127's tables
+(`Verified`), Quebec's table (`QuebecTax.TableVerified`), Quebec's maximums, QPIP premium and
+abatement (`Quebec.Verified`), and the employer amounts (`Employer.Verified`). A new edition in
+`editions` stops this file building until it has all four, and a line here. -/
+theorem editions_verified : ∀ e ∈ editions,
+    Verified e ∧ QuebecTax.TableVerified e.quebec.brackets ∧ Quebec.Verified e ∧ Employer.Verified e := by
+  intro e he
+  simp only [editions, List.mem_cons, List.not_mem_nil, or_false] at he
+  rcases he with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ⟨Jan2024.verified, QuebecTax.table_jan2024, Quebec.verified_jan2024, Employer.verified_jan2024⟩
+  · exact ⟨Jan2025.verified, QuebecTax.table_jan2025, Quebec.verified_jan2025, Employer.verified_jan2025⟩
+  · exact ⟨Jul2025.verified, QuebecTax.table_jul2025, Quebec.verified_jul2025, Employer.verified_jul2025⟩
+  · exact ⟨Jan2026.verified, QuebecTax.table_jan2026, Quebec.verified_jan2026, Employer.verified_jan2026⟩
+  · exact ⟨Jul2026.verified, QuebecTax.table_jul2026, Quebec.verified_jul2026, Employer.verified_jul2026⟩
+  · exact ⟨Jan2027.verified, QuebecTax.table_jan2027, Quebec.verified_jan2027, Employer.verified_jan2027⟩
+
 /-! ## The tax tables -/
 
 /-- In every edition, the tax that the code works out with the shortcut formula `R × A − K` is
@@ -203,18 +223,8 @@ theorem shortcut_close : ∀ e ∈ editions, ∀ a : Int,
       10000 * (e.prov p).brackets.rateTax a ≤ (e.prov p).brackets.statutory a + 505000) ∧
     (e.quebec.brackets.statutory a - 5000 ≤ 10000 * e.quebec.brackets.rateTax a ∧
       10000 * e.quebec.brackets.rateTax a < e.quebec.brackets.statutory a + 1005000) := by
-  have v : ∀ e ∈ editions, Verified e ∧ QuebecTax.TableVerified e.quebec.brackets := by
-    intro e he
-    simp only [editions, List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨Jan2024.verified, QuebecTax.table_jan2024⟩
-    · exact ⟨Jan2025.verified, QuebecTax.table_jan2025⟩
-    · exact ⟨Jul2025.verified, QuebecTax.table_jul2025⟩
-    · exact ⟨Jan2026.verified, QuebecTax.table_jan2026⟩
-    · exact ⟨Jul2026.verified, QuebecTax.table_jul2026⟩
-    · exact ⟨Jan2027.verified, QuebecTax.table_jan2027⟩
   intro e he a
-  obtain ⟨hv, hq⟩ := v e he
+  obtain ⟨hv, hq, -, -⟩ := editions_verified e he
   refine ⟨Table.rateTax_close _ hv.fedClose a, fun p => Table.rateTax_close _ (hv.provClose p) a, ?_⟩
   have := hq.close a
   have := Table.rateTax_near e.quebec.brackets a

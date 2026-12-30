@@ -27,7 +27,8 @@ python3 scripts/readiness.py --check
 uv run --no-project --with jsonschema python scripts/check_schemas.py
 ```
 
-Commit the generated files. CI fails if one is out of date, or if a proof uses `sorry` or `native_decide`.
+Commit the generated files. CI fails if one is out of date, if a proof uses `sorry` or `native_decide`, or if a Lean file
+lists editions by name instead of using `editions`.
 
 ## Running the calculators
 
