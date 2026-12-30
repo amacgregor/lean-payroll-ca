@@ -1,7 +1,7 @@
 # Text for the error reports
 
-For the errors in [calculator-errors.md](calculator-errors.md). We sent the nine PDOC comments on December 17, 2026. The service
-feedback and the letter to Revenu Québec are not sent.
+For the errors in [calculator-errors.md](calculator-errors.md). On December 17, 2026, we sent the nine PDOC comments
+to CRA and reported error 10 to Revenu Québec. The service feedback to CRA is not sent.
 
 ## Comments on the PDOC page (CRA)
 
