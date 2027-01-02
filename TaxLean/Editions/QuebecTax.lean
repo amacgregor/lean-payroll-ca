@@ -17,7 +17,7 @@ local macro "verify_table " e:ident : tactic =>
       | decide
       | (unfold ConstantsExact; decide)
       | (simp only [$e:ident, Table.StatutoryMono, Table.StatutoryMarginal, Table.DipBound,
-          Table.published, Table.publishedFrom, Table.statutory, Table.statutoryFrom,
+          Table.published, Table.publishedFrom, Boundary.below, decide_eq_true_eq, Table.statutory, Table.statutoryFrom,
           Table.topRate, Table.topRateFrom, over]
          intros
          tax_arith)))

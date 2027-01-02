@@ -35,16 +35,40 @@ inductive Province where
 
 /-- One row of T4127 Table 8.1. -/
 structure Bracket where
-  /-- Income above this amount is in the bracket. Cents. -/
+  /-- Where the bracket starts. `Table.boundary` says whether income of exactly this amount is
+  in this bracket or in the one below. Cents. -/
   threshold : Int
   /-- `R` or `V`. Basis points. -/
   rate : Int
   /-- `K` or `KP`, as published. Cents. -/
   k : Int
 
+/-- Which bracket has the income that is exactly at a threshold. T4127 and TP-1015.F differ. -/
+inductive Boundary where
+  /-- The higher bracket, in T4127's federal and provincial tables. "What's new" in the 122nd edition
+  (January 2026): "for income under $58,523, the tax rate is 14%" and "for income of $258,482 and
+  over, the tax rate is 33%".
+
+  T4127 says this of the first and last thresholds. Of the ones between it says "from $117,045 to
+  $181,440" and "from $181,440 to $258,482", and the higher bracket is the reading that agrees with
+  the other two. It has such lines only for the tables that an edition changes. Table 8.1 doesn't
+  say, and the January 2027 edition has nothing else, so for other tables and for that edition this
+  is inferred. `docs/sources.md` has the lines of each edition. -/
+  | startsBracket
+  /-- The lower bracket, in Quebec's table. TP-1015.F (2026): "Not more than $54,345" and "More than
+  $54,345, but not more than $108,680". Every edition on file says so. -/
+  | endsBracket
+  deriving DecidableEq, Repr
+
+/-- Whether income `a` is in a bracket below the threshold `t`. -/
+def Boundary.below : Boundary → Int → Int → Bool
+  | .startsBracket, t, a => decide (a < t)
+  | .endsBracket, t, a => decide (a ≤ t)
+
 /-- A rate table: the first bracket, then the rest in rising order. The
 first bracket's threshold is not used. -/
 structure Table where
+  boundary : Boundary
   first : Bracket
   rest : List Bracket
 

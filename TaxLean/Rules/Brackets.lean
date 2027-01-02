@@ -11,25 +11,25 @@ states what should hold between them.
 
 namespace TaxLean.Table
 
-/-- `R × A − K`, exact. Micro-dollars. A bracket includes its upper
-threshold. -/
-def publishedFrom : Bracket → List Bracket → Int → Int
+/-- `R × A − K`, exact. Micro-dollars. The `Boundary` says which bracket has the income that is
+exactly at a threshold. -/
+def publishedFrom (bd : Boundary) : Bracket → List Bracket → Int → Int
   | b, [], a => b.rate * a - b.k * 10000
   | b, b' :: rest, a =>
-    if a ≤ b'.threshold then b.rate * a - b.k * 10000 else publishedFrom b' rest a
+    if bd.below b'.threshold a then b.rate * a - b.k * 10000 else publishedFrom bd b' rest a
 
 /-- Tax as T4127 publishes it, with no rounding. Micro-dollars. -/
-def published (t : Table) (a : Int) : Int := publishedFrom t.first t.rest a
+def published (t : Table) (a : Int) : Int := publishedFrom t.boundary t.first t.rest a
 
 /-- `R × A − K` with `R × A` rounded to the cent, as CRA's calculator does.
 Cents. -/
-def rateTaxFrom : Bracket → List Bracket → Int → Int
+def rateTaxFrom (bd : Boundary) : Bracket → List Bracket → Int → Int
   | b, [], a => roundDiv (b.rate * a) 10000 - b.k
   | b, b' :: rest, a =>
-    if a ≤ b'.threshold then roundDiv (b.rate * a) 10000 - b.k else rateTaxFrom b' rest a
+    if bd.below b'.threshold a then roundDiv (b.rate * a) 10000 - b.k else rateTaxFrom bd b' rest a
 
 /-- Tax from the table, in cents, as CRA's calculator computes it. -/
-def rateTax (t : Table) (a : Int) : Int := rateTaxFrom t.first t.rest a
+def rateTax (t : Table) (a : Int) : Int := rateTaxFrom t.boundary t.first t.rest a
 
 /-- Extra tax from each higher bracket: the rate increase times the income
 above the threshold. -/
@@ -89,20 +89,20 @@ def DipBound (t : Table) : Prop :=
 
 /-- Rounding `R × A` to the cent, as the code does, moves the published formula by at most half
 a cent. -/
-theorem rateTaxFrom_near : ∀ (rest : List Bracket) (b : Bracket) (a : Int),
-    publishedFrom b rest a - 5000 ≤ 10000 * rateTaxFrom b rest a ∧
-      10000 * rateTaxFrom b rest a ≤ publishedFrom b rest a + 5000
+theorem rateTaxFrom_near (bd : Boundary) : ∀ (rest : List Bracket) (b : Bracket) (a : Int),
+    publishedFrom bd b rest a - 5000 ≤ 10000 * rateTaxFrom bd b rest a ∧
+      10000 * rateTaxFrom bd b rest a ≤ publishedFrom bd b rest a + 5000
   | [], b, a => by simp only [rateTaxFrom, publishedFrom, roundDiv]; omega
   | b' :: rest, b, a => by
     simp only [rateTaxFrom, publishedFrom]
     split
     · simp only [roundDiv]; omega
-    · exact rateTaxFrom_near rest b' a
+    · exact rateTaxFrom_near bd rest b' a
 
 /-- `rateTax` is within half a cent of `published`. -/
 theorem rateTax_near (t : Table) (a : Int) :
     t.published a - 5000 ≤ 10000 * t.rateTax a ∧ 10000 * t.rateTax a ≤ t.published a + 5000 :=
-  rateTaxFrom_near t.rest t.first a
+  rateTaxFrom_near t.boundary t.rest t.first a
 
 /-- So in a table that is `Close`, the tax the code works out is within 50 and a half cents of
 the statutory tax. -/
@@ -111,5 +111,72 @@ theorem rateTax_close (t : Table) (h : t.Close) (a : Int) :
   have := h a
   have := rateTax_near t a
   omega
+
+/-! ## Income exactly at a threshold -/
+
+/-- `R × A − K` of one bracket, in cents, whatever bracket the income is in. -/
+def _root_.TaxLean.Bracket.tax (b : Bracket) (a : Int) : Int := roundDiv (b.rate * a) 10000 - b.k
+
+theorem rateTaxFrom_starts : ∀ (rest : List Bracket) (p : Bracket) (r : Int),
+    risingFrom p.threshold r rest = true → ∀ a, p.threshold = a →
+      rateTaxFrom .startsBracket p rest a = p.tax a
+  | [], _, _, _, _, _ => rfl
+  | b' :: rest, p, r, h, a, ha => by
+    simp only [risingFrom, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [rateTaxFrom, Boundary.below, decide_eq_true_eq, Bracket.tax]
+    rw [ite_eq_left (by omega)]
+
+theorem risingFrom_lt : ∀ (rest : List Bracket) (t r : Int), risingFrom t r rest = true →
+    ∀ b ∈ rest, t < b.threshold
+  | b' :: rest, t, r, h, b, hb => by
+    simp only [risingFrom, Bool.and_eq_true, decide_eq_true_eq] at h
+    rcases List.mem_cons.mp hb with rfl | hb
+    · exact h.1.1
+    · have := risingFrom_lt rest _ _ h.2 b hb
+      omega
+
+theorem rateTaxFrom_at_start : ∀ (rest : List Bracket) (p : Bracket) (t r : Int),
+    risingFrom t r rest = true → ∀ b ∈ rest,
+      rateTaxFrom .startsBracket p rest b.threshold = b.tax b.threshold
+  | b' :: rest, p, t, r, h, b, hb => by
+    simp only [risingFrom, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [rateTaxFrom, Boundary.below, decide_eq_true_eq]
+    rcases List.mem_cons.mp hb with rfl | hb
+    · rw [ite_eq_right (by omega)]
+      exact rateTaxFrom_starts rest b _ h.2 _ rfl
+    · have := risingFrom_lt rest _ _ h.2 b hb
+      rw [ite_eq_right (by omega)]
+      exact rateTaxFrom_at_start rest b' _ _ h.2 b hb
+
+theorem rateTaxFrom_at_end : ∀ (rest : List Bracket) (p : Bracket) (t r : Int),
+    risingFrom t r rest = true → ∀ x ∈ (p :: rest).zip rest,
+      rateTaxFrom .endsBracket p rest x.2.threshold = x.1.tax x.2.threshold
+  | b' :: rest, p, t, r, h, x, hx => by
+    simp only [risingFrom, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [rateTaxFrom, Boundary.below, decide_eq_true_eq]
+    rw [List.zip_cons_cons] at hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · rw [ite_eq_left (by simp)]; rfl
+    · have := risingFrom_lt rest _ _ h.2 x.2 (List.of_mem_zip hx).2
+      rw [ite_eq_right (by omega)]
+      exact rateTaxFrom_at_end rest b' _ _ h.2 x hx
+
+/-- In a T4127 table, income exactly at a threshold has the rate and constant of the bracket that
+starts there. -/
+theorem rateTax_at_start (t : Table) (hb : t.boundary = .startsBracket) (h : t.rising = true) :
+    ∀ b ∈ t.rest, t.rateTax b.threshold = b.tax b.threshold := by
+  simp only [rising, Bool.and_eq_true] at h
+  intro b hm
+  rw [rateTax, hb]
+  exact rateTaxFrom_at_start t.rest t.first _ _ h.2 b hm
+
+/-- In Quebec's table, income exactly at a threshold has the rate and constant of the bracket that
+ends there. `x` is each bracket with the next one. -/
+theorem rateTax_at_end (t : Table) (hb : t.boundary = .endsBracket) (h : t.rising = true) :
+    ∀ x ∈ (t.first :: t.rest).zip t.rest, t.rateTax x.2.threshold = x.1.tax x.2.threshold := by
+  simp only [rising, Bool.and_eq_true] at h
+  intro x hm
+  rw [rateTax, hb]
+  exact rateTaxFrom_at_end t.rest t.first _ _ h.2 x hm
 
 end TaxLean.Table

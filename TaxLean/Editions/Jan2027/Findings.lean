@@ -12,17 +12,17 @@ namespace TaxLean.Jan2027
 
 open Deduction
 
-/-- The published federal formula is not monotone. One more cent of income
-at the first threshold lowers the computed tax by about 14 cents. -/
+/-- The published federal formula is not monotone. The last cent of income
+up to the first threshold lowers the computed tax by about 14 cents. -/
 theorem fed_published_not_monotone :
     ∃ a b : Int, a < b ∧ jan2027.fed.brackets.published b < jan2027.fed.brackets.published a :=
-  ⟨6004400, 6004401, by decide, by decide⟩
+  ⟨6004399, 6004400, by decide, by decide⟩
 
-/-- The largest federal drop is at the `$265,203` threshold: 88 cents, less
-the 0.33 cents of tax on the extra cent. -/
+/-- The largest federal drop is from one cent below the `$265,203` threshold
+to the threshold: 88 cents, less the 0.29 cents of tax on that cent. -/
 theorem fed_published_largest_dip :
-    jan2027.fed.brackets.published 26520300 - jan2027.fed.brackets.published 26520301
-      = 880000 - 3300 := by
+    jan2027.fed.brackets.published 26520299 - jan2027.fed.brackets.published 26520300
+      = 880000 - 2900 := by
   decide
 
 set_option linter.unusedSimpArgs false in
@@ -35,7 +35,7 @@ theorem fed_published_dip_le (a b : Int) (h : a ≤ b) :
 /-- The published Ontario formula is not monotone either. -/
 theorem on_published_not_monotone :
     ∃ a b : Int, a < b ∧ jan2027.on.brackets.published b < jan2027.on.brackets.published a :=
-  ⟨5502300, 5502301, by decide, by decide⟩
+  ⟨5502299, 5502300, by decide, by decide⟩
 
 set_option linter.unusedSimpArgs false in
 /-- Between `$186,157` and `$265,203` the stated rate is 29%, but the loss of

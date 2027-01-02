@@ -60,7 +60,7 @@ arithmetic. -/
 macro "unfold_edition " e:ident : tactic =>
   `(tactic| simp only [$e:ident, Edition.prov,
       Table.Close, Table.StatutoryMono, Table.StatutoryMarginal, Table.DipBound,
-      Table.published, Table.publishedFrom, Table.statutory, Table.statutoryFrom,
+      Table.published, Table.publishedFrom, Boundary.below, decide_eq_true_eq, Table.statutory, Table.statutoryFrom,
       Table.rateTax, Table.rateTaxFrom, Table.topRate, Table.topRateFrom,
       FederalParams.BpaAntitone, FederalParams.BpaBounds, FederalParams.NetMono,
       FederalParams.NetMarginal, FederalParams.bpaScaled, FederalParams.bpaSpan,
