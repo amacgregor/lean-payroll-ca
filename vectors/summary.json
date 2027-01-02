@@ -63,6 +63,10 @@
       "checked against": null,
       "cases": 552
     },
+    "brackets.jsonl": {
+      "checked against": null,
+      "cases": 1044
+    },
     "quebec-webras.jsonl": {
       "checked against": "WebRAS",
       "cases": 93,

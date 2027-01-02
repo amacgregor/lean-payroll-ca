@@ -85,6 +85,7 @@ of a part-year band in British Columbia or Manitoba, the tax is the same but `ex
 | `quebec-webras.jsonl` | Quebec. `webras` is what Revenu Québec's calculator returned |
 | `quebec-rules.jsonl` | Quebec, random: pay that varies, commissions, extra credits and deductions, bonuses at bracket edges and on very low pay |
 | `t4127-only.jsonl` | Pay that varies (`option2`), labour-sponsored fund credits, and income on a reserve by T4127's rules |
+| `brackets.jsonl` | Income one cent below, at and one cent above every threshold of every table. Income at a threshold is in the higher bracket of T4127's tables and in the lower bracket of Quebec's |
 | `formula-claims.jsonl` | Employees with no TD1 (`formulaClaims`), where `TC` and `TCP` come from T4127's formulas |
 | `lump-alone.jsonl` | Bonuses and retroactive increases with no regular pay (`LASTI`) |
 | `employer.jsonl` | Workers' compensation and the health services fund exemption |

@@ -419,6 +419,32 @@
           ]
         },
         {
+          "id": "ded-edge-thresholds",
+          "scope": "ALL",
+          "dimension": "edge_cases",
+          "weight": 1,
+          "title": "Annual income exactly at a bracket threshold: the higher bracket in T4127's tables, the lower one in Quebec's",
+          "status": "done",
+          "note": "Reported and fixed on 2027-01-02: T4127's tables used the lower bracket. Cases one cent below, at and one cent above every threshold of every edition, with the tax worked out from amounts/ by scripts/export_vectors.py. T4127 says it for the first and last thresholds of the tables an edition changes; the rest, and all of January 2027, is inferred (docs/sources.md). What PDOC does at a threshold isn't known",
+          "evidence": [
+            "TaxLean/Claims.lean:threshold_brackets",
+            "TaxLean/Rules/Brackets.lean:rateTax_at_start",
+            "TaxLean/Rules/Brackets.lean:rateTax_at_end",
+            "docs/sources.md:### Income exactly at a threshold"
+          ],
+          "counts": [
+            {
+              "file": "vectors/summary.json",
+              "path": [
+                "files",
+                "brackets.jsonl",
+                "cases"
+              ],
+              "equals": 1044
+            }
+          ]
+        },
+        {
           "id": "ded-diff-exempt-midyear",
           "scope": "CA",
           "dimension": "differential_tests",

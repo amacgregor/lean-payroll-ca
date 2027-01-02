@@ -188,6 +188,9 @@ fails on any statement that leaves an argument at its default, unless the statem
 * The published `R × A − K` formula is within 50 cents of the statutory tax. The code rounds `R × A` to the cent,
   which adds up to half a cent (`Table.rateTax_close`).
 * Each published constant is the exact one rounded to the dollar.
+* Income exactly at a threshold is in the higher bracket of T4127's tables, and in the lower bracket of Quebec's
+  (`Claims.threshold_brackets`). `Boundary` in `TaxLean/Params.lean` has the rule of each table, and
+  [sources.md](sources.md#income-exactly-at-a-threshold) has the text. `vectors/brackets.jsonl` has the cases.
 * The published maximums match the ceilings and rates.
 
 Quebec drops the cents of its constants, so its formula is up to a dollar above the statutory tax and never below

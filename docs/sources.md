@@ -33,6 +33,33 @@ dae14b735b0dda813d6add6c1ce065b5b37b3b874e41ee8f4e0823cedfd1966e  t4127-2026-07.
 9cc36aa708a10af03a611601e7b91f1b83231e6646c0910f7ddee87adb87459d  t4127-2027.txt
 ```
 
+### Income exactly at a threshold
+
+Table 8.1 doesn't say which bracket has the income that is exactly at a threshold. The section "What's new" before
+chapter 1 does, for the tables that an edition changes: "for income under" the first threshold, "for income from" one threshold "to" the next, and "for
+income of" the last threshold "and over". So the first and last thresholds are in the higher bracket.
+
+| Edition | Tables with these lines | Last line |
+|---|---|---|
+| 119th, January 2024 | Prince Edward Island | "for income $140,000 and over, the tax rate is 18.75%" |
+| 120th, January 2025 | Prince Edward Island | "for income of $140,000 and over, the tax rate is 19.00%" |
+| 121st, July 2025 | Federal, Alberta, Manitoba | "for income of $253,414 and over, the tax rate is 33%" |
+| 122nd, January 2026 | Federal, Manitoba | "for income of $258,482 and over, the tax rate is 33%" |
+| 123rd, July 2026 | British Columbia, Prince Edward Island | "For income of $265,545 and over, the tax rate is 20.50%" |
+| 124th, January 2027 | None | |
+
+The rest is inferred, not quoted:
+
+* **The thresholds between the first and the last.** The lines on both sides of one name it, such as "from $117,045 to
+  $181,440" and "from $181,440 to $258,482". The higher bracket agrees with the first and last lines.
+* **The other tables, and all of the 124th edition.** No edition says anything else, so they follow the same rule.
+
+TP-1015.F says the opposite for Quebec's table, in all four versions: "More than" one amount and "Not more than" the
+next. Income at a threshold is in the lower bracket.
+
+We don't know what PDOC does. The only recorded result at a threshold is Ontario's $150,000 in January 2027, where both
+brackets give the same tax.
+
 ## TP-1015.F-V, Formulas to Calculate Source Deductions and Contributions (Revenu Québec)
 
 Revenu Québec's site refuses automated downloads. Save the PDF files by hand from the

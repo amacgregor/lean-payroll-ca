@@ -100,7 +100,8 @@ def CSA (e : Edition) (y : Bonus.Input) : Int :=
 def CSB (e : Edition) (y : Bonus.Input) : Int :=
   roundDiv (CS e y.pay (y.pay.I + y.B) * y.B) (pensionable y + y.B)
 
-/-- The rate for taxable income `i`. Basis points. -/
+/-- The rate for taxable income `i`, from Quebec's table: income exactly at a threshold is in the
+lower bracket (`Boundary.endsBracket`). Basis points. -/
 def rateAt (t : Table) (i : Int) : Int :=
   t.rest.foldl (fun r b => if i > b.threshold then b.rate else r) t.first.rate
 

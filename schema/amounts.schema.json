@@ -757,7 +757,7 @@
     "brackets": {
       "type": "array",
       "minItems": 1,
-      "description": "The rate table, lowest bracket first. An income is in the last bracket whose threshold is less than it, or in the first.",
+      "description": "The rate table, lowest bracket first. Income exactly at a threshold is in the bracket that starts there in the federal and provincial tables (T4127), and in the bracket below in Quebec's table (TP-1015.F).",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -769,7 +769,7 @@
         "properties": {
           "threshold": {
             "type": "integer",
-            "description": "Income above this is in the bracket. Cents."
+            "description": "Where the bracket starts. The description of the table says which bracket has the income of exactly this amount. Cents."
           },
           "rate": {
             "type": "integer",

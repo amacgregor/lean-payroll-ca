@@ -20,7 +20,7 @@ It runs every case twice: with "rules": "pdoc", which must give PDOC's result to
 cent, and by the published rules, for `expected`.
 
 vectors/quebec-webras.jsonl is the same for Revenu Québec's calculator, with `webras`.
-vectors/formula-claims.jsonl, t4127-only.jsonl, quebec-rules.jsonl, lump-alone.jsonl and
+vectors/formula-claims.jsonl, t4127-only.jsonl, brackets.jsonl, quebec-rules.jsonl, lump-alone.jsonl and
 employer.jsonl have cases that no
 calculator was asked, with `expected` only. vectors/amounts.json has every edition's
 amounts, vectors/summary.json the number of cases in each file, and
@@ -238,6 +238,50 @@ with open(out / "t4127-only.jsonl", "w") as fh:
         fh.write(json.dumps({"input": x, "expected": o}) + "\n")
 print("t4127-only", len(cases), "vectors")
 summary["t4127-only.jsonl"] = {"checked against": None, "cases": len(cases)}
+
+# Income one cent below, at and one cent above every threshold. T4127 starts a bracket at its threshold, and
+# TP-1015.F ends one there. The tax is worked out here from the tables in amounts/, as the documents print them, and
+# not with the oracle. The export stops if the oracle gives another amount. One pay a year, with no CPP, QPP or EI and
+# no claim amount, so the annual income is the pay and the only credits are the few below.
+from decimal import Decimal, ROUND_HALF_UP
+to_cent = lambda v: int((v * 100).quantize(Decimal(1), ROUND_HALF_UP))
+
+def table_tax(starts, rates, constants, income, ends=False):
+    """R x A - K in cents, for income in cents. `ends`: a threshold is in the bracket below it."""
+    a = Decimal(income) / 100
+    i = max(n for n, t in enumerate(starts) if n == 0 or (Decimal(str(t)) < a if ends else Decimal(str(t)) <= a))
+    return to_cent(Decimal(str(rates[i])) * a) - to_cent(Decimal(str(constants[i])))
+
+cases, want = [], []
+for e in amounts:
+    doc = json.loads((root / "amounts" / f"{e['edition']}.json").read_text(), parse_float=Decimal)
+    fed, q = doc["federal"], doc["quebec"]
+    around = lambda starts: [to_cent(Decimal(str(t))) + d for t in starts[1:] for d in (-1, 0, 1)]
+    fed_tax = lambda a: table_tax(fed["A"], fed["R"], fed["K"], a)
+    cea = lambda rate: to_cent(Decimal(str(rate)) * Decimal(str(fed["cea"])))
+    alone = {"edition": e["edition"], "P": 1, "TC": 0, "CPPX": True, "EIX": True}
+    for prov, v in doc["provinces"].items():
+        # Alberta's cases are also the federal ones. T3 and T4 are the tax less the Canada employment amount,
+        # which only Yukon has of the provinces.
+        for a in around(v["A"]) + (around(fed["A"]) if prov == "AB" else []):
+            cases.append({**alone, "province": prov, "I": a, "TCP": 0})
+            want.append({"A": a, "T3": fed_tax(a) - cea(fed["R"][0]),
+                         "T4": table_tax(v["A"], v["V"], v["KP"], a) - (cea(v["V"][0]) if prov == "YT" else 0)})
+    # Quebec's own tax, on pay less the deduction for workers, and then the federal table for an employee in Quebec.
+    t, workers = q["tax"], to_cent(Decimal(str(q["tax"]["workersMax"])))
+    for a in around(t["A"]):
+        cases.append({**alone, "province": "QC", "I": a + workers, "QE": 0, "QPIPX": True})
+        want.append({"H": workers, "provTax": table_tax(t["A"], t["T"], t["K"], a, ends=True)})
+    for a in around(fed["A"]):
+        cases.append({**alone, "province": "QC", "I": a, "QE": 0, "QPIPX": True})
+        want.append({"A": a, "fedTax": to_cent((1 - Decimal(str(q["abatement"]))) * (fed_tax(a) - cea(fed["R"][0])) / 100)})
+with open(out / "brackets.jsonl", "w") as fh:
+    for x, o, w in zip(cases, run(cases), want):
+        if any(o[k] != v for k, v in w.items()):
+            sys.exit(f"brackets: the oracle doesn't give the tax from the published table: {x}: {w}, {({k: o[k] for k in w})}")
+        fh.write(json.dumps({"input": x, "expected": o}) + "\n")
+print("brackets", len(cases), "vectors")
+summary["brackets.jsonl"] = {"checked against": None, "cases": len(cases)}
 
 # Quebec income tax and QPIP.
 

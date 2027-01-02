@@ -17,6 +17,7 @@ def jan2024 : Edition where
   pdoc := { bonusCppFloor := .whole, ceilingCredit := false, bonusInCppCeiling := false, bonusEiPerPeriod := true, commissionCppFloor := false }
   fed := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 1500, k := 0 }
       rest := [
         { threshold := 5586700, rate := 2050, k := 307300 },
@@ -54,6 +55,7 @@ def jan2024 : Edition where
     qpipEmployerMax := 65048
     hsf := { upper := 750000000, base := 12485, slope := 4015, primaryBase := 7869, primarySlope := 4631, publicRate := 426 }
     brackets := {
+      boundary := .endsBracket
       first := { threshold := 0, rate := 1400, k := 0 }
       rest := [
         { threshold := 5178000, rate := 1900, k := 258900 },
@@ -64,6 +66,7 @@ def jan2024 : Edition where
     workersByPeriod := false }
   ab := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 1000, k := 0 }
       rest := [
         { threshold := 14826900, rate := 1200, k := 296500 },
@@ -75,6 +78,7 @@ def jan2024 : Edition where
     claim := .fixed }
   bc := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 506, k := 0 }
       rest := [
         { threshold := 4793700, rate := 770, k := 126600 },
@@ -88,6 +92,7 @@ def jan2024 : Edition where
     claim := .fixed }
   mb := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 1080, k := 0 }
       rest := [
         { threshold := 4700000, rate := 1275, k := 91700 },
@@ -97,6 +102,7 @@ def jan2024 : Edition where
     claim := .fixed }
   nb := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 940, k := 0 }
       rest := [
         { threshold := 4995800, rate := 1400, k := 229800 },
@@ -107,6 +113,7 @@ def jan2024 : Edition where
     claim := .fixed }
   nl := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 870, k := 0 }
       rest := [
         { threshold := 4319800, rate := 1450, k := 250500 },
@@ -121,6 +128,7 @@ def jan2024 : Edition where
     claim := .fixed }
   ns := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 879, k := 0 }
       rest := [
         { threshold := 2959000, rate := 1495, k := 182300 },
@@ -132,6 +140,7 @@ def jan2024 : Edition where
     claim := .slide 848100 2500000 7500000 }
   nt := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 590, k := 0 }
       rest := [
         { threshold := 5059700, rate := 860, k := 136600 },
@@ -142,6 +151,7 @@ def jan2024 : Edition where
     claim := .fixed }
   nu := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 400, k := 0 }
       rest := [
         { threshold := 5326800, rate := 700, k := 159800 },
@@ -152,6 +162,7 @@ def jan2024 : Edition where
     claim := .fixed }
   on := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 505, k := 0 }
       rest := [
         { threshold := 5144600, rate := 915, k := 210900 },
@@ -163,6 +174,7 @@ def jan2024 : Edition where
     claim := .fixed }
   pe := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 965, k := 0 }
       rest := [
         { threshold := 3265600, rate := 1363, k := 130000 },
@@ -174,6 +186,7 @@ def jan2024 : Edition where
     claim := .fixed }
   sk := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 1050, k := 0 }
       rest := [
         { threshold := 5205700, rate := 1250, k := 104100 },
@@ -183,6 +196,7 @@ def jan2024 : Edition where
     claim := .fixed }
   yt := {
     brackets := {
+      boundary := .startsBracket
       first := { threshold := 0, rate := 640, k := 0 }
       rest := [
         { threshold := 5586700, rate := 900, k := 145300 },

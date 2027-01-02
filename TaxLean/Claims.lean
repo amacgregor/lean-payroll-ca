@@ -230,6 +230,27 @@ theorem shortcut_close : ∀ e ∈ editions, ∀ a : Int,
   have := Table.rateTax_near e.quebec.brackets a
   omega
 
+/-- In every edition, income exactly at a threshold is in the higher bracket of T4127's tables,
+federal and in every province, and in the lower bracket of Quebec's. `x` is each of Quebec's brackets
+with the next one. Federal tax for an employee in Quebec uses the federal table. -/
+theorem threshold_brackets : ∀ e ∈ editions,
+    (∀ b ∈ e.fed.brackets.rest, e.fed.brackets.rateTax b.threshold = b.tax b.threshold) ∧
+    (∀ p, ∀ b ∈ (e.prov p).brackets.rest,
+      (e.prov p).brackets.rateTax b.threshold = b.tax b.threshold) ∧
+    (∀ x ∈ (e.quebec.brackets.first :: e.quebec.brackets.rest).zip e.quebec.brackets.rest,
+      e.quebec.brackets.rateTax x.2.threshold = x.1.tax x.2.threshold) := by
+  intro e he
+  have hb : ∀ e ∈ editions, e.fed.brackets.boundary = .startsBracket ∧
+      e.quebec.brackets.boundary = .endsBracket := by decide
+  have hp : ∀ e ∈ editions, ∀ p, (e.prov p).brackets.boundary = .startsBracket := by
+    intro e he p
+    revert e
+    cases p <;> decide
+  obtain ⟨hv, hq, -, -⟩ := editions_verified e he
+  exact ⟨Table.rateTax_at_start _ (hb e he).1 hv.fedRising,
+    fun p => Table.rateTax_at_start _ (hp e he p) (hv.provRising p),
+    Table.rateTax_at_end _ (hb e he).2 hq.rising⟩
+
 /-! ## The year-end review -/
 
 /-- If CPP, CPP2 and EI were right on every pay, the year-end review finds each short by at most

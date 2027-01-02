@@ -24,10 +24,11 @@ def cents(x):
 def bp(x):
     return exact(x, 10000)
 
-def table(thresholds, rates, ks, ind):
+def table(thresholds, rates, ks, ind, boundary="startsBracket"):
+    """T4127 starts a bracket at its threshold. TP-1015.F ends one there: see `Boundary` in TaxLean/Params.lean."""
     rows = list(zip(thresholds, rates, ks))
     assert rows[0][0] == 0 and rows[0][2] == 0
-    s = f"{ind}brackets := {{\n{ind}  first := {{ threshold := 0, rate := {bp(rows[0][1])}, k := 0 }}\n{ind}  rest := [\n"
+    s = f"{ind}brackets := {{\n{ind}  boundary := .{boundary}\n{ind}  first := {{ threshold := 0, rate := {bp(rows[0][1])}, k := 0 }}\n{ind}  rest := [\n"
     s += ",\n".join(f"{ind}    {{ threshold := {cents(t)}, rate := {bp(r)}, k := {cents(k)} }}" for t, r, k in rows[1:])
     return s + "] }\n"
 
@@ -90,7 +91,7 @@ for path in sorted((root / "amounts").glob("*.json")):
           f"qpipEmployerMax := {cents(q['qpip']['employerMax'])}\n    hsf := {{ upper := {cents(h['upper'])}, "
           f"base := {bp(h['general'][0])}, slope := {bp(h['general'][1])}, primaryBase := {bp(h['primary'][0])}, "
           f"primarySlope := {bp(h['primary'][1])}, publicRate := {cents(h['public'])} }}\n")
-    s += table(q["tax"]["A"], q["tax"]["T"], q["tax"]["K"], "    ")
+    s += table(q["tax"]["A"], q["tax"]["T"], q["tax"]["K"], "    ", "endsBracket")
     s += f"    basicAmount := {cents(q['tax']['basic'])}\n    workersMax := {cents(q['tax']['workersMax'])}\n"
     s += f"    workersByPeriod := {'true' if q['tax']['workersByPeriod'] else 'false'} }}\n"
     assert sorted(e["provinces"]) == PROVINCES
