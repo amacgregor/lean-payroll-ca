@@ -56,7 +56,7 @@
    "BC": 13080000,
    "AB": 11450000}],
  "territorialRate": 200,
- "specVersion": "5.1.3",
+ "specVersion": "6.0.0",
  "payrollTaxes":
  [{"year": 2024,
    "ON":
